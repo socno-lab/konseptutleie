@@ -12,10 +12,10 @@ export function enquiryEmail(request,audience='customer'){
  const advance=!internal&&Number.isInteger(request.confirmationLeadDays);
  const intro=internal?'En ny forespørsel er registrert. Kontroller tilgjengelighet og praktiske opplysninger før tilbud eller ordrebekreftelse.':`Hei ${request.name.split(/\s+/)[0]},\n\nVi har mottatt forespørselen din om ${copy.about}. Vi svarer normalt innen én virkedag. ${acquisition==='purchase'?'Vi sjekker tilgjengelighet og leveringstid, og kommer tilbake til deg med en avklaring.':'Vi sjekker tilgjengelighet og muligheten for å levere til ønsket tidspunkt, og kommer tilbake til deg med en avklaring.'}`;
  const occasion=request.facts.find(([label])=>label==='Leieformål')?.[1];
- const event=advance&&purposeForOccasion(occasion)==='messe';
+ const purpose=purposeForOccasion(occasion);
  let planning='';
- if(event)planning='Vi sjekker hvilke møbler som er ledige til arrangementet ditt. Til messer, stands og eventer kan vi ofte reservere møbler i god tid. Vi tar kontakt med deg for å avtale hva vi kan holde av.';
- else if(advance)planning=advanceReceipt(request.confirmationLeadDays);
+ if(advance&&purpose==='messe')planning='Vi sjekker hvilke møbler som er ledige til arrangementet ditt. Til messer, stands og eventer kan vi ofte reservere møbler i god tid. Vi tar kontakt med deg for å avtale hva vi kan holde av.';
+ else if(advance)planning=advanceReceipt(request.confirmationLeadDays,purpose);
  const confirmation='Når vi har avklart at vi kan levere, sender vi deg en egen bekreftelse med leveringsinformasjon og betalingslenke til Vipps.';
  const alternatives=advance?'Vi kan som regel tilby varen du ønsker, eller et tilsvarende alternativ. Hvis noe er utilgjengelig, sender vi deg forslag som du kan ta stilling til.':'Dersom noe ikke er tilgjengelig, tar vi kontakt for å avklare alternativer.';
  const next=[planning,confirmation+' '+alternatives].filter(Boolean).join('\n\n');

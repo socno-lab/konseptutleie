@@ -18,7 +18,7 @@ for(const days of [7,14,15,30,60]){
   const snapshot=createEnquirySnapshot(value,input,[chair],{now});
   assert.equal(snapshot.acquisition,'rental');
   assert.equal(rentalFollowUp(start,14,today).days,days);
-  assert.equal(Boolean(advanceNotice(start,14,today)),days>14);
+  assert.equal(Boolean(advanceNotice(start,14,undefined,today)),days>14);
   for(const format of ['text','html']){
    assert.equal(enquiryEmail(snapshot)[format].includes('tidligst 14 dager'),days>14);
    assert.equal(enquiryEmail(snapshot)[format].includes('reserverer ingen varer'),days>14);
@@ -36,7 +36,7 @@ test('follow-up advances across dates and stays overdue until closure',()=>{
  assert.match(followUpMarkup(r,'2026-03-23'),/Klar for oppfølging/);
  for(const day of ['2026-03-24','2026-04-07'])assert.match(followUpMarkup(r,day),/Oppfølging på overtid/);
  for(const status of ['confirmed','completed','cancelled'])assert.equal(followUpMarkup({...r,status},today),'');
- assert.equal(advanceNotice('',14,today),'');
+ assert.equal(advanceNotice('',14,undefined,today),'');
  assert.equal(validateSiteSettings({}).confirmationLeadDays,14);
  assert.equal(validateSiteSettings({confirmationLeadDays:0}).confirmationLeadDays,0);
  assert.throws(()=>validateSiteSettings({confirmationLeadDays:1.5}));
@@ -44,7 +44,7 @@ test('follow-up advances across dates and stays overdue until closure',()=>{
 
 test('advance event receipts allow early reservation based on the submitted occasion',()=>{
  const start=addDateDays(today,35);
- for(const occasion of ['Messe, stand og event','Messe og stand','Event og selskap','Bedrift','Boligfoto og visning']){
+ for(const occasion of ['Messe, stand og event','Messe og stand','Event og selskap','Bedrift','Bryllup og fest','Boligfoto og visning']){
   const input={...value,details:{phone:'00000000',address:'Testveien 1, 2010 Strømmen',occasion,start,end:start,delivery:'Ønsker levering og henting'}};
   const snapshot=createEnquirySnapshot(value,input,[chair],{now});
   const event=['Messe, stand og event','Messe og stand','Event og selskap'].includes(occasion);
@@ -52,8 +52,19 @@ test('advance event receipts allow early reservation based on the submitted occa
   for(const format of ['html','text']){
    const receipt=mail[format];
    assert.match(receipt,/tilsvarende alternativ/);
+   assert.equal(receipt.includes('Da kan vi vurdere'),['Bedrift','Bryllup og fest'].includes(occasion));
    assert.equal(receipt.includes('tidligst 14 dager'),!event);
    assert.equal(receipt.includes('reservere møbler i god tid'),event);
   }
+ }
+});
+
+test('planning notices follow the selected purpose and confirmation window',()=>{
+ for(const purpose of ['messe','bedrift','fest','boligsalg']){
+  assert.equal(advanceNotice(addDateDays(today,14),14,purpose,today),'');
+  const notice=advanceNotice(addDateDays(today,15),14,purpose,today);
+  assert.equal(notice.includes('reservere møbler i god tid'),purpose==='messe');
+  assert.equal(notice.includes('tidligst 14 dager'),purpose!=='messe');
+  assert.equal(notice.includes('Da kan vi vurdere'),['bedrift','fest'].includes(purpose));
  }
 });

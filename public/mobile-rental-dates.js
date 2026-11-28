@@ -1,6 +1,7 @@
 import {stableFormUpdate} from './stable-form-update.js?v=focusstable20261122';
 import {osloToday,parseDateOnly,addDateDays,validateRentalPeriod,MAX_RENTAL_DAYS} from './rental-dates.js?v=launch20261024';
 import {getSiteSettings} from './site-settings.js?v=produktvalg2';
+import {purposeForOccasion} from './rental-scope-markup.js?v=purposemodal20261122';
 import {advanceNotice} from './rental-follow-up.js';
 let periodImpact=()=>'';
 export function setRentalPeriodImpact(callback){periodImpact=callback;}
@@ -42,7 +43,7 @@ export function mountMobileRentalDates(form){
  const triggers=new Map();
  function sync(){for(const field of [start,end]){const trigger=triggers.get(field);trigger.textContent=format(field.value);trigger.dataset.selected=String(!!field.value);trigger.disabled=field.disabled;trigger.setAttribute('aria-label',(field===start?'Fra dato':'Til dato')+': '+format(field.value));}}
  function render(){
-  const advance=calendar.querySelector('[data-advance-notice]'),message=advanceNotice(draftStart,getSiteSettings().confirmationLeadDays);
+  const advance=calendar.querySelector('[data-advance-notice]'),message=advanceNotice(draftStart,getSiteSettings().confirmationLeadDays,purposeForOccasion(form.querySelector('#occasion')?.value));
   advance.hidden=!message;
   advance.querySelector('span').textContent=message;
   for(const name of ['start','end']){const button=calendar.querySelector('[data-date-target='+name+']');button.querySelector('strong').textContent=format(name==='start'?draftStart:draftEnd);button.setAttribute('aria-pressed',String(target===name));}

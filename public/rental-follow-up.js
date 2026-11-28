@@ -10,10 +10,16 @@ export function rentalFollowUp(start,leadDays=normalConfirmationDays,today=osloT
 }
 
 const duration=days=>days===1?'1 dag':days+' dager';
-export function advanceNotice(start,days=normalConfirmationDays,today){
- if(!(rentalFollowUp(start,days,today)?.until>0))return '';
- return 'Du kan gjerne sende en leieforespørsel allerede nå. Tilgjengelighet bekreftes normalt tidligst '+duration(days)+' før leiestart. For større arrangementer og messer kan tidligere reservasjon avtales.';
+function earlyReservationNote(purpose){
+ if(purpose==='bedrift'||purpose==='fest')return 'Planlegger du et større arrangement? Da kan vi vurdere å reservere møblene tidligere.';
+ return 'For større arrangementer og messer kan tidligere reservasjon avtales.';
 }
-export function advanceReceipt(days){
- return 'Vi har mottatt leieforespørselen din. Ved ordinær møbelutleie bekreftes tilgjengelighet normalt tidligst '+duration(days)+' før ønsket leiestart. For større arrangementer og messer kan tidligere reservasjon avtales. Vi tar kontakt med deg vedrørende forespørselen.';
+
+export function advanceNotice(start,days=normalConfirmationDays,purpose,today){
+ if(!(rentalFollowUp(start,days,today)?.until>0))return '';
+ if(purpose==='messe')return 'Til messer, stands og eventer kan vi ofte reservere møbler i god tid. Send oss ønskene dine, så sjekker vi hva som er ledig og tar kontakt før vi reserverer.';
+ return 'Du kan gjerne sende en leieforespørsel allerede nå. Tilgjengelighet bekreftes normalt tidligst '+duration(days)+' før leiestart. '+earlyReservationNote(purpose);
+}
+export function advanceReceipt(days,purpose){
+ return 'Vi har mottatt leieforespørselen din. Ved ordinær møbelutleie bekreftes tilgjengelighet normalt tidligst '+duration(days)+' før ønsket leiestart. '+earlyReservationNote(purpose)+' Vi tar kontakt med deg om forespørselen.';
 }
