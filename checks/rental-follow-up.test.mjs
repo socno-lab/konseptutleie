@@ -41,3 +41,19 @@ test('follow-up advances across dates and stays overdue until closure',()=>{
  assert.equal(validateSiteSettings({confirmationLeadDays:0}).confirmationLeadDays,0);
  assert.throws(()=>validateSiteSettings({confirmationLeadDays:1.5}));
 });
+
+test('advance event receipts allow early reservation based on the submitted occasion',()=>{
+ const start=addDateDays(today,35);
+ for(const occasion of ['Messe, stand og event','Messe og stand','Event og selskap','Bedrift','Boligfoto og visning']){
+  const input={...value,details:{phone:'00000000',address:'Testveien 1, 2010 Strømmen',occasion,start,end:start,delivery:'Ønsker levering og henting'}};
+  const snapshot=createEnquirySnapshot(value,input,[chair],{now});
+  const event=['Messe, stand og event','Messe og stand','Event og selskap'].includes(occasion);
+  const mail=enquiryEmail(snapshot);
+  for(const format of ['html','text']){
+   const receipt=mail[format];
+   assert.match(receipt,/tilsvarende alternativ/);
+   assert.equal(receipt.includes('tidligst 14 dager'),!event);
+   assert.equal(receipt.includes('reservere møbler i god tid'),event);
+  }
+ }
+});

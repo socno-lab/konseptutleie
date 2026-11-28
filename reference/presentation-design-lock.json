@@ -7,7 +7,7 @@
     "public/cart-thumbnail.js": "deef4cb0e6d49f42b77313d8821ea8db0ea54a2707c3dbfba5ca4f6d91d3f162",
     "public/sofa-cart-row.js": "e80def0d26e28f3b0d1cd0ed9e1e42ceaaf2d53d8c6540192258e106233bd50b",
     "public/receipt-layout.js": "8a42218899a1e44c53944f5c4de7d0bb9c3eb4cf8dbd959109c57922e64269c9",
-    "server/enquiry-email.mjs": "cff17c7e31514ed127818afe81f6813de54ab777e0e886467629d3117b85bdbf",
+    "server/enquiry-email.mjs": "cfc3bf8cbb374371a9bb4c4f3699cfefc46c410bd791b89db10dff5491ff59bb",
     "confirmation-rendering": "2f310c34b09228eb7678f9cc34380779cd78a7ece780daf086683363e39c3b50",
     "public/price-display.css": "5e22d3eb79a05bd4ff56fa32c42aa529ddb485160749620d29457f5ced204e31",
     "public/price-display.js": "df51670cb7efe8eb83108f0f7b0107ee71deee77d2bf8e236d816e54bc6bd924",
@@ -78,5 +78,6 @@
     "verified": "Enkeltprodukter (133) står på én linje ved 390 px; søk og kategorivelger er begge 46 px høye. Første HTML og runtime har samme tekst, med beskrivende aria-label. Mobiltrykk på søk gir ingen outline/skygge og endrer bare rammefargen. Kategoriendring til Bord og søk etter sofa kontrollert. Katalog ved 320/390/1280 og forside ved 320/390/1280 beholder layout/bildeforhold uten horisontal scrolling; kjent manglende lokalt forsidebilde. Kun dette stilarkets fingerprint oppdateres bevisst."
   },
   "productStateFirstPaintReview20261119": "2026-11-19: Eier ba om stabil førstevisning av lagret leieperiode og produktvalg/anbefalinger. Delte renderere og målrettede CSS-aliaser bevarer godkjent utforming. Katalog og seks produktvisninger sammenlignet før/etter hovedmodulene ved 1280/390/320 px uten målte forskyvninger eller horisontal scrolling; datobytte, tilvalg og lagret sofaoppsett testet. Forsiden beholder overskrift, 2/2/3 kolonner og bildeformat (169,5 × 147,4 ved390); én kjent manglende lokal bildefil. Se DESIGN-STANDARD.md.",
-  "rentalAvailabilityReview20261128": "Eier bestilte tilleggsinformasjon i kundekvitteringen ved leiestart etter oppfølgingsfristen. Eksisterende e-postmal og standardinnhold beholdes. Kontrollert i lokal Chrome ved 320, 390 og 1280 px."
+  "rentalAvailabilityReview20261128": "Eier bestilte tilleggsinformasjon i kundekvitteringen ved leiestart etter oppfølgingsfristen. Eksisterende e-postmal og standardinnhold beholdes. Kontrollert i lokal Chrome ved 320, 390 og 1280 px.",
+  "advanceEventReceiptReview": "28. november 2026: Egen mottakstekst om tidlig reservasjon for Messe, stand og event. E-postvarianten er kontrollert på 320, 390 og 1280 px samt i ren tekst."
 }

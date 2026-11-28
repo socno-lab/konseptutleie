@@ -2,6 +2,7 @@ import {enquiryAcquisition,enquiryCopy} from '../public/enquiry-copy.js';
 import {receiptEntries,receiptFacts,deliveryReceiptLine,receiptGroupLabel,receiptTotalLabel} from '../public/receipt-layout.js';
 // Shared, immutable request snapshot; no client-provided HTML or prices enter this template.
 import {advanceReceipt} from '../public/rental-follow-up.js';
+import {purposeForOccasion} from '../public/rental-scope-markup.js';
 export const emailProfile={paper:'#f6f4ee',ink:'#2d332a',olive:'#414b38',line:'#d9dbcf',muted:'#707567'};
 export const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('nb-NO',{maximumFractionDigits:2}).format(n)+' kr';
@@ -10,7 +11,14 @@ export function enquiryEmail(request,audience='customer'){
  const title=internal?copy.internalTitle:'Takk for forespørselen din!';
  const advance=!internal&&Number.isInteger(request.confirmationLeadDays);
  const intro=internal?'En ny forespørsel er registrert. Kontroller tilgjengelighet og praktiske opplysninger før tilbud eller ordrebekreftelse.':`Hei ${request.name.split(/\s+/)[0]},\n\nVi har mottatt forespørselen din om ${copy.about}. Vi svarer normalt innen én virkedag. ${acquisition==='purchase'?'Vi sjekker tilgjengelighet og leveringstid, og kommer tilbake til deg med en avklaring.':'Vi sjekker tilgjengelighet og muligheten for å levere til ønsket tidspunkt, og kommer tilbake til deg med en avklaring.'}`;
- const next=(advance?advanceReceipt(request.confirmationLeadDays)+'\n\n':'')+'Når vi har avklart at vi kan levere, sender vi deg en egen bekreftelse med leveringsinformasjon og betalingslenke til Vipps. Dersom noe ikke er tilgjengelig, tar vi kontakt for å avklare alternativer.';
+ const occasion=request.facts.find(([label])=>label==='Leieformål')?.[1];
+ const event=advance&&purposeForOccasion(occasion)==='messe';
+ let planning='';
+ if(event)planning='Vi sjekker hvilke møbler som er ledige til arrangementet ditt. Til messer, stands og eventer kan vi ofte reservere møbler i god tid. Vi tar kontakt med deg for å avtale hva vi kan holde av.';
+ else if(advance)planning=advanceReceipt(request.confirmationLeadDays);
+ const confirmation='Når vi har avklart at vi kan levere, sender vi deg en egen bekreftelse med leveringsinformasjon og betalingslenke til Vipps.';
+ const alternatives=advance?'Vi kan som regel tilby varen du ønsker, eller et tilsvarende alternativ. Hvis noe er utilgjengelig, sender vi deg forslag som du kan ta stilling til.':'Dersom noe ikke er tilgjengelig, tar vi kontakt for å avklare alternativer.';
+ const next=[planning,confirmation+' '+alternatives].filter(Boolean).join('\n\n');
  const notice=(advance?'Forespørselen reserverer ingen varer. ':'')+'Dette er en bekreftelse på at forespørselen er mottatt. Varene og leveringstidspunktet er foreløpig ikke bekreftet. Du skal ikke betale noe nå.';
  const contact=`Har du spørsmål eller ønsker å endre noe? Svar gjerne på denne e-posten og oppgi referansen ${request.id}.`;
  const entries=receiptEntries(request.lines);const transport=deliveryReceiptLine(request.delivery);if(transport)entries.push({type:'line',line:{...transport,imageSrc:request.delivery.imageSrc}});
