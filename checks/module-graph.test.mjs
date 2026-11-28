@@ -26,3 +26,11 @@ test('all scripts on each rendered public or admin page share the same module in
  const pages=[...await Promise.all(publicHtmlNames.map(async name=>[name,await readHtmlTemplate(name)])),...await Promise.all((await walk(path.join(root,'admin'))).filter(file=>file.endsWith('.html')).map(async file=>[file,await readFile(file,'utf8')]))];
  for(const [name,source] of pages){const entries=scripts(source);assert.ok(entries.length,name+' has scripts');assertUnique(await graph(entries),name);}
 });
+
+test('catalog editor loads the shared navigation through a single entry point across releases',async()=>{
+ const html=await readFile(path.join(root,'admin/index.html'),'utf8');
+ const entryScripts=scripts(html).map(src=>new URL(src,origin).pathname);
+ assert.ok(entryScripts.includes('/admin/admin.js'));
+ assert.ok(!entryScripts.includes('/admin/navigation.js'));
+ assert.ok((await graph(['/admin/admin.js'])).has('/admin/navigation.js'));
+});

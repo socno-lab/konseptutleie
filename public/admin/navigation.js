@@ -97,6 +97,7 @@ function mobileMenu(shell,active,submenu,activeLink){
 }
 
 export function mountAdminNavigation(shell){
+  if(shell.querySelector(':scope > .admin-navigation'))return;
   const section=shell.dataset.adminNavigation;
   const active=section==='settings'&&new URLSearchParams(location.search).get('panel')==='home'?'content':section;
   const catalog=section==='catalog';
