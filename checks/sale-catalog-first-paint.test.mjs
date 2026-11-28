@@ -51,3 +51,22 @@ test('snapshot and search text cannot inject HTML, and detail pages retain their
  const raw=html.match(/id="initialSaleCatalog">([\s\S]*?)<\/script>/)[1];assert.ok(!raw.includes('<'));assert.equal(JSON.parse(raw).products[0].name,products[0].name);assert.doesNotMatch(html,/<script>bad/);
  const detail=renderSeo(source,pageModel('/kjopsprodukt.html',new URLSearchParams({produkt:products[0].id}),products),products,true,data.settings);assert.ok(!detail.includes('id="initialSaleCatalog"'));
 });
+
+test('preload matches the first visible purchase card and skips empty results',()=>{
+ const base=data.products.find(p=>p.saleEnabled);
+ const products=['Forma','Rocco'].map((name,i)=>({...base,id:'stol-'+i,name,variantGroup:'',moduleSeries:'',image:i?'/assets/rocco-oker-produkt.jpg':'/media/12345678901234567890123456789012'}));
+ for(const query of ['Forma','Rocco','uten treff']){
+  const model=pageModel('/kjop.html',new URLSearchParams({sok:query}),products);
+  const html=renderSeo(source,model,products,true,data.settings);
+  const hints=html.match(/<link rel="preload" as="image"[^>]*>/g)||[];
+  if(query==='uten treff'){assert.equal(hints.length,0);continue;}
+  const photo=html.split('id="saleProducts">')[1].match(/<img\b[^>]+>/)[0];
+  assert.equal(hints.length,1);
+  assert.ok(html.indexOf(hints[0])<html.indexOf('rel="stylesheet"'));
+  for(const attr of ['srcset','sizes']){
+   const value=photo.match(new RegExp(' '+attr+'="([^"]+)"'))[1];
+   assert.ok(hints[0].includes(' image'+attr+'="'+value+'"'));
+  }
+  assert.doesNotMatch(hints[0],/ href=/);
+ }
+});
