@@ -1,6 +1,6 @@
 import {approvedAlt,missingPhotos,photoAlt,suggestedAlt} from '../product-image-descriptions.js';
 import {mountDescriptionReview} from './description-review.js?v=bildetype1';
-import {productPageUrl} from '../product-page-model.js?v=launch20261024';
+import {productPreview} from './product-preview.js';
 import './navigation.js?v=mobilmeny2';
 import {foldProductSearch} from '../product-brand.js';
 import {dimensionFields} from '../product-dimensions.js?v=optionimages20261108';
@@ -93,12 +93,13 @@ function updateFilterChoices(){
  el('filterSubcategory').value=subcategoryFilter;el('filterSubcategory').disabled=!subs.length;
 }
 function productRow(p){
+ const preview=productPreview(p,products);
  const rates=resolvedRentalRates(p,products),count=availableStock(p),sub=productSubcategory(p);
  const missing=missingPhotos(p).length;
  const price=rates.priceOnRequest?'Pris på forespørsel':rates.price.toLocaleString('nb')+(p.rentalPricingMode==='fixed'?' kr/sesong':p.rentalPricingMode==='period'?' kr/leieperiode':' kr/døgn');
  const category=categoryLabel(adminCategory(p))+(sub?' · '+subcategoryLabel(adminCategory(p),sub):'');
  return '<div class="product-row '+(p.id===selected?.id?'selected':'')+'"><button class="admin-item" type="button" data-edit="'+escape(p.id)+'">'+adminThumbnail(p)+'<span class="admin-item-copy"><strong>'+escape(p.name)+'</strong><small>'+escape(category)+'</small><small>'+escape(price)+' · '+(count===null?'Antall avklares':count+' ledige')+' · '+(p.active?'Publisert':'Skjult')+'</small>'+(missing?'<small>Mangler bildebeskrivelse ('+missing+')</small>':'')+'</span></button>'+
-   '<details class="row-actions"><summary aria-label="Handlinger for '+escape(p.name)+'">⋯</summary><button type="button" data-edit="'+escape(p.id)+'">Rediger produkt</button>'+(p.active?'<a target="_blank" rel="noopener" href="'+escape(productPageUrl(p.id,p.rentalEnabled===false?'buy':'rent'))+'">Se på nettsiden ↗</a>':'')+'</details></div>';
+   '<details class="row-actions"><summary aria-label="Handlinger for '+escape(p.name)+'">⋯</summary><button type="button" data-edit="'+escape(p.id)+'">Rediger produkt</button>'+(preview?'<a target="_blank" rel="noopener" href="'+escape(preview.url)+'">'+escape(preview.label)+'</a>':'')+'</details></div>';
 }
 function renderCategories(){el('adminCategoryHint').textContent=el('stockOnly').checked?'Tallene viser produkter med lager, inkludert skjulte produkter.':'Tallene inkluderer synlige og skjulte produkter. Velg en kategori for å finne, opprette eller slette produkter.';const items=products.filter(p=>matchesArea(p,'products')&&matchesStockFilter(p)).map(p=>({...p,category:adminCategory(p)})),categories=[...new Set([...el('objectCategory').options].map(o=>o.value).filter(c=>c!=='Pakker').concat(items.map(p=>p.category)))];const choices=['Alle',...categories.filter(c=>c===categoryFilter||items.some(p=>p.category===c))];el('adminCategories').innerHTML=choices.map(category=>`<button type="button" data-admin-category="${escape(category)}" aria-pressed="${categoryFilter===category}"><span>${escape(categoryLabel(category))}</span><small>${category==='Alle'?items.length:items.filter(p=>p.category===category).length}</small></button>`).join('');el('newObject').textContent=categoryFilter==='Alle'?'+ Nytt produkt':'+ Nytt produkt i '+categoryFilter;}
 function renderSubcategories(){
@@ -252,8 +253,11 @@ function updateEditorHeader(p){
  el('editorTitle').textContent=p.name||'Nytt produkt';
  const exists=products.some(x=>x.id===p.id);
  el('publishedState').textContent=exists?(p.active?'Publisert':'Skjult'):'Utkast';
- el('previewProduct').hidden=!p.active||!exists;
- el('previewProduct').href=productPageUrl(p.id,p.rentalEnabled===false?'buy':'rent');
+ const preview=productPreview(products.find(item=>item.id===p.id),products);
+ const link=el('previewProduct');
+ link.hidden=!preview;
+ if(preview){link.href=preview.url;link.textContent=preview.label;}
+ else link.removeAttribute('href');
  el('workspaceDelete').hidden=!exists;
  el('savedAt').textContent=modifiedTime(p)?'Sist lagret '+new Date(modifiedTime(p)).toLocaleString('nb',{dateStyle:'short',timeStyle:'short'}):'';
 }

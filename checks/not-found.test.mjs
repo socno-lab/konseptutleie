@@ -11,3 +11,17 @@ test('missing pages return a useful branded 404 while API and file responses ret
   const head=await fetch(origin+'/hus',{method:'HEAD'});assert.equal(head.status,404);assert.equal(await head.text(),'');
  }finally{await new Promise(resolve=>server.close(resolve));}
 });
+
+test('404 uses the storefront navigation markup and scripts on both screen sizes',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const {readHtmlTemplate}=await import('../server/html-templates.mjs');
+ const page=await readFile(new URL('../public/404.html',import.meta.url),'utf8');
+ const home=await readHtmlTemplate('index.html');
+ const nav=html=>html.match(/<nav aria-label="Hovedmeny"[\s\S]*?<\/nav>/)[0];
+ assert.equal(nav(page),nav(home));
+ for(const asset of ['/primary-navigation.js','/primary-navigation.css','/mobile-navigation.js']){
+  const tag=home.match(new RegExp('(?:src|href)="'+asset.replaceAll('.','\\.')+'[^"]*"'))[0];
+  assert.ok(page.includes(tag),asset);
+ }
+ assert.match(page,/class="bag" href="\/foresporsel.html"/);
+});
