@@ -40,3 +40,16 @@ test('a new studio upload keeps its measured framing when its card is loaded lat
  assert.equal(frame.bottom,imageFrameRules.chair.bottom);
  for(const index of [0,40])assert.match(renderCatalogCard(card,index),/data-image-frame="chair"/);
 });
+
+test('catalog cards offer small raster sources and retain the original for enlargement',()=>{
+ const upload='/media/544e49c37f1d4bb8c9db5363ad67cb90';
+ for(const [src,small,large] of [[upload,upload+'?thumb=320',upload+'?thumb=640'],['/assets/rocco-oker-produkt.jpg','/cart-image/320/rocco-oker-produkt.jpg','/cart-image/640/rocco-oker-produkt.jpg']]){
+  const card={product:{name:'Stol',image:src},render:()=>`<article><img src="${src}" alt="Stol" loading="lazy"></article>`};
+  const markup=renderCatalogCard(card,6);
+  assert.ok(markup.includes(`src="${src}" alt="Stol"`));
+  assert.ok(markup.includes(`srcset="${small} 320w, ${large} 640w"`));
+  assert.match(markup,/loading="lazy"/);
+  const responsive={...card,render:()=>`<article><img src="${src}" srcset="${large} 640w" sizes="100vw"></article>`};
+  assert.equal(renderCatalogCard(responsive,0).match(/srcset=/g).length,1);
+ }
+});

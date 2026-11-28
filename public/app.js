@@ -1,6 +1,6 @@
 import {photoAlt} from './product-image-descriptions.js';
 import {catalogProductContext} from './catalog-product-context.js';
-import {enquiryThumbnails} from './enquiry-thumbnails.js?v=checkout20261122';
+import {enquiryThumbnails} from './enquiry-thumbnails.js?v=kortbilder20261128';
 import {stableFormUpdate} from './stable-form-update.js?v=focusstable20261122';
 import {rememberedRentalPurpose,rememberRentalPurpose,rememberedPurposeState} from './rental-purpose-memory.js?v=focusstable20261122';
 import {weekendRentalEnd} from './weekend-rental.js?v=weekendboth20261122';
@@ -20,7 +20,7 @@ import {productIllustrationText} from './product-illustration.js?v=productconten
 import {productSummary} from './product-summary.js?v=product-brand1';
 import {rentalScopeMarkup,purposeButtons,rentalPurposeLabel,purposeForOccasion} from './rental-scope-markup.js?v=purposemodal20261122';
 import {detailImageMarkup,setDetailPhotoSource} from './product-image-loading.js?v=detailfirst20261106';
-import {renderCatalogCard,readInitialCatalog} from './catalog-card-markup.js?v=motif20261126';
+import {renderCatalogCard,readInitialCatalog} from './catalog-card-markup.js?v=kortbilder20261128';
 import {rentalCatalogView} from './rental-catalog-view.js?v=bildetekst20261128';
 import {catalogFilters,rentalSubcategoryCounts} from './catalog-filters.js?v=bildetekst20261128';
 import {renderMesseLanding} from './messe-landing.js?v=fest20261114';
