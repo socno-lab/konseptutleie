@@ -22,3 +22,14 @@ test('preview follows public rental and sale visibility',()=>{
   assert.equal(productPreview({...product,...change},[]),null);
  assert.equal(productPreview(undefined,[]),null);
 });
+
+test('fixed contents link to their published rental package',()=>{
+ const item={id:'plate',active:true,addonOnly:true};
+ const bundle={id:'dinner',active:true,isPackage:true,components:[{id:'plate',quantity:1}]};
+ const optional={id:'optional',active:true,relatedAddOns:['plate']};
+ assert.deepEqual(productPreview(item,[item,bundle]),{url:'/leieprodukt.html?produkt=dinner',label:'Se pakken på nettsiden ↗'});
+ assert.equal(productPreview(item,[item,bundle,optional]).url,'/leieprodukt.html?produkt=optional');
+ for(const change of [{active:false},{deletedAt:'today'},{isPackage:false},{rentalEnabled:false},{addonOnly:true},{components:[]}]){
+  assert.equal(productPreview(item,[item,{...bundle,...change}]),null);
+ }
+});

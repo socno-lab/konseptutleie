@@ -1,6 +1,6 @@
 import {approvedAlt,missingPhotos,photoAlt,suggestedAlt} from '../product-image-descriptions.js';
 import {mountDescriptionReview} from './description-review.js?v=bildetype1';
-import {productPreview} from './product-preview.js';
+import {productPreview} from './product-preview.js?v=pakkeinnhold1';
 import './navigation.js?v=mobilmeny2';
 import {foldProductSearch} from '../product-brand.js';
 import {dimensionFields} from '../product-dimensions.js?v=optionimages20261108';
