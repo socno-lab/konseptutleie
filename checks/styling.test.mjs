@@ -125,7 +125,9 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     const db={beginTransaction:()=>sql.exec('BEGIN'),commit:()=>sql.exec('COMMIT'),rollback:()=>sql.exec('ROLLBACK'),release(){},
       execute(statement,values=[]){const q=sql.prepare(statement.replace(' FOR UPDATE','').replace('ON DUPLICATE KEY UPDATE printed=ku_styling_printed_labels.printed','ON CONFLICT(item) DO NOTHING').replace('ON DUPLICATE KEY UPDATE note=?','ON CONFLICT(job,item,kind) DO UPDATE SET note=?'));return [/^SELECT/.test(statement)?q.all(...values):q.run(...values)];}};
     const store=stylingStore(async()=>{},{getConnection:()=>db},db.execute);
-    const p={id:'stockholm',name:'STOCKHOLM 2025',moduleRole:'base'};
+    const p={id:'stockholm',name:'STOCKHOLM 2025',moduleRole:'base',stock:2};
+    sql.exec('CREATE TABLE ku_workflow(body TEXT); CREATE TABLE ku_catalog(id INTEGER PRIMARY KEY,body TEXT)');
+    sql.prepare('INSERT INTO ku_catalog VALUES(1,?)').run(JSON.stringify([p]));
     const {ids}=await store.stylingRegister(p,2,'stylist');
     assert.equal(new Set(ids).size,4);
     await store.stylingConfirmPrinted([ids[0],ids[1]]);

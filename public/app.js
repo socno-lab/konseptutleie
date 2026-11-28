@@ -405,7 +405,7 @@ function renderSubmitSummary(){
  submitSummary.update({
   mode:hasPurchases?(rental?'mixed':'purchase'):'rental',
   hasItems:Object.keys(cart).length>0||sofaSetups.length>0||customRequest.active,
-  needsDates:rental,datesReady:quote.days!==null,
+  needsDates:rental,datesReady:quote.days!==null,rentalStart:rental?el('start').value:'',confirmationLeadDays:getSiteSettings().confirmationLeadDays,
   subtotal:hasQuotedPackage()||(rental&&quote.knownSubtotal===null&&!hasPurchases)?null:(quote.knownSubtotal||0)+purchaseSubtotal,
   hasUnpriced:quote.hasUnpriced||hasQuotedPackage()||customRequest.active||purchasePrices.some(value=>value===null),
   discount:rental&&!hasQuotedPackage()?discount?.state():null,

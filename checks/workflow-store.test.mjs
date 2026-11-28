@@ -11,6 +11,7 @@ function fixture(catalog=[product]){
   if(sql==='SELECT body FROM ku_enquiries WHERE id=?')return [db.enquiries.filter(e=>e.id===args[0]).map(e=>({body:JSON.stringify(e.snapshot)}))];
   if(sql==='SELECT body FROM ku_enquiries')return [db.enquiries.map(e=>({body:JSON.stringify(e.snapshot)}))];
   if(sql.startsWith('INSERT IGNORE INTO ku_workflow')){if(!db.records.some(r=>r.id===args[0]))db.records.push(JSON.parse(args[1]));return [{}];}
+  if(sql.startsWith('SELECT i.product,s.side,COUNT(*)')||sql==='SELECT product FROM ku_styling_catalog_stock')return [[]];
   if(sql==='SELECT body FROM ku_site_settings WHERE id=1')return [[{body:JSON.stringify(db.settings)}]];
   if(sql==='SELECT body FROM ku_catalog WHERE id=1 FOR UPDATE')return [[{body:JSON.stringify(catalog)}]];
   if(sql.startsWith('REPLACE INTO ku_offer_access')){
@@ -200,4 +201,18 @@ test('agreement is explicit and renewed read access cannot change an offer',asyn
  f.state.access.find(a=>a.kind==='reply').expires=Date.now()-1;
  await assert.rejects(f.store.offerAcceptance(token),/utløpt/);
  assert.equal((await f.store.offerAcceptance(read)).accepted,true);
+});
+
+test('deferral persists without stock or mail; written acceptance permits early confirmation',async()=>{
+ const f=fixture(),initial=f.state.records[0];
+ Object.assign(initial,{status:'new',history:[],start:'2027-02-10',end:'2027-02-11',deliveryDate:'2027-02-10',pickupDate:'2027-02-11'});
+ let r=await f.store.changeWorkflow(initial.id,initial,'defer',[product]);
+ assert.equal(r.status,'waiting');assert.equal(r.reserved,false);assert.deepEqual(r.requirements,[]);
+ assert.equal((await f.store.workflowRecords())[0].status,'waiting');assert.equal(f.state.jobs.length,0);
+ assert.equal(await f.store.queueWorkflowReminders(Date.parse('2027-01-27')),0);
+ assert.equal(f.state.jobs.length,0);
+ r=await f.store.changeWorkflow(r.id,r,'accept',[product]);assert.equal(r.reserved,false);
+ r=await f.store.changeWorkflow(r.id,await input(f,r.id),'confirmation',[product]);
+ assert.equal(r.reserved,true);assert.equal(r.requirements[0].quantity,2);
+ r=await f.store.changeWorkflow(r.id,r,'cancel',[product]);assert.equal(r.reserved,false);
 });

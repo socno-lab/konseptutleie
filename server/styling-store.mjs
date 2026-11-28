@@ -1,5 +1,7 @@
 import {controlSchema,inventoryControl} from './inventory-control.mjs';
-import {confirmedCheckInSQL} from './qr-catalog-stock.mjs';
+import {reservedQuantity} from './enquiry-workflow.mjs';
+import {osloToday} from '../public/rental-dates.js';
+import {confirmedCheckInSQL,reservationStock} from './qr-catalog-stock.mjs';
 import {randomUUID} from 'node:crypto';
 
 export const stylingSchema = [
@@ -225,6 +227,10 @@ export function stylingStore(init,pool,query,lockStockCatalog){
     },
     async stylingMove(input,actor){
       return transaction(async db=>{
+        // Styling assignments have no planned return date. Protect peak outstanding
+        // rental demand from today onward, serialized with rental confirmations.
+        const takesStock=['assign','out','scan'].includes(input.action);
+        if(takesStock)await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');
         const afterApproval=input.action==='ready'&&lockStockCatalog?await lockStockCatalog(db):null;
         let closure;
         if(['in','out','scan','assign','unassign'].includes(input.action)){
@@ -242,6 +248,15 @@ export function stylingStore(init,pool,query,lockStockCatalog){
           historyJob=inspection?.job??null;
         }
         await recordMove(db,item,move,actor,historyJob,returned?'returned':move.state);
+        if(takesStock&&item.state==='ready'&&move.job){
+          const [rows]=await db.execute("SELECT body FROM ku_workflow WHERE JSON_EXTRACT(body,'$.requirements[0].id') IS NOT NULL");
+          const today=osloToday(),reserved=reservedQuantity(rows.map(row=>JSON.parse(row.body)),item.product,today,'9999-12-31','',today);
+          if(reserved){
+            const [[catalog]]=await db.execute('SELECT body FROM ku_catalog WHERE id=1');
+            const [stock]=await reservationStock(db,JSON.parse(catalog.body).filter(p=>p.id===item.product),item.product);
+            if(!stock||stock.stock-stock.unavailable<reserved)throw stylingError('Antallet som er igjen på lager trengs til en bekreftet leiereservasjon.',409);
+          }
+        }
         if(afterApproval)await afterApproval(item.product);
         return move;
       });

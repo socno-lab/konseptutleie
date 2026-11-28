@@ -101,7 +101,7 @@ export function createServer(options={}){
     if(req.method!=='POST')return out(405,{error:'Metoden støttes ikke.'});
     if(req.headers.origin!==origin)return out(403,{error:'Last inn siden på nytt før du sender.'});
     const input=await json(req,90000),catalog=store.enabled?await readCatalog():seed;
-    return out(200,await submissions.submit(input,catalog.products,digest(String(req.socket.remoteAddress||'shared')),{verifyDelivery:(...args)=>delivery.verifyQuote(...args,catalog.products)}));
+    return out(200,await submissions.submit(input,catalog.products,digest(String(req.socket.remoteAddress||'shared')),{confirmationLeadDays:catalog.settings?.confirmationLeadDays,verifyDelivery:(...args)=>delivery.verifyQuote(...args,catalog.products)}));
    }
    if(pathname==='/aksepter-tilbud.html'&&['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(root,'server/templates/offer.html')),'text/html; charset=utf-8',{'Referrer-Policy':'no-referrer'});
    if(pathname==='/api/offer-terms'&&req.method==='GET'){
@@ -218,7 +218,7 @@ export function createServer(options={}){
     }
     const readLink=pathname.match(/^\/api\/admin\/enquiries\/([a-f0-9-]{36})\/read-link$/);
     if(readLink&&req.method==='POST'){const input=await json(req,1000);return out(200,await store.renewOfferReadLink(readLink[1],input.revision));}
-    const workflow=pathname.match(/^\/api\/admin\/enquiries\/([a-f0-9-]{36})\/(save|preview|offer|accept|confirmation|cancel|complete|document)$/);
+    const workflow=pathname.match(/^\/api\/admin\/enquiries\/([a-f0-9-]{36})\/(save|defer|preview|offer|accept|confirmation|cancel|complete|document)$/);
     if(workflow&&req.method==='POST'){
      const input=await json(req,200000),catalog=await readCatalog(),action=workflow[2];configureWorkflowPricing(catalog.settings);
      if(action==='document'){const r=(await store.workflowRecords()).find(r=>r.id===workflow[1]),doc=r?.history.find(h=>h.id===input.historyId);if(!doc)throw error('Dokumentet finnes ikke.',404);return out(200,workflowEmail(doc.document));}
@@ -254,7 +254,7 @@ export function createServer(options={}){
      if(req.method==='GET')return out(200,await store.readSiteSettings());
      if(req.method==='PUT'){const input=await json(req,1000000);if(!Number.isInteger(input.revision))throw error('Ugyldig versjon.');const catalog=await readCatalog();let settings;try{const current=(await store.readSiteSettings()).settings;const home=input.settings.home&&{...input.settings.home};if(home)for(const key of ['productsHeading','productsIntro'])if(home[key]===undefined&&current.home?.[key]!==undefined)home[key]=current.home[key];const collections=input.settings.collections===undefined?current.collections:input.settings.collections;
      if(collections && typeof collections==='object' && !Array.isArray(collections) && collections.purposeCategories===undefined && current.collections?.purposeCategories)collections.purposeCategories=current.collections.purposeCategories;
-     settings=validateSiteSettings({...input.settings,collections,home,catalogOrder:input.settings.catalogOrder??current.catalogOrder});validateSettingsUsage(settings,catalog.products);}catch(e){throw error(e.message);}const saved=await store.saveSiteSettings(input.revision,settings);if(saved){configureSiteSettings(settings);invalidatePublic();}return saved?out(200,saved):out(409,{error:'Innstillingene er endret i en annen fane. Last inn på nytt før lagring.'});}
+     settings=validateSiteSettings({...input.settings,confirmationLeadDays:input.settings.confirmationLeadDays??current.confirmationLeadDays,collections,home,catalogOrder:input.settings.catalogOrder??current.catalogOrder});validateSettingsUsage(settings,catalog.products);}catch(e){throw error(e.message);}const saved=await store.saveSiteSettings(input.revision,settings);if(saved){configureSiteSettings(settings);invalidatePublic();}return saved?out(200,saved):out(409,{error:'Innstillingene er endret i en annen fane. Last inn på nytt før lagring.'});}
      return out(405,{error:'Metoden støttes ikke.'});
     }
     if(pathname==='/api/admin/catalog/image-descriptions'&&req.method==='POST'){

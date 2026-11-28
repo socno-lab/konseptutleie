@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {addDateDays,osloToday} from '../public/rental-dates.js';
+import {rentalFollowUp,advanceNotice} from '../public/rental-follow-up.js';
+import {validateSiteSettings} from '../public/site-settings.js';
+import {enquiryGroup} from '../public/admin/enquiries-model.js';
+import {followUpMarkup} from '../public/admin/enquiry-list.js';
+import {enquiryEmail} from '../server/enquiry-email.mjs';
+import {createEnquirySnapshot} from '../server/enquiry-snapshot.mjs';
+
+const chair={id:'chair',name:'Stol',active:true,stock:2,unavailable:0,category:'Stoler',price:100,weekPrice:300,monthPrice:500};
+const value={id:'local',kind:'rental',name:'Test',email:'test@example.invalid',basket:{chair:1}};
+const now=new Date('2026-03-21T23:30:00Z'),today=osloToday(now);
+for(const days of [7,14,15,30,60]){
+ test('rental request, planning copy and receipt at '+days+' days across Oslo DST',()=>{
+  const start=addDateDays(today,days);
+  const input={...value,confirmationLeadDays:999,details:{phone:'00000000',address:'Testveien 1, 2010 Strømmen',occasion:'Bedrift',start,end:start,delivery:'Ønsker levering og henting'}};
+  const snapshot=createEnquirySnapshot(value,input,[chair],{now});
+  assert.equal(snapshot.acquisition,'rental');
+  assert.equal(rentalFollowUp(start,14,today).days,days);
+  assert.equal(Boolean(advanceNotice(start,14,today)),days>14);
+  for(const format of ['text','html']){
+   assert.equal(enquiryEmail(snapshot)[format].includes('tidligst 14 dager'),days>14);
+   assert.equal(enquiryEmail(snapshot)[format].includes('reserverer ingen varer'),days>14);
+   assert.doesNotMatch(enquiryEmail(snapshot,'internal')[format],/tidligst 14 dager/);
+  }
+  const custom=createEnquirySnapshot(value,input,[chair],{now,confirmationLeadDays:5});
+  assert.match(enquiryEmail(custom).text,/tidligst 5 dager/);
+ });
+}
+test('follow-up advances across dates and stays overdue until closure',()=>{
+ const start='2026-04-06',r={status:'waiting',start};
+ assert.equal(enquiryGroup(r),'waiting');
+ assert.equal(rentalFollowUp(start,14,today).date,'2026-03-23');
+ assert.match(followUpMarkup(r,today),/Oppfølging om 1 dag/);
+ assert.match(followUpMarkup(r,'2026-03-23'),/Klar for oppfølging/);
+ for(const day of ['2026-03-24','2026-04-07'])assert.match(followUpMarkup(r,day),/Oppfølging på overtid/);
+ for(const status of ['confirmed','completed','cancelled'])assert.equal(followUpMarkup({...r,status},today),'');
+ assert.equal(advanceNotice('',14,today),'');
+ assert.equal(validateSiteSettings({}).confirmationLeadDays,14);
+ assert.equal(validateSiteSettings({confirmationLeadDays:0}).confirmationLeadDays,0);
+ assert.throws(()=>validateSiteSettings({confirmationLeadDays:1.5}));
+});

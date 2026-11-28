@@ -17,7 +17,8 @@ import {addonRequirementError} from '../public/addon-model.js';
 import {discountQuote} from './discounts.mjs';
 import {validSaleSetup,saleSetupBasket} from '../public/sale-sofa-model.js?v=fest20261114';
 import {rentalModuleRequirementError} from '../public/sofa-layout.js';
-import {parseDateOnly,validateRentalPeriod} from '../public/rental-dates.js';
+import {normalConfirmationDays,rentalFollowUp} from '../public/rental-follow-up.js';
+import {osloToday,parseDateOnly,validateRentalPeriod} from '../public/rental-dates.js';
 const fail=message=>{throw Object.assign(Error(message),{status:400});};
 const date=(value,label)=>{if(!value)return '';if(parseDateOnly(value)===null)fail('Kontroller '+label+'.');return value;};
 export function requestDetails(input){
@@ -25,7 +26,7 @@ export function requestDetails(input){
  const text=(key,max=300)=>{const v=d[key]??'';if(typeof v!=='string'||v.length>max||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(v))fail('Kontroller '+key+'.');return v.trim();};
  return {phone:text('phone',40),company:text('company',150),address:text('address',300),deliveryAddress:text('deliveryAddress'),pickupAddress:text('pickupAddress'),comment:text('notes',3000),occasion:text('occasion',100),delivery:text('delivery',100),start:date(d.start,'fra-dato'),end:date(d.end,'til-dato'),deliveryDate:date(d.deliveryDate,'leveringsdato'),pickupDate:date(d.pickupDate,'hentedato'),customText:text('customRequest',3000),stylingNotes:text('stylingNotes',2000),stylist:d.stylist==='yes',discountCode:text('discountCode',40),deliveryToken:text('deliveryToken',6000)};
 }
-export function createEnquirySnapshot(value,input,products,{codes=[],verifyDelivery=()=>null,now=new Date()}={}){
+export function createEnquirySnapshot(value,input,products,{codes=[],confirmationLeadDays=normalConfirmationDays,verifyDelivery=()=>null,now=new Date()}={}){
  products=withPackageAddons(products);
  const d=requestDetails(input),rental=value.kind==='rental',choices=input.businessChoices||{};
  if(!d.phone||!/[0-9]/.test(d.phone))fail('Oppgi telefonnummer.');
@@ -146,5 +147,6 @@ export function createEnquirySnapshot(value,input,products,{codes=[],verifyDeliv
  const hasUnpriced=lines.some(l=>l.total===null),subtotal=Math.round(lines.reduce((sum,l)=>sum+(l.total||0),0)*100)/100;
  const total=hasUnpriced||delivery.total===null?null:Math.round((subtotal-(discount?.discount||0)+delivery.total)*100)/100;
  for(const line of lines){const product=products.find(p=>p.id===line.id);const icon=/tekstil|pute|pledd/i.test(line.name)?'pillow':/dekor|blomst|vase/i.test(line.name)?'decor':'service';const image=line.addonFor?.length?'/assets/addon-'+icon+'.png':product?.image;if(typeof image==='string'&&/^\/(?:assets\/|media\/)/.test(image)&&!image.includes('..'))line.image=image;}
- return {id:value.id,kind:value.kind,acquisition,name:value.name,email:value.email,terms:value.terms,receivedAt:now.toISOString(),phone:d.phone,company:d.company,address:d.address,...(hasRental?{billingAddress:d.address}:{}),comment:d.comment,facts,purchaseOptions,lines,delivery,discount,total,vatIncluded:true};
+ const advance=hasRental&&rentalFollowUp(d.start,confirmationLeadDays,osloToday(now))?.until>0;
+ return {id:value.id,kind:value.kind,acquisition,...(advance?{confirmationLeadDays}:{}),name:value.name,email:value.email,terms:value.terms,receivedAt:now.toISOString(),phone:d.phone,company:d.company,address:d.address,...(hasRental?{billingAddress:d.address}:{}),comment:d.comment,facts,purchaseOptions,lines,delivery,discount,total,vatIncluded:true};
 }

@@ -40,3 +40,20 @@ export async function promoteConfirmedStock(db,products,onlyProduct){
   }
  }
 }
+
+// Reads inside the catalog transaction see the same physical units as the QR tool.
+// During migration, some labeled units can already be on styling jobs while the
+// catalog still has a manual stock baseline.
+export async function reservationStock(db,products,onlyProduct){
+ const args=onlyProduct?[onlyProduct]:[];
+ const [rows]=await db.execute("SELECT i.product,s.side,COUNT(*) AS total,SUM(i.state='ready') AS ready,SUM(i.state NOT IN ('assigned','out')) AS unassigned FROM ku_styling_items i LEFT JOIN ku_styling_item_sides s ON s.item=i.id WHERE i.state<>'withdrawn'"+(onlyProduct?' AND i.product=?':'')+" GROUP BY i.product,s.side",args);
+ const [managedRows]=await db.execute('SELECT product FROM ku_styling_catalog_stock'+(onlyProduct?' WHERE product=?':''),args);
+ const managed=new Set(managedRows.map(r=>r.product)),counts=inventoryCounts(rows);
+ const unassigned=inventoryCounts(rows.map(r=>({...r,ready:r.unassigned})));
+ return products.map(p=>{
+  const units=counts.get(p.id);
+  if(managed.has(p.id))return {...p,stock:units?.total||0,unavailable:(units?.total||0)-(units?.ready||0)};
+  const onJobs=units?units.total-unassigned.get(p.id).ready:0;
+  return onJobs?{...p,unavailable:(p.unavailable||0)+onJobs}:p;
+ });
+}

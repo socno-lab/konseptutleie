@@ -1,3 +1,4 @@
+import {reservationStock} from './qr-catalog-stock.mjs';
 import {warehouseItems} from './warehouse-documents.mjs';
 import {invoiceReminderEvents} from './invoice-reminder.mjs';
 import {confirmationChanges,confirmationBaseline} from './confirmation-changes.mjs';
@@ -82,7 +83,12 @@ export function workflowStore(init,pool,{today=osloToday}={}){
  if(action==='complete'&&!canConfirmReturn(current,today()))fail('Retur kan ikke bekreftes før den bekreftede leieperioden har startet.');
  if(action==='complete'&&input.sendThanks===true&&input.previewDigest!==documentDigest(current))fail('Leieforholdet er endret. Åpne forhåndsvisningen på nytt.');
  let next=action==='complete'?{...current,status:'completed',returnedAt:new Date().toISOString(),closedAt:new Date().toISOString(),reserved:false,requirements:[],reservation:null,appointments:[],thankYouRequested:input.sendThanks===true}:action==='cancel'?{...current,status:'cancelled',appointments:[],closedAt:current.closedAt||new Date().toISOString(),reserved:false,requirements:[]}:action==='accept'?{...current}:editWorkflow(current,input,products);
- if(action==='accept'){if(!['new','offered','accepted','changes_requested'].includes(current.status))fail('Skriftlig aksept kan ikke registreres for et avsluttet eller bekreftet leieforhold.');if(current.status==='accepted'){await c.commit();return current;}next.status='accepted';next.acceptedAt=new Date().toISOString();next.acceptanceSource='admin';next.acceptedOfferId=current.history.filter(h=>h.type==='offer').at(-1)?.id||null;}
+ if(action==='cancel'&&['new','waiting'].includes(current.status))next.closureReason='declined';
+ if(action==='defer'){
+  if(current.status!=='new'||!next.start)fail('Bare nye forespørsler med leiestart kan settes på vent.');
+  next.status='waiting';
+ }
+ if(action==='accept'){if(!['new','waiting','offered','accepted','changes_requested'].includes(current.status))fail('Skriftlig aksept kan ikke registreres for et avsluttet eller bekreftet leieforhold.');if(current.status==='accepted'){await c.commit();return current;}next.status='accepted';next.acceptedAt=new Date().toISOString();next.acceptanceSource='admin';next.acceptedOfferId=current.history.filter(h=>h.type==='offer').at(-1)?.id||null;}
 
  let preparedTerms;
  if(['offer','confirmation'].includes(action)){
@@ -93,7 +99,7 @@ export function workflowStore(init,pool,{today=osloToday}={}){
  next.status=action==='offer'?'offered':'confirmed';if(action==='confirmation')next.reserved=input.reserve===true;
  }
  if(action==='confirmation')next.appointments=validateConfirmationTransport(next,all);
- if(action==='confirmation'&&next.reserved){next.requirements=checkReservation(next,products,all);next.reservation={start:next.deliveryDate,end:next.pickupDate};}else if(!next.reserved){next.requirements=[];next.reservation=null;}
+ if(action==='confirmation'&&next.reserved){next.requirements=checkReservation(next,await reservationStock(c,products),all);next.reservation={start:next.deliveryDate,end:next.pickupDate};}else if(!next.reserved){next.requirements=[];next.reservation=null;}
  if(action==='save'&&!next.offerStartedAt&&!current.history.some(h=>h.type==='offer'||h.type==='confirmation'))next.offerStartedAt=new Date().toISOString();
  next.revision++;next.updatedAt=new Date().toISOString();
  if(['offer','confirmation'].includes(action)){

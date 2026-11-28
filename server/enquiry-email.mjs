@@ -1,15 +1,17 @@
 import {enquiryAcquisition,enquiryCopy} from '../public/enquiry-copy.js';
 import {receiptEntries,receiptFacts,deliveryReceiptLine,receiptGroupLabel,receiptTotalLabel} from '../public/receipt-layout.js';
 // Shared, immutable request snapshot; no client-provided HTML or prices enter this template.
+import {advanceReceipt} from '../public/rental-follow-up.js';
 export const emailProfile={paper:'#f6f4ee',ink:'#2d332a',olive:'#414b38',line:'#d9dbcf',muted:'#707567'};
 export const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>new Intl.NumberFormat('nb-NO',{maximumFractionDigits:2}).format(n)+' kr';
 export function enquiryEmail(request,audience='customer'){
  const internal=audience==='internal',e=escapeHtml,c=emailProfile,acquisition=enquiryAcquisition(request),copy=enquiryCopy(acquisition);
  const title=internal?copy.internalTitle:'Takk for forespørselen din!';
+ const advance=!internal&&Number.isInteger(request.confirmationLeadDays);
  const intro=internal?'En ny forespørsel er registrert. Kontroller tilgjengelighet og praktiske opplysninger før tilbud eller ordrebekreftelse.':`Hei ${request.name.split(/\s+/)[0]},\n\nVi har mottatt forespørselen din om ${copy.about}. Vi svarer normalt innen én virkedag. ${acquisition==='purchase'?'Vi sjekker tilgjengelighet og leveringstid, og kommer tilbake til deg med en avklaring.':'Vi sjekker tilgjengelighet og muligheten for å levere til ønsket tidspunkt, og kommer tilbake til deg med en avklaring.'}`;
- const next='Når vi har avklart at vi kan levere, sender vi deg en egen bekreftelse med leveringsinformasjon og betalingslenke til Vipps. Dersom noe ikke er tilgjengelig, tar vi kontakt for å avklare alternativer.';
- const notice='Dette er en bekreftelse på at forespørselen er mottatt. Varene og leveringstidspunktet er foreløpig ikke bekreftet. Du skal ikke betale noe nå.';
+ const next=(advance?advanceReceipt(request.confirmationLeadDays)+'\n\n':'')+'Når vi har avklart at vi kan levere, sender vi deg en egen bekreftelse med leveringsinformasjon og betalingslenke til Vipps. Dersom noe ikke er tilgjengelig, tar vi kontakt for å avklare alternativer.';
+ const notice=(advance?'Forespørselen reserverer ingen varer. ':'')+'Dette er en bekreftelse på at forespørselen er mottatt. Varene og leveringstidspunktet er foreløpig ikke bekreftet. Du skal ikke betale noe nå.';
  const contact=`Har du spørsmål eller ønsker å endre noe? Svar gjerne på denne e-posten og oppgi referansen ${request.id}.`;
  const entries=receiptEntries(request.lines);const transport=deliveryReceiptLine(request.delivery);if(transport)entries.push({type:'line',line:{...transport,imageSrc:request.delivery.imageSrc}});
  const periodFact=request.facts.find(([label])=>label==='Ønsket leieperiode');

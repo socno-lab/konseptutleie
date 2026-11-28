@@ -51,6 +51,7 @@
     "public/rental-availability-hint.js": "d690b392af053d1c1645b875ea5232b2b2449cc7b380a1e4d9d2c3497f06f1f3",
     "public/rental-builder-options.js": "b3a4e27626a3c4fe34ee3a6da9983fd52c8db219b793984c668104bb08320dfa",
     "public/rental-dates.js": "4836a7beec0f45fbdad20995c8f9bd344643f03406307d51b56715279cd306d7",
+    "public/rental-follow-up.js": "541fd4af2e1ea523c70e87da5c5c6f762ff3c73520537afa6d781d5a54edf79d",
     "public/rental-period-display.js": "4d88b50bb1368165be8fa39900d1387eb409827818b742e9fafe8fc0ecce01c0",
     "public/rental-period-slots.js": "5838e4eaec16d3eda7d456311c5d7fc427024fdcbed246e3cac83093594acd12",
     "public/rental-pricing-model.js": "dbccf96ec77c5bb18eacb45a29221119a72965a7f148aec4e4b6839a71bc6e44",
@@ -66,12 +67,12 @@
     "public/sale-sofa-model.js": "46233bc3a844d6ebeb40d6ea03f152bf8ab6066703eb7029a436a5dc31ecbd89",
     "public/sales-model.js": "1a8fb3d2b2caa535e54a0bab6e75dcf926c1a9a295982cdb028f7b8924174541",
     "public/service-model.js": "84051d14506f8ce3065e03e7e00b6571b67238da1eec07df870de3af4ff1aa25",
-    "public/site-settings.js": "47725ead4b8034ccca9cc72f6598114639eec4ec2c6811c19353c50fea7efbd0",
+    "public/site-settings.js": "08b2e5d9c2ae2e5bb57c6f1bd9d3e48c264f97dfd93f4f8d17958fb53aa7353a",
     "public/sofa-card-model.js": "3ef943f8a95363a51659ab28993bdfabf9154abc3bffaeefaf1a8379ba558d94",
     "public/sofa-layout.js": "4a40855be691fc788562b702abd8fb852c77d69397195306f25ee3ad2f5efbef",
     "public/sofa-model.js": "abbf67ec007889e7f63681cac3808bd823a7c4b2032886b16a7d2a3f2ccd8b02",
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "server/product-initial-state-script.mjs": "814a4cc97c3bbb7e7428ed9560a8a390aadf119816448e6604d850ee92e93e74"
   },
-  "bundleSha256": "e3f69c9d0d4ee958aaa66158dbb5908d0be972113c7482526c9761239250f303"
+  "bundleSha256": "dd44702c1b91720c29d823eb91dca4f3e4eab4187bcc4ff011ab28b96334ae82"
 }

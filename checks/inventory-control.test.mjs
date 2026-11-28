@@ -8,6 +8,7 @@ test('scanning a count observes without moving; retirement is confirmed once and
  const sql=new DatabaseSync(':memory:');
  try{
   for(const s of stylingSchema.filter(s=>/CREATE TABLE IF NOT EXISTS ku_(styling|stock)_/.test(s)))sql.exec(s.replace('BIGINT AUTO_INCREMENT PRIMARY KEY','INTEGER PRIMARY KEY').replace(/, INDEX\(\w+\)/g,''));
+  sql.exec('CREATE TABLE ku_workflow(body TEXT)');
   sql.exec('CREATE TABLE ku_catalog(id INTEGER PRIMARY KEY,body TEXT,revision INTEGER,updated_at TEXT)');
   const p={id:'chair',name:'Stol',category:'Stoler',stock:4},table={id:'table',category:'Bord',name:'Bord',stock:1};
   sql.prepare('INSERT INTO ku_catalog VALUES(1,?,1,NULL)').run(JSON.stringify([p,table]));
@@ -22,6 +23,10 @@ test('scanning a count observes without moving; retirement is confirmed once and
   const other=(await store.stylingRegister(table,1,'admin')).ids[0];
   for(const id of ids.slice(0,3))await store.stylingMove({id,action:'ready',revision:1},'admin');
   const job=await store.stylingJob('Testadresse','stylist');
+  // Manual catalog stock is still shared with units already labeled for styling.
+  sql.prepare('INSERT INTO ku_workflow VALUES(?)').run(JSON.stringify({id:'rental',status:'confirmed',reserved:true,reservation:{start:'2030-01-05',end:'2030-01-08'},requirements:[{id:p.id,quantity:4}]}));
+  await assert.rejects(store.stylingMove({id:ids[2],action:'scan',revision:2,job:job.id},'stylist'),/leiereservasjon/);
+  sql.exec('DELETE FROM ku_workflow');
   await store.stylingMove({id:ids[2],action:'scan',revision:2,job:job.id},'stylist');
   const {id}=await store.countStart('Stoler','admin');
   const before=await store.stylingOverview();

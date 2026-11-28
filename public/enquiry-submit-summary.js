@@ -1,5 +1,6 @@
 import {receiptTotalLabel} from './receipt-layout.js?v=transportreceipt20261122';
 
+import {advanceNotice} from './rental-follow-up.js';
 const amount=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0?value:null;
 const round=value=>Math.round(value*100)/100;
 const money=value=>(value<0?'−':'')+new Intl.NumberFormat('nb-NO',{maximumFractionDigits:2}).format(Math.abs(value))+' kr';
@@ -73,6 +74,12 @@ export function mountSubmitSummary(form){
    if(model.total!==null){for(const [label,fixed] of [['Sum ekskl. mva.','net'],['Mva. (25 %)','vat']]){const line=row(label,model.total,false,fixed);line.setAttribute('data-price-detail','');section.append(line);}}
    section.append(row(model.label+' inkl. mva.',model.total??model.pendingTotal,true,'gross'));
    const note=doc.createElement('p');note.className='enquiry-submit-summary-note';note.textContent=model.note.replace(/Beregnet leie er [^.]+\. /,'').replace('Alle priser er inkl. mva.','Vare- og transportlinjer vises inkl. mva. Totalprisen er alltid inkludert merverdiavgift.');section.append(note);
+   const message=advanceNotice(state.rentalStart,state.confirmationLeadDays);
+   if(message){
+    const info=doc.createElement('p'),title=doc.createElement('strong');
+    info.className='enquiry-submit-summary-note';title.textContent='Planlegger du frem i tid?';
+    info.append(title,doc.createElement('br'),message);section.append(info);
+   }
   }
   return model;
  }};

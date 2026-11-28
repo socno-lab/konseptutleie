@@ -10,6 +10,14 @@ Denne filen er en prosedyre. Den dokumenterer ikke at backup, gjenoppretting, DN
 
 Før en godkjent publisering: `npm ci`, `npm test`, `npm run build` og `npm audit --omit=dev --audit-level=high`. Bygg skal stoppe ved utilsiktet designendring. Ikke oppdater designreferanser for å få grønt bygg uten visuell gjennomgang. Avhengighetssjekken krever kontakt med npm og viser kjente advisories, ikke en garanti mot alle sårbarheter.
 
+## Oppfølging av fremtidige leieforespørsler
+
+Under **Innstillinger → Leiepriser → Oppfølging av leieforespørsler** kan administrator endre antall kalenderdager før normal tilgjengelighetsbekreftelse. Standard er 14. Fristen regnes fra leiestart etter norsk kalender. En endring gjelder kundens datovelger, oppsummeringen og oppfølgingsdatoene på åpne saker. Kvitteringer bruker innstillingen som gjaldt da kunden sendte forespørselen, også ved ny sending fra køen.
+
+Under **Henvendelser** kan en ny sak med leiestart settes på vent. Fanen **Avventer tilgjengelighetsbekreftelse** samler disse sakene. Oversikten viser antall saker til oppfølging, med de eldste forfalte datoene først. Administrator kan sende tilbud, registrere skriftlig aksept og ordrebekrefte tidligere, eller avslå forespørselen under **Flere handlinger**. Selve oppfølgingsdatoen utløser bare en markering i admin.
+
+Når administrator ordrebekrefter med reservasjon, kontrolleres antallet mot andre leiereservasjoner og tilgjengelige fysiske varer. Stylingoppdrag har åpen sluttdato. Ved tildeling eller direkte utsjekk må det derfor være nok varer igjen til den høyeste samtidige bekreftede leiereservasjonen fra i dag og fremover. Kansellering og bekreftet retur frigjør reservasjonen. Fritekstperioder i «Få et forslag» får oppfølgingsdato når administrator registrerer leiestart.
+
 ## Kontinuerlig kildekontroll
 
 `.github/workflows/verify.yml` kjører installasjon fra lockfil, tester, bygg og npm-audit ved pull request, push til main eller manuell start. Den har kun read-tilgang til kildekode, ingen produksjonshemmeligheter eller deploytrinn, og checkout lagrer ikke token i Git-konfigurasjonen. GitHub Actions må være aktivert av eier, og kontrollen bør settes som obligatorisk branch-regel før main brukes til publisering. Eksisterende automatisk Hostinger-deploy blir ikke stoppet av denne filen alene.

@@ -1,5 +1,7 @@
 import {stableFormUpdate} from './stable-form-update.js?v=focusstable20261122';
 import {osloToday,parseDateOnly,addDateDays,validateRentalPeriod,MAX_RENTAL_DAYS} from './rental-dates.js?v=launch20261024';
+import {getSiteSettings} from './site-settings.js?v=produktvalg2';
+import {advanceNotice} from './rental-follow-up.js';
 let periodImpact=()=>'';
 export function setRentalPeriodImpact(callback){periodImpact=callback;}
 // One shared range picker avoids competing native/custom calendars on iPhone.
@@ -10,7 +12,7 @@ export function mountMobileRentalDates(form){
  const parse=value=>new Date(value+'T12:00:00');
  const format=value=>value?parse(value).toLocaleDateString('nb-NO',{day:'numeric',month:'short',year:'numeric'}):'Velg dato';
  const calendar=document.createElement('dialog');calendar.className='rental-date-picker';calendar.setAttribute('aria-labelledby','rentalDateHeading');
- calendar.innerHTML='<div class="date-picker-body"><header><h2 id="rentalDateHeading">Velg leieperiode</h2><button type="button" data-date-close aria-label="Lukk datovelger">×</button></header><div class="date-range-summary"><button type="button" data-date-target="start"><span>Fra dato</span><strong></strong></button><button type="button" data-date-target="end"><span>Til dato</span><strong></strong></button></div><p class="date-instruction" role="status"></p><nav aria-label="Velg måned"><button type="button" data-date-month="-1" aria-label="Forrige måned">‹</button><strong id="rentalDateMonth" aria-live="polite"></strong><button type="button" data-date-month="1" aria-label="Neste måned">›</button></nav><div class="date-weekdays" aria-hidden="true"><span>Ma</span><span>Ti</span><span>On</span><span>To</span><span>Fr</span><span>Lø</span><span>Sø</span></div><div class="date-days"></div></div><div class="date-picker-actions"><div class="date-range-footer"><p class="date-duration" aria-live="polite"></p><button type="button" data-date-reset>Nullstill</button></div><p class="hint" data-date-impact role="status" hidden></p><button type="button" data-date-confirm>Bekreft leieperiode</button><p class="date-availability">Tilgjengelighet bekreftes i tilbudet.</p></div>';
+ calendar.innerHTML='<div class="date-picker-body"><header><h2 id="rentalDateHeading">Velg leieperiode</h2><button type="button" data-date-close aria-label="Lukk datovelger">×</button></header><div class="date-range-summary"><button type="button" data-date-target="start"><span>Fra dato</span><strong></strong></button><button type="button" data-date-target="end"><span>Til dato</span><strong></strong></button></div><p class="date-instruction" role="status"></p><nav aria-label="Velg måned"><button type="button" data-date-month="-1" aria-label="Forrige måned">‹</button><strong id="rentalDateMonth" aria-live="polite"></strong><button type="button" data-date-month="1" aria-label="Neste måned">›</button></nav><div class="date-weekdays" aria-hidden="true"><span>Ma</span><span>Ti</span><span>On</span><span>To</span><span>Fr</span><span>Lø</span><span>Sø</span></div><div class="date-days"></div><p class="hint" data-advance-notice aria-live="polite" hidden><strong>Planlegger du frem i tid?</strong><br><span></span></p></div><div class="date-picker-actions"><div class="date-range-footer"><p class="date-duration" aria-live="polite"></p><button type="button" data-date-reset>Nullstill</button></div><p class="hint" data-date-impact role="status" hidden></p><button type="button" data-date-confirm>Bekreft leieperiode</button><p class="date-availability">Tilgjengelighet bekreftes i tilbudet.</p></div>';
  document.body.append(calendar);
  const style=document.createElement('style');style.textContent=`
  .rental-date-picker{box-sizing:border-box;width:440px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:24px;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
@@ -39,6 +41,9 @@ export function mountMobileRentalDates(form){
  const triggers=new Map();
  function sync(){for(const field of [start,end]){const trigger=triggers.get(field);trigger.textContent=format(field.value);trigger.dataset.selected=String(!!field.value);trigger.disabled=field.disabled;trigger.setAttribute('aria-label',(field===start?'Fra dato':'Til dato')+': '+format(field.value));}}
  function render(){
+  const advance=calendar.querySelector('[data-advance-notice]'),message=advanceNotice(draftStart,getSiteSettings().confirmationLeadDays);
+  advance.hidden=!message;
+  advance.querySelector('span').textContent=message;
   for(const name of ['start','end']){const button=calendar.querySelector('[data-date-target='+name+']');button.querySelector('strong').textContent=format(name==='start'?draftStart:draftEnd);button.setAttribute('aria-pressed',String(target===name));}
   const period=rentalPickerPeriod(draftStart,draftEnd),min=osloToday(),max=target==='end'&&draftStart?addDateDays(draftStart,MAX_RENTAL_DAYS-1):'';
   calendar.querySelector('.date-instruction').textContent=draftStart&&draftEnd&&!period.valid?period.message:target==='complete'?'Perioden er valgt. Bekreft eller velg nye datoer.':target==='start'?'Velg første dag i leieperioden.':'Velg siste dag i leieperioden.';
