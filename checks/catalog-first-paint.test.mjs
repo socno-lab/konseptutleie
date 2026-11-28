@@ -99,3 +99,26 @@ test('initial mobile label preserves custom category text as escaped text and re
   assert.match(html,/data-catalog-custom>Fortell oss hva du trenger/);
   assert.doesNotMatch(html,/class="custom-package-card custom-product-card"/);
  });
+
+test('rental image preload follows the first filtered card and skips image-free results',()=>{
+ const render=query=>{
+  const params=new URLSearchParams({sok:query});
+  return renderSeo(source,pageModel('/utvalg.html',params,data.products),data.products,true,data.settings);
+ };
+ let matches=0;
+ for(const query of ['','bord','no-match-xyz']){
+  const html=render(query);
+  const first=html.match(/<article data-catalog-render=[\s\S]*?<\/article>/)?.[0];
+  const photo=first?.match(/<img\b[^>]*>/)?.[0];
+  const candidates=photo?.match(/\ssrcset="([^"]+)"/)?.[1];
+  const hints=html.match(/<link rel="preload" as="image"[^>]*>/g)||[];
+  if(!candidates){assert.equal(hints.length,0);continue;}
+  matches++;
+  assert.equal(hints.length,1);
+  assert.ok(hints[0].includes('imagesrcset="'+candidates+'"'));
+  assert.ok(hints[0].includes('imagesizes="'+photo.match(/\ssizes="([^"]+)"/)[1]+'"'));
+  assert.doesNotMatch(hints[0],/ href=/);
+  assert.ok(html.indexOf(hints[0])<html.indexOf('rel="stylesheet"'));
+ }
+ assert.ok(matches>0);
+});

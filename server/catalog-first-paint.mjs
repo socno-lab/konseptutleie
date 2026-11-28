@@ -1,3 +1,4 @@
+import {preloadFirstCardImage} from './catalog-image-preload.mjs';
 import {catalogRefinementsMarkup} from '../public/catalog-refinements.js?v=compactsort20261119b';
 import {rentalCatalogView} from '../public/rental-catalog-view.js?v=choicesfirst20261119';
 import {renderCatalogCard} from '../public/catalog-card-markup.js?v=kortbilder20261128';
@@ -34,7 +35,9 @@ export function catalogFirstPaint(html,model,catalogProducts,settings){
   if(filter==='Dekor'){html=html.replace(/(<p id="mobileCatalogResults"[^>]*>)[\s\S]*?<\/p>/,'$1</p>');}
   if(!view.count&&filter!=='Dekor')html=html.replace('id="empty" class="catalog-empty" hidden','id="empty" class="catalog-empty"');
   const initialPageSize=view.tailHtml?23:24;
-  const first=view.orderedCards.slice(0,initialPageSize).map(renderCatalogCard).join('')+view.tailHtml;
+  const cards=view.orderedCards.slice(0,initialPageSize).map(renderCatalogCard);
+  html=preloadFirstCardImage(html,cards[0]);
+  const first=cards.join('')+view.tailHtml;
   html=html.replace('<div id="products" class="products"></div>',()=>'<div id="products" class="products">'+renderArrowIcons(first)+'</div>'+catalogPaginationMarkup({id:'products',total:view.count,visibleCount:Math.min(initialPageSize,view.count),initialPageSize}));
   html=html.replace(/(<p id="catalogStatus"[^>]*>)[\s\S]*?<\/p>/,'$1</p>');
   // Public snapshot only: same sanitized data used by /api/catalog, never admin rows.

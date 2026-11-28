@@ -1,3 +1,4 @@
+import {preloadFirstCardImage} from './catalog-image-preload.mjs';
 import {catalogRefinementsMarkup} from '../public/catalog-refinements.js?v=compactsort20261119b';
 import {saleCatalogView} from '../public/sale-catalog-view.js?v=kortbilder20261128';
 import {getSiteSettings,configureSiteSettings} from '../public/site-settings.js?v=produktvalg2';
@@ -16,14 +17,7 @@ export function saleCatalogFirstPaint(html,model,products,settings){
   html=html.replace('<input id="saleSearch"',()=>'<input value="'+escape(view.query)+'" id="saleSearch"');
   html=html.replace(/<p id="saleStatus"[^>]*>[\s\S]*?<\/p>/,()=>'<div id="saleTableTypes" class="catalog-subcategories" role="group" aria-label="Underkategorier"'+(view.types.length?'':' hidden')+'>'+view.subcategoryHtml+'</div><div class="catalog-sort-row"><p id="saleStatus" class="sale-status" role="status">'+escape(view.status)+'</p>'+catalogRefinementsMarkup({state:model.catalogRefinement,products:saleProducts,sale:true})+'</div>');
   const cards=view.shown.slice(0,24).map(view.renderItem);
-  // Preload the browser's exact card candidate, including for filtered or reordered lists.
-  const firstPhoto=cards[0]?.match(/<img\b[^>]*>/)?.[0];
-  const candidates=firstPhoto?.match(/\ssrcset="([^"]+)"/)?.[1];
-  const sizes=firstPhoto?.match(/\ssizes="([^"]+)"/)?.[1];
-  if(candidates&&sizes){
-   const preload='<link rel="preload" as="image" fetchpriority="high" imagesrcset="'+candidates+'" imagesizes="'+sizes+'">';
-   html=html.replace(/<meta name="viewport"[^>]*>/,viewport=>viewport+preload);
-  }
+  html=preloadFirstCardImage(html,cards[0]);
   html=html.replace('<div class="sale-grid" id="saleProducts"></div>',()=>'<div class="sale-grid" id="saleProducts">'+renderArrowIcons(cards.join(''))+view.tailHtml+'</div>'+catalogPaginationMarkup({id:'saleProducts',total:view.shown.length,visibleCount:Math.min(24,view.shown.length)}));
   const snapshot=JSON.stringify({products,settings,...(typeof model.saleCanAdmin==='boolean'?{canAdmin:model.saleCanAdmin}:{})}).replace(/</g,'\\u003c');
   return html.replace('</main>',()=>'</main><script type="application/json" id="initialSaleCatalog">'+snapshot+'</script>');
