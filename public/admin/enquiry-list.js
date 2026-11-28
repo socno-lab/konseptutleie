@@ -1,13 +1,12 @@
 import {activityDate} from './enquiry-activity.js?v=lagerark20261124';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v.split('-').reverse().join('.'):'';
-import {getSiteSettings} from '../site-settings.js?v=produktvalg2';
 import {rentalFollowUp} from '../rental-follow-up.js';
-export function openFollowUp(r,today){
- return ['cancelled','completed','confirmed'].includes(r.status)?null:rentalFollowUp(r.start,getSiteSettings().confirmationLeadDays,today);
+export function openFollowUp(r,today,leadDays){
+ return ['cancelled','completed','confirmed'].includes(r.status)?null:rentalFollowUp(r.start,leadDays,today);
 }
-export function followUpMarkup(r,today){
- const timing=openFollowUp(r,today);
+export function followUpMarkup(r,today,leadDays){
+ const timing=openFollowUp(r,today,leadDays);
  if(!timing)return '';
  const {days,until}=timing;
  const start=days===0?'Leiestart i dag':days<0?'Leiestart var for '+(-days)+' dager siden':days+' '+(days===1?'dag':'dager')+' til leiestart';
@@ -34,4 +33,4 @@ export function enquiryListSummary(r){
  const period=r.start&&r.end?`${date(r.start)} – ${date(r.end)}`:r.start?`Fra ${date(r.start)} · sluttdato avklares`:r.end?`Til ${date(r.end)} · startdato avklares`:'Periode ikke avklart';
  return {products,period,address:r.deliveryMode==='pickup'?'':r.deliveryAddress||''};
 }
-export function enquiryListRow(r,tab,mail=[]){const s=enquiryListSummary(r);return `<a class="enquiry-item" href="/admin/enquiries.html?id=${encodeURIComponent(r.id)}&tab=${encodeURIComponent(tab)}"><div class="enquiry-list-main"><strong>${esc(r.email)}</strong>${s.address?`<small class="enquiry-list-address">${esc(s.address)}</small>`:''}<small>${r.requestType==='proposal'?'Få et forslag · ':''}${esc(s.products)}</small></div><div class="enquiry-list-state"><span class="enquiry-list-badge">${esc(enquiryListStatus(r,mail))}</span></div><div class="enquiry-list-period"><span>${esc(s.period)}</span>${followUpMarkup(r)}<small>Mottatt ${esc(activityDate(r.receivedAt))}</small></div><span class="enquiry-list-arrow" aria-hidden="true">→</span></a>`;}
+export function enquiryListRow(r,tab,mail=[],today,leadDays){const s=enquiryListSummary(r);return `<a class="enquiry-item" href="/admin/enquiries.html?id=${encodeURIComponent(r.id)}&tab=${encodeURIComponent(tab)}"><div class="enquiry-list-main"><strong>${esc(r.email)}</strong>${s.address?`<small class="enquiry-list-address">${esc(s.address)}</small>`:''}<small>${r.requestType==='proposal'?'Få et forslag · ':''}${esc(s.products)}</small></div><div class="enquiry-list-state"><span class="enquiry-list-badge">${esc(enquiryListStatus(r,mail))}</span></div><div class="enquiry-list-period"><span>${esc(s.period)}</span>${followUpMarkup(r,today,leadDays)}<small>Mottatt ${esc(activityDate(r.receivedAt))}</small></div><span class="enquiry-list-arrow" aria-hidden="true">→</span></a>`;}

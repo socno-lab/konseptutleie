@@ -1,4 +1,4 @@
-import {osloToday} from './enquiries-model.js?v=returns20261121';
+import {osloToday} from './enquiries-model.js?v=oppfolging20261128';
 export function canConfirmReturn(r,today=osloToday()){
  if(r.status!=='confirmed')return false;
  const confirmed=r.history?.filter(h=>h.type==='confirmation').at(-1)?.document?.workflow;
