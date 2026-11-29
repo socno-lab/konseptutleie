@@ -68,7 +68,17 @@ export function mountMobileRentalDates(form){
  });
  sync();form.addEventListener('reset',()=>setTimeout(sync,0));
  form.addEventListener('submit',event=>{if(start.disabled&&end.disabled)return;try{validateRentalPeriod(start.value,end.value,{required:start.required||end.required});}catch(error){event.preventDefault();event.stopImmediatePropagation();open(!start.value||start.value<osloToday()?start:end);calendar.querySelector('.date-instruction').textContent=error.message;}},true);
- calendar.addEventListener('click',event=>{const button=event.target.closest('button');if(!button||button.disabled)return;if(button.hasAttribute('data-date-close')){calendar.close();return;}if(button.dataset.dateMonth){month.setMonth(month.getMonth()+Number(button.dataset.dateMonth));render();return;}if(button.dataset.dateTarget){target=button.dataset.dateTarget;render();return;}if(button.hasAttribute('data-date-reset')){draftStart='';draftEnd='';target='start';render();return;}if(button.hasAttribute('data-date-confirm')){try{validateRentalPeriod(draftStart,draftEnd);}catch(error){render();calendar.querySelector('.date-instruction').textContent=error.message;return;}stableFormUpdate(()=>{calendar.close();start.value=draftStart;end.value=draftEnd;end.min=draftStart;for(const field of [start,end]){field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));}sync();const trigger=returnFocus||triggers.get(end);trigger.focus({preventScroll:true});if(calendar.dataset.pointer==='true')trigger.blur?.();});return;}if(!button.dataset.date)return;
+ function applyPeriod(){
+  start.value=draftStart;
+  end.value=draftEnd;
+  end.min=draftStart||start.min;
+  for(const field of [start,end]){
+   field.dispatchEvent(new Event('input',{bubbles:true}));
+   field.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  sync();
+ }
+ calendar.addEventListener('click',event=>{const button=event.target.closest('button');if(!button||button.disabled)return;if(button.hasAttribute('data-date-close')){calendar.close();return;}if(button.dataset.dateMonth){month.setMonth(month.getMonth()+Number(button.dataset.dateMonth));render();return;}if(button.dataset.dateTarget){target=button.dataset.dateTarget;render();return;}if(button.hasAttribute('data-date-reset')){draftStart='';draftEnd='';target='start';applyPeriod();render();return;}if(button.hasAttribute('data-date-confirm')){try{validateRentalPeriod(draftStart,draftEnd);}catch(error){render();calendar.querySelector('.date-instruction').textContent=error.message;return;}stableFormUpdate(()=>{calendar.close();applyPeriod();const trigger=returnFocus||triggers.get(end);trigger.focus({preventScroll:true});if(calendar.dataset.pointer==='true')trigger.blur?.();});return;}if(!button.dataset.date)return;
   const value=button.dataset.date;if(target!=='end'||!draftStart||value<draftStart){draftStart=value;draftEnd='';target='end';}else{draftEnd=value;target='complete';}render();calendar.querySelector('[data-date="'+value+'"]')?.focus({preventScroll:true});
  });
 }

@@ -35,6 +35,13 @@ test('opening refreshes Oslo minimum and confirm rejects invalid/long drafts bef
   click(day(today));click(day(addDateDays(today,MAX_RENTAL_DAYS)));assert.equal(calendar.querySelector('[data-date-confirm]').disabled,true);assert.equal(start.value,'');assert.match(calendar.querySelector('.date-instruction').textContent,/365/);
   const reset=calendar.querySelector('[data-date-reset]');reset['data-date-reset']='';click(reset);click(day(today));click(day(addDateDays(today,MAX_RENTAL_DAYS-1)));const confirm=calendar.querySelector('[data-date-confirm]');confirm['data-date-confirm']='';assert.equal(confirm.disabled,false);click(confirm);
   assert.equal(start.value,today);assert.equal(end.value,addDateDays(today,364));assert.equal(calendar.open,false);
+  start.trigger.dispatchEvent({type:'click'});
+  const saved=[];
+  for(const field of [start,end])field.addEventListener('change',()=>saved.push([start.value,end.value]));
+  click(reset);
+  assert.deepEqual(saved,[['',''],['','']]);
+  assert.equal(calendar.querySelector('.date-duration').textContent,'Ingen datoer valgt.');
+  assert.equal(confirm.disabled,true);
   start.value='1900-01-01';end.value=today;let prevented=false,stopped=false;form.dispatchEvent({type:'submit',preventDefault(){prevented=true;},stopImmediatePropagation(){stopped=true;}});assert.equal(prevented,true);assert.equal(stopped,true);assert.equal(calendar.open,true);assert.match(calendar.querySelector('.date-instruction').textContent,/dagens dato/);
  }finally{globalThis.document=previousDocument;}
 });
