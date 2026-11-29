@@ -67,7 +67,7 @@ function documentFixture(explicitSubmit=true){
   get textContent(){return this._text+this.children.map(node=>node.textContent).join('');}
   set innerHTML(value){assert.fail('Summary must never parse HTML: '+value);}
   setAttribute(name,value){this.attributes[name]=value;}
-  append(...children){for(const child of children){child.parentNode=this;this.children.push(child);}}
+  append(...children){for(const child of children){const node=typeof child==='string'?{textContent:child}:child;node.parentNode=this;this.children.push(node);}}
   insertBefore(child,next){child.parentNode=this;const index=this.children.indexOf(next);assert.ok(index>=0);this.children.splice(index,0,child);}
   replaceChildren(...children){this.children=[];this._text='';this.append(...children);}
   querySelector(selector){return selector==='[type="submit"]'?this.children.find(child=>child.attributes.type==='submit'):selector==='button:not([type])'?this.children.find(child=>child.tagName==='BUTTON'&&!child.attributes.type):null;}
@@ -95,10 +95,31 @@ test('pending transport shows discounted goods plus transport only when the good
  const delivery={total:null,status:'address',addressField:'pickupAddress'};
  const result=submitSummaryModel(state({discount:discount(),delivery}));
  assert.deepEqual(result.rows.at(-1),{label:'Transport',value:'Fyll inn adresse for å se pris',addressField:'pickupAddress'});
- assert.equal(result.pendingTotal,'900 kr + transport');
+ assert.equal(result.goodsBeforeTransport,900);
  assert.equal(result.total,null);
- assert.equal(submitSummaryModel(state({delivery,hasUnpriced:true})).pendingTotal,'Avklares i tilbudet');
+ assert.equal(submitSummaryModel(state({delivery,hasUnpriced:true})).goodsBeforeTransport,null);
  for(const [status,text] of [['calculating','Beregner transportpris …'],['manual','Du får transportprisen i tilbudet'],['undecided','Avklares i tilbudet']]){
   assert.equal(submitSummaryModel(state({delivery:{total:null,status}})).rows.at(-1).value,text);
+ }
+});
+
+test('messe and bedrift totals follow the selected VAT presentation, including when transport is pending',()=>{
+ for(const purpose of ['messe','bedrift']){
+  const {form}=documentFixture(),summary=mountSubmitSummary(form),section=form.children[0];
+  for(const transport of [500,null]){
+   summary.update(state({purpose,discount:discount(),delivery:{total:transport}}));
+   const total=section.children.find(line=>line.className==='enquiry-submit-summary-total');
+   const [caption,price]=total.children;
+   assert.equal(caption.attributes['data-price-caption'],'');
+   const amount=transport===null?price.children[0]:price;
+   assert.equal(amount.attributes['data-price-gross'],transport===null?'900':'1400');
+   assert.equal(amount.attributes['data-price-fixed'],undefined);
+   assert.equal(price.textContent.includes('+ transport'),transport===null);
+   assert.ok(!section.children.some(line=>'data-price-detail' in line.attributes));
+   assert.doesNotMatch(section.textContent,/alltid inkludert merverdiavgift/);
+  }
+  summary.update(state({purpose:'fest'}));
+  const total=section.children.find(line=>line.className==='enquiry-submit-summary-total');
+  assert.equal(total.children[1].attributes['data-price-fixed'],'gross');
  }
 });

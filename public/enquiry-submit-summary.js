@@ -24,12 +24,11 @@ export function submitSummaryModel({mode='rental',hasItems=false,needsDates=fals
  const statuses={address:'Fyll inn adresse for å se pris',calculating:'Beregner transportpris …',manual:'Du får transportprisen i tilbudet',dates:'Velg leieperiode for å se pris'};
  rows.push({label:'Transport',value:delivery.included===true?'Inkludert':transport===null?(statuses[delivery.status]||'Avklares i tilbudet'):transport,...(transport===null&&delivery.status==='address'?{addressField:delivery.addressField}:{})});
  const showGoodsTotal=transport===null&&acquisition!=='purchase'&&gross!==null&&!partial&&!pending;
- const pendingTotal=showGoodsTotal?money(round(gross-(validDiscount?reduction:0)))+' + transport':'Avklares i tilbudet';
+ const goodsBeforeTransport=showGoodsTotal?round(gross-(validDiscount?reduction:0)):null;
  const total=gross===null||missingDates||unknownPrices||transport===null||pending?null:round(gross-(validDiscount?reduction:0)+transport);
  const label=acquisition==='rental'?'Totalpris':receiptTotalLabel({acquisition,delivery:{total:transport,label:delivery.included===true?'Transport inkludert':delivery.label||''}});
  const notes=['Alle priser er inkl. mva. Forespørselen er uforpliktende.'];
  if(acquisition==='rental'){
-  if(gross!==null&&!partial&&!pending)notes.push('Beregnet leie er '+money(round(gross-(validDiscount?reduction:0)))+(validDiscount?' etter rabatt':'')+'.');
   notes.push('Etter innsending får du et samlet tilbud med leie og transport. Du velger selv om du vil godta tilbudet.');
  }
  if(missingDates)notes.push('Velg leieperiode for å beregne samlet pris.');
@@ -37,7 +36,7 @@ export function submitSummaryModel({mode='rental',hasItems=false,needsDates=fals
  if(pending)notes.push('Rabattkoden kontrolleres.');
  else if(discount?.code&&!validDiscount)notes.push('Rabatt er ikke trukket fra; koden må avklares.');
  if(stylist)notes.push('Styling er ikke inkludert og prises separat i tilbudet.');
- return {hidden:!hasItems,rows,label,total,pendingTotal,note:notes.join(' ')};
+ return {hidden:!hasItems,rows,label,total,goodsBeforeTransport,note:notes.join(' ')};
 }
 
 const mounted=new WeakMap();
@@ -49,14 +48,20 @@ export function mountSubmitSummary(form){
  section.className='enquiry-submit-summary';section.hidden=true;
  section.setAttribute('aria-label','Prisoppsummering');section.setAttribute('aria-live','polite');
  button.parentNode.insertBefore(section,button);
- function row(label,value,total=false,fixed='',addressField){
+ function row(label,value,{total=false,fixed='',addressField,caption=false,suffix=''}={}){
   const line=doc.createElement('div'),name=doc.createElement('span'),price=doc.createElement('span');
   line.className=total?'enquiry-submit-summary-total':'enquiry-submit-summary-row';
   price.className='enquiry-submit-summary-value';name.textContent=label;
-  if(typeof value==='number'){price.setAttribute('data-price-gross',String(value));if(fixed)price.setAttribute('data-price-fixed',fixed);}
-  price.textContent=typeof value==='number'?money(value):value;
+  if(caption)name.setAttribute('data-price-caption','');
+  if(typeof value==='number'){
+   const amount=suffix?doc.createElement('span'):price;
+   amount.setAttribute('data-price-gross',String(value));
+   if(fixed)amount.setAttribute('data-price-fixed',fixed);
+   amount.textContent=money(value);
+   if(suffix)price.append(amount,suffix);
+  }else price.textContent=value;
   name.setAttribute('style','flex-shrink:0');
-  if(typeof value==='string')price.setAttribute('style','min-width:0;flex-shrink:1;white-space:normal;text-align:right');
+  if(typeof value==='string'||suffix)price.setAttribute('style','min-width:0;flex-shrink:1;white-space:normal;text-align:right');
   if(addressField){
    const link=doc.createElement('button');
    link.type='button';link.className='text-button';link.textContent=value;
@@ -71,10 +76,22 @@ export function mountSubmitSummary(form){
  const api={update(state){
   const model=submitSummaryModel(state);section.hidden=model.hidden;section.replaceChildren();
   if(!model.hidden){
-   for(const item of model.rows)section.append(row(item.label,item.value,false,'',item.addressField));
-   if(model.total!==null){for(const [label,fixed] of [['Sum ekskl. mva.','net'],['Mva. (25 %)','vat']]){const line=row(label,model.total,false,fixed);line.setAttribute('data-price-detail','');section.append(line);}}
-   section.append(row(model.label+' inkl. mva.',model.total??model.pendingTotal,true,'gross'));
-   const note=doc.createElement('p');note.className='enquiry-submit-summary-note';note.textContent=model.note.replace(/Beregnet leie er [^.]+\. /,'').replace('Alle priser er inkl. mva.','Vare- og transportlinjer vises inkl. mva. Totalprisen er alltid inkludert merverdiavgift.');section.append(note);
+   for(const item of model.rows)section.append(row(item.label,item.value,{addressField:item.addressField}));
+   const businessRental=state.mode!=='purchase'&&['messe','bedrift'].includes(state.purpose);
+   if(!businessRental&&model.total!==null){
+    for(const [label,fixed] of [['Sum ekskl. mva.','net'],['Mva. (25 %)','vat']]){
+     const line=row(label,model.total,{fixed});
+     line.setAttribute('data-price-detail','');section.append(line);
+    }
+   }
+   const partial=model.goodsBeforeTransport!==null;
+   const totalLabel=businessRental&&partial?(state.mode==='mixed'?'Leie og kjøp':'Leie'):model.label;
+   section.append(row(totalLabel+' inkl. mva.',model.total??model.goodsBeforeTransport??'Avklares i tilbudet',{
+    total:true,caption:businessRental,fixed:businessRental?'':'gross',suffix:partial?' + transport':''
+   }));
+   const note=doc.createElement('p');note.className='enquiry-submit-summary-note';
+   note.textContent=businessRental?model.note:model.note.replace('Alle priser er inkl. mva.','Vare- og transportlinjer vises inkl. mva. Totalprisen er alltid inkludert merverdiavgift.');
+   section.append(note);
    const message=advanceNotice(state.rentalStart,state.confirmationLeadDays,purposeForOccasion(form.querySelector('#occasion')?.value));
    if(message){
     const info=doc.createElement('p'),title=doc.createElement('strong');

@@ -403,6 +403,7 @@ function renderSubmitSummary(){
  const purchasePrices=products.filter(p=>purchases[p.id]).map(p=>acquisitionPurchasePrice(p,purchases[p.id]));
  const purchaseSubtotal=purchasePrices.reduce((sum,value)=>sum+(value??0),0);
  submitSummary.update({
+  purpose,
   mode:hasPurchases?(rental?'mixed':'purchase'):'rental',
   hasItems:Object.keys(cart).length>0||sofaSetups.length>0||customRequest.active,
   needsDates:rental,datesReady:quote.days!==null,rentalStart:rental?el('start').value:'',confirmationLeadDays:getSiteSettings().confirmationLeadDays,

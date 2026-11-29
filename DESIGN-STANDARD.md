@@ -303,3 +303,5 @@ Leieforespørselen bruker den godkjente enkeltsiden:
 - Behold eksisterende grønn/hvit profil, DM Sans, produktbildenes responsive størrelse, feltmål og lastestrategi.
 
 Referansebildene for toppen av katalogen og leieforespørselen ligger i reference/ med dato 2026-11-23. Lokal visningskontroll bruker offentlige produktdata, syntetisk kurv og ingen innsendinger. Katalogen er kontrollert ved 320, 390 og 1440 px og leieforespørselen ved 390 og 1440 px. Katalogens innledning og overskrift har samme underkant på desktop, bruksområdefeltet løftes 24 px, og mobilens plassering er identisk før og etter. Ingen horisontal scrolling ble målt.
+
+Leieforespørsler for «Messe, stand og event» og «Bedrift» viser varelinjer, rabatt, transport og total ekskl. mva. som standard. Totalen følger kundens eventuelle manuelle prisvalg. Vis én total, og merk leiesummen med «+ transport» når transportprisen avklares senere. Godkjent 29. november 2026.
