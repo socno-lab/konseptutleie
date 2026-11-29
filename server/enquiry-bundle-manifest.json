@@ -104,7 +104,7 @@
     "public/purpose-model.js": "36d5dedc518e6c240e0aa1a6e66e8e2326862b5b64d9218487277fd6f4d0e036",
     "public/purpose-order-model.js": "22d641020cde4fa8cb7360cf3e8c79fac3b33852ddecfa29961060b9d388b32f",
     "public/receipt-layout.js": "8a42218899a1e44c53944f5c4de7d0bb9c3eb4cf8dbd959109c57922e64269c9",
-    "public/receipt-price-display.js": "1770f36f5e396e8892b0801556e73ad2519bb6907ebed332d57a7596593438ab",
+    "public/receipt-price-display.js": "7b5085cd0fe0b428558d92741733050b7cb6bbf89eee7317371a6702bceba2c9",
     "public/recommendation-model.js": "15e7bed94b943170d1de37fbaf8fa64609fe8461783463f1243bcc981b213ef8",
     "public/rental-availability-hint.js": "d690b392af053d1c1645b875ea5232b2b2449cc7b380a1e4d9d2c3497f06f1f3",
     "public/rental-builder-options.js": "b3a4e27626a3c4fe34ee3a6da9983fd52c8db219b793984c668104bb08320dfa",
@@ -140,5 +140,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "0b78bfc09f80f71ea8c7f9070fcdcdd6389f259781ca87d165ca77c9eeaf57f7"
+  "digest": "fbf6df0d81d1670524179626c28562ac811cb3d704fb3128c58235a90beba59e"
 }

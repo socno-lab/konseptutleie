@@ -96,7 +96,11 @@ test('web confirmation renders the same label and description on separate lines'
     for(const expectedPrice of ['120 kr per stk.','240 kr','320 kr','200 kr','80 kr'])assert.ok(output.includes(expectedPrice),expectedPrice);
     assert.doesNotMatch(output,/850 kr|150 kr per stk|inkludert mva/);
    }
-   assert.match(enquiryEmail(receipt,'internal').text,/Beregnet leiesum inkl. transport: 850 kr/);
+   const internal=enquiryEmail(receipt,'internal');
+   assert.ok(internal.text.includes(totalLabel+': '+expected));
+   assert.ok(internal.html.includes('<strong>'+totalLabel+'</strong>'));
+   assert.ok(internal.html.includes('<strong>'+expected+'</strong>'));
+   assert.doesNotMatch(internal.text+internal.html,/850 kr|150 kr per stk|inkludert mva/);
    assert.deepEqual(receipt,original);
    const unknown={...receipt,delivery:{label:'Avklares senere',total:null},total:null};
    for(const output of [enquiryReceipt(unknown).textContent,enquiryEmail(unknown).text,enquiryEmail(unknown).html]){
@@ -111,4 +115,19 @@ test('web confirmation renders the same label and description on separate lines'
 test('new purpose facts retain the internal pricing scope in admin, including legacy wording',async()=>{
  const {workflowRecord}=await import('../server/enquiry-workflow.mjs');
  for(const [occasion,scope] of occasionCases)assert.equal(workflowRecord(snapshot({details:{occasion}})).scope,scope);
+});
+
+test('admin shows the submitted total for business rentals, including historical receipts and unknown prices',async()=>{
+ const {workflowRecord}=await import('../server/enquiry-workflow.mjs');
+ const {enquiryListRow}=await import('../public/admin/enquiry-list.js');
+ for(const [occasion,quantity,expected] of [['Messe, stand og event',1,'120 kr'],['Bedrift',2,'240 kr'],['Messe og stand',2,'240 kr']]){
+  const receipt=snapshot({details:{occasion},basket:{chair:quantity}});
+  if(occasion==='Messe og stand')receipt.facts.find(f=>f[0]==='Leieformål')[0]='Anledning';
+  const record=workflowRecord(receipt);
+  assert.equal(record.submittedPrice,expected+' ekskl. mva.');
+  record.lines[0].total=900;
+  assert.ok(enquiryListRow(record,'new').includes('Sum ved innsending: '+record.submittedPrice));
+  assert.equal(workflowRecord({...receipt,total:null}).submittedPrice,'Avklares i tilbudet');
+ }
+ assert.equal(workflowRecord(snapshot({details:{occasion:'Bryllup og fest'}})).submittedPrice,undefined);
 });

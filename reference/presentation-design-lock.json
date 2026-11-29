@@ -7,7 +7,7 @@
     "public/cart-thumbnail.js": "deef4cb0e6d49f42b77313d8821ea8db0ea54a2707c3dbfba5ca4f6d91d3f162",
     "public/sofa-cart-row.js": "e80def0d26e28f3b0d1cd0ed9e1e42ceaaf2d53d8c6540192258e106233bd50b",
     "public/receipt-layout.js": "8a42218899a1e44c53944f5c4de7d0bb9c3eb4cf8dbd959109c57922e64269c9",
-    "server/enquiry-email.mjs": "a905e1cc2677262a925fd17688c9177e925df696b13386005a3c3345deae7a3d",
+    "server/enquiry-email.mjs": "cecf4b493dbda3aee07abcdd797cf5663136e65292a3c477e1a701672a82a76d",
     "confirmation-rendering": "90e3fafffa486a47593647c1c29d52f0d3d85c8029ae088a37f653759b2c5543",
     "public/price-display.css": "5e22d3eb79a05bd4ff56fa32c42aa529ddb485160749620d29457f5ced204e31",
     "public/price-display.js": "0ff8cd80139ef76f4bd70bd693442eea045c6a8ede221db4961430082c0a7d5d",
@@ -79,5 +79,6 @@
   },
   "productStateFirstPaintReview20261119": "2026-11-19: Eier ba om stabil førstevisning av lagret leieperiode og produktvalg/anbefalinger. Delte renderere og målrettede CSS-aliaser bevarer godkjent utforming. Katalog og seks produktvisninger sammenlignet før/etter hovedmodulene ved 1280/390/320 px uten målte forskyvninger eller horisontal scrolling; datobytte, tilvalg og lagret sofaoppsett testet. Forsiden beholder overskrift, 2/2/3 kolonner og bildeformat (169,5 × 147,4 ved390); én kjent manglende lokal bildefil. Se DESIGN-STANDARD.md.",
   "rentalAvailabilityReview20261128": "Eier bestilte tilleggsinformasjon i kundekvitteringen ved leiestart etter oppfølgingsfristen. Eksisterende e-postmal og standardinnhold beholdes. Kontrollert i lokal Chrome ved 320, 390 og 1280 px.",
-  "advanceEventReceiptReview": "28. november 2026: Egen mottakstekst om tidlig reservasjon for Messe, stand og event. E-postvarianten er kontrollert på 320, 390 og 1280 px samt i ren tekst. Bedrift og Bryllup og fest får nå samme forbehold om tidligere reservasjon ved større arrangementer i kalender, oppsummering og kvittering. Kontrollert med formålsbytte ved de samme skjermbreddene."
+  "advanceEventReceiptReview": "28. november 2026: Egen mottakstekst om tidlig reservasjon for Messe, stand og event. E-postvarianten er kontrollert på 320, 390 og 1280 px samt i ren tekst. Bedrift og Bryllup og fest får nå samme forbehold om tidligere reservasjon ved større arrangementer i kalender, oppsummering og kvittering. Kontrollert med formålsbytte ved de samme skjermbreddene.",
+  "adminReceiptPriceReview": "29. november 2026: Intern mottakskopi bruker kundens prisvisning for Messe og Bedrift. E-postens HTML og ren tekst sammenlignet med nettbekreftelsen ved 320, 390 og 1280 px. Kontrollert med intern testutboks og samme forsidegeometri."
 }

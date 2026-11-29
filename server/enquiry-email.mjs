@@ -7,7 +7,7 @@ import {purposeForOccasion} from '../public/rental-scope-markup.js';
 export const emailProfile={paper:'#f6f4ee',ink:'#2d332a',olive:'#414b38',line:'#d9dbcf',muted:'#707567'};
 export const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function enquiryEmail(request,audience='customer'){
- const {money,basis,totalLabel,vatNote}=receiptPriceDisplay(request,audience);
+ const {money,basis,totalLabel,vatNote}=receiptPriceDisplay(request);
  const internal=audience==='internal',e=escapeHtml,c=emailProfile,acquisition=enquiryAcquisition(request),copy=enquiryCopy(acquisition);
  const title=internal?copy.internalTitle:'Takk for forespørselen din!';
  const advance=!internal&&Number.isInteger(request.confirmationLeadDays);

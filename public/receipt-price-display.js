@@ -4,12 +4,12 @@ import {purposeForOccasion} from './rental-scope-markup.js?v=purposemodal2026112
 
 const kroner=new Intl.NumberFormat('nb-NO',{maximumFractionDigits:2});
 
-export function receiptPriceDisplay(receipt,audience='customer'){
+export function receiptPriceDisplay(receipt){
  const facts=receipt.facts||[];
  const occasion=facts.find(([label])=>label==='Leieformål')||facts.find(([label])=>label==='Anledning');
  const purpose=purposeForOccasion(occasion?.[1]);
  const acquisition=receipt.acquisition||receipt.kind||'rental';
- const business=audience==='customer'&&['rental','mixed'].includes(acquisition)&&['messe','bedrift'].includes(purpose);
+ const business=['rental','mixed'].includes(acquisition)&&['messe','bedrift'].includes(purpose);
  const mode=business&&receipt.vatIncluded!==false?'excl':'incl';
  const money=value=>kroner.format(displayedPrice(value,mode))+' kr';
  function basis(line){
@@ -20,7 +20,7 @@ export function receiptPriceDisplay(receipt,audience='customer'){
   });
  }
  return {
-  money,basis,
+  money,basis,business,
   totalLabel:receiptTotalLabel(receipt)+(business?' ekskl. mva.':''),
   vatNote:business?'Prisene i oppsummeringen er ekskl. mva.':receipt.vatIncluded===false?'Alle priser er ekskludert mva.':'Alle priser er inkludert mva.'
  };
