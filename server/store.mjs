@@ -1,6 +1,7 @@
 import {approveMissingPhotos} from '../public/product-image-descriptions.js';
 import {migrateOfferAccess,offerLink} from './offer-access.mjs';
 import {inventoryCounts,physicalRentalProduct,promoteConfirmedStock} from './qr-catalog-stock.mjs';
+import {linkCatalogAddons} from './catalog-addon-links.mjs';
 import {mergeOakTables,mergeOakWorkflow,retiredOakTableId} from './oak-table-migration.mjs';
 import {workflowRecord,rentalWorkflowSource} from './enquiry-workflow.mjs';
 import {workflowStore} from './workflow-store.mjs';
@@ -75,7 +76,8 @@ export function createMysqlStore(env,seed){
       if(chairIds.has(item.id)&&!item.subcategory)item.subcategory='Spisestoler';
      }
     }
-    const branded=backfillProductBrands(cleaned);
+    const [addonLinks]=await connection.execute('INSERT IGNORE INTO ku_catalog_migrations (name) VALUES (?)',['oak-and-christmas-addon-links-20261129']);
+    const branded=backfillProductBrands(addonLinks.affectedRows?linkCatalogAddons(cleaned):cleaned);
     if(JSON.stringify(products)!==JSON.stringify(branded))
      await connection.execute('UPDATE ku_catalog SET revision=revision+1,body=?,updated_at=? WHERE id=1',[JSON.stringify(branded),new Date()]);
     if(products.some(p=>p.id===retiredOakTableId)){const [workflows]=await connection.execute('SELECT body FROM ku_workflow FOR UPDATE');
