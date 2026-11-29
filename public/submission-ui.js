@@ -1,5 +1,6 @@
+import {receiptPriceDisplay} from './receipt-price-display.js';
 import {enquiryAcquisition,enquiryCopy} from './enquiry-copy.js?v=launch20261024';
-import {receiptEntries,receiptFacts,deliveryReceiptLine,receiptGroupLabel,receiptTotalLabel} from './receipt-layout.js?v=transportreceipt20261122';
+import {receiptEntries,receiptFacts,deliveryReceiptLine,receiptGroupLabel} from './receipt-layout.js?v=transportreceipt20261122';
 import {acceptedEnquiryTerms} from './enquiry-terms.js?v=launch20261024';
 const submissions=new WeakMap();
 export async function submitEnquiry(form,{kind,basket,customRequest=false,requestType='',lines,businessChoices={},packageGroups=[],cartLinks={},purchaseSofas=[],rentalSofas=[],deliveryToken='',discountCode=''}){
@@ -62,17 +63,17 @@ export function showEnquiryConfirmation({reference,kind,email,receipt}){
 export function enquiryReceipt(receipt){
  const section=document.createElement('section');section.style.cssText='margin:28px 0;min-width:0';
  const node=(tag,text,parent=section)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
- const money=n=>new Intl.NumberFormat('nb-NO',{maximumFractionDigits:2}).format(n)+' kr';
+ const {money,basis,totalLabel,vatNote}=receiptPriceDisplay(receipt);
  node('h2','Dette har du sendt inn');
  const period=receipt.facts?.find(([label])=>label==='Ønsket leieperiode')?.[1];
  if(period){const box=node('div','');box.style.cssText='background:#ecefe5;padding:16px;margin:16px 0;border-left:3px solid #414b38';node('small','ØNSKET LEIEPERIODE',box);node('strong',period.replace(/(\d{4})-(\d{2})-(\d{2})/g,'$3.$2.$1').replace(/ til /g,' – '),box).style.cssText='display:block;margin-top:6px';}
  const entries=receiptEntries(receipt.lines||[]);const transport=deliveryReceiptLine(receipt.delivery);if(transport)entries.push({type:'line',line:transport});
  for(const entry of entries){if(entry.type==='group'){node('h3',receiptGroupLabel(entry.group));if(entry.group.type==='sofa'&&entry.group.description)node('small',entry.group.description);continue;}if(entry.type==='subtotal'){node('p','Delsum '+entry.group.name+': '+(entry.total===null?'Avklares':money(entry.total))).style.fontWeight='bold';continue;}const line=entry.line;const row=node('div','');row.style.cssText='display:flex;gap:14px;padding:16px 0;border-bottom:1px solid #d9dbcf;align-items:flex-start;min-width:0';if(line.addonFor?.length)row.style.cssText+=';padding:8px 0;gap:14px;font-size:13px';
  if(typeof line.image==='string'&&/^\/(assets|media)\//.test(line.image)&&!line.image.includes('..')){const img=document.createElement('img');img.src=line.image;img.alt=line.name;img.width=line.addonFor?.length?24:56;img.height=img.width;img.style.cssText='width:'+img.width+'px;height:'+img.height+'px;flex-shrink:0;object-fit:contain;background:transparent';const imageBox=document.createElement('span');imageBox.style.cssText='display:flex;justify-content:center;width:56px;min-width:56px';if(line.addonFor?.length)imageBox.style.alignSelf='center';imageBox.append(img);row.append(imageBox);}
- const copy=node('div','',row);copy.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';node('strong',(line.addonFor?.length?'+ ':'')+line.name,copy).style.cssText='display:block;'+(line.addonFor?.length?'font-size:13px;font-weight:500':'');node('div',(line.transport?'':line.quantity+' stk. · ')+line.basis,copy).style.cssText='font-size:13px;line-height:1.6';if(line.contents?.length)node('small',line.contents.join('; '),copy);node('div',line.total===null?(line.unpricedLabel||'Pris på forespørsel'):money(line.total),copy).style.marginTop='6px';}
+ const copy=node('div','',row);copy.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';node('strong',(line.addonFor?.length?'+ ':'')+line.name,copy).style.cssText='display:block;'+(line.addonFor?.length?'font-size:13px;font-weight:500':'');node('div',(line.transport?'':line.quantity+' stk. · ')+basis(line),copy).style.cssText='font-size:13px;line-height:1.6';if(line.contents?.length)node('small',line.contents.join('; '),copy);node('div',line.total===null?(line.unpricedLabel||'Pris på forespørsel'):money(line.total),copy).style.marginTop='6px';}
  if(receipt.discount)node('p','Rabatt ('+receipt.discount.code+'): −'+money(receipt.discount.discount));
- node('strong',receipt.total===null?'Samlet pris avklares i tilbudet.':receiptTotalLabel(receipt)+': '+money(receipt.total)).style.cssText='display:block;margin:20px 0 8px';
- node('small',receipt.vatIncluded?'Alle priser er inkludert mva.':'Alle priser er ekskludert mva.').style.cssText='display:block;margin-bottom:24px';
+ node('strong',receipt.total===null?'Samlet pris avklares i tilbudet.':totalLabel+': '+money(receipt.total)).style.cssText='display:block;margin:20px 0 8px';
+ node('small',vatNote).style.cssText='display:block;margin-bottom:24px';
  for(const [label,value] of [...receiptFacts(receipt.facts).filter(([label])=>label!=='Ønsket leieperiode'),['Leveringsmåte',receipt.delivery?.label],[receipt.acquisition==='proposal'?'Adresse':'Fakturaadresse',receipt.address],['Din kommentar',receipt.comment]])if(value){const p=node('p','');node('strong',label,p);node('span',value,p).style.cssText='display:block;white-space:pre-line;line-height:1.7';}
  return section;
 }

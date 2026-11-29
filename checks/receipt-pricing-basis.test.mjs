@@ -76,6 +76,36 @@ test('web confirmation renders the same label and description on separate lines'
   assert.equal(facts.length,1);assert.equal(facts[0].children[1].textContent,occasion);assert.doesNotMatch(node.textContent,/Prisgrunnlag|Anledning/);
   assert.doesNotMatch(node.textContent,/Bruksområde/);
  }
+ for(const occasion of ['Messe, stand og event','Bedrift','Bryllup og fest']){
+  const receipt=snapshot({details:{occasion},basket:{chair:2,textile:1}});
+  // 300 for chairs + 400 for the addon - 100 discount + 250 delivery.
+  receipt.discount={code:'TEST',discount:100};
+  receipt.delivery={label:'Ønsker levering',total:250};
+  receipt.total=850;
+  const net=occasion!=='Bryllup og fest';
+  const expected=net?'680 kr':'850 kr';
+  const totalLabel='Beregnet leiesum inkl. transport'+(net?' ekskl. mva.':'');
+  const original=structuredClone(receipt);
+  const web=enquiryReceipt(receipt).textContent,customer=enquiryEmail(receipt);
+  assert.ok(web.includes(totalLabel+': '+expected));
+  assert.ok(customer.text.includes(totalLabel+': '+expected));
+  assert.ok(customer.html.includes('<strong>'+totalLabel+'</strong>'));
+  assert.ok(customer.html.includes('<strong>'+expected+'</strong>'));
+  if(net){
+   for(const output of [web,customer.text,customer.html]){
+    for(const expectedPrice of ['120 kr per stk.','240 kr','320 kr','200 kr','80 kr'])assert.ok(output.includes(expectedPrice),expectedPrice);
+    assert.doesNotMatch(output,/850 kr|150 kr per stk|inkludert mva/);
+   }
+   assert.match(enquiryEmail(receipt,'internal').text,/Beregnet leiesum inkl. transport: 850 kr/);
+   assert.deepEqual(receipt,original);
+   const unknown={...receipt,delivery:{label:'Avklares senere',total:null},total:null};
+   for(const output of [enquiryReceipt(unknown).textContent,enquiryEmail(unknown).text,enquiryEmail(unknown).html]){
+    assert.match(output,/Samlet pris avklares/);
+    assert.doesNotMatch(output,/680 kr/);
+   }
+  }
+ }
+
 });
 
 test('new purpose facts retain the internal pricing scope in admin, including legacy wording',async()=>{
