@@ -1,13 +1,20 @@
+import {offerAmount,offerPriceMode,offerVatLabel} from '../public/admin/offer-prices.js';
 import {customerVisits} from '../public/admin/transport-model.js';
 export function confirmationChanges(previous,current){
  if(!previous)return null;
+ const mode=offerPriceMode(current);
+ const vat=offerVatLabel(mode);
+ const money=n=>new Intl.NumberFormat('nb-NO',{maximumFractionDigits:2}).format(n)+' kr';
  const summary=[],used=new Set(),rows=(current.lines||[]).map(line=>{
  let index=(previous.lines||[]).findIndex((old,i)=>!used.has(i)&&old.key!=null&&old.key===line.key);
  if(index<0)index=(previous.lines||[]).findIndex((old,i)=>!used.has(i)&&old.id===line.id);
  if(index<0){summary.push(`Vi har lagt til ${line.name} (${line.quantity} stk.).`);return [{label:'Ny',text:''}];}
  used.add(index);const old=previous.lines[index],changes=[];
  if(old.id!==line.id)summary.push(line.originalMissing===true?`${old.name} er dessverre ikke tilgjengelig i ønsket antall. Vi har derfor erstattet den med ${line.name} (${line.quantity} stk.).`:`Vi har byttet ${old.name} med ${line.name} (${line.quantity} stk.).`);
- if(old.id!==line.id&&old.quantity===line.quantity&&Number.isFinite(old.total)&&Number.isFinite(line.total)){const difference=Math.round((old.total-line.total)*100)/100,money=n=>new Intl.NumberFormat('nb-NO',{maximumFractionDigits:2}).format(n)+' kr';if(difference>0)summary.push(`Du sparer ${money(difference)} i leie inkl. mva.`);else if(difference<0)summary.push(`Leieprisen øker med ${money(-difference)} inkl. mva.`);else if(line.originalMissing)summary.push('Leieprisen er uendret. Du betaler ikke ekstra for erstatningsvaren.');}
+ if(old.id!==line.id&&old.quantity===line.quantity&&Number.isFinite(old.total)&&Number.isFinite(line.total)){const difference=Math.round((offerAmount(old.total,mode)-offerAmount(line.total,mode))*100)/100;
+ if(difference>0)summary.push(`Du sparer ${money(difference)} i leie ${vat}`);
+ else if(difference<0)summary.push(`Leieprisen øker med ${money(-difference)} ${vat}`);
+ else if(line.originalMissing)summary.push('Leieprisen er uendret. Du betaler ikke ekstra for erstatningsvaren.');}
  if(old.id===line.id&&old.quantity!==line.quantity)summary.push(`Antallet av ${line.name} er endret fra ${old.quantity} til ${line.quantity} stk.`);
  if(old.id===line.id&&old.quantity===line.quantity&&old.total!==line.total)summary.push(`Leieprisen for ${line.name} er endret.`);
  if(old.id!==line.id)changes.push({label:line.originalMissing===true?'Erstatning ved mangel':'Byttet vare',text:'Erstatter '+old.name});
@@ -21,7 +28,7 @@ export function confirmationChanges(previous,current){
  for(const [key,label]of [['deliveryDate','Levering/uthenting'],['pickupDate','Henting/retur']])if(previous[key]!==current[key])summary.push(`${label} er endret til ${date(current[key])}.`);
  const methods={delivery:'levering og henting hos deg',pickup:'selvhenting og egen retur på lageret vårt på Strømmen',deliveryOnly:'levering hos deg og egen retur på lageret vårt på Strømmen',collectionOnly:'selvhenting på lageret vårt på Strømmen og henting hos deg',undecided:'transport som avklares i tilbudet'};
  if(previous.deliveryMode!==current.deliveryMode)summary.push(methods[previous.deliveryMode]&&methods[current.deliveryMode]?`Leveringsmåten er endret fra ${methods[previous.deliveryMode]} til ${methods[current.deliveryMode]}.`:`Leveringsmåten er endret til ${methods[current.deliveryMode]||'det som fremgår av bekreftelsen'}.`);
- if(previous.transport!==current.transport){const amount=current.transport==null?null:new Intl.NumberFormat('nb-NO',{maximumFractionDigits:2}).format(current.transport);summary.push(amount===null?'Transportprisen må avklares.':`Ny transportpris er ${amount} kr inkl. mva.`);}
+ if(previous.transport!==current.transport){const amount=offerAmount(current.transport,mode);summary.push(amount===null?'Transportprisen må avklares.':`Ny transportpris er ${money(amount)} ${vat}`);}
  if((previous.pickupAddress||'')!==(current.pickupAddress||'')&&current.deliveryMode==='delivery')summary.push('Henteadressen er endret til '+(current.pickupAddress||current.deliveryAddress)+'.');
  if(previous.deliveryAddress!==current.deliveryAddress&&current.deliveryMode!=='pickup')summary.push(current.deliveryAddress?`Leverings-/henteadressen er endret til ${current.deliveryAddress}.`:'Leverings-/henteadressen må avtales.');
  for(const [key,label]of [['discount','Rabatt'],['scope','Prisgrunnlag'],['payment','Betalingsvilkår'],['logistics','Praktiske avtaler'],['confirmationIntro','Innledning']])if((previous[key]??'')!==(current[key]??''))summary.push(`${label} er endret.`);

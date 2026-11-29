@@ -107,7 +107,7 @@ export function workflowStore(init,pool,{today=osloToday}={}){
  next.revision++;next.updatedAt=new Date().toISOString();
  if(['offer','confirmation'].includes(action)){
  const version=current.history.filter(h=>h.type===action).length+1;const messageId=randomUUID(),copy={...next,history:[]},snapshot={id:messageId,email:next.email,kind:'rental',receivedAt:next.updatedAt,documentType:action,version,workflow:copy,lines:copy.lines};
- if(action==='offer')snapshot.priceMode=offerPriceMode(next);
+ snapshot.priceMode=offerPriceMode(next);
  snapshot.rentalTerms=preparedTerms;
  if(action==='confirmation')snapshot.confirmationChanges=confirmationChanges(await confirmationBaseline(current,c),next);
  let mailToken;

@@ -2,7 +2,7 @@ import {defaultSettings} from '../public/site-settings.js?v=produktvalg2';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {workflowStore} from '../server/workflow-store.mjs';
-import {workflowRecord,documentDigest} from '../server/enquiry-workflow.mjs';
+import {workflowRecord,workflowEmail,documentDigest} from '../server/enquiry-workflow.mjs';
 const product={id:'chair',name:'Stol',active:true,stock:2,unavailable:0,price:100,weekPrice:300,monthPrice:700,rentalPricingMode:'manual'};
 function fixture(catalog=[product]){
  const make=id=>({...workflowRecord({id,company:'Testbedrift',email:'test@example.invalid',kind:'rental',address:'Testveien 1, 2010 Strømmen',receivedAt:'2026-11-20',facts:[['Ønsket leieperiode','2026-12-05 til 2026-12-06']],lines:[{id:'chair',name:'Stol',quantity:2,total:400}],delivery:{total:0}}),status:'accepted',lines:[{key:'0',id:'chair',name:'Stol',originalId:'chair',originalName:'Stol',quantity:2,total:400,review:'ok',image:''}],changeReason:'',history:[{id:'offer-'+id,type:'offer'}]});
@@ -215,4 +215,23 @@ test('deferral persists without stock or mail; written acceptance permits early 
  r=await f.store.changeWorkflow(r.id,await input(f,r.id),'confirmation',[product]);
  assert.equal(r.reserved,true);assert.equal(r.requirements[0].quantity,2);
  r=await f.store.changeWorkflow(r.id,r,'cancel',[product]);assert.equal(r.reserved,false);
+});
+
+test('order confirmation matches the offer in preview, customer email and saved history',async()=>{
+ for(const [purpose,mode,total] of [['messe','excl','583,01'],['bedrift','excl','583,01'],['fest','incl','728,76']]){
+  const f=fixture(),record=f.state.records[0];
+  record.purpose=purpose;
+  record.lines[0].total=642.79;record.transport=101.46;record.discount=15.49;
+  const label=mode==='excl'?'Totalt ekskl. mva.':'Totalt inkl. mva.';
+  const offer=await f.store.workflowPreview('a',record,[product],'offer');
+  const preview=await f.store.workflowPreview('a',record,[product],'confirmation');
+  const saved=await f.store.changeWorkflow('a',{...record,previewDigest:preview.previewDigest},'confirmation',[product]);
+  const queued=f.state.enquiries[0].snapshot;
+  assert.equal(queued.priceMode,mode);
+  for(const mail of [offer,preview,workflowEmail(queued),workflowEmail(saved.history.at(-1).document)]){
+   assert.ok(mail.text.split('\n').some(line=>line.startsWith(label)&&line.includes(total)),mail.text);
+   assert.match(mail.html,new RegExp(label+'[^<]*</td><td[^>]*>[^<]*'+total));
+  }
+  assert.match(workflowEmail({...queued,priceMode:undefined}).text,/Totalt inkl\. mva\./);
+ }
 });

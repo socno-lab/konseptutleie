@@ -80,7 +80,7 @@ export function workflowEmail(s){
  if(s.documentType==='offer_response'){const r=s.workflow,title=s.responseDecision==='decline'?'Tilbud avslått':'Kunden ber om endring',text=title+' · '+s.email+' · '+r.id+'\n\n'+(s.customerMessage||'Ingen melding.');return {subject:title+' · '+r.id,text,html:`<!doctype html><html lang="nb"><body><h1>${title}</h1><p>${e(text).replace(/\n/g,'<br>')}</p><a href="https://konseptuell.no/admin/enquiries.html?id=${encodeURIComponent(r.id)}">Åpne henvendelsen</a></body></html>`};}
  if(s.documentType==='acceptance'){const r=s.workflow,transport=workflowTransport(r),message=`Kunden ${s.email} har akseptert tilbudet for ${dt(r.start)}–${dt(r.end)}. Aksept registrert: ${r.acceptedAt}. ${transport.dateLine}. ${consentSummary(r.earlyStartConsent)} ${s.customerMessage?'Kundens melding: '+s.customerMessage+'. ':''}Åpne henvendelsen i admin for å sende ordrebekreftelse og eventuelt reservere varene.`;return {subject:`Tilbud akseptert · ${r.id}`,text:message,html:`<!doctype html><html lang="nb"><body><h1>Tilbud akseptert</h1><p>${e(message)}</p><p><a href="https://konseptuell.no/admin/enquiries.html?id=${encodeURIComponent(r.id)}">Åpne henvendelsen</a></p></body></html>`};}
 
- const mode=s.documentType==='offer'&&s.priceMode==='excl'?'excl':'incl';
+ const mode=s.priceMode==='excl'?'excl':'incl';
  const r=s.workflow,transport=workflowTransport(r),copy=workflowCopy(r,mode),confirmation=s.documentType==='confirmation',title=confirmation?(s.version>1?'Oppdatert ordrebekreftelse':'Ordrebekreftelse'):'Leietilbud';
  if(confirmation)copy.intro=copy.confirmationIntro;
  const prices=offerTotals(r,mode);

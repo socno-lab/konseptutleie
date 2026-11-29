@@ -35,3 +35,15 @@ test('replacement summary shows customer savings or unchanged price for missing 
   assert.match(changes.summary,text);const mail=workflowEmail({documentType:'confirmation',workflow:current,lines:current.lines,confirmationChanges:changes});assert.match(mail.text,text);assert.match(mail.html,text);
  }
 });
+
+test('business confirmation changes compare displayed net prices for replacements and transport',()=>{
+ const previous={...next,lines:[{...next.lines[0],total:1000.02}]};
+ for(const purpose of ['messe','bedrift']){
+  const current={...previous,purpose,transport:125.05,lines:[{...previous.lines[0],id:'new',name:'Erstatning',total:760.03}]};
+  const changes=confirmationChanges(previous,current);
+  assert.match(changes.summary,/Du sparer 192 kr i leie ekskl\. mva\./);
+  assert.match(changes.summary,/Ny transportpris er 100,04 kr ekskl\. mva\./);
+  const updated=workflowEmail({documentType:'confirmation',version:2,priceMode:'excl',workflow:current,lines:current.lines,confirmationChanges:changes});
+  for(const content of [updated.html,updated.text]){assert.match(content,/192 kr i leie ekskl\. mva\./);assert.match(content,/100,04 kr ekskl\. mva\./);assert.doesNotMatch(content,/inkl\. mva\./);}
+ }
+});

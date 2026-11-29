@@ -4,6 +4,8 @@ export function offerPriceMode(record){
  return ['messe','bedrift'].includes(record.purpose)?'excl':'incl';
 }
 
+export const offerVatLabel=mode=>mode==='excl'?'ekskl. mva.':'inkl. mva.';
+
 export function offerAmount(gross,mode){
  return Number.isFinite(gross)?displayedPrice(gross,mode):null;
 }
@@ -22,5 +24,5 @@ export function offerTotals(record,mode){
  const rental=amounts.includes(null)?null:amounts.reduce((cents,n)=>cents+Math.round(n*100),0)/100;
  const transport=offerAmount(record.transport,mode),discount=offerAmount(record.discount??0,mode);
  const total=rental===null||transport===null?null:Math.round((rental+transport-discount)*100)/100;
- return {rental,transport,discount,total,label:mode==='excl'?'Totalt ekskl. mva.':'Totalt inkl. mva.'};
+ return {rental,transport,discount,total,label:'Totalt '+offerVatLabel(mode)};
 }
