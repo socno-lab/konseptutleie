@@ -1,4 +1,4 @@
-import {workflowCopy} from './offer-copy.js?v=replacement20261122';
+import {workflowCopy} from './offer-copy.js?v=tilbudpris1';
 import {enquiryGroup} from './enquiries-model.js?v=oppfolging20261128';
 export function hasConfirmationChanges(r,draft=r){
  const previous=r.history?.filter(h=>h.type==='confirmation').at(-1)?.document?.workflow;if(!previous)return false;

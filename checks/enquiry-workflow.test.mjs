@@ -131,3 +131,29 @@ test('legacy calendar jobs are cancelled before SMTP, including retries',async()
  const sender=createSubmissionSender({SMTP_PASS:'fake'},store,async()=>{sendCount++;});
  await sender.flush();assert.equal(sendCount,0);assert.equal(status,'cancelled');
 });
+
+test('business offers preserve net edits and round each displayed amount before summing',async()=>{
+ const {offerAmount,offerPriceMode,storedOfferAmount,offerTotals}=await import('../public/admin/offer-prices.js');
+ for(const purpose of ['messe','bedrift']){
+  const draft={...record(),purpose},mode=offerPriceMode(draft);
+  assert.equal(mode,'excl');
+  const net=(v,old=null)=>storedOfferAmount(v,old,mode);
+  assert.equal(net('0.02',0.02),0.02);
+  const line={...draft.lines[0],quantity:2,total:net('514.23'),priceEdited:true,review:'ok'};
+  const edited=editWorkflow(draft,{...draft,lines:[line],transport:net('81.17'),discount:net('12.39')},[p]);
+  assert.equal(offerAmount(edited.lines[0].total,mode),514.23);
+  assert.equal(offerTotals(edited,mode).total,583.01);
+  const reopened=editWorkflow(edited,edited,[p]);
+  assert.deepEqual(reopened.lines,edited.lines);
+  const doc={workflow:reopened,lines:reopened.lines,documentType:'offer',priceMode:mode};
+  for(const output of Object.values(workflowEmail(doc)).slice(1)){
+   assert.match(output,/Totalt ekskl\. mva\./);
+   for(const sum of ['514,23','81,17','12,39','583,01'])assert.ok(output.includes(sum));
+   assert.doesNotMatch(output,/Totalt inkl\. mva\./);
+  }
+  assert.match(workflowEmail({...doc,priceMode:undefined}).text,/Totalt inkl\. mva\./);
+  assert.equal(offerTotals({...edited,transport:null},mode).total,null);
+  assert.equal(offerTotals({...edited,lines:[{total:0.02},{total:0.02}],discount:0,transport:0},mode).total,0.04);
+ }
+ assert.equal(offerPriceMode({...record(),purpose:'fest',scope:'messe'}),'incl');
+});
