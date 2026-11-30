@@ -1,6 +1,5 @@
-export function physicalRentalProduct(p){
- return !p.deletedAt&&!p.isPackage&&p.offeringType!=='service'&&!p.isService&&!p.isExample&&!p.addonOnly&&!p.wallGroup&&p.rentalEnabled!==false;
-}
+import {physicalRentalProduct} from '../public/new-rental-purposes.js';
+export {physicalRentalProduct};
 
 // A left and a right end module together represent one complete base sofa.
 export function inventoryCounts(rows){

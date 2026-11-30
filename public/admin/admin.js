@@ -1,3 +1,4 @@
+import {applyNewRentalPurposes} from '/new-rental-purposes.js';
 import {approvedAlt,missingPhotos,photoAlt,suggestedAlt} from '../product-image-descriptions.js';
 import {mountDescriptionReview} from './description-review.js?v=bildetype1';
 import {productPreview} from './product-preview.js?v=pakkeinnhold1';
@@ -307,6 +308,7 @@ document.addEventListener('click',event=>{
 },true);
 el('productKind').onchange=()=>{if(el('productKind').value==='service'){el('objectCategory').value='Styling';el('objectRentalPricingMode').value='fixed';el('servicePeriod').value||='Per oppdrag';}else if(el('productKind').value==='module'){el('objectIsService').checked=false;if(!['Sofaer','Utemøbler'].includes(el('objectCategory').value))el('objectCategory').value='Sofaer';}else if(el('productKind').value==='product'&&['Pakker','Bilder'].includes(el('objectCategory').value)){el('objectCategory').value='Annet';el('objectIsService').checked=false;}syncKind();renderFrames();renderImages();setDirty();};
 el('objectRentalEnabled').addEventListener('change',syncRentalAddons);
+for (const id of ['objectRentalEnabled','objectIsExample']) el(id).addEventListener('change',syncPurposeChoices);
 el('objectPurchasePriceMode').onchange=syncKind;el('objectBusinessPurchase').onchange=syncKind;el('requiredProductId').onchange=syncKind;el('objectIsProposal').onchange=()=>{syncKind();renderRelations();};el('objectIsService').onchange=syncKind;el('objectPriceOnRequest').onchange=syncKind;
 el('objectForm').addEventListener('input',e=>{setDirty();if(e.target.id==='objectBuilderImage')selected.builderImage=e.target.value;if(e.target.id.startsWith('builderCrop')||e.target.id==='objectBuilderImage')renderBuilderPhoto();if(e.target.id==='objectSwatchAutomatic')el('objectSwatchColor').disabled=el('objectSwatchAutomatic').checked;if(['objectName','objectDescription','objectMaterial','objectModuleSeries'].includes(e.target.id))syncSubcategory();if(['objectPrice','objectWeekPrice','objectMonthPrice'].includes(e.target.id))syncRentalPricing();if(e.target.dataset.count){syncRentalPricing();renderRelations();}if(e.target.dataset.frame!==undefined){const frame=selected.wallFrames[Number(e.target.dataset.frame)];frame[e.target.dataset.key]=Number(e.target.value);el('wallPreview').innerHTML=frameSketch(selected.wallFrames);}});
 el('objectForm').addEventListener('change',e=>{setDirty();const c=e.target.closest('[data-component]');if(c)document.querySelector(`[data-count="${c.dataset.component}"]`).disabled=!c.checked;if(c||e.target.dataset.count){syncRentalPricing();renderRelations();}});
@@ -471,7 +473,10 @@ function readPurposeOrder(){const order=validatePurposeOrder(selected.purposeOrd
 function syncPurposeChoices() {
  if (!selected) return;
  const kind = el('productKind').value;
- const product = {...selected, category:el('objectCategory').value, isPackage:kind==='package', offeringType:kind==='service'?'service':'product'};
+ const draft = {...selected, category:el('objectCategory').value, isPackage:kind==='package',
+   offeringType:kind==='service'?'service':'product', wallGroup:kind==='wall'?'Bildevegg':'', addonOnly:kind==='addon',
+   rentalEnabled:el('objectRentalEnabled').checked, isExample:el('objectIsExample').checked, isService:el('objectIsService').checked};
+ const product = applyNewRentalPurposes(draft, products.find(row=>row.id===selected.id));
  const seasonal = matchesPurpose(product,'jul');
  const status = el('managedPurposeStatus');
  status.hidden = !seasonal;

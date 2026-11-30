@@ -1,3 +1,4 @@
+import {applyNewRentalPurposes} from '../public/new-rental-purposes.js';
 import {productPhotoUrls} from '../public/product-image-descriptions.js';
 import {isDeepStrictEqual} from 'node:util';
 import {inferProductBrand} from '../public/product-brand.js';
@@ -123,8 +124,9 @@ export function catalogUpdate(input, current) {
  const products = validateCatalog(input, current);
  const previousById = new Map(current.map(product => [product.id, product]));
  const now = new Date().toISOString();
- return products.map(product => {
-  const previous = previousById.get(product.id);
+ return products.map(row => {
+  const previous = previousById.get(row.id);
+  const product = applyNewRentalPurposes(row, previous);
   if (previous) {
    let baseline;
    try {
