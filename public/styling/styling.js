@@ -432,6 +432,28 @@ async function openScanner(mode){
 function scannerForm(){
   return '<div class="actions">'+button('Start kamera','camera','',true)+'</div><video muted playsinline hidden></video><form data-form="scan"><label>Etikett-ID<input name="id" required autocomplete="off" autocapitalize="characters"></label>'+submit('Registrer ID')+'</form>';
 }
+let scanAudio;
+function enableScanAudio(){
+  try{
+    const AudioContext=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContext)return;
+    scanAudio??=new AudioContext();
+    if(scanAudio.state!=='running')scanAudio.resume().catch(()=>{});
+  }catch{/* The visual confirmation works without audio. */}
+}
+function playScanTone(returned){
+  if(scanAudio?.state!=='running')return;
+  try{
+    const now=scanAudio.currentTime, tone=scanAudio.createOscillator(), volume=scanAudio.createGain();
+    tone.frequency.setValueAtTime(returned?680:880,now);
+    tone.frequency.setValueAtTime(returned?480:1100,now+0.075);
+    volume.gain.setValueAtTime(0.12,now);
+    volume.gain.exponentialRampToValueAtTime(0.001,now+0.16);
+    tone.connect(volume).connect(scanAudio.destination);
+    tone.start(now);
+    tone.stop(now+0.17);
+  }catch{/* Audio must never affect the registration. */}
+}
 async function scan(raw){
   let id=raw.trim().toUpperCase();
   if(!itemPattern.test(id)){try{const url=new URL(raw);if(url.origin===location.origin&&url.pathname==='/styling/index.html')id=url.searchParams.get('item');}catch{}}
@@ -462,11 +484,16 @@ async function scan(raw){
   rows=stockRows(data);
   refreshScannerItems();
   const resultLabel=route==='transfer'?'flyttet hit':({assigned:'lagt til på oppdraget',out:'lagt til på oppdraget',ready:'tilbake på lager',check:'retur registrert, venter på lagergodkjenning'}[result.state]||states[result.state]);
-  status.innerHTML='<span class="scan-identity">'+itemPhoto(i)+'<span>'+escape(productName(i)+' · '+resultLabel)+'</span>'
+  const count=data.items.filter(unit=>unit.product===i.product&&unit.job===request.job&&unit.state==='out').length;
+  status.innerHTML='<span class="scan-identity">'+itemPhoto(i)+'<span><strong>'+escape(productName(i))+'</strong><br>'
+    +escape(resultLabel)+' · '+escape(i.id)+'<br><strong>'+count+' skannet ut på oppdraget</strong></span></span>'
+    +'<span class="actions">'
     +(result.state==='ready'?button('Marker som skadet','report-damage',i.id):'')
     +(result.state==='check'?button('Åpne returkontroll','job',jobId):'')+'</span>';
+  playScanTone(result.state==='ready'||result.state==='check');
 }
 async function camera(){
+  if(['in','out','scan-job'].includes(page))enableScanAudio();
   stopCamera();const session=scanSession,video=screen.querySelector('video');
   const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
   if(session!==scanSession){media.getTracks().forEach(t=>t.stop());return;}
@@ -679,7 +706,7 @@ screen.onsubmit=e=>{
         status.textContent=count+(restore?' etiketter gjenopprettet.':' etiketter trukket tilbake.');
         break;
       }
-      case 'scan':await scan(fields.id);form.reset();break;
+      case 'scan':if(['in','out','scan-job'].includes(page))enableScanAudio();await scan(fields.id);form.reset();break;
       case 'transfer-all':{
         const count=Number(form.dataset.count),outCount=Number(form.dataset.outCount);
         const create=fields.destination==='new';
