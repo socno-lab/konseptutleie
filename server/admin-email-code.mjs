@@ -4,10 +4,19 @@ import {digest,secretEqual} from './auth.mjs';
 export const adminCodeRecipient='andreas@konseptboligstyling.no';
 export const challengeLifetime=10*60*1000;
 export const adminStamp=user=>digest(user.email+'\n'+user.passwordHash);
+export function resendWait(row,now){
+ if(!row)return 0;
+ const hourlyReset=row.sends>=5?Number(row.windowStart)+3600000:0;
+ return Math.max(0,Math.ceil((Math.max(Number(row.sendAfter),hourlyReset)-now)/1000));
+}
+export function challengeStatus(row,now){
+ return {codeRequired:!!row&&row.expiresAt>now&&row.attempts<5,resendWait:resendWait(row,now)};
+}
 export function reserveChallenge(previous,record,now){
  const fresh=!previous||now-previous.windowStart>=3600000;
  const count=fresh?0:previous.sends;
- if(previous?.sendAfter>now||count>=5)return null;
+ const retryAfter=resendWait(previous,now);
+ if(retryAfter)throw Object.assign(Error('Vent før du ber om en ny e-postkode.'),{status:429,retryAfter,code:'ADMIN_CODE_WAIT'});
  return {...record,attempts:0,expiresAt:now+challengeLifetime,sendAfter:now+60000,windowStart:fresh?now:previous.windowStart,sends:count+1};
 }
 export function verifyChallenge(row,tokenHash,codeHash,stamp,now){
@@ -42,11 +51,12 @@ export function createAdminCodeSender(env,store,sendOverride){
   if(!enabled)throw Object.assign(Error('E-postbekreftelse er utilgjengelig. Prøv igjen senere.'),{status:503});
   const token=randomBytes(32).toString('base64url'),code=String(randomInt(0,1000000)).padStart(6,'0'),now=Date.now();
   const record={tokenHash:digest(token),codeHash:digest(token+':'+code),adminHash:adminStamp(admin)};
-  if(!await store.reserveAdminCode(record,now))throw Object.assign(Error('Vent minst ett minutt før du ber om ny kode. Maksimalt fem koder kan sendes per time.'),{status:429});
+  const reserved=await store.reserveAdminCode(record,now);
+  if(!reserved)throw Object.assign(Error('Innloggingen er endret. Oppgi passordet på nytt.'),{status:409});
   try{
    const result=await send({from:{name:'Konseptuell – admin',address:user},to:adminCodeRecipient,subject:'Din innloggingskode til Konseptuell',text:`Innloggingskoden din er: ${code}\n\nKoden gjelder i 10 minutter og kan bare brukes én gang. Skriv den inn på https://konseptuell.no/admin/login i nettleseren hvor du oppga passordet.\n\nIkke del koden med andre. Hvis du ikke forsøkte å logge inn, må du kontrollere administratorpassordet.`,disableFileAccess:true,disableUrlAccess:true});
    if(!result?.accepted?.some(address=>String(address).toLowerCase()===adminCodeRecipient))throw Error('Not accepted');
   }catch{await store.cancelAdminCode(record.tokenHash);throw Object.assign(Error('Koden kunne ikke sendes. Vent ett minutt og prøv innloggingen igjen.'),{status:503});}
-  return token;
+  return {token,resendWait:resendWait(reserved,Date.now())};
  }};
 }

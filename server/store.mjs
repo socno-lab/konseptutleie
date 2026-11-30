@@ -295,7 +295,11 @@ export function createMysqlStore(env,seed){
   async session(hash){const [[r]]=await query('SELECT expires_at AS expiresAt FROM ku_admin_mfa_sessions WHERE token_hash=? AND expires_at>?',[hash,Date.now()]);return r||null;},
   async addSession(hash,expiresAt){await query('DELETE FROM ku_admin_mfa_sessions WHERE expires_at<?',[Date.now()]);await query('INSERT INTO ku_admin_mfa_sessions(token_hash,expires_at) VALUES (?,?)',[hash,expiresAt]);},
   async removeSession(hash){await query('DELETE FROM ku_admin_mfa_sessions WHERE token_hash=?',[hash]);},
-  async attempt(bucket){const now=Date.now(),until=now+15*60*1000;await query('INSERT INTO ku_login_limits(bucket,attempts,reset_at) VALUES (?,1,?) ON DUPLICATE KEY UPDATE attempts=IF(reset_at<?,1,attempts+1),reset_at=IF(reset_at<?,VALUES(reset_at),reset_at)',[bucket,until,now,now]);const [[r]]=await query('SELECT attempts FROM ku_login_limits WHERE bucket=?',[bucket]);return r.attempts<=10;},
+  async attempt(bucket){const now=Date.now(),until=now+15*60*1000;await query('INSERT INTO ku_login_limits(bucket,attempts,reset_at) VALUES (?,1,?) ON DUPLICATE KEY UPDATE attempts=IF(reset_at<=?,1,attempts+1),reset_at=IF(reset_at<=?,VALUES(reset_at),reset_at)',[bucket,until,now,now]);const [[r]]=await query('SELECT attempts FROM ku_login_limits WHERE bucket=?',[bucket]);return r.attempts<=10;},
+  async attemptWait(bucket){
+   const [[row]]=await query('SELECT reset_at FROM ku_login_limits WHERE bucket=? AND attempts>=10',[bucket]);
+   return row?Math.max(0,Math.ceil((row.reset_at-Date.now())/1000)):0;
+  },
   async resetAttempts(bucket){await query('DELETE FROM ku_login_limits WHERE bucket=?',[bucket]);},
   async mediaTrashState(){const [rows]=await query('SELECT url,deleted_at FROM ku_media_state');return Object.fromEntries(rows.map(row=>[row.url,row.deleted_at]));},
   async trashMedia(url){await query('INSERT INTO ku_media_state(url,deleted_at) VALUES (?,?) ON DUPLICATE KEY UPDATE deleted_at=VALUES(deleted_at)',[url,new Date()]);},

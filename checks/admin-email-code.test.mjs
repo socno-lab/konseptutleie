@@ -20,7 +20,7 @@ async function fixture(t,overrides={}){
 test('Password only creates browser-bound challenge; correct email code is single-use under concurrent verification',async t=>{
  const f=await fixture(t),before=await f.store.readCatalog();
  assert.equal((await f.post('/api/admin/login',{...f.credentials,password:'wrong'})).status,401);assert.equal(f.mail.messages.length,0);
- const {r,cookie,code}=await f.begin();assert.deepEqual(await r.json(),{ok:true,codeRequired:true,expiresIn:600});
+ const {r,cookie,code}=await f.begin();const started=await r.json();assert.equal(started.codeRequired,true);assert.equal(started.expiresIn,600);assert.ok(started.resendWait>0&&started.resendWait<=60);
  assert.match(r.headers.get('set-cookie'),/^konsept_login=.*HttpOnly; SameSite=Strict; Max-Age=600$/);
  assert.equal(f.mail.messages[0].to,adminCodeRecipient);assert.match(code,/^\d{6}$/);
  assert.equal((await fetch(f.base+'/api/admin/catalog',{headers:{cookie}})).status,401);
@@ -85,4 +85,45 @@ test('SQL verification serializes consumption with password changes and commits 
  assert.ok(events.findIndex(s=>s.startsWith('UPDATE ku_admin_email_code'))<events.findIndex(s=>s.startsWith('INSERT INTO ku_admin_mfa_sessions')));
  assert.deepEqual(events.slice(-2),['commit','release']);
  events.length=0;failInsert=true;await assert.rejects(store.consumeAdminCode(record.tokenHash,record.codeHash,'sessionhash',1001));assert.deepEqual(events.slice(-2),['rollback','release']);assert.equal(events.includes('commit'),false);
+});
+
+test('Reload resumes only the current browser challenge without sending mail or using an attempt',async t=>{
+ let now=Date.now();t.mock.method(Date,'now',()=>now);
+ const f=await fixture(t),pending=await f.begin();
+ const read=async(cookie='')=>(await fetch(f.base+'/api/admin/status',{headers:{cookie}})).json();
+ now+=23000;
+ for(let i=0;i<12;i++){
+  const state=await read(pending.cookie);
+  assert.equal(state.authenticated,false);
+  assert.equal(state.codeRequired,true);
+  assert.equal(state.resendWait,37);
+  assert.equal(state.passwordWait,0);
+ }
+ assert.equal((await read()).codeRequired,undefined);
+ assert.equal((await read('konsept_login='+'a'.repeat(43))).codeRequired,false);
+ for(let i=0;i<11;i++){
+  const r=await f.post('/api/admin/login',f.credentials,pending.cookie);
+  assert.equal(r.status,429);
+  assert.equal(r.headers.get('retry-after'),'37');
+ }
+ assert.equal((await read()).passwordWait,0);
+ assert.equal(f.mail.messages.length,1);
+ assert.equal((await f.post('/api/admin/login/verify',{code:pending.code},pending.cookie)).status,200);
+ assert.equal((await read(pending.cookie)).codeRequired,false);
+});
+
+test('Checking the password lock returns the remaining time without extending it',async t=>{
+ let now=Date.now();t.mock.method(Date,'now',()=>now);
+ const f=await fixture(t);
+ for(let i=0;i<10;i++)assert.equal((await f.post('/api/admin/login',{...f.credentials,password:'wrong'})).status,401);
+ now+=240000;
+ const locked=await f.post('/api/admin/login',f.credentials);
+ assert.equal(locked.status,429);assert.equal(locked.headers.get('retry-after'),'660');
+ const resetAt=now+660000;
+ for(const seconds of [660,300,1,0]){
+  now=resetAt-seconds*1000;
+  const state=await (await fetch(f.base+'/api/admin/status')).json();
+  assert.equal(state.passwordWait,seconds);
+ }
+ await f.begin();assert.equal(f.mail.messages.length,1);
 });

@@ -8,7 +8,7 @@ import {rentalTermsPdf,rentalTermsFilename} from './server/rental-terms-pdf.mjs'
 import {configureSiteSettings as configureWorkflowPricing} from './public/site-settings.js?v=produktvalg2';
 import {workflowEmail,reservedQuantity} from './server/enquiry-workflow.mjs';
 import {randomBytes} from 'node:crypto';
-import {createAdminCodeSender,adminCookie} from './server/admin-email-code.mjs';
+import {createAdminCodeSender,adminCookie,adminStamp} from './server/admin-email-code.mjs';
 import {initialSiteData} from './server/initial-site-data.mjs';
 import {proposalPageHtml} from './server/proposal-page.mjs';
 import {enquiryHealth} from './server/enquiry-health.mjs';
@@ -131,7 +131,16 @@ export function createServer(options={}){
    if(admin){
     if(!store.enabled)return out(503,{error:'Administrasjonen venter på databaseinnstillinger i Hostinger.'});
     if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==origin)return out(403,{error:'Ugyldig opprinnelse. Last inn siden på nytt.'});
-    if(pathname==='/api/admin/status'&&req.method==='GET'){const first=!(await store.admin());return out(200,{authenticated:await authenticated(),setupRequired:first,setupAvailable:first&&setupKey.length>=24});}
+    if(pathname==='/api/admin/status'&&req.method==='GET'){
+     const user=await store.admin(),signedIn=await authenticated();
+     const state={authenticated:signedIn,setupRequired:!user,setupAvailable:!user&&setupKey.length>=24};
+     if(user&&!signedIn){
+      const token=sessionToken(req,challengeCookie);
+      if(token.length===43)Object.assign(state,await store.adminChallengeStatus(digest(token),adminStamp(user),Date.now()));
+      state.passwordWait=await store.attemptWait(digest('login:'+req.socket.remoteAddress));
+     }
+     return out(200,state,{'Cache-Control':'no-store'});
+    }
     if(pathname==='/api/admin/setup'&&req.method==='POST'){
      if(await store.admin())return out(409,{error:'Administrator er allerede opprettet. Logg inn.'});
      if(setupKey.length<24)return out(503,{error:'Engangsnøkkel må konfigureres i Hostinger før oppsett.'});
@@ -144,14 +153,18 @@ export function createServer(options={}){
      return out(200,{ok:true,loginRequired:true});
     }
     if(pathname==='/api/admin/login'&&req.method==='POST'){
-     if(!await store.attempt(digest('login:'+req.socket.remoteAddress)))return out(429,{error:'For mange forsøk. Vent 15 minutter.'});
+     const bucket=digest('login:'+req.socket.remoteAddress);
+     if(!await store.attempt(bucket)){
+      const wait=Math.max(1,await store.attemptWait(bucket));
+      return out(429,{error:'For mange innloggingsforsøk.'},{'Retry-After':String(wait)});
+     }
      const data=await json(req,5000),user=await store.admin();
      if(typeof data.email!=='string'||typeof data.password!=='string'||data.password.length>128)return out(401,{error:'Feil e-post eller passord.'});
      const verified=user&&await verifyPassword(data.password,user.passwordHash);
      if(!verified||!secretEqual(data.email.trim().toLowerCase(),user.email))return out(401,{error:'Feil e-post eller passord.'});
-     const token=await adminCodes.begin(user);
-     await store.resetAttempts(digest('login:'+req.socket.remoteAddress));
-     return out(200,{ok:true,codeRequired:true,expiresIn:600},{'Set-Cookie':adminCookie(challengeCookie,token,secure,600)});
+     await store.resetAttempts(bucket);
+     const {token,resendWait}=await adminCodes.begin(user);
+     return out(200,{ok:true,codeRequired:true,expiresIn:600,resendWait},{'Set-Cookie':adminCookie(challengeCookie,token,secure,600)});
     }
     if(pathname==='/api/admin/login/verify'&&req.method==='POST'){
      const data=await json(req,1000),pending=sessionToken(req,challengeCookie);
@@ -373,7 +386,7 @@ export function createServer(options={}){
    return send(200,await readFile(target),type,pathname.startsWith('/admin/')||path.extname(target)==='.html'?{}:{'Cache-Control':pathname.startsWith('/fonts/')&&path.extname(target)==='.woff2'?'public, max-age=31536000, immutable':'public, max-age=3600'});
   }catch(e){
    if(e.code==='ENOENT'||e.code==='EISDIR')return /\.(?:html)?$/.test(pathname)||!path.extname(pathname)?await missing():send(404,'Fant ikke filen.');
-   if(e.status)return out(e.status,{error:e.message});
+   if(e.status)return out(e.status,{error:e.message,...(e.code==='ADMIN_CODE_WAIT'?{code:e.code}:{})},e.retryAfter?{'Retry-After':String(e.retryAfter)}:{});
    if(e.message&&/^Ugyldig|^Katalogen|^Et bildevegg|^Rammene|^Bildeveggoppsett|^Objekt|^En modul|^Oppgi|^Pakker|^Anbefalinger|^Tilvalg|^Priser|^Prisen|^En pakke|^Utilgjengelig|^Bildelenken|^Bruk en/.test(e.message))return out(400,{error:e.message});
    console.error('Admin/katalog: '+(e.code||e.name||'serverfeil'));return out(503,{error:'Kunne ikke kontakte lagringen. Kontroller databaseinnstillinger eller prøv igjen.'});
   }
