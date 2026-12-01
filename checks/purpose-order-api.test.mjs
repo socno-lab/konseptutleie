@@ -115,3 +115,16 @@ test('authenticated admin save round-trips purpose priorities and invalidates ca
   configureSiteSettings();
  }
 });
+
+test('public catalog keeps the purpose list in sync for clients without override support',()=>{
+ const [chair,table]=fixture();
+ chair.purposeOverrides={boligsalg:true,bedrift:false};
+ table.purposeOverrides={jul:true,boligsalg:true};
+ const [publishedTable,publishedChair]=projection([chair,table]);
+ assert.deepEqual(publishedChair.purposes,['boligsalg']);
+ assert.equal(publishedChair.purposesExplicit,true);
+ assert.deepEqual(publishedTable.purposes,['jul']);
+ assert.deepEqual(chair.purposes,['bedrift']);
+ assert.equal(matchesPurpose(publishedChair,'boligsalg'),true);
+ assert.equal(matchesPurpose(publishedChair,'bedrift'),false);
+});
