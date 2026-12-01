@@ -38,11 +38,11 @@
     "public/product-dimensions.js": "b9b1b7d38cef163be063506d643fd39cfa6089c26763a426ebcbf25779216234",
     "public/product-illustration.js": "4b0e248efd605cea3f1646aa785f6f004d96815665fb7f40663e720d2193adfb",
     "public/product-image-descriptions.js": "c3db80e959ee698f06f66a5fa8f5802eb40cf9dcc05552b185efd83f301be8a8",
-    "public/product-initial-state.js": "398c7e6461f46fae8569e322418d0b0f0cdfc575ef99e921d0f9faf51108dd84",
+    "public/product-initial-state.js": "e6f3f545c24960e633ced48290a88cf61c483f3332b97bf77e3126e5603d1db9",
     "public/product-page-model.js": "01d129d98c2235d3b5335aaf385931759bcc729864662f1b20db29ca9d4fcea0",
     "public/product-period-markup.js": "9cda691907f1a6124bc982c193776999a4a27b2f59b97e6316c92a5a452e7643",
     "public/product-recommendations.js": "19b8ffce1c88e5cf512fbbc10a8346032f1a860a8ed7dc37cc229e4730696d30",
-    "public/product-summary.js": "f0cc6353643bda814fc1fac16347d2a666fe06fa4514a59e1265b8904e473795",
+    "public/product-summary.js": "33b7353f84d9ef386da3d9fb1e18f715e7c736c6fc7ca60c6d203a5da728141d",
     "public/product-variants.js": "0fdbe96927f658cbd6311f372c35560a6f5b97e9ca5d077a26a6b704d7569c19",
     "public/purchase-copy.js": "5a9d320b01114447f40b36b1f51308866362bf5431482be7aab4bca429d969c7",
     "public/purchase-product-options.js": "76a705aefd58c332c2cd7b5f960b0681b4a9dadc00141aebd1e6d50ea4727682",
@@ -74,5 +74,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "server/product-initial-state-script.mjs": "814a4cc97c3bbb7e7428ed9560a8a390aadf119816448e6604d850ee92e93e74"
   },
-  "bundleSha256": "c364c08e370b842879e3941d0681665c803b50cb964eaa9e64d73ecc5e35ad8c"
+  "bundleSha256": "f87118746cdc9bf2dc1a65ecf0e260623599e2121279626f8b5b110143333906"
 }

@@ -1,6 +1,6 @@
 import {priceMarkup} from './price-display-model.js?v=vatdefault20261116';
 import {dimensionsMarkup} from './product-dimensions.js?v=optionimages20261108';
-import {rentalStockMarkup} from './rental-stock.js?v=stockcount20261108';
+import {rentalOwnedCount,rentalStockMarkup} from './rental-stock.js?v=stockcount20261108';
 import {saleUnitPrice} from './sales-model.js?v=fest20261114';
 import {purchaseProductText} from './purchase-copy.js?v=copy20261028';
 import {isServiceOffering} from './service-model.js?v=launch20261024';
@@ -18,10 +18,17 @@ export function productUnitPrice(p,{buy=false,confirmed=true}={}){
  if(['fixed','period'].includes(p.rentalPricingMode))return '<p class="cart-period-price"><strong>'+money(p.price)+(p.rentalPricingMode==='fixed'?' · fastpris':' / påbegynte 30 dager')+'</strong><span>'+esc(p.rentalPricingMode==='fixed'?(p.servicePeriod||'For sesongen'):unit)+' · inkl. mva.</span></p>';
  return '<div class="rate-grid">'+[['Døgn',p.price],['Uke · 7 døgn',p.weekPrice??p.price*5],[p.stylingContinuation?'Første 30 dager':'Måned · 30 døgn',p.monthPrice??p.price*15]].map(([label,value])=>'<div><span>'+label+'</span><strong>'+money(value)+'</strong></div>').join('')+'</div><p class="rate-caption">'+(p.stylingContinuation?'Etter 30 dager: halv pris på videre leie.<br>':'')+'Leiepriser '+unit+', uten tilvalg, inkl. mva.</p>';
 }
-export function productSummary(p,products,{buy=false,confirmed=true,purpose='alle',category='Alle'}={}){
+function detailStockMarkup(product,products){
+ const total=rentalOwnedCount(product,products);
+ if(!total||product.isPackage||product.moduleSeries)return rentalStockMarkup(product,{detail:true,products});
+ const available=Math.max(0,total-(product.unavailable||0));
+ const availability=available===0?'. Ingen er ledige nå.':`, hvorav ${available} er ${available===1?'ledig':'ledige'} nå.`;
+ return `<p class="hint rental-stock">Vi har ${total} stk. totalt${availability} Tilgjengelighet for ønsket leieperiode bekreftes i tilbudet.</p>`;
+}
+export function productSummary(p,products,{buy=false,confirmed=true,purpose='alle',category='Alle',stockProduct=p}={}){
  const service=isServiceOffering(p),tableware=!buy&&isTablewareRental(p,products),bed=p.id==='obj_41926e1953e546398f78ac60eeaf68a3'||p.isPackage&&p.components?.some(c=>c.id==='obj_41926e1953e546398f78ac60eeaf68a3');
  const brand=p.brand?.trim();
  const custom=!buy&&isCustomProduct(p)&&p.components.every(c=>products.find(x=>x.id===c.id)?.isService===true);
  const eyebrow=buy?'KJØPE · '+(p.moduleSeries?'MODULSOFA':'NYTT PRODUKT'):(bed?'Senger':tableware?(category==='Pakker'&&purpose==='fest'?'Ferdige pakker':'Servise'):service?'Tjeneste':p.isPackage?'Ferdige pakker':categoryLabel(p.category))+' · '+(service?'LEVERES ETTER AVTALE':p.isExample===false?'UTLEIEPRODUKT':'EKSEMPELPRODUKT');
- return '<div data-product-summary="'+esc(p.id)+'"><p class="eyebrow">'+esc(eyebrow)+'</p><h1'+(buy?' id="saleDetailTitle"':'')+'>'+esc(p.moduleSeries||(tableware?'Servisepakke – sett sammen per person':p.name))+'</h1>'+(brand?'<p class="product-measures">Merke: '+esc(brand)+'</p>':'')+'<p'+(buy?'':' class="product-measures"')+'>'+esc(p.moduleSeries?'Sett sammen modulene til ønsket størrelse og oppsett.':buy?purchaseProductText(p.material):p.material)+'</p>'+dimensionsMarkup(p)+(!buy?rentalStockMarkup(p,{detail:true,products}):'')+(custom?'<p>'+esc(p.description)+'</p>':'')+'<div data-product-unit-price>'+productUnitPrice(p,{buy,confirmed})+'</div></div>';
+ return '<div data-product-summary="'+esc(p.id)+'"><p class="eyebrow">'+esc(eyebrow)+'</p><h1'+(buy?' id="saleDetailTitle"':'')+'>'+esc(p.moduleSeries||(tableware?'Servisepakke – sett sammen per person':p.name))+'</h1>'+(brand?'<p class="product-measures">Merke: '+esc(brand)+'</p>':'')+'<p'+(buy?'':' class="product-measures"')+'>'+esc(p.moduleSeries?'Sett sammen modulene til ønsket størrelse og oppsett.':buy?purchaseProductText(p.material):p.material)+'</p>'+dimensionsMarkup(p)+(!buy?detailStockMarkup(stockProduct,products):'')+(custom?'<p>'+esc(p.description)+'</p>':'')+'<div data-product-unit-price>'+productUnitPrice(p,{buy,confirmed})+'</div></div>';
 }
