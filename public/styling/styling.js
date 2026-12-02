@@ -350,6 +350,7 @@ function render(){
           : '<div class="actions">'+button('Nytt stylingoppdrag','new')+holdButton+'</div>';
       }
       if(i?.state==='out')html+=button('Registrer retur','return');
+      if(data.admin&&i?.state==='held'&&(!pendingLabel(i)||i.labelPrinted))html+=button('Legg i Ikke utskrevet','label-requeue',i.id);
       if(i&&['check','held'].includes(i.state))html+=button('Godkjenn for lager','ready');
       if(i?.state==='check')html+=holdButton;
       const retired=data.retired?.find(unit=>unit.id===itemId);
@@ -639,6 +640,12 @@ document.addEventListener('click',e=>{
     }
     if(action==='queue-mode'){
       printedView=value==='printed';restoreQueue();return go('queue');
+    }
+    if(action==='label-requeue'){
+      const unit=data.items.find(i=>i.id===value);
+      await api('label-requeue',{id:value,revision:unit.revision});
+      await load();render();
+      status.textContent='Etiketten ligger under Samle etiketter → Ikke utskrevet.';return;
     }
     if(action==='confirm-printed'){
       if(!confirm('Er alle '+labels.length+' etikettene i denne utskriften skrevet ut?'))return;
