@@ -177,10 +177,10 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     await store.stylingMove({id:chair,action:'ready',revision:1},'stylist');
     assert.deepEqual(await scan(2),{state:'out',job:job.id});
     await assert.rejects(scan(2),{status:409});
-    assert.deepEqual(await scan(3),{state:'ready',job:null});
+    assert.deepEqual(await scan(3),{state:'ready',job:null,movement:'pick-undone'});
     const report=await store.stylingJobReturns(job.id);
-    assert.equal(report.units.find(i=>i.id===chair).movement,'returned');
-    assert.deepEqual(report.history.filter(i=>i.id===chair).map(i=>i.state),['returned','out']);
+    assert.equal(report.units.find(i=>i.id===chair).movement,'pick-undone');
+    assert.deepEqual(report.history.filter(i=>i.id===chair).map(i=>i.state),['pick-undone','out']);
     const damage=[{id:chair,revision:4,note:'Skadet ben'}];
     await assert.rejects(store.stylingReviewReturns(moved.job,damage,'stylist'),{status:409});
     await store.stylingReviewReturns(job.id,damage,'stylist');
@@ -201,5 +201,26 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     await step('ready',6);
     assert.deepEqual(await inspectionHistory(),['ready','check','out']);
     assert.ok(!(await store.stylingJobReturns(moved.job)).history.some(row=>row.id===inspected));
+
+    // Use one physical chair twice to verify both edges and the resulting usage.
+    const boundaryUnit=(await store.stylingRegister({...p,moduleRole:''},1,'stylist')).ids[0];
+    const boundaryMove=(action,revision)=>store.stylingMove({id:boundaryUnit,action,revision,job:job.id},'stylist');
+    const clock=Date.now;
+    let at=clock();
+    try{
+      Date.now=()=>at;
+      await boundaryMove('ready',1);
+      await boundaryMove('scan',2);
+      at+=6*3600000;
+      assert.equal((await boundaryMove('scan',3)).movement,'pick-undone');
+      const stats=async()=>stylingUsage([p],(await store.stylingUsageHistory()).filter(h=>h.item===boundaryUnit),'all',at)[0];
+      assert.equal((await stats()).days,0);
+      assert.equal((await stats()).checkouts,0);
+      await boundaryMove('scan',4);
+      at+=6*3600000+1;
+      assert.deepEqual(await boundaryMove('scan',5),{state:'ready',job:null});
+      assert.equal((await stats()).days,(6*3600000+1)/86400000);
+      assert.equal((await stats()).checkouts,1);
+    }finally{Date.now=clock;}
   }finally{sql.close();}
 });

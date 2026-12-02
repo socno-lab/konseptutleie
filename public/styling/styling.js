@@ -3,7 +3,7 @@ import {esc as escape,states,stockRows,stockControls,stockResults,jobResults,def
 import {foldProductSearch,inferProductBrand} from '../product-brand.js';
 const screen=document.querySelector('#screen'),nav=document.querySelector('#nav'),status=document.querySelector('#status'),stylistMenu=document.querySelector('#stylistMenu');
 let sessions=[],countSession=null;
-const historyLabels={...states,...reasons,returned:'Returnert til lager',transferred:'Flyttet til annet oppdrag','transferred-in':'Flyttet hit fra annet oppdrag',unassigned:'Fjernet fra oppdrag'};
+const historyLabels={...states,...reasons,'pick-undone':'Plukk angret · 0 leietid',returned:'Returnert til lager',transferred:'Flyttet til annet oppdrag','transferred-in':'Flyttet hit fra annet oppdrag',unassigned:'Fjernet fra oppdrag'};
 const itemPattern=/^K-[0-9A-F]{16}$/;
 const button=(label,action,value='',primary=false)=>'<button type="button" class="button '+(primary?'dark':'button-outline')+'" data-action="'+action+'" data-value="'+escape(value)+'">'+escape(label)+'</button>';
 const submit=label=>'<button class="button dark">'+label+'</button>';
@@ -86,7 +86,7 @@ async function loadJobReturns(){jobReturns=await api('job-returns/'+jobId);}
 const pendingReturns=()=>jobReturns.units.filter(unit=>unit.movement==='check'&&unit.is_latest&&unit.state==='check');
 function jobHistory(){
   const events=jobReturns.history||[];
-  const reportable=new Set(jobReturns.units.filter(unit=>unit.is_latest&&unit.state==='ready'&&unit.movement==='returned').map(unit=>unit.id));
+  const reportable=new Set(jobReturns.units.filter(unit=>unit.is_latest&&unit.state==='ready'&&['returned','pick-undone'].includes(unit.movement)).map(unit=>unit.id));
   const products=new Map();
   for(const event of events){
     const key=JSON.stringify([event.product,event.side]);
@@ -116,7 +116,7 @@ function jobHistory(){
     +(rows.join('')||'<p>Ingen møbler registrert på oppdraget ennå.</p>')+'</details>';
 }
 function returnOverview(job,out,assigned){
-  const returned=jobReturns.units.filter(unit=>['returned','check'].includes(unit.movement));
+  const returned=jobReturns.units.filter(unit=>['returned','pick-undone','check'].includes(unit.movement));
   const pending=pendingReturns();
   const transferred=jobReturns.units.filter(unit=>unit.movement==='transferred').length;
   const reportedMissing=new Set(jobReturns.deviations.filter(entry=>entry.kind==='missing').map(entry=>entry.item));
@@ -483,7 +483,7 @@ async function scan(raw){
   Object.assign(i,result,{revision:i.revision+1});
   rows=stockRows(data);
   refreshScannerItems();
-  const resultLabel=route==='transfer'?'flyttet hit':({assigned:'lagt til på oppdraget',out:'lagt til på oppdraget',ready:'tilbake på lager',check:'retur registrert, venter på lagergodkjenning'}[result.state]||states[result.state]);
+  const resultLabel=result.movement==='pick-undone'?historyLabels[result.movement]:route==='transfer'?'flyttet hit':({assigned:'lagt til på oppdraget',out:'lagt til på oppdraget',ready:'tilbake på lager',check:'retur registrert, venter på lagergodkjenning'}[result.state]||states[result.state]);
   const count=data.items.filter(unit=>unit.product===i.product&&unit.job===request.job&&unit.state==='out').length;
   status.innerHTML='<span class="scan-identity">'+itemPhoto(i)+'<span><strong>'+escape(productName(i))+'</strong><br>'
     +escape(resultLabel)+' · '+escape(i.id)+'<br><strong>'+count+' skannet ut på oppdraget</strong></span></span>'

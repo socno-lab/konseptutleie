@@ -17,10 +17,15 @@ export function stylingUsage(products,history,period,now=Date.now()){
   const addTime=end=>{
    if(start!==null)stat.outMillis+=Math.max(0,Math.min(now,end)-Math.max(from,start));
   };
-  for(const event of events){
+  for(const [index,event] of events.entries()){
    if(event.created>now)continue;
    if(event.state==='ready'&&first===null)first=event.created;
    if(event.state!=='out'&&event.state!=='transferred-in'){addTime(event.created);start=null;continue;}
+   const next=events[index+1];
+   if(event.state==='out'&&next?.state==='pick-undone'&&next.job===event.job&&next.created<=now){
+    first??=event.created;
+    continue;
+   }
    stat.everUsed=true;
    first??=event.created;
    if(start!==null)continue;

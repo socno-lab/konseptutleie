@@ -96,7 +96,7 @@ export function stylingStore(init,pool,query,lockStockCatalog){
     async stylingJobReturns(id){
       const [units]=await query(`SELECT i.id,i.product,i.name,i.state,i.revision,i.job,s.side,
         h.state AS movement,h.id=(SELECT MAX(latest.id) FROM ku_styling_history latest WHERE latest.item=i.id) AS is_latest
-        FROM (SELECT item,MAX(id) AS history_id FROM ku_styling_history WHERE job=? AND state IN ('out','check','returned','transferred','transferred-in','sold','scrapped','lost') GROUP BY item) movements
+        FROM (SELECT item,MAX(id) AS history_id FROM ku_styling_history WHERE job=? AND state IN ('out','check','returned','pick-undone','transferred','transferred-in','sold','scrapped','lost') GROUP BY item) movements
         JOIN ku_styling_history h ON h.id=movements.history_id
         JOIN ku_styling_items i ON i.id=h.item
         LEFT JOIN ku_styling_item_sides s ON s.item=i.id ORDER BY i.name,i.id`,[id]);
@@ -117,7 +117,7 @@ export function stylingStore(init,pool,query,lockStockCatalog){
           const [[item]]=await db.execute('SELECT * FROM ku_styling_items WHERE id=? FOR UPDATE',[unit.id]);
           const [[latest]]=await db.execute('SELECT job,state FROM ku_styling_history WHERE item=? ORDER BY id DESC LIMIT 1',[unit.id]);
           const awaitingReview=item?.state==='check'&&latest?.state==='check';
-          const damagedAfterScan=unit.note&&item?.state==='ready'&&latest?.state==='returned';
+          const damagedAfterScan=unit.note&&item?.state==='ready'&&['returned','pick-undone'].includes(latest?.state);
           if((!awaitingReview&&!damagedAfterScan)||item.revision!==unit.revision||latest?.job!==id){
             throw stylingError('Returlisten er endret. Oppdater valget og prøv igjen.',409);
           }
@@ -247,7 +247,14 @@ export function stylingStore(init,pool,query,lockStockCatalog){
           const [[inspection]]=await db.execute('SELECT job FROM ku_styling_history WHERE item=? ORDER BY id DESC LIMIT 1',[item.id]);
           historyJob=inspection?.job??null;
         }
-        await recordMove(db,item,move,actor,historyJob,returned?'returned':move.state);
+        const at=Date.now();
+        let movement=returned?'returned':move.state;
+        if(returned&&item.state==='out'){
+          const [[last]]=await db.execute('SELECT state,job,created FROM ku_styling_history WHERE item=? ORDER BY id DESC LIMIT 1',[item.id]);
+          const elapsed=at-Number(last?.created);
+          if(last?.state==='out'&&last.job===historyJob&&elapsed>=0&&elapsed<=6*60*60*1000)movement='pick-undone';
+        }
+        await recordMove(db,item,move,actor,historyJob,movement,at);
         if(takesStock&&item.state==='ready'&&move.job){
           const [rows]=await db.execute("SELECT body FROM ku_workflow WHERE JSON_EXTRACT(body,'$.requirements[0].id') IS NOT NULL");
           const today=osloToday(),reserved=reservedQuantity(rows.map(row=>JSON.parse(row.body)),item.product,today,'9999-12-31','',today);
@@ -258,7 +265,7 @@ export function stylingStore(init,pool,query,lockStockCatalog){
           }
         }
         if(afterApproval)await afterApproval(item.product);
-        return move;
+        return movement==='pick-undone'?{...move,movement}:move;
       });
     },
     async stylingHistory(id){return (await query('SELECT actor,state,job,created FROM ku_styling_history WHERE item=? ORDER BY id DESC',[id]))[0];},
