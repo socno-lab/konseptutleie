@@ -79,6 +79,12 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
     const url=origin+'/styling/index.html#invite='+key;
     return out(201,{url,sent:await sendInvitation(email,url)});
   }
+  if(post&&route==='label-requeue'){
+    if(!admin)throw stylingError('Dette krever administratortilgang.',403);
+    if(!itemId.test(data.id)||!Number.isInteger(data.revision))throw stylingError('Velg et gyldig eksemplar.');
+    await store.stylingRequeueLabel(data.id,data.revision);
+    return out(200,{ok:true});
+  }
   if(post&&route==='labels-printed'){
     if(!Array.isArray(data.ids)||!data.ids.length||data.ids.length>90000||data.ids.some(id=>typeof id!=='string'||!itemId.test(id)))throw stylingError('Velg gyldige etiketter.');
     await store.stylingConfirmPrinted(data.ids);

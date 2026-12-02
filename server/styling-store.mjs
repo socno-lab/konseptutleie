@@ -10,6 +10,7 @@ export const stylingSchema = [
   'CREATE TABLE IF NOT EXISTS ku_styling_jobs (id CHAR(36) PRIMARY KEY, address VARCHAR(200) NOT NULL, stylist VARCHAR(254) NOT NULL, created BIGINT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS ku_styling_items (id VARCHAR(18) PRIMARY KEY, product VARCHAR(120) NOT NULL, name VARCHAR(200) NOT NULL, state VARCHAR(20) NOT NULL, job CHAR(36), revision INT NOT NULL DEFAULT 1, INDEX(product), FOREIGN KEY(job) REFERENCES ku_styling_jobs(id))',
   'CREATE TABLE IF NOT EXISTS ku_styling_printed_labels (item VARCHAR(18) PRIMARY KEY, printed BIGINT NOT NULL, FOREIGN KEY(item) REFERENCES ku_styling_items(id) ON DELETE CASCADE)',
+  'CREATE TABLE IF NOT EXISTS ku_styling_requeued_labels (item VARCHAR(18) PRIMARY KEY, revision INT NOT NULL, FOREIGN KEY(item) REFERENCES ku_styling_items(id) ON DELETE CASCADE)',
   'CREATE TABLE IF NOT EXISTS ku_styling_item_sides (item VARCHAR(18) PRIMARY KEY, side VARCHAR(5) NOT NULL, FOREIGN KEY(item) REFERENCES ku_styling_items(id))',
   'CREATE TABLE IF NOT EXISTS ku_styling_catalog_stock (product VARCHAR(120) PRIMARY KEY)',
   'CREATE TABLE IF NOT EXISTS ku_styling_job_closures (job CHAR(36) PRIMARY KEY, closed BIGINT NOT NULL, actor VARCHAR(254) NOT NULL, FOREIGN KEY(job) REFERENCES ku_styling_jobs(id) ON DELETE CASCADE)',
@@ -61,12 +62,22 @@ export function stylingStore(init,pool,query,lockStockCatalog){
       const [jobs,items]=await Promise.all([
         query('SELECT j.*,c.closed FROM ku_styling_jobs j LEFT JOIN ku_styling_job_closures c ON c.job=j.id ORDER BY j.created DESC'),
         query(`SELECT i.*,s.side,p.printed AS labelPrinted,r.reason AS retiredReason,
-          ${confirmedCheckInSQL} AS checkedIn,i.state='held' AND NOT ${confirmedCheckInSQL} AND NOT EXISTS (
+          ${confirmedCheckInSQL} AS checkedIn,i.state='held' AND (q.item IS NOT NULL OR NOT ${confirmedCheckInSQL}) AND NOT EXISTS (
           SELECT 1 FROM ku_styling_history used WHERE used.item=i.id AND used.job IS NOT NULL AND used.state IN ('assigned','out','check')
         ) AS labelPending
-        FROM ku_styling_items i LEFT JOIN ku_styling_item_sides s ON s.item=i.id LEFT JOIN ku_styling_printed_labels p ON p.item=i.id LEFT JOIN ku_stock_retirements r ON r.item=i.id ORDER BY i.name,s.side,i.id`)
+        FROM ku_styling_items i LEFT JOIN ku_styling_requeued_labels q ON q.item=i.id AND q.revision=i.revision LEFT JOIN ku_styling_item_sides s ON s.item=i.id LEFT JOIN ku_styling_printed_labels p ON p.item=i.id LEFT JOIN ku_stock_retirements r ON r.item=i.id ORDER BY i.name,s.side,i.id`)
       ]);
       return {jobs:jobs[0],items:items[0]};
+    },
+    async stylingRequeueLabel(id,revision){
+      return transaction(async db=>{
+        const [[unit]]=await db.execute('SELECT state,job,revision FROM ku_styling_items WHERE id=? FOR UPDATE',[id]);
+        if(unit?.state!=='held'||unit.job||unit.revision!==revision)throw stylingError('Eksemplaret har endret lagerstatus.',409);
+        const [used]=await db.execute("SELECT id FROM ku_styling_history WHERE item=? AND job IS NOT NULL AND state IN ('assigned','out','check') LIMIT 1",[id]);
+        if(used.length)throw stylingError('Eksemplaret har vært på oppdrag.',409);
+        await db.execute('REPLACE INTO ku_styling_requeued_labels(item,revision) VALUES(?,?)',[id,revision]);
+        await db.execute('DELETE FROM ku_styling_printed_labels WHERE item=?',[id]);
+      });
     },
     async stylingConfirmPrinted(ids){
       return transaction(async db=>{
