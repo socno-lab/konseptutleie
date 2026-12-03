@@ -62,7 +62,7 @@ export function reservationProgress(job,items){
   return (job.reservation||[]).map(line=>{
     const matching=units.filter(i=>i.product===line.id);
     const count=side=>matching.filter(i=>(i.side||'whole')===side).length;
-    return {...line,picked:Math.min(line.quantity,count('whole')+Math.min(count('left'),count('right')))};
+    return {...line,picked:Math.min(line.quantity,(line.manualPicked||0)+count('whole')+Math.min(count('left'),count('right')))};
   });
 }
 function reservationSummary(job,items){

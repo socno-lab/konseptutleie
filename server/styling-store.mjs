@@ -3,6 +3,7 @@ import {controlSchema,inventoryControl} from './inventory-control.mjs';
 import {reservedQuantity} from './enquiry-workflow.mjs';
 import {osloToday} from '../public/rental-dates.js';
 import {confirmedCheckInSQL,reservationStock} from './qr-catalog-stock.mjs';
+import {isBeddingAddon} from '../public/addon-model.js';
 import {randomUUID} from 'node:crypto';
 
 export const stylingSchema = [
@@ -18,6 +19,7 @@ export const stylingSchema = [
   'CREATE TABLE IF NOT EXISTS ku_styling_job_closures (job CHAR(36) PRIMARY KEY, closed BIGINT NOT NULL, actor VARCHAR(254) NOT NULL, FOREIGN KEY(job) REFERENCES ku_styling_jobs(id) ON DELETE CASCADE)',
   'CREATE TABLE IF NOT EXISTS ku_styling_job_deviations (job CHAR(36) NOT NULL, item VARCHAR(18) NOT NULL, kind VARCHAR(10) NOT NULL, note VARCHAR(500) NOT NULL, PRIMARY KEY(job,item,kind), FOREIGN KEY(job) REFERENCES ku_styling_jobs(id) ON DELETE CASCADE)',
   'CREATE TABLE IF NOT EXISTS ku_styling_history (id BIGINT AUTO_INCREMENT PRIMARY KEY, item VARCHAR(18) NOT NULL, actor VARCHAR(254) NOT NULL, state VARCHAR(20) NOT NULL, job CHAR(36), created BIGINT NOT NULL, INDEX(item))',
+  'CREATE TABLE IF NOT EXISTS ku_styling_bedding_picks (job CHAR(36) NOT NULL, rental VARCHAR(120) NOT NULL, product VARCHAR(120) NOT NULL, quantity INT NOT NULL, PRIMARY KEY(job,rental,product), FOREIGN KEY(job) REFERENCES ku_styling_jobs(id) ON DELETE CASCADE)',
   ...controlSchema
 ];
 
@@ -76,10 +78,37 @@ export function stylingStore(init,pool,query,lockStockCatalog){
       ]);
       const [orders]=await query(activeRentalsSQL);
       const rentals=orders.map(row=>JSON.parse(row.body)).filter(r=>r.reserved);
+      const [picks]=rentals.length?await query('SELECT job,rental,product,quantity FROM ku_styling_bedding_picks'):[[]];
       return {jobs:jobs[0].map(job=>{
         const r=rentals.find(order=>order.stylingJobId===job.id);
-        return r?{...job,reservation:r.requirements}:job;
+        if(!r)return job;
+        const reservation=r.requirements.map(line=>{
+          if(!isBeddingAddon(line.id))return line;
+          const pick=picks.find(p=>p.job===job.id&&p.rental===r.id&&p.product===line.id);
+          return {...line,manualPicked:pick?.quantity||0};
+        });
+        return {...job,reservation};
       }),items:items[0],...(admin?{unlinkedRentals:rentals.filter(r=>!r.stylingJobId).map(r=>({id:r.id,address:r.deliveryAddress,start:r.deliveryDate}))}:{})};
+    },
+    async stylingPickBedding({job,product,expected,delta}){
+      if(!isBeddingAddon(product)||![1,-1].includes(delta)||!Number.isSafeInteger(expected)||expected<0)
+        throw stylingError('Ugyldig plukk av sengeoppredning.');
+      return transaction(async db=>{
+        await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');
+        if(await lockJob(db,job))throw stylingError('Oppdraget er avsluttet.',409);
+        const [orders]=await db.execute(activeRentalsSQL);
+        const order=orders.map(row=>JSON.parse(row.body)).find(r=>r.reserved&&r.stylingJobId===job);
+        const line=order?.requirements.find(l=>l.id===product);
+        if(!line)throw stylingError('Oppredningen er ikke reservert på oppdraget.',409);
+        const key=[job,order.id,product];
+        const [[pick]]=await db.execute('SELECT quantity FROM ku_styling_bedding_picks WHERE job=? AND rental=? AND product=?',key);
+        const current=pick?.quantity||0;
+        const [[units]]=await db.execute("SELECT COUNT(*) AS picked FROM ku_styling_items WHERE job=? AND product=? AND state='out'",[job,product]);
+        if(current!==expected||current+delta<0||(delta>0&&current+units.picked>=line.quantity))
+          throw stylingError('Plukkantallet er endret. Kontroller linjen på nytt.',409);
+        await db.execute('REPLACE INTO ku_styling_bedding_picks(job,rental,product,quantity) VALUES(?,?,?,?)',[...key,current+delta]);
+        return {quantity:current+delta};
+      });
     },
     async stylingRequeueLabel(id,revision){
       return transaction(async db=>{

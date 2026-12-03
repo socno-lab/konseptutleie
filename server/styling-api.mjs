@@ -165,6 +165,10 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
     if(!itemId.test(data.id)||!Number.isInteger(data.revision))throw stylingError('Velg grunnsofa.');
     return out(201,await store.stylingSplit(data.id,data.revision,(await store.readCatalog()).products.filter(physical),actor));
   }
+  if(post&&route==='bedding-pick'){
+    if(!jobId.test(data.job))throw stylingError('Velg et gyldig oppdrag.');
+    return out(200,await store.stylingPickBedding(data));
+  }
   if(post&&route==='checkout-all'){
     if(typeof data.id!=='string'||!jobId.test(data.id))throw stylingError('Velg et gyldig oppdrag.');
     const result=await store.stylingCheckoutAll(data.id,actor);

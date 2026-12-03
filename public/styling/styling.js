@@ -1,5 +1,5 @@
 import {reasons,transitionTable,countingReport} from './inventory-control.js?v=stock-tools2';
-import {esc as escape,states,stockRows,stockControls,stockResults,jobResults,reservationProgress,defaults,jobDefaults,photo} from './workspace.js?v=9';
+import {esc as escape,states,stockRows,stockControls,stockResults,jobResults,reservationProgress,defaults,jobDefaults,photo} from './workspace.js?v=10';
 import {foldProductSearch,inferProductBrand} from '../product-brand.js';
 const screen=document.querySelector('#screen'),nav=document.querySelector('#nav'),status=document.querySelector('#status'),stylistMenu=document.querySelector('#stylistMenu');
 let sessions=[],countSession=null;
@@ -455,7 +455,12 @@ function paramsFromQr(){return new URLSearchParams(location.search).get('item')=
 function rentalPickList(job){
   return job?.reservation?'<h2>Reservert til oppdraget</h2><ul>'+reservationProgress(job,data.items).map(line=>{
           const name=data.products.find(p=>p.id===line.id)?.name||line.id;
-          return '<li>'+escape(name)+' · '+line.picked+' av '+line.quantity+' plukket</li>';
+          let controls='';
+          if(!job.closed && line.manualPicked!==undefined){
+            if(line.picked<line.quantity)controls+=button('Bekreft 1 plukket','bedding-pick',line.id);
+            if(line.manualPicked>0)controls+=button('Angre 1 plukk','bedding-undo',line.id);
+          }
+          return '<li>'+escape(name)+' · '+line.picked+' av '+line.quantity+' plukket'+(controls?'<div class="actions">'+controls+'</div>':'')+'</li>';
         }).join('')+'</ul>':'';
 }
 function refreshScannerItems(){
@@ -630,6 +635,14 @@ document.addEventListener('click',e=>{
   if(isAdminView()&&nav.contains(b)){openAdminPage(b.dataset.action);return;}
   run(async()=>{
     const action=b.dataset.action,value=b.dataset.value;
+    if(action==='bedding-pick'||action==='bedding-undo'){
+      const line=data.jobs.find(j=>j.id===jobId)?.reservation?.find(l=>l.id===value);
+      if(line?.manualPicked===undefined)return;
+      await api('bedding-pick',{job:jobId,product:value,expected:line.manualPicked,delta:action==='bedding-pick'?1:-1});
+      await load();
+      if(page==='job')render();else refreshScannerItems();
+      return;
+    }
     if(action==='manual-pick'){manualSearch='';await load();return go('manual-pick');}
     if(action==='manual-out'||action==='manual-in'){
       const unit=data.items.find(i=>i.id===value);
