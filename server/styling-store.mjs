@@ -291,6 +291,12 @@ export function stylingStore(init,pool,query,lockStockCatalog){
         }
         const [[item]]=await db.execute('SELECT * FROM ku_styling_items WHERE id=? FOR UPDATE',[input.id]);
         if(!item || item.revision!==input.revision)throw stylingError('Møbelet er endret. Kontroller status og prøv igjen.',409);
+        if(input.manualProduct!==undefined){
+          const [[catalog]]=await db.execute('SELECT body FROM ku_catalog WHERE id=1');
+          const product=JSON.parse(catalog.body).find(p=>p.id===item.product);
+          if(input.manualProduct!==item.product||!product?.manualJobPick||product.deletedAt||!['qr-out','in'].includes(input.action))
+            throw stylingError('Produktet er ikke tilgjengelig for denne manuelle registreringen.',409);
+        }
         if(input.action==='assign')await guardRentalJob(db,input.job);
         let action=input.action==='qr-out'?'out':input.action;
         if(action==='scan'&&item.state==='assigned'&&item.job===input.job){

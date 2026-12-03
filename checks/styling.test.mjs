@@ -237,6 +237,16 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     sql.prepare('UPDATE ku_catalog SET body=?').run(JSON.stringify([p,merge]));
     const pair=(await store.stylingRegister(merge,2,'stylist')).ids;
     for(const id of pair)await store.stylingMove({id,action:'ready',revision:1},'stylist');
+    const manual=(id,revision,job,action='qr-out')=>store.stylingMove({id,revision,job,action,manualProduct:merge.id},'stylist');
+    await assert.rejects(manual(pair[0],2,moved.job),/manuelle registreringen/);
+    merge.manualJobPick=true;
+    sql.prepare('UPDATE ku_catalog SET body=?').run(JSON.stringify([p,merge]));
+    const [extra]=(await store.stylingRegister(merge,1,'stylist')).ids;
+    await assert.rejects(manual(extra,1,moved.job),{status:409});
+    await store.stylingMove({id:extra,action:'ready',revision:1},'stylist');
+    assert.deepEqual(await manual(extra,2,moved.job),{state:'out',job:moved.job});
+    await assert.rejects(manual(extra,2,moved.job),{status:409});
+    assert.deepEqual(await manual(extra,3,moved.job,'in'),{state:'check',job:null});
     const rental={id:'rental',status:'confirmed',reserved:true,deliveryDate:'2026-01-01',pickupDate:'2099-12-31',stylingJobId:job.id,requirements:[{id:'merge',quantity:2}]};
     sql.prepare('INSERT INTO ku_workflow VALUES(?)').run(JSON.stringify(rental));
     const pick=(id,jobId,revision=2,action='scan')=>store.stylingMove({id,job:jobId,revision,action},'stylist');
@@ -244,7 +254,8 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     await assert.rejects(pick(pair[0],job.id,2,'assign'),{status:409});
     sql.prepare('INSERT INTO ku_styling_catalog_stock(product) VALUES(?)').run(merge.id);
     await store.stylingMove({id:pair[1],action:'hold',revision:2},'stylist');
-    await pick(pair[0],job.id,2,'qr-out');
+    await assert.rejects(manual(pair[0],2,moved.job),/leiereservasjon/);
+    await manual(pair[0],2,job.id);
     await store.stylingMove({id:pair[1],action:'ready',revision:3},'stylist');
     await assert.rejects(pick(pair[1],moved.job,4),{status:409});
     await assert.rejects(pick(pair[0],job.id),{status:409});

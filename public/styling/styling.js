@@ -37,6 +37,7 @@ function usageView(){
   +(products.length?'<div class="usage-table" tabindex="0" role="region" aria-label="Bruksstatistikk per produkt"><table><thead><tr><th scope="col">Produkt</th><th scope="col">Oppdrag</th><th scope="col">Enheter brukt</th><th scope="col">Utsjekkinger</th><th scope="col">Dager ute</th><th scope="col">Dager per enhet</th><th scope="col">Først tilgjengelig</th></tr></thead><tbody>'+products.map(p=>'<tr><th scope="row">'+escape(p.name)+'</th><td>'+p.jobs+'</td><td>'+p.unitsUsed+'</td><td>'+p.checkouts+'</td><td>'+usageNumber.format(p.days)+'</td><td>'+usageNumber.format(p.daysPerUnit)+'</td><td>'+new Date(p.first).toLocaleDateString('nb-NO')+'</td></tr>').join('')+'</tbody></table></div>':'<p>Ingen produkter i denne visningen ennå.</p>');
 }
 const stockFilter={...defaults},pickFilter={...defaults},jobFilter={...jobDefaults};
+let manualSearch='';
 let source='stock',productId='',itemOrigin='',rows=[];
 const archivedJobs=()=>data.jobs.filter(job=>job.closed);
 function activeFilter(){return ['jobs','archive'].includes(page)?jobFilter:page==='pick'?pickFilter:stockFilter;}
@@ -279,7 +280,7 @@ function render(){
       const assigned=items.filter(i=>i.state==='assigned');
       const out=items.filter(i=>i.state==='out');
       html='<div class="job-detail"><h1>'+escape(job.address)+'</h1>'
-        +'<div class="actions job-scan-primary">'+button('Skann QR','start-job-scan','scan-job',true)+'</div>'
+        +'<div class="actions job-scan-primary">'+button('Skann QR','start-job-scan','scan-job',true)+(!job.closed?button('Finn produkt uten QR','manual-pick'):'')+'</div>'
         +rentalPickList(job)
         +(isAdminView()&&!job.closed&&!job.reservation&&data.unlinkedRentals?.length?'<form data-form="link-rental"><label>Koble til eksisterende leiereservasjon<select name="rental" required><option value="">Velg reservasjon</option>'+data.unlinkedRentals.map(r=>'<option value="'+escape(r.id)+'">'+escape([r.address,r.start,r.id.slice(0,8)].filter(Boolean).join(' · '))+'</option>').join('')+'</select></label>'+submit('Koble reservasjonen til oppdraget')+'</form>':'')
         +'<details><summary>Møbler på oppdraget · '+items.length+'</summary>'
@@ -291,6 +292,9 @@ function render(){
             +(isAdminView()?button('Velg fra lager','pick'):''):'')
           +(isAdminView()&&items.length===0?button('Slett oppdrag','delete-job',jobId):'')+'</div>'+jobHistory()+'</details>'
         +returnOverview(job,out,assigned.length)+'</div>';
+    }else if(page==='manual-pick'){
+      html=button('← Til oppdraget','job',jobId)+'<h1>Finn produkt uten QR</h1><p>'+escape(jobName(jobId))+'</p>'
+        +'<label>Søk etter produkt, merke eller kategori<input type="search" id="manualSearch" value="'+escape(manualSearch)+'"></label><div id="manualResults"></div>';
     }else if(page==='transfer-all'){
       const items=data.items.filter(i=>i.job===jobId&&['assigned','out'].includes(i.state));
       const outCount=items.filter(i=>i.state==='out').length;
@@ -374,11 +378,35 @@ function render(){
   }
   screen.innerHTML=(isPreview()?'<p class="stylist-preview">Forhåndsvisning som stylist. Registreringer lagres i det aktive lageret.</p>':'')+html;refreshResults();refreshScannerItems();if(data&&page==='queue'){updateQueue();filterQueue();}
 }
+function refreshManualResults(){
+  const results=screen.querySelector('#manualResults');
+  if(!results)return;
+  const terms=foldProductSearch(manualSearch).split(/\s+/).filter(Boolean);
+  const job=data.jobs.find(j=>j.id===jobId);
+  if(!job||job.closed){results.textContent='Oppdraget er ikke aktivt.';return;}
+  const reserved=new Map(reservationProgress(job,data.items).map(line=>[line.id,line]));
+  const products=rows.filter(p=>p.manualJobPick&&terms.every(t=>foldProductSearch([p.name,p.brand,p.category,p.subcategory,p.articleNumber].join(' ')).includes(t)))
+    .sort((a,b)=>Number(reserved.has(b.id))-Number(reserved.has(a.id))||a.name.localeCompare(b.name,'nb'));
+  results.innerHTML=products.map(p=>{
+    const units=p.items.filter(i=>!i.side);
+    const available=units.filter(i=>i.state==='ready');
+    const assigned=units.filter(i=>i.job===jobId&&i.state==='assigned');
+    const out=units.filter(i=>i.job===jobId&&i.state==='out');
+    const next=assigned[0]||available[0];
+    const line=reserved.get(p.id);
+    return '<section class="record"><div class="scan-identity">'+photo(p)+'<div><h2>'+escape(p.name)+'</h2><p>'+available.length+' på lager · '+out.length+' på oppdraget'
+      +(line?' · '+line.picked+' av '+line.quantity+' reserverte plukket':'')+'</p></div></div><div class="actions">'
+      +(next?button('Registrer 1 på oppdraget','manual-out',next.id,true):'')
+      +(out.length?button('Registrer retur av 1','manual-in',out[0].id):'')+'</div></section>';
+  }).join('')||'<p>Ingen treff blant produkter merket for registrering uten QR-kode.</p>';
+}
 function refreshResults(){
+  if(page==='manual-pick'){refreshManualResults();return;}
   const results=screen.querySelector('#results');if(!results||!data)return;
   results.innerHTML=['jobs','archive'].includes(page)?jobResults(page==='jobs'?openJobs():archivedJobs(),jobFilter,button,data.items):stockResults(rows,activeFilter(),button);
 }
 screen.oninput=e=>{
+  if(e.target.id==='manualSearch'){manualSearch=e.target.value;refreshManualResults();return;}
   if(e.target.id==='transitionSearch'){
     const term=foldProductSearch(e.target.value);
     for(const row of screen.querySelectorAll('#transitionRows tr'))row.hidden=!foldProductSearch(row.cells[0].textContent).includes(term);
@@ -602,6 +630,17 @@ document.addEventListener('click',e=>{
   if(isAdminView()&&nav.contains(b)){openAdminPage(b.dataset.action);return;}
   run(async()=>{
     const action=b.dataset.action,value=b.dataset.value;
+    if(action==='manual-pick'){manualSearch='';await load();return go('manual-pick');}
+    if(action==='manual-out'||action==='manual-in'){
+      const unit=data.items.find(i=>i.id===value);
+      if(!unit)return;
+      const returning=action==='manual-in';
+      if(!confirm((returning?'Registrer retur av 1 ':'Registrer 1 ')+productName(unit)+(returning?' fra «':' på «')+jobName(jobId)+'»?'))return;
+      await api('move',{id:unit.id,revision:unit.revision,job:jobId,action:returning?'in':'qr-out',manualProduct:unit.product});
+      await load();render();
+      status.textContent=productName(unit)+(returning?' er registrert for returkontroll.':' er registrert på oppdraget.');
+      return;
+    }
     if(action==='counts'){sessions=await api('counts');return go('counts');}
     if(action==='transition'){await load();return go('transition');}
     if(action==='open-count'){await load();countSession=await api('count/'+value);return go('count');}
