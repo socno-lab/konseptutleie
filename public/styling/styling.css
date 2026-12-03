@@ -137,12 +137,19 @@
   #screen .job-record .button {width:100%}
   #screen .job-detail .job-meta {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
   #screen .job-detail .job-meta span+span {border:0}
-  #screen .job-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   #screen .job-actions .button,#screen .job-review .button {width:100%;margin:0}
   #screen .job-totals {grid-template-columns:repeat(2,minmax(0,1fr))}
   #screen .job-review textarea {font-size:16px}
   #screen .job-detail :is(form,section) {padding:12px}
  }
+}
+
+@media screen and (max-width:900px){
+ #screen .job-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ #screen .job-actions>.button{width:100%;min-width:0;min-height:44px;margin:0;white-space:normal;text-align:center}
+}
+@media screen and (max-width:480px){
+ #screen .job-actions{grid-template-columns:minmax(0,1fr)}
 }
 
 @media screen {
