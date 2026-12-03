@@ -381,7 +381,7 @@ function render(){
     }else if(page==='labels'){
       html='<h1>'+labels.length+(labels.length===1?' etikett':' etiketter')+'</h1><p>Hama 70 × 37 mm · A4 · 24 etiketter per ark. Skriv ut i 100 % størrelse uten topp- og bunntekst.</p><div class="actions">'+button('Skriv ut på A4','print','',true)+button('Bekreft utskrevet','confirm-printed')+button('Samle flere etiketter','extend-queue')+(jobId?button('Skann ut på oppdrag','out'):'')+'</div>'+sheets(labels);
     }else if(page==='item'){
-      const i=item();html=i?'<h1>'+escape(productName(i))+'</h1><section><div class="scan-identity">'+itemPhoto(i)+'<div><h2>'+states[i.state]+'</h2><p>'+escape(i.id)+' '+escape(jobName(i.job))+'</p></div></div>'+button('Skriv ut etikett','label',i.id)+'</section>':'<h1>Ukjent etikett</h1>';
+      const i=item();html=i?'<h1>'+escape(productName(i))+'</h1><section><div class="scan-identity">'+itemPhoto(i)+'<div><h2>'+states[i.state]+'</h2><p>'+escape(i.id)+' '+escape(jobName(i.job))+'</p></div></div>'+'<div class="item-actions">'+(i.state==='out'?button('Sjekk ut fra oppdraget','return'):'')+button('Skriv ut etikett','label',i.id)+'</div></section>':'<h1>Ukjent etikett</h1>';
       if(itemOrigin==='product')html=button('← Til produktet','product',productId)+html;
       const holdButton=button('Hold tilbake','hold');
       if(i?.state==='ready'){
@@ -390,7 +390,6 @@ function render(){
           ? '<form data-form="checkout"><label>Stylingoppdrag<select name="job">'+jobOptions()+'</select></label><div class="actions">'+checkout+holdButton+'</div></form>'
           : '<div class="actions">'+button('Nytt stylingoppdrag','new')+holdButton+'</div>';
       }
-      if(i?.state==='out')html+=button('Sjekk ut fra oppdraget','return');
       const deviationForm=i?.job&&['assigned','out'].includes(i.state)?'<form data-form="item-deviation"><label>Avvik<select name="kind"><option value="damage">Skadet</option><option value="missing">Savnet</option></select></label><label>Merknad<input name="note" required maxlength="500"></label>'+submit('Registrer avvik og hold tilbake')+'</form>':'';
       if(data.admin&&i?.state==='held'&&(!pendingLabel(i)||i.labelPrinted))html+=button('Legg i Ikke utskrevet','label-requeue',i.id);
       if(i&&['check','held'].includes(i.state))html+=button('Godkjenn for lager','ready');

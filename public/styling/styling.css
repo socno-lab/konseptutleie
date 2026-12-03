@@ -237,3 +237,7 @@
 #screen .product-facts dd{font-weight:600}
 #screen .product-facts .facts-description{margin:.9rem 0 0;line-height:1.45}
 @media(max-width:480px){#screen .product-facts dl{grid-template-columns:minmax(5.6rem,30%) minmax(0,1fr);column-gap:.7rem}}
+
+#screen .item-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#screen .item-actions .button{box-sizing:border-box;min-height:44px;margin:0;display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:480px){#screen .item-actions{display:grid;grid-template-columns:1fr}#screen .item-actions .button{width:100%}}
