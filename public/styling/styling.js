@@ -63,7 +63,7 @@ async function load(){
     mountAdminNavigation(shell);
   }
 }
-function go(next){stopCamera();page=next;status.textContent='';render();}
+function go(next){if(next!=='labels')reprintId='';stopCamera();page=next;status.textContent='';render();}
 async function sendStylistInvite(email,replace=false){
   const invitation=await api('invite',{email,replace});
   inviteUrl=invitation.sent?'':invitation.url;
@@ -163,7 +163,8 @@ const sheetCapacity=24;
 let queue=new Set();
 let queueSearch='';
 let printedView=false;
-const queueEligible=i=>pendingLabel(i)&&Boolean(i.labelPrinted)===printedView;
+let reprintId='';
+const queueEligible=i=>i.reprintRequested?!printedView:pendingLabel(i)&&Boolean(i.labelPrinted)===printedView;
 const labelBrand=p=>(p.brand||inferProductBrand(p)||'').trim();
 const labelOrder=new Intl.Collator('nb',{sensitivity:'base',numeric:true});
 function orderedLabelGroups(){
@@ -186,7 +187,7 @@ function restoreQueue(){
 }
 function queueView(){
   const groups=orderedLabelGroups().map(p=>({...p,items:p.items.filter(queueEligible)})).filter(p=>p.items.length);
-  return '<h1>Samle etiketter</h1><p>Velg eksemplarer som venter på første innsjekking. Hvert ark har 24 plasser.</p>'
+  return '<h1>Samle etiketter</h1><p>Velg etiketter til nye eksemplarer eller ny utskrift. Hvert ark har 24 plasser.</p>'
     +'<div class="actions">'+button('Ikke utskrevet','queue-mode','new',!printedView)+button('Utskrevet – venter på festing','queue-mode','printed',printedView)+'</div>'
     +'<label class="queue-search">Søk etter produkt eller etikett-ID<input type="search" data-queue-search value="'+escape(queueSearch)+'"></label>'
     +'<div class="actions"><strong id="queue-count" role="status"></strong>'+button('Velg alle viste','queue-select-all')+button('Nullstill valg','queue-clear')+button('Vis utskrift','queue-preview','',true)+'</div>'
@@ -654,6 +655,10 @@ document.addEventListener('click',e=>{
       status.textContent=labels.length+' etiketter bekreftet utskrevet.';return;
     }
     if(action==='queue'||action==='extend-queue'){
+      if(action==='extend-queue'){
+        if(reprintId)await api('label-reprint',{id:reprintId});
+        queueSearch='';
+      }
       printedView=false;
       await load();
       restoreQueue();
@@ -675,7 +680,7 @@ document.addEventListener('click',e=>{
       if(!confirm('Del grunnsofaen i to? Den eksisterende etiketten blir venstre endemodul. Høyre ende får en ny etikett.'))return;
       labels=(await api('split',{id:value,revision:unit.revision})).ids;await load();return go('labels');
     }
-    if(action==='label'){labels=[value];return go('labels');}
+    if(action==='label'){reprintId=value;labels=[value];return go('labels');}
     if(action==='job'){
       jobId=value;await load();
       await loadJobReturns();
