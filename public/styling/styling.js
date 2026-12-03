@@ -368,7 +368,7 @@ function render(){
       if(i?.state==='check')html+=holdButton;
       const retired=data.retired?.find(unit=>unit.id===itemId);
       if(retired)html='<h1>'+escape(productName(retired))+'</h1><p>'+escape(itemId)+' · Tatt ut av drift · '+escape(reasons[retired.retiredReason])+'</p>';
-      if(i&&isAdminView())html+='<form data-form="retire"><label>Ta ut av drift<select name="reason" required><option value="">Velg årsak</option>'+Object.entries(reasons).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label>'+submit('Ta dette eksemplaret ut av drift')+'</form>';
+      if(i)html+='<form data-form="retire"><label>Ta ut av drift<select name="reason" required><option value="">Velg årsak</option>'+Object.entries(reasons).filter(([key])=>isAdminView()||['scrapped','lost'].includes(key)).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label>'+submit('Ta dette eksemplaret ut av drift')+'</form>';
       if(itemOrigin==='count'&&countSession)html+=button('← Til tellingen','open-count',countSession.id);
       if(i||retired)html+='<details><summary>Historikk</summary>'+history.map(h=>'<p>'+escape(date(h.created))+' · '+escape(historyLabels[h.state])+' · '+escape(h.actor)+' '+escape(jobName(h.job))+'</p>').join('')+'</details>';
     }else if(page==='usage'&&isAdminView()){

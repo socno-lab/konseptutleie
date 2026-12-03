@@ -38,6 +38,11 @@ test('Stylist API separates public numbers, personnel administration and movemen
   req.method='POST';req.headers.origin=base.origin;
   await assert.rejects(stylingApi({...base,route:'invite',json:async()=>({email:'user@example.invalid'})}),{status:403});
   for(const route of ['count-start','count-scan','count-close','retire'])await assert.rejects(stylingApi({...base,route,json:async()=>({})}),{status:403});
+  const retired=[];
+  store.retireUnit=async(unit,actor)=>retired.push([unit.reason,actor]);
+  const retire=reason=>stylingApi({...base,route:'retire',json:async()=>({id:'K-0123456789ABCDEF',revision:1,reason})});
+  await retire('scrapped');await retire('lost');await assert.rejects(retire('sold'),{status:403});
+  assert.deepEqual(retired,[['scrapped','stylist@example.invalid'],['lost','stylist@example.invalid']]);
   req.headers.origin='https://other.invalid';await assert.rejects(stylingApi({...base,route:'jobs'}),{status:403});
   req.method='GET';req.headers.cookie='';await assert.rejects(stylingApi({...base,route:'overview'}),{status:401});
 });

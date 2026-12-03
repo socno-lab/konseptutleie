@@ -38,16 +38,18 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
   const admin=await authenticated();
   const actor=admin?(await store.admin()).email:token.length===43&&await store.stylingSession(digest(token));
   if(!actor)throw stylingError('Logg inn for å fortsette.',401);
-  if(['counts','count-start','count-scan','count-close','retire'].includes(route)||route.startsWith('count/')){
+  if(post&&route==='retire'){
+    if(!admin&&!['scrapped','lost'].includes(data.reason))throw stylingError('Dette krever administratortilgang.',403);
+    if(!itemId.test(data.id)||!Number.isInteger(data.revision)||typeof data.reason!=='string')throw stylingError('Ugyldig lagerhandling.');
+    const result=await store.retireUnit(data,actor);invalidatePublic();return out(200,result);
+  }
+  if(['counts','count-start','count-scan','count-close'].includes(route)||route.startsWith('count/')){
    if(!admin)throw stylingError('Dette krever administratortilgang.',403);
    if(!post&&route==='counts')return out(200,await store.countSessions());
    if(!post&&route.startsWith('count/')&&jobId.test(route.slice(6)))return out(200,await store.countDetails(route.slice(6)));
    if(post&&route==='count-start'&&typeof data.category==='string'&&data.category.length<=200)return out(201,await store.countStart(data.category,actor));
    if(post&&route==='count-scan'&&jobId.test(data.id)&&itemId.test(data.item))return out(200,await store.countRecord(data.id,data.item));
    if(post&&route==='count-close'&&jobId.test(data.id))return out(200,await store.countClose(data.id));
-   if(post&&route==='retire'&&itemId.test(data.id)&&Number.isInteger(data.revision)&&typeof data.reason==='string'){
-    const result=await store.retireUnit(data,actor);invalidatePublic();return out(200,result);
-   }
    throw stylingError('Ugyldig lagerhandling.');
   }
   if(!post&&route.startsWith('usage/')){
