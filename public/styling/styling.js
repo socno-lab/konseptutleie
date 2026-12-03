@@ -86,7 +86,7 @@ function listItem(i,job){
   const label=manual?'BEKREFT PLUKK':'SCAN';
   const actions=i.state==='assigned'&&!job.closed
     ?button(label,manual?'line-manual':'unit-scan',i.id)+button('Fjern fra oppdraget','unassign',i.id)
-    :'<button type="button" class="button button-outline" disabled title="Plukket">'+label+'</button>';
+    :button('ÅPNE MØBEL','item',i.id);
   const identity='<a href="/styling/index.html?item='+encodeURIComponent(i.id)+'">'+escape(i.id)+'</a>';
   return furnitureRow(itemPhoto(i),productName(i),identity+' · '+states[i.state]+(i.state==='out'?' · Plukket':''),actions);
 }
