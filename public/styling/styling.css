@@ -227,3 +227,13 @@
 }
 
 .stock-confirmation{width:min(28rem,calc(100% - 2rem));box-sizing:border-box;margin:auto;padding:1.25rem;border:1px solid #adb5a5;border-radius:.5rem;color:inherit;background:#fff}.stock-confirmation::backdrop{background:rgb(0 0 0 / .4)}.stock-confirmation form{margin:0;padding:0;border:0}.stock-confirmation input{width:100%;box-sizing:border-box}
+
+#screen .product-facts{max-width:56rem;box-sizing:border-box;padding:clamp(16px,2vw,26px)}
+#screen .product-facts h2{font-size:1.25rem;letter-spacing:normal;line-height:1.3}
+#screen .product-facts .facts-meta{margin:.35rem 0 0;color:#56624f}
+#screen .product-facts dl{display:grid;grid-template-columns:minmax(7rem,25%) minmax(0,1fr);gap:.55rem 1rem;border-top:1px solid #d5d9cc;margin:.9rem 0 0;padding:.9rem 0 0}
+#screen .product-facts :is(dt,dd){margin:0;overflow-wrap:anywhere}
+#screen .product-facts dt,#screen .facts-description{color:#53604f}
+#screen .product-facts dd{font-weight:600}
+#screen .product-facts .facts-description{margin:.9rem 0 0;line-height:1.45}
+@media(max-width:480px){#screen .product-facts dl{grid-template-columns:minmax(5.6rem,30%) minmax(0,1fr);column-gap:.7rem}}

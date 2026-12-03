@@ -1,4 +1,4 @@
-import {dimensionsMarkup} from '../product-dimensions.js?v=optionimages20261108';
+import {dimensionFields} from '../product-dimensions.js?v=optionimages20261108';
 import {reasons,transitionTable,countingReport} from './inventory-control.js?v=stock-tools2';
 import {esc as escape,states,stockRows,stockControls,stockResults,jobResults,reservationProgress,defaults,jobDefaults,photo} from './workspace.js?v=10';
 import {foldProductSearch,inferProductBrand} from '../product-brand.js';
@@ -81,6 +81,25 @@ async function showItem(id){
 }
 const openJobs=()=>data.jobs.filter(job=>!job.closed);
 function jobOptions(){return openJobs().map(j=>'<option value="'+escape(j.id)+'" '+(j.id===jobId?'selected':'')+'>'+escape(j.address)+'</option>').join('');}
+function productFactCard(p){
+  const info=[p.brand,p.category,p.subcategory,p.articleNumber&&'Art.nr. '+p.articleNumber].filter(Boolean);
+  const facts=[];
+  const add=(label,value)=>{if(value)facts.push('<dt>'+escape(label)+'</dt><dd>'+escape(value)+'</dd>');};
+  const dims=p.dimensions||{};
+  const material=dims.width&&dims.height&&dims.depth?p.material?.split(/\s+·\s+(?=[BHD]\s*\d.*×)/i)[0]:p.material;
+  add('Materialer',material);
+  const axis={width:'B',depth:'D',height:'H',diameter:'Ø',length:'L'};
+  const measured=dimensionFields.filter(([key])=>Number.isFinite(dims[key])&&dims[key]>0);
+  const main=measured.filter(([key])=>axis[key]);
+  const cm=n=>n.toLocaleString('nb-NO',{maximumFractionDigits:2});
+  if(main.length)add('Mål ('+main.map(([key])=>axis[key]).join(' × ')+')',main.map(([key])=>cm(dims[key])).join(' × ')+' cm');
+  for(const [key,label] of measured.filter(([key])=>!axis[key]))add(label,cm(dims[key])+' cm');
+  add('Øvrige mål',dims.other);
+  if(p.stock!=null)add('Beholdning',p.stock+' totalt · '+Math.max(0,p.stock-(p.unavailable||0))+' tilgjengelige før reservasjoner');
+  add('På oppdrag',String(p.items.filter(unit=>unit.state==='out').length));
+  return '<section class="product-facts"><h2>'+escape(p.name)+'</h2>'+(info.length?'<p class="facts-meta">'+escape(info.join(' · '))+'</p>':'')
+    +'<dl>'+facts.join('')+'</dl>'+(p.description?'<p class="facts-description">'+escape(p.description)+'</p>':'')+'</section>';
+}
 function furnitureRow(image,name,description,actions){
   return '<section class="record"><div class="scan-identity">'+image+'<div><h2>'+escape(name)+'</h2><p>'+description+'</p></div></div><div class="actions">'+actions+'</div></section>';
 }
@@ -380,13 +399,7 @@ function render(){
       if(retired)html='<h1>'+escape(productName(retired))+'</h1><p>'+escape(itemId)+' · Tatt ut av drift · '+escape(reasons[retired.retiredReason])+'</p>';
       if(i)html+='<details><summary>Skade, tap og uttak av drift</summary>'+deviationForm+'<form data-form="retire"><label>Ta ut av drift<select name="reason" required><option value="">Velg årsak</option>'+Object.entries(reasons).filter(([key])=>isAdminView()||['scrapped','lost'].includes(key)).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label>'+submit('Ta dette eksemplaret ut av drift')+'</form></details>';
       const product=rows.find(p=>p.id===(i||retired)?.product);
-      if(product){
-        const info=[product.brand,product.category,product.subcategory,product.articleNumber&&'Art.nr. '+product.articleNumber].filter(Boolean);
-        html+='<section><h2>Produkt og beholdning</h2>'+(info.length?'<p>'+escape(info.join(' · '))+'</p>':'')
-          +(product.description?'<p>'+escape(product.description)+'</p>':'')+dimensionsMarkup(product)
-          +(product.stock!=null?'<p>Beholdning: '+escape(product.stock)+' totalt · '+Math.max(0,product.stock-(product.unavailable||0))+' tilgjengelige før reservasjoner</p>':'')
-          +'<p>'+product.items.filter(u=>u.state==='out').length+' eksemplarer ute på oppdrag</p></section>';
-      }
+      if(product)html+=productFactCard(product);
       if(itemOrigin==='stock-exceptions')html=button('← Til oversikten','stock-exceptions')+html;
       if(itemOrigin==='count'&&countSession)html+=button('← Til tellingen','open-count',countSession.id);
       if(i||retired)html+='<details><summary>Historikk</summary>'+history.map(h=>'<p>'+escape(date(h.created))+' · '+escape(historyLabels[h.state])+' · '+escape(h.actor)+' '+escape(jobName(h.job))+'</p>').join('')+'</details>';
