@@ -369,6 +369,18 @@ export function stylingStore(init,pool,query,lockStockCatalog){
             if(!stock||stock.stock-stock.unavailable<reserved)throw stylingError('Antallet som er igjen på lager trengs til en bekreftet leiereservasjon.',409);
           }
         }
+        if(input.pickLine!==undefined){
+          if(input.action!=='qr-out'||input.pickLine!==item.product)throw stylingError('Kontroller produktet på plukklisten.',409);
+          if(item.state!=='assigned'){
+            const [rows]=await db.execute(activeRentalsSQL);
+            const order=rows.map(row=>JSON.parse(row.body)).find(r=>r.reserved&&r.stylingJobId===input.job);
+            const quantity=order?.requirements.find(line=>line.id===item.product)?.quantity||0;
+            const [[part]]=await db.execute('SELECT side FROM ku_styling_item_sides WHERE item=?',[item.id]);
+            const [progress]=await pickedReservations(db,order?[order]:[],undefined,part?.side);
+            if(!quantity||(progress?.picked?.get(item.product)?.total||0)>quantity)
+              throw stylingError('Plukklinjen er allerede ferdig eller har blitt endret.',409);
+          }
+        }
         if(afterApproval)await afterApproval(item.product);
         return movement==='pick-undone'?{...move,movement}:move;
       });

@@ -275,7 +275,12 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     await assert.rejects(pick(pair[1],moved.job,4),{status:409});
     await assert.rejects(pick(pair[0],job.id),{status:409});
     await assert.rejects(pick(pair[1],moved.job,4,'out'),{status:409});
-    await pick(pair[1],job.id,4,'out');
+    const linePick=product=>store.stylingMove({id:pair[1],job:job.id,revision:4,action:'qr-out',pickLine:product},'stylist');
+    await assert.rejects(linePick('wrong-product'),{status:409});
+    sql.prepare('UPDATE ku_workflow SET body=?').run(JSON.stringify({...rental,requirements:[{id:merge.id,quantity:1}]}));
+    await assert.rejects(linePick(merge.id),{status:409});
+    sql.prepare('UPDATE ku_workflow SET body=?').run(JSON.stringify(rental));
+    await linePick(merge.id);
     await assert.rejects(pick(pair[1],job.id,4,'out'),{status:409});
     const overview=await store.stylingOverview();
     assert.deepEqual(overview.jobs.find(j=>j.id===job.id).reservation,rental.requirements);

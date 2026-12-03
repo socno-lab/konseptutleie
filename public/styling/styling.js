@@ -64,7 +64,8 @@ async function load(){
     mountAdminNavigation(shell);
   }
 }
-function go(next){if(next!=='labels')reprintId='';stopCamera();page=next;status.textContent='';render();}
+let scanProduct='';
+function go(next){if(next!=='out')scanProduct='';if(next!=='labels')reprintId='';stopCamera();page=next;status.textContent='';render();}
 async function sendStylistInvite(email,replace=false){
   const invitation=await api('invite',{email,replace});
   inviteUrl=invitation.sent?'':invitation.url;
@@ -280,13 +281,10 @@ function render(){
       const assigned=items.filter(i=>i.state==='assigned');
       const out=items.filter(i=>i.state==='out');
       html='<div class="job-detail"><h1>'+escape(job.address)+'</h1>'
-        +'<div class="actions job-scan-primary">'+button('Skann QR','start-job-scan','scan-job',true)+(!job.closed?button('Finn produkt uten QR','manual-pick'):'')+'</div>'
-        +rentalPickList(job)
+        +jobPickList(job,items)
         +(isAdminView()&&!job.closed&&!job.reservation&&data.unlinkedRentals?.length?'<form data-form="link-rental"><label>Koble til eksisterende leiereservasjon<select name="rental" required><option value="">Velg reservasjon</option>'+data.unlinkedRentals.map(r=>'<option value="'+escape(r.id)+'">'+escape([r.address,r.start,r.id.slice(0,8)].filter(Boolean).join(' · '))+'</option>').join('')+'</select></label>'+submit('Koble reservasjonen til oppdraget')+'</form>':'')
-        +'<details><summary>Møbler på oppdraget · '+items.length+'</summary>'
-        +items.map(listItem).join('')
-        +'</details>'
         +'<details><summary>Flere valg</summary><div class="actions job-actions">'
+          +(items.length||job.reservation?.length?jobScanActions(job):'')
           +(!job.closed?button('Registrer møbler','register')+(assigned.length?button('Sjekk ut alle ('+assigned.length+')','checkout-all'):'<button type="button" class="button button-outline" disabled>Sjekk ut alle</button>')
             +(assigned.length||out.length?button('Flytt til annen adresse','transfer-all'):'<button type="button" class="button button-outline" disabled>Flytt til annen adresse</button>')
             +(isAdminView()?button('Velg fra lager','pick'):''):'')
@@ -305,8 +303,8 @@ function render(){
           +'<option value="new">Opprett oppdrag på ny adresse</option></select></label>'
           +'<label hidden>Ny adresse<input name="address" maxlength="200" disabled></label>'+submit('Flytt alle møblene')+'</form>':'<p>Det er ingen møbler igjen å flytte.</p>');
     }else if(['in','out','scan-job'].includes(page)){
-      const title=page==='in'?'Skann retur':page==='out'?'Skann ut':'Skann QR';
-      html='<h1>'+title+'</h1><p>'+escape(jobName(jobId))+'</p>'
+      const title=scanProduct&&page==='out'?'SCAN · '+(data.products.find(p=>p.id===scanProduct)?.name||scanProduct):page==='in'?'Skann retur':page==='out'?'Skann ut':'Skann QR';
+      html='<h1>'+escape(title)+'</h1><p>'+escape(jobName(jobId))+'</p>'
         +(page==='scan-job'?'<p>Skann for å legge møbelet på oppdraget. Skann samme etikett igjen for å returnere møbelet til lager.</p>':'')
         +'<div class="actions">'+button('Start kamera','camera','',true)+button('Til oppdraget','job',jobId)+'</div><video muted playsinline hidden></video><form data-form="scan"><label>Etikett-ID<input name="id" required autocomplete="off" autocapitalize="characters"></label>'+submit('Registrer ID')+'</form>'
         +'<div id="rentalPicks"></div>'
@@ -452,6 +450,43 @@ async function move(i,action,job){
   await api('move',{id:i.id,revision:i.revision,action,job});await load();
 }
 function paramsFromQr(){return new URLSearchParams(location.search).get('item')===itemId;}
+function jobScanActions(job){
+  return button('Skann QR','start-job-scan','scan-job')+(!job.closed?button('Finn produkt uten QR','manual-pick'):'');
+}
+function jobPickList(job,items){
+  const groups=new Map(reservationProgress(job,data.items).map(line=>[line.id,{line,units:[]}]));
+  for(const unit of items){
+    if(!groups.has(unit.product))groups.set(unit.product,{units:[]});
+    groups.get(unit.product).units.push(unit);
+  }
+  const records=[];
+  for(const [id,{line,units}] of groups){
+    const product=rows.find(p=>p.id===id);
+    const assigned=units.filter(i=>i.state==='assigned');
+    const out=units.filter(i=>i.state==='out');
+    const count=list=>{
+      const sides=side=>list.filter(i=>i.side===side).length;
+      return list.filter(i=>!i.side).length+Math.min(sides('left'),sides('right'));
+    };
+    const manual=line?.manualPicked;
+    const picked=count(out)+(manual||0);
+    const quantity=Math.max(line?.quantity||0,count(units)+(manual||0));
+    const pending=picked<quantity||assigned.length>0;
+    let action='';
+    if(!job.closed&&pending){
+      if(manual!==undefined)action=button('BEKREFT PLUKK','bedding-pick',id,true);
+      else if(product?.manualJobPick){
+        const next=assigned[0]||product.items.find(i=>i.state==='ready'&&!i.side);
+        action=next?button('BEKREFT PLUKK','line-manual',next.id,true):'<span>Ingen ledige eksemplarer</span>';
+      }else action=button('SCAN','line-scan',id,true);
+    }
+    const details=units.length||manual>0?'<details><summary>Detaljer</summary>'
+      +(manual>0&&!job.closed?button('Angre 1 plukk','bedding-undo',id):'')+units.map(listItem).join('')+'</details>':'';
+    records.push('<section class="record"><div class="scan-identity">'+photo(product)+'<div><h2>'+escape(product?.name||units[0]?.name||id)+'</h2><p>'
+      +picked+' av '+quantity+' plukket</p>'+details+'</div></div>'+action+'</section>');
+  }
+  return '<h2>Plukkliste</h2>'+ (records.length?records.join(''):'<div class="actions">'+jobScanActions(job)+'</div>');
+}
 function rentalPickList(job){
   return job?.reservation?'<h2>Reservert til oppdraget</h2><ul>'+reservationProgress(job,data.items).map(line=>{
           const name=data.products.find(p=>p.id===line.id)?.name||line.id;
@@ -516,6 +551,10 @@ async function scan(raw){
     status.textContent=productName(i)+(result.already?' · allerede telt':' · registrert i tellingen');return;
   }
   const request={id:i.id,revision:i.revision,job:jobId};
+  if(page==='out'&&scanProduct){
+    if(i.product!==scanProduct)throw Error('Etiketten tilhører et annet produkt. Skann produktet du valgte.');
+    request.pickLine=scanProduct;
+  }
   let route='move',action=page==='scan-job'?'scan':page==='out'?'qr-out':page;
   if(page==='scan-job'&&i.job&&i.job!==jobId&&['assigned','out'].includes(i.state)){
     if(data.jobs.find(job=>job.id===jobId)?.closed)throw Error('Oppdraget er avsluttet.');
@@ -536,6 +575,11 @@ async function scan(raw){
       return;
     }
     result=await api(route,{...request,action,confirmRecentReturn:true});
+  }
+  if(request.pickLine){
+    await load();await loadJobReturns();go('job');playScanTone(false);
+    status.textContent=productName(i)+' er plukket.';
+    return;
   }
   Object.assign(i,result,{revision:i.revision+1});
   rows=stockRows(data);
@@ -642,6 +686,13 @@ document.addEventListener('click',e=>{
       await load();
       if(page==='job')render();else refreshScannerItems();
       return;
+    }
+    if(action==='line-scan'){scanProduct=value;return openScanner('out');}
+    if(action==='line-manual'){
+      const unit=data.items.find(i=>i.id===value);
+      if(!unit)return;
+      await api('move',{id:unit.id,revision:unit.revision,job:jobId,action:'qr-out',manualProduct:unit.product,pickLine:unit.product});
+      await load();await loadJobReturns();render();status.textContent=productName(unit)+' er plukket.';return;
     }
     if(action==='manual-pick'){manualSearch='';await load();return go('manual-pick');}
     if(action==='manual-out'||action==='manual-in'){
