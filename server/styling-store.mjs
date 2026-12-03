@@ -310,6 +310,9 @@ export function stylingStore(init,pool,query,lockStockCatalog){
         if(returned&&item.state==='out'){
           const [[last]]=await db.execute('SELECT state,job,created FROM ku_styling_history WHERE item=? ORDER BY id DESC LIMIT 1',[item.id]);
           const elapsed=at-Number(last?.created);
+          if(last?.job===historyJob&&['out','transferred-in'].includes(last.state)&&elapsed<=86400000&&input.confirmRecentReturn!==true){
+            return {confirmationRequired:'recent-job-return'};
+          }
           if(last?.state==='out'&&last.job===historyJob&&elapsed>=0&&elapsed<=6*60*60*1000)movement='pick-undone';
         }
         await recordMove(db,item,move,actor,historyJob,movement,at);

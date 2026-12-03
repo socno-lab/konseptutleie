@@ -193,6 +193,7 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
   if(post && route==='move'){
     if(!itemId.test(data.id)||!Number.isInteger(data.revision)|| (['in','out','qr-out','scan','assign','unassign'].includes(data.action)&& !jobId.test(data.job)))throw stylingError('Velg oppdrag og møbel.');
     const result=await store.stylingMove(data,actor);
+    if(result.confirmationRequired)return out(409,{...result,error:'Bekreft retur av møbelet som nylig ble skannet på oppdraget.'});
     invalidatePublic();
     return out(200,result);
   }

@@ -180,11 +180,13 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     assert.equal((await store.stylingOverview()).items.filter(i=>i.job===job.id).length,2);
 
     const chair=ids[2];
-    const scan=revision=>store.stylingMove({id:chair,action:'scan',revision,job:job.id},'stylist');
+    const scan=(revision,confirmRecentReturn=false)=>store.stylingMove({id:chair,action:'scan',revision,confirmRecentReturn,job:job.id},'stylist');
     await store.stylingMove({id:chair,action:'ready',revision:1},'stylist');
     assert.deepEqual(await scan(2),{state:'out',job:job.id});
     await assert.rejects(scan(2),{status:409});
-    assert.deepEqual(await scan(3),{state:'ready',job:null,movement:'pick-undone'});
+    assert.deepEqual(await scan(3),{confirmationRequired:'recent-job-return'});
+    assert.equal((await store.stylingHistory(chair))[0].state,'out');
+    assert.deepEqual(await scan(3,true),{state:'ready',job:null,movement:'pick-undone'});
     const report=await store.stylingJobReturns(job.id);
     assert.equal(report.units.find(i=>i.id===chair).movement,'pick-undone');
     assert.deepEqual(report.history.filter(i=>i.id===chair).map(i=>i.state),['pick-undone','out']);
@@ -211,7 +213,7 @@ test('Warehouse preserves label identity across sofa splits and address transfer
 
     // Use one physical chair twice to verify both edges and the resulting usage.
     const boundaryUnit=(await store.stylingRegister({...p,moduleRole:''},1,'stylist')).ids[0];
-    const boundaryMove=(action,revision)=>store.stylingMove({id:boundaryUnit,action,revision,job:job.id},'stylist');
+    const boundaryMove=(action,revision,confirmRecentReturn=false)=>store.stylingMove({id:boundaryUnit,action,revision,confirmRecentReturn,job:job.id},'stylist');
     const clock=Date.now;
     let at=clock();
     try{
@@ -219,14 +221,16 @@ test('Warehouse preserves label identity across sofa splits and address transfer
       await boundaryMove('ready',1);
       await boundaryMove('scan',2);
       at+=6*3600000;
-      assert.equal((await boundaryMove('scan',3)).movement,'pick-undone');
+      assert.equal((await boundaryMove('scan',3,true)).movement,'pick-undone');
       const stats=async()=>stylingUsage([p],(await store.stylingUsageHistory()).filter(h=>h.item===boundaryUnit),'all',at)[0];
       assert.equal((await stats()).days,0);
       assert.equal((await stats()).checkouts,0);
       await boundaryMove('scan',4);
-      at+=6*3600000+1;
+      at+=86400000;
+      assert.deepEqual(await boundaryMove('scan',5),{confirmationRequired:'recent-job-return'});
+      at+=1;
       assert.deepEqual(await boundaryMove('scan',5),{state:'ready',job:null});
-      assert.equal((await stats()).days,(6*3600000+1)/86400000);
+      assert.equal((await stats()).days,(86400000+1)/86400000);
       assert.equal((await stats()).checkouts,1);
     }finally{Date.now=clock;}
     const merge={id:'merge',name:'Merge nattbord',stock:2,unavailable:0};

@@ -45,7 +45,7 @@ window.addEventListener('pagehide',stopCamera);
 async function api(route,body){
   const response=await fetch('/api/styling/'+route,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
   const result=await response.json();
-  if(!response.ok)throw Object.assign(Error(result.error||'Kunne ikke kontakte lageret.'),{status:response.status});
+  if(!response.ok)throw Object.assign(Error(result.error||'Kunne ikke kontakte lageret.'),{status:response.status,confirmationRequired:result.confirmationRequired});
   return result;
 }
 async function load(){
@@ -493,7 +493,17 @@ async function scan(raw){
     route='transfer';
     request.fromJob=i.job;
   }
-  const result=await api(route,{...request,action});
+  let result;
+  try{
+    result=await api(route,{...request,action});
+  }catch(error){
+    if(error.confirmationRequired!=='recent-job-return')throw error;
+    if(!confirm(productName(i)+' ('+i.id+') ble registrert på «'+jobName(request.job)+'» i løpet av de siste 24 timene. Vil du ta enheten av oppdraget og returnere den til lager?')){
+      status.textContent=productName(i)+' står fortsatt på «'+jobName(request.job)+'».';
+      return;
+    }
+    result=await api(route,{...request,action,confirmRecentReturn:true});
+  }
   Object.assign(i,result,{revision:i.revision+1});
   rows=stockRows(data);
   refreshScannerItems();
