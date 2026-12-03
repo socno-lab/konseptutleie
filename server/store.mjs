@@ -92,6 +92,15 @@ export function createMysqlStore(env,seed){
        )
      )`);
     }
+    const fieldBed=branded.find(p=>p.id==='obj_41926e1953e546398f78ac60eeaf68a3');
+    if(fieldBed?.manualJobPick && fieldBed.stock===60){
+     // These 60 individually registered beds include units held off-site without a job.
+     const [adopted]=await connection.execute(`INSERT IGNORE INTO ku_styling_catalog_stock(product)
+       SELECT product FROM ku_styling_items WHERE product=? AND state<>'withdrawn'
+       GROUP BY product HAVING COUNT(*)=60`,[fieldBed.id]);
+     if(adopted.affectedRows)
+      await connection.execute('INSERT IGNORE INTO ku_stock_baselines(product,quantity) VALUES (?,?)',[fieldBed.id,60]);
+    }
     await promoteConfirmedStock(connection,branded);
     await connection.commit();
    }catch(error){await connection.rollback();throw error;}finally{connection.release();}
