@@ -39,7 +39,7 @@ export function nextMovement(item,action,job){
   }
   if(action==='out'&&job&&(item.state==='ready'||(item.state==='assigned'&&item.job===job)))return {state:'out',job};
   if(action==='unassign'&&item.state==='assigned'&&item.job===job)return {state:'ready',job:null};
-  if(action==='in' && item.state==='out' && item.job===job)return {state:'check',job:null};
+  if(action==='in' && item.state==='out' && item.job===job)return {state:'ready',job:null};
   if(action==='ready' && ['check','held'].includes(item.state))return {state:'ready',job:null};
   if(action==='hold' && ['check','ready'].includes(item.state))return {state:'held',job:null};
   throw stylingError('Kontroller oppdraget og møbelets lagerstatus.',409);
@@ -169,7 +169,7 @@ export function stylingStore(init,pool,query,lockStockCatalog){
     async stylingJobReturns(id){
       const [units]=await query(`SELECT i.id,i.product,i.name,i.state,i.revision,i.job,s.side,
         h.state AS movement,h.id=(SELECT MAX(latest.id) FROM ku_styling_history latest WHERE latest.item=i.id) AS is_latest
-        FROM (SELECT item,MAX(id) AS history_id FROM ku_styling_history WHERE job=? AND state IN ('out','check','returned','pick-undone','transferred','transferred-in','sold','scrapped','lost') GROUP BY item) movements
+        FROM (SELECT item,MAX(id) AS history_id FROM ku_styling_history WHERE job=? AND state IN ('out','check','returned','pick-undone','transferred','transferred-in','damaged','missing','sold','scrapped','lost') GROUP BY item) movements
         JOIN ku_styling_history h ON h.id=movements.history_id
         JOIN ku_styling_items i ON i.id=h.item
         LEFT JOIN ku_styling_item_sides s ON s.item=i.id ORDER BY i.name,i.id`,[id]);
@@ -203,13 +203,9 @@ export function stylingStore(init,pool,query,lockStockCatalog){
       return transaction(async db=>{
         await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');
         if(await lockJob(db,id))return;
-        await guardRentalJob(db,id);
         const [items]=await db.execute('SELECT id,state FROM ku_styling_items WHERE job=?',[id]);
         if(items.some(item=>item.state==='assigned'))throw stylingError('Sjekk ut eller fjern møblene som er lagt til før du avslutter oppdraget.',409);
-        if(items.length&&!missingNote)throw stylingError('Beskriv avviket for møblene som fortsatt mangler.',409);
-        for(const item of items){
-          await db.execute("INSERT INTO ku_styling_job_deviations(job,item,kind,note) VALUES(?,?,'missing',?)",[id,item.id,missingNote]);
-        }
+        if(items.length)throw stylingError('Registrer avvik eller sjekk møblene ut fra oppdraget før avslutning.',409);
         await db.execute('INSERT INTO ku_styling_job_closures(job,closed,actor) VALUES(?,?,?)',[id,Date.now(),actor]);
       });
     },
@@ -249,6 +245,34 @@ export function stylingStore(init,pool,query,lockStockCatalog){
         await db.execute("INSERT INTO ku_styling_item_sides(item,side) VALUES(?,'left')",[id]);
         await db.execute('UPDATE ku_styling_items SET revision=revision+1 WHERE id=?',[id]);
         return {ids:[id,await createStylingItem(db,product,actor,'right',item.state)]};
+      });
+    },
+    async stylingReturnAll(job,expected,actor){
+      return transaction(async db=>{
+        await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');
+        if(await lockJob(db,job))throw stylingError('Oppdraget er avsluttet.',409);
+        const [units]=await db.execute(`SELECT i.id,i.state,i.revision FROM ku_styling_items i WHERE
+          (i.job=? AND i.state IN ('assigned','out')) OR (i.state='check' AND EXISTS (
+            SELECT 1 FROM ku_styling_history h WHERE h.item=i.id AND h.job=? AND h.state='check'
+            AND h.id=(SELECT MAX(last.id) FROM ku_styling_history last WHERE last.item=i.id)))
+          ORDER BY i.id FOR UPDATE`,[job,job]);
+        const revisions=new Map(expected.map(unit=>[unit.id,unit.revision]));
+        if(units.length!==expected.length||units.some(unit=>revisions.get(unit.id)!==unit.revision))
+          throw stylingError('Møbellisten er endret. Kontroller antallet og prøv igjen.',409);
+        for(const unit of units)await recordMove(db,unit,{state:'ready',job:null},actor,job,unit.state==='assigned'?'unassigned':'returned');
+        return {count:units.length};
+      });
+    },
+    async stylingItemDeviation({id,job,revision,kind,note},actor){
+      return transaction(async db=>{
+        await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');
+        await lockJob(db,job);
+        const [[unit]]=await db.execute('SELECT * FROM ku_styling_items WHERE id=? FOR UPDATE',[id]);
+        if(unit?.job!==job||unit.revision!==revision||!['assigned','out'].includes(unit.state))
+          throw stylingError('Møbelet har endret status.',409);
+        await db.execute('REPLACE INTO ku_styling_job_deviations(job,item,kind,note) VALUES(?,?,?,?)',[job,id,kind,note]);
+        await recordMove(db,unit,{state:'held',job:null},actor,job,kind==='damage'?'damaged':'missing');
+        return {ok:true};
       });
     },
     async stylingCheckoutAll(job,actor){
@@ -349,7 +373,7 @@ export function stylingStore(init,pool,query,lockStockCatalog){
           historyJob=inspection?.job??null;
         }
         const at=Date.now();
-        let movement=returned?'returned':move.state;
+        let movement=returned||input.action==='in'?'returned':move.state;
         if(returned&&item.state==='out'){
           const [[last]]=await db.execute('SELECT state,job,created FROM ku_styling_history WHERE item=? ORDER BY id DESC LIMIT 1',[item.id]);
           const elapsed=at-Number(last?.created);

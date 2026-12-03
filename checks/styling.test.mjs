@@ -8,14 +8,13 @@ import {createAdminCodeSender} from '../server/admin-email-code.mjs';
 import {digest} from '../server/auth.mjs';
 import {stylingUsage} from '../server/styling-usage.mjs';
 
-test('One physical unit can be out on only one job and returns through inspection',()=>{
+test('One physical unit can be out on only one job and returns directly to stock',()=>{
   let item={state:'ready',job:null};
   item=nextMovement(item,'out','job1');
   assert.throws(()=>nextMovement(item,'out','job2'));
   assert.throws(()=>nextMovement(item,'in','job2'));
   item=nextMovement(item,'in','job1');
-  assert.deepEqual(item,{state:'check',job:null});
-  assert.throws(()=>nextMovement(item,'out','job2'));
+  assert.deepEqual(item,{state:'ready',job:null});
   item=nextMovement(item,'hold');assert.equal(item.state,'held');
   assert.equal(nextMovement(item,'ready').state,'ready');
 });
@@ -199,7 +198,9 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     const step=(action,revision)=>store.stylingMove({id:inspected,action,revision,job:job.id},'stylist');
     await step('ready',1);
     await step('out',2);
-    await step('in',3);
+    // Existing units awaiting inspection retain their original history.
+    sql.prepare("UPDATE ku_styling_items SET state='check',job=NULL,revision=4 WHERE id=?").run(inspected);
+    sql.prepare("INSERT INTO ku_styling_history(item,actor,state,job,created) VALUES(?,'stylist','check',?,?)").run(inspected,job.id,Date.now());
     await step('ready',4);
     const inspectionHistory=()=>store.stylingJobReturns(job.id).then(report=>report.history.filter(row=>row.id===inspected).map(row=>row.state));
     assert.equal((await store.stylingHistory(inspected))[0].job,job.id);
@@ -246,7 +247,8 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     await store.stylingMove({id:extra,action:'ready',revision:1},'stylist');
     assert.deepEqual(await manual(extra,2,moved.job),{state:'out',job:moved.job});
     await assert.rejects(manual(extra,2,moved.job),{status:409});
-    assert.deepEqual(await manual(extra,3,moved.job,'in'),{state:'check',job:null});
+    assert.deepEqual(await manual(extra,3,moved.job,'in'),{state:'ready',job:null});
+    await store.stylingMove({id:extra,revision:4,action:'hold'},'stylist');
     const rental={id:'rental',status:'confirmed',reserved:true,deliveryDate:'2026-01-01',pickupDate:'2099-12-31',stylingJobId:job.id,requirements:[{id:'merge',quantity:2}]};
     sql.prepare('INSERT INTO ku_workflow VALUES(?)').run(JSON.stringify(rental));
     const single='obj_18f70f2aa07b4ee897f06e27d21274e7',double='obj_6d5d9d47eb1c46a282ee369da8928c35';
@@ -290,5 +292,13 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     assert.equal(overview.items.filter(i=>i.job===job.id&&i.product==='merge'&&i.state==='out').length,2);
     await pick(pair[0],job.id,3);
     await assert.rejects(pick(pair[0],moved.job,4),{status:409});
+    await store.stylingItemDeviation({job:job.id,id:pair[1],revision:5,kind:'damage',note:'Løst ben'},'stylist');
+    const remaining=(await store.stylingOverview()).items.filter(unit=>unit.job===job.id);
+    assert.ok(remaining.length);
+    await assert.rejects(store.stylingReturnAll(job.id,[],'stylist'),{status:409});
+    assert.deepEqual(await store.stylingReturnAll(job.id,remaining,'stylist'),{count:remaining.length});
+    assert.equal((await store.stylingOverview()).items.find(unit=>unit.id===pair[1]).state,'held');
+    await store.stylingCloseJob(job.id,'','stylist');
+    assert.ok((await store.stylingOverview()).jobs.find(j=>j.id===job.id).closed);
   }finally{sql.close();}
 });

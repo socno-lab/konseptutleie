@@ -3,7 +3,7 @@ import {esc as escape,states,stockRows,stockControls,stockResults,jobResults,res
 import {foldProductSearch,inferProductBrand} from '../product-brand.js';
 const screen=document.querySelector('#screen'),nav=document.querySelector('#nav'),status=document.querySelector('#status'),stylistMenu=document.querySelector('#stylistMenu');
 let sessions=[],countSession=null;
-const historyLabels={...states,...reasons,'pick-undone':'Plukk angret · 0 leietid',returned:'Returnert til lager',transferred:'Flyttet til annet oppdrag','transferred-in':'Flyttet hit fra annet oppdrag',unassigned:'Fjernet fra oppdrag'};
+const historyLabels={...states,...reasons,damaged:'Skadet',missing:'Meldt savnet','pick-undone':'Plukk angret · 0 leietid',returned:'Returnert til lager',transferred:'Flyttet til annet oppdrag','transferred-in':'Flyttet hit fra annet oppdrag',unassigned:'Fjernet fra oppdrag'};
 const itemPattern=/^K-[0-9A-F]{16}$/;
 const button=(label,action,value='',primary=false)=>'<button type="button" class="button '+(primary?'dark':'button-outline')+'" data-action="'+action+'" data-value="'+escape(value)+'">'+escape(label)+'</button>';
 const submit=label=>'<button class="button dark">'+label+'</button>';
@@ -134,7 +134,7 @@ function returnOverview(job,out,assigned){
   const reportedMissing=new Set(jobReturns.deviations.filter(entry=>entry.kind==='missing').map(entry=>entry.item));
   const missing=out.filter(unit=>reportedMissing.has(unit.id));
   const unitLabel=unit=>escape(productName(unit))+' · '+escape(unit.id);
-  const totals=[['Skannet ut',jobReturns.units.length],['Ute på styling',out.length-missing.length],['Returnert',returned.length],['Til kontroll',pending.length]];
+  const totals=[['Skannet ut',jobReturns.units.length],['Ute på styling',out.length-missing.length],['Returnert',returned.length]];
   if(missing.length)totals.push(['Mangler',missing.length]);
   const retired=jobReturns.units.filter(unit=>Object.hasOwn(reasons,unit.movement)).length;
   if(retired)totals.push(['Tatt ut av drift',retired]);
@@ -146,12 +146,8 @@ function returnOverview(job,out,assigned){
       const unit=jobReturns.units.find(candidate=>candidate.id===entry.item);
       return '<li>'+(unit?unitLabel(unit):escape(entry.item))+' · '+(entry.kind==='damage'?'Skadet':'Meldt savnet')+' · '+escape(entry.note)+'</li>';
     }).join('')+'</ul>':'')
-    +'</section>'+(pending.length?'<form class="job-review" data-form="review-returns"><h3>Til returkontroll</h3><p>Kryss av enhetene som er i orden. Fyll inn en merknad for hver skadet enhet. Du kan lagre opptil 50 om gangen.</p>'+button('Velg inntil 50 uten merknad','select-returns')
-      +pending.map(unit=>'<fieldset><legend>'+unitLabel(unit)+'</legend><label class="queue-choice"><input type="checkbox" name="approved" value="'+unit.id+'"> I orden</label><label>Skade eller mangel ved møbelet<input name="note-'+unit.id+'" maxlength="500"></label></fieldset>').join('')
-      +submit('Lagre returkontroll')+'</form>':'')
-    +(job.closed?'<p>Avsluttet '+escape(date(job.closed))+'</p>':assigned?'<p>Sjekk ut eller fjern de tillagte møblene før du avslutter.</p>':'<form class="job-review" data-form="close-job"><h3>Avslutt oppdrag</h3>'
-      +(out.length?'<label>Merknad for møbler som fortsatt er ute<textarea name="note" required maxlength="500"></textarea></label><p>Ved avslutning registreres møbler som fortsatt er ute som savnet.</p>':'')
-      +submit('Avslutt oppdrag')+'</form>');
+    +'</section>'+(pending.length?'<details open><summary>Tidligere registrerte returer · '+pending.length+'</summary>'+pending.map(i=>'<p>'+unitLabel(i)+' '+button('Åpne møbel','item',i.id)+'</p>').join('')+'</details>':'')
+    +(job.closed?'<p>Avsluttet '+escape(date(job.closed))+'</p>':out.length||assigned||pending.length?'<p>Registrer eventuelle avvik og sjekk ut resten før du avslutter oppdraget.</p>':'<form class="job-review" data-form="close-job">'+submit('Avslutt oppdrag')+'</form>');
 }
 function countLabel(p){return p?.pairedEnds?'Antall grunnsofaer (to etiketter per sofa)':'Antall nye eksemplarer';}
 function countField(p){
@@ -291,11 +287,11 @@ function render(){
       const assigned=items.filter(i=>i.state==='assigned');
       const out=items.filter(i=>i.state==='out');
       html='<div class="job-detail"><h1>'+escape(job.address)+'</h1>'
-        +'<div class="actions job-scan-primary">'+jobScanActions(job)+'</div>'
+        +'<div class="actions job-scan-primary">'+jobScanActions(job)+(!job.closed&&(items.length||pendingReturns().length)?button('Sjekk ut alle fra oppdraget','return-all'):'')+'</div>'
         +(isAdminView()&&!job.closed&&!job.reservation&&data.unlinkedRentals?.length?'<form data-form="link-rental"><label>Koble til eksisterende leiereservasjon<select name="rental" required><option value="">Velg reservasjon</option>'+data.unlinkedRentals.map(r=>'<option value="'+escape(r.id)+'">'+escape([r.address,r.start,r.id.slice(0,8)].filter(Boolean).join(' · '))+'</option>').join('')+'</select></label>'+submit('Koble reservasjonen til oppdraget')+'</form>':'')
         +jobFurniture(job,items)
         +'<details><summary>Flere valg</summary><div class="actions job-actions">'
-          +(!job.closed?button('Registrer møbler','register')+(assigned.length?button('Sjekk ut alle ('+assigned.length+')','checkout-all'):'<button type="button" class="button button-outline" disabled>Sjekk ut alle</button>')
+          +(!job.closed?button('Registrer møbler','register')
             +(assigned.length||out.length?button('Flytt til annen adresse','transfer-all'):'<button type="button" class="button button-outline" disabled>Flytt til annen adresse</button>')
             +(isAdminView()?button('Velg fra lager','pick'):''):'')
           +(isAdminView()&&items.length===0?button('Slett oppdrag','delete-job',jobId):'')+'</div>'+jobHistory()+'</details>'
@@ -365,7 +361,8 @@ function render(){
           ? '<form data-form="checkout"><label>Stylingoppdrag<select name="job">'+jobOptions()+'</select></label><div class="actions">'+checkout+holdButton+'</div></form>'
           : '<div class="actions">'+button('Nytt stylingoppdrag','new')+holdButton+'</div>';
       }
-      if(i?.state==='out')html+=button('Registrer retur','return');
+      if(i?.state==='out')html+=button('Sjekk ut fra oppdraget','return');
+      if(i?.job&&['assigned','out'].includes(i.state))html+='<details><summary>Meld skade eller tap</summary><form data-form="item-deviation"><label>Avvik<select name="kind"><option value="damage">Skadet</option><option value="missing">Savnet</option></select></label><label>Merknad<input name="note" required maxlength="500"></label>'+submit('Registrer avvik og hold tilbake')+'</form></details>';
       if(data.admin&&i?.state==='held'&&(!pendingLabel(i)||i.labelPrinted))html+=button('Legg i Ikke utskrevet','label-requeue',i.id);
       if(i&&['check','held'].includes(i.state))html+=button('Godkjenn for lager','ready');
       if(i?.state==='check')html+=holdButton;
@@ -713,7 +710,7 @@ document.addEventListener('click',e=>{
       if(!confirm((returning?'Registrer retur av 1 ':'Registrer 1 ')+productName(unit)+(returning?' fra «':' på «')+jobName(jobId)+'»?'))return;
       await api('move',{id:unit.id,revision:unit.revision,job:jobId,action:returning?'in':'qr-out',manualProduct:unit.product});
       await load();render();
-      status.textContent=productName(unit)+(returning?' er registrert for returkontroll.':' er registrert på oppdraget.');
+      status.textContent=productName(unit)+(returning?' er tilbake på lager.':' er registrert på oppdraget.');
       return;
     }
     if(action==='counts'){sessions=await api('counts');return go('counts');}
@@ -731,27 +728,17 @@ document.addEventListener('click',e=>{
       status.textContent='Oppdraget er slettet.';
       return;
     }
-    if(action==='select-returns'){
-      const form=b.closest('form');
-      let remaining=50;
-      for(const choice of form.querySelectorAll('input[name="approved"]')){
-        choice.checked=remaining>0&&!form.elements.namedItem('note-'+choice.value).value.trim();
-        if(choice.checked)remaining--;
-      }
-      return;
-    }
     if(action==='reset-filters'){Object.assign(activeFilter(),page==='jobs'?jobDefaults:defaults);render();return;}
     if(action==='view'){activeFilter().view=value;refreshResults();return;}
     if(action==='product'){
       if(page==='stock'||page==='pick'){source=page;window.history.replaceState({styling:true,page,jobId},'');window.history.pushState({styling:true,page:'product',productId:value,source,jobId},'');}
       productId=value;return go('product');
     }
-    if(action==='checkout-all'&&page==='job'){
-      if(!confirm('Sjekk ut alle møblene på dette oppdraget som fortsatt venter på henting?'))return;
-      const {count}=await api('checkout-all',{id:jobId});
-      await load();await loadJobReturns();go('job');
-      status.textContent=count+' møbler sjekket ut.';
-      return;
+    if(action==='return-all'&&page==='job'){
+      const units=[...data.items.filter(i=>i.job===jobId),...pendingReturns()].map(({id,revision})=>({id,revision}));
+      if(!confirm('Bekreft at alle '+units.length+' eksemplarer er tilbake på lager. Har du registrert eventuelle skader og tap?'))return;
+      const {count}=await api('return-all',{job:jobId,units});
+      await load();await loadJobReturns();go('job');status.textContent=count+' eksemplarer er tilbake på lager.';return;
     }
     if(action==='transfer-all'&&page==='job')return go('transfer-all');
     if(action==='unassign'&&page==='job'){
@@ -837,6 +824,11 @@ screen.onsubmit=e=>{
       case 'count-start':{
         const {id}=await api('count-start',{category:fields.category});countSession=await api('count/'+id);go('count');break;
       }
+      case 'item-deviation':{
+        const unit=item();
+        await api('item-deviation',{id:unit.id,job:unit.job,revision:unit.revision,kind:fields.kind,note:fields.note.trim()});
+        jobId=unit.job;await load();await loadJobReturns();go('job');status.textContent='Avviket er registrert. Eksemplaret er holdt tilbake.';break;
+      }
       case 'retire':{
         const unit=item(),reason=fields.reason;
         if(!unit||!Object.hasOwn(reasons,reason))return;
@@ -866,18 +858,6 @@ screen.onsubmit=e=>{
         jobId=result.job;
         await load();await loadJobReturns();go('job');
         status.textContent=result.count+' møbler flyttet til '+jobName(jobId)+'.';
-        break;
-      }
-      case 'review-returns':{
-        const approved=new Set(new FormData(form).getAll('approved'));
-        const units=pendingReturns().flatMap(unit=>{
-          const note=fields['note-'+unit.id]?.trim();
-          return note||approved.has(unit.id)?[{id:unit.id,revision:unit.revision,...(note?{note}:{})}]:[];
-        });
-        if(!units.length||units.length>50)throw Error('Velg mellom 1 og 50 enheter om gangen.');
-        await api('review-returns',{id:jobId,units});
-        await load();await loadJobReturns();go('job');
-        status.textContent='Returkontrollen er lagret.';
         break;
       }
       case 'close-job':

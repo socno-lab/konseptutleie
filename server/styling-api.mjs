@@ -16,7 +16,7 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
   const post=req.method==='POST';
   if(!post && req.method!=='GET')throw stylingError('Metoden støttes ikke.',405);
   if(post && req.headers.origin!==origin)throw stylingError('Last inn siden på nytt.',403);
-  const data=post?await json(req,route==='labels-printed'?2000000:route==='review-returns'?40000:4000):{};
+  const data=post?await json(req,route==='labels-printed'?2000000:['review-returns','return-all'].includes(route)?2000000:4000):{};
   const email=typeof data.email==='string'?data.email.trim().toLowerCase():'';
   const token=sessionToken(req,cookie);
   if(post && ['login','claim'].includes(route)){
@@ -175,6 +175,18 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
   if(post&&route==='bedding-pick'){
     if(!jobId.test(data.job))throw stylingError('Velg et gyldig oppdrag.');
     return out(200,await store.stylingPickBedding(data));
+  }
+  if(post&&route==='return-all'){
+    if(!jobId.test(data.job)||!Array.isArray(data.units)||data.units.some(u=>!u||!itemId.test(u.id)||!Number.isSafeInteger(u.revision)))
+      throw stylingError('Kontroller møbellisten.');
+    const result=await store.stylingReturnAll(data.job,data.units,actor);
+    invalidatePublic();return out(200,result);
+  }
+  if(post&&route==='item-deviation'){
+    if(!jobId.test(data.job)||!itemId.test(data.id)||!Number.isInteger(data.revision)||!['damage','missing'].includes(data.kind)||typeof data.note!=='string'||!data.note.trim()||data.note.length>500)
+      throw stylingError('Velg avvik og skriv en kort merknad.');
+    const result=await store.stylingItemDeviation(data,actor);
+    invalidatePublic();return out(200,result);
   }
   if(post&&route==='checkout-all'){
     if(typeof data.id!=='string'||!jobId.test(data.id))throw stylingError('Velg et gyldig oppdrag.');
