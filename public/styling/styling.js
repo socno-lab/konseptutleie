@@ -1,5 +1,5 @@
-import {reasons,transitionTable,countingReport} from './inventory-control.js?v=stock-tools1';
-import {esc as escape,states,stockRows,stockControls,stockResults,jobResults,defaults,jobDefaults,photo} from './workspace.js?v=8';
+import {reasons,transitionTable,countingReport} from './inventory-control.js?v=stock-tools2';
+import {esc as escape,states,stockRows,stockControls,stockResults,jobResults,reservationProgress,defaults,jobDefaults,photo} from './workspace.js?v=9';
 import {foldProductSearch,inferProductBrand} from '../product-brand.js';
 const screen=document.querySelector('#screen'),nav=document.querySelector('#nav'),status=document.querySelector('#status'),stylistMenu=document.querySelector('#stylistMenu');
 let sessions=[],countSession=null;
@@ -376,7 +376,7 @@ function render(){
 }
 function refreshResults(){
   const results=screen.querySelector('#results');if(!results||!data)return;
-  results.innerHTML=['jobs','archive'].includes(page)?jobResults(page==='jobs'?openJobs():archivedJobs(),jobFilter,button):stockResults(rows,activeFilter(),button);
+  results.innerHTML=['jobs','archive'].includes(page)?jobResults(page==='jobs'?openJobs():archivedJobs(),jobFilter,button,data.items):stockResults(rows,activeFilter(),button);
 }
 screen.oninput=e=>{
   if(e.target.id==='transitionSearch'){
@@ -423,12 +423,11 @@ screen.oninput=e=>{
 async function move(i,action,job){
   await api('move',{id:i.id,revision:i.revision,action,job});await load();
 }
+function paramsFromQr(){return new URLSearchParams(location.search).get('item')===itemId;}
 function rentalPickList(job){
-  return job?.reservation?'<h2>Reservert til oppdraget</h2><ul>'+job.reservation.map(line=>{
-          const units=data.items.filter(i=>i.job===job.id&&i.state==='out'&&i.product===line.id);
-          const picked=units.filter(i=>!i.side).length+Math.min(...['left','right'].map(side=>units.filter(i=>i.side===side).length));
+  return job?.reservation?'<h2>Reservert til oppdraget</h2><ul>'+reservationProgress(job,data.items).map(line=>{
           const name=data.products.find(p=>p.id===line.id)?.name||line.id;
-          return '<li>'+escape(name)+' · '+Math.min(line.quantity,picked)+' av '+line.quantity+' plukket</li>';
+          return '<li>'+escape(name)+' · '+line.picked+' av '+line.quantity+' plukket</li>';
         }).join('')+'</ul>':'';
 }
 function refreshScannerItems(){
@@ -763,7 +762,7 @@ screen.onsubmit=e=>{
         await load();await loadJobReturns();go('job');
         status.textContent='Oppdraget er avsluttet.';
         break;
-      case 'checkout':await move(item(),source==='pick'&&itemOrigin==='product'?'assign':'out',fields.job);await showItem(itemId);break;
+      case 'checkout':await move(item(),source==='pick'&&itemOrigin==='product'?'assign':!itemOrigin&&paramsFromQr()?'qr-out':'out',fields.job);await showItem(itemId);break;
       case 'invite':{
         const email=fields.email.trim().toLowerCase();
         const replace=data.staff.some(s=>s.email===email&&s.active&&s.registered);

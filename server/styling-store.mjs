@@ -316,7 +316,15 @@ export function stylingStore(init,pool,query,lockStockCatalog){
         if(takesStock&&item.state==='ready'&&move.job){
           const [rows]=await db.execute(activeRentalsSQL);
           const [[part]]=rows.length?await db.execute('SELECT side FROM ku_styling_item_sides WHERE item=?',[item.id]):[[]];
-          const today=osloToday(),reserved=reservedQuantity(await pickedReservations(db,rows.map(row=>JSON.parse(row.body)),undefined,part?.side),item.product,today,'9999-12-31','',today);
+          const orders=rows.map(row=>JSON.parse(row.body));
+          const outstanding=await pickedReservations(db,orders,undefined,part?.side);
+          const own=outstanding.find(order=>order.reserved&&order.stylingJobId===move.job);
+          const picked=own?.picked?.get(item.product)?.total||0;
+          const required=orders.find(order=>order.id===own?.id)?.requirements.find(line=>line.id===item.product)?.quantity||0;
+          // A scanned unit fulfils this job even when the next unit is still awaiting check-in.
+          // Additional units and every other customer's outstanding demand stay protected.
+          const fulfillsOwn=move.state==='out'&&picked>0&&picked<=required;
+          const today=osloToday(),reserved=reservedQuantity(outstanding,item.product,today,'9999-12-31',fulfillsOwn?own.id:'',today);
           if(reserved){
             const [[catalog]]=await db.execute('SELECT body FROM ku_catalog WHERE id=1');
             const [stock]=await reservationStock(db,JSON.parse(catalog.body).filter(p=>p.id===item.product),item.product,part?.side);
