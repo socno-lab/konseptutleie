@@ -1,3 +1,5 @@
+import {serverCard, dispatchMcp, wantsMarkdown} from './server/agent-resources.mjs';
+import {siteGuide} from './public/site-guide.js';
 import {resolvedProductPurposes} from './public/rental-purpose-model.js?v=produktvalg2';
 import {physicalRentalProduct} from './server/qr-catalog-stock.mjs';
 import {stylingApi} from './server/styling-api.mjs';
@@ -54,7 +56,10 @@ function publicPurposeMembership(product){
  return overrides&&Object.keys(overrides).some(purpose=>purpose!=='produksjon')
   ?{purposesExplicit:true,purposes:resolvedProductPurposes(product)}:{};
 }
-export function publicCatalog(data){configureSiteSettings(data.settings);configureWorkflowPricing(data.settings);data={...data,products:withPackageAddons(data.products)};return {...data,products:sortProducts(data.products.filter(p=>p.active&&!p.deletedAt)).map(p=>{const {purchaseUnitPrice,acquisitionCost,dimensionsLegacy,articleNumber,updatedAt,...visible}=p;const rentalRates=rentalRateSets(p,data.products);return {...visible,...publicPurposeMembership(p),...(physicalRentalProduct(p)&&(p.qrStock||p.stock-p.unavailable<=0)?{rentalRentedOut:p.stock-p.unavailable<=0}:{}),buyoutUnitPrice:addonBuyoutPrice(p),rentalEnabled:p.rentalEnabled!==false,saleEnabled:salesEnabled(p),salePrice:saleUnitPrice(p),...rentalRates.standard,rentalRates,purchasePrice:resolvedPackagePurchasePrice(p,data.products),maxQuantity:remaining(p.id,{},data.products),includes:p.isPackage?(p.components||[]).map(c=>`${c.quantity} × ${data.products.find(x=>x.id===c.id)?.name||'Ukjent objekt'}`):undefined};})};}
+export function publicCatalog(data){configureSiteSettings(data.settings);configureWorkflowPricing(data.settings);data={...data,products:withPackageAddons(data.products)};const projected={...data,products:sortProducts(data.products.filter(p=>p.active&&!p.deletedAt)).map(p=>{const {purchaseUnitPrice,acquisitionCost,dimensionsLegacy,articleNumber,updatedAt,...visible}=p;const rentalRates=rentalRateSets(p,data.products);return {...visible,...publicPurposeMembership(p),...(physicalRentalProduct(p)&&(p.qrStock||p.stock-p.unavailable<=0)?{rentalRentedOut:p.stock-p.unavailable<=0}:{}),buyoutUnitPrice:addonBuyoutPrice(p),rentalEnabled:p.rentalEnabled!==false,saleEnabled:salesEnabled(p),salePrice:saleUnitPrice(p),...rentalRates.standard,rentalRates,purchasePrice:resolvedPackagePurchasePrice(p,data.products),maxQuantity:remaining(p.id,{},data.products),includes:p.isPackage?(p.components||[]).map(c=>`${c.quantity} × ${data.products.find(x=>x.id===c.id)?.name||'Ukjent objekt'}`):undefined};})};
+ Object.defineProperty(projected,'productDates',{value:new Map(data.products.map(p=>[p.id,p.updatedAt]))});
+ return projected;
+}
 const error=(message,status=400)=>Object.assign(Error(message),{status});
 async function bytes(req,max){if(Number(req.headers['content-length'])>max)throw error('Filen eller forespørselen er for stor.',413);let length=0,large=false;const chunks=[];for await(const chunk of req){length+=chunk.length;if(length>max){large=true;chunks.length=0;}else if(!large)chunks.push(chunk);}if(large)throw error('Filen eller forespørselen er for stor.',413);return Buffer.concat(chunks);}
 async function json(req,max=1500000){if(!req.headers['content-type']?.startsWith('application/json'))throw error('Forventet JSON.',415);try{const value=JSON.parse((await bytes(req,max)).toString('utf8'));if(!value||typeof value!=='object'||Array.isArray(value))throw error('Forventet et JSON-objekt.');return value;}catch(e){if(e.status)throw e;throw error('Ugyldige data.');}}
@@ -92,7 +97,7 @@ export function createServer(options={}){
    if(pathname==='/index.html'&&['GET','HEAD'].includes(req.method))return send(308,'','text/plain',{Location:'/'+url.search});
    if(['GET','HEAD'].includes(req.method)&&hosts.includes('konseptuell.no')&&req.headers['x-forwarded-proto']==='http')return send(308,'','text/plain',{Location:'https://konseptuell.no'+url.pathname+url.search});
    if(pathname==='/robots.txt'&&['GET','HEAD'].includes(req.method))return send(200,robots(indexing));
-   if(pathname.startsWith('/api/')){
+   if(pathname.startsWith('/api/')||pathname==='/mcp'){
     const guard=pathname.startsWith('/api/styling/')||pathname.startsWith('/api/admin/')?enterInternalRequest:enterRequest;
     const release=guard(digest(String(req.socket.remoteAddress||'shared')));
     if(!release)return out(429,{error:'For mange forespørsler. Vent litt og prøv igjen.'},{'Retry-After':'60'});
@@ -101,6 +106,19 @@ export function createServer(options={}){
      const releaseAuth=enterAuth('auth');if(!releaseAuth)return out(429,{error:'Innlogging er opptatt. Vent litt og prøv igjen.'},{'Retry-After':'5'});
      res.once('finish',releaseAuth);res.once('close',releaseAuth);
     }
+   }
+   if(pathname==='/mcp'){
+    if(req.method!=='POST')return send(405,'','text/plain',{Allow:'POST'});
+    if(req.headers.origin && ![origin,'https://konseptuell.no'].includes(req.headers.origin))return out(403,{error:'Unknown origin'});
+    const response=dispatchMcp(await json(req,8192));
+    return response?out(200,response):send(202,'');
+   }
+   if(['GET','HEAD'].includes(req.method)){
+    const discovery={Link:'</llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"',Vary:'Accept'};
+    if(pathname==='/.well-known/mcp/server-card.json')return out(200,serverCard,{'Access-Control-Allow-Origin':'*'});
+    if(pathname==='/llms.txt')return send(200,siteGuide(),'text/plain; charset=utf-8');
+    if(pathname==='/')for(const [name,value] of Object.entries(discovery))res.setHeader(name,value);
+    if(pathname==='/index.md'||(pathname==='/'&&wantsMarkdown(req.headers.accept)))return send(200,siteGuide(),'text/markdown; charset=utf-8',{...discovery,'X-Robots-Tag':indexing?'index, follow':'noindex, nofollow'});
    }
    if(pathname.startsWith('/api/styling/'))return await stylingApi({req,route:pathname.slice('/api/styling/'.length),store,origin,secure,authenticated,json,out,invalidatePublic,sendInvitation:adminCodes.sendStylistInvitation});
    if(pathname==='/styling/index.html' && ['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(root,'server/templates/styling.html')),'text/html; charset=utf-8',{'Permissions-Policy':'camera=(self), microphone=(), geolocation=()'});
@@ -379,7 +397,7 @@ export function createServer(options={}){
    if(seoPaths.includes(pathname)&&['GET','HEAD'].includes(req.method)){
     const release=enterRequest(digest(String(req.socket.remoteAddress||'shared')));if(!release)return send(429,'For mange forespørsler. Prøv igjen senere.','text/plain',{'Retry-After':'60'});res.once('finish',release);res.once('close',release);
     const catalog=await readPublicCatalog();
-    if(pathname==='/sitemap.xml')return send(200,sitemap(catalog.products,indexing,catalog.settings),'application/xml; charset=utf-8');
+    if(pathname==='/sitemap.xml')return send(200,sitemap(catalog.products,indexing,catalog.settings,catalog.updatedAt,catalog.productDates),'application/xml; charset=utf-8');
     const model=pageModel(pathname,url.searchParams,catalog.products,catalog.settings);
     if(pathname==='/kjop.html')model.saleCanAdmin=store.enabled&&await authenticated();
     if(model.product)model.productCanAdmin=store.enabled&&await authenticated();

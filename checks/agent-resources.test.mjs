@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {runInNewContext} from 'node:vm';
+import {createServer} from '../app-server.mjs';
+
+test('browser tool and public MCP endpoint resolve the same contact page',async t=>{
+ const server=createServer({env:{},origin:'https://konseptuell.no'});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>new Promise(resolve=>server.close(resolve)));
+ const base='http://127.0.0.1:'+server.address().port;
+ const get=path=>fetch(base+path);
+ const rpc=async message=>fetch(base+'/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',...message})});
+ const home=await get('/');
+ assert.match(home.headers.get('link'),/index\.md/);
+ assert.match(home.headers.get('vary'),/Accept/);
+ const html=await home.text();
+ assert.match(html,/src="\/site-guide\.js"/);
+ assert.doesNotMatch(html,/id="initialSiteCatalog"/);
+ const markdown=await fetch(base+'/',{headers:{Accept:'text/markdown'}});
+ assert.match(markdown.headers.get('content-type'),/^text\/markdown/);
+ assert.equal(await markdown.text(),await (await get('/index.md')).text());
+ const card=await (await get('/.well-known/mcp/server-card.json')).json();
+ const init=await (await rpc({id:1,method:'initialize',params:{protocolVersion:card.protocolVersion}})).json();
+ assert.deepEqual(init.result.capabilities,card.capabilities);
+ assert.equal((await rpc({method:'notifications/initialized'})).status,202);
+ const list=await (await rpc({id:2,method:'tools/list'})).json();
+ let tool;
+ const source=await readFile(new URL('../public/site-guide.js',import.meta.url),'utf8');
+ runInNewContext(source.replace(/^export /gm,''),{window:{},navigator:{modelContext:{registerTool:definition=>{tool=definition;}}}});
+ assert.equal(tool.name,list.result.tools[0].name);
+ const args={topic:'contact'};
+ const call=await (await rpc({id:3,method:'tools/call',params:{name:tool.name,arguments:args}})).json();
+ assert.equal((await tool.execute(args)).content[0].text,call.result.content[0].text);
+ assert.match(await (await get('/om-oss')).text(),/id="kontakt"/);
+});
