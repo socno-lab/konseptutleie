@@ -58,7 +58,7 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
    return out(200,{products:stylingUsage(catalog.products.filter(physical),history,period)});
   }
   if(!post && route==='overview'){
-    const [inventory,catalog,site]=await Promise.all([store.stylingOverview(),store.readCatalog(),store.readSiteSettings?.()]);
+    const [inventory,catalog,site]=await Promise.all([store.stylingOverview(admin),store.readCatalog(),store.readSiteSettings?.()]);
     const categories=site?.settings?.categories||[];
     const products=catalog.products.filter(physical).map(p=>{
       const category=categories.find(c=>c.id===p.category);
@@ -118,6 +118,12 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
       throw stylingError('Velg et gyldig oppdrag og bruk inntil 500 tegn i merknaden.');
     }
     await store.stylingCloseJob(data.id,data.note.trim(),actor);
+    return out(200,{ok:true});
+  }
+  if(post&&route==='link-rental'){
+    if(!admin)throw stylingError('Dette krever administratortilgang.',403);
+    if(!jobId.test(data.job)||!jobId.test(data.rental))throw stylingError('Velg oppdrag og leiereservasjon.');
+    await store.stylingLinkRental(data.job,data.rental);
     return out(200,{ok:true});
   }
   if(post && route==='delete-job'){
@@ -185,7 +191,7 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
     return out(200,result);
   }
   if(post && route==='move'){
-    if(!itemId.test(data.id)||!Number.isInteger(data.revision)|| (['in','out','scan','assign','unassign'].includes(data.action)&& !jobId.test(data.job)))throw stylingError('Velg oppdrag og møbel.');
+    if(!itemId.test(data.id)||!Number.isInteger(data.revision)|| (['in','out','qr-out','scan','assign','unassign'].includes(data.action)&& !jobId.test(data.job)))throw stylingError('Velg oppdrag og møbel.');
     const result=await store.stylingMove(data,actor);
     invalidatePublic();
     return out(200,result);

@@ -280,6 +280,8 @@ function render(){
       const out=items.filter(i=>i.state==='out');
       html='<div class="job-detail"><h1>'+escape(job.address)+'</h1>'
         +'<div class="actions job-scan-primary">'+button('Skann QR','start-job-scan','scan-job',true)+'</div>'
+        +rentalPickList(job)
+        +(isAdminView()&&!job.closed&&!job.reservation&&data.unlinkedRentals?.length?'<form data-form="link-rental"><label>Koble til eksisterende leiereservasjon<select name="rental" required><option value="">Velg reservasjon</option>'+data.unlinkedRentals.map(r=>'<option value="'+escape(r.id)+'">'+escape([r.address,r.start,r.id.slice(0,8)].filter(Boolean).join(' · '))+'</option>').join('')+'</select></label>'+submit('Koble reservasjonen til oppdraget')+'</form>':'')
         +'<details><summary>Møbler på oppdraget · '+items.length+'</summary>'
         +items.map(listItem).join('')
         +'</details>'
@@ -303,6 +305,7 @@ function render(){
       html='<h1>'+title+'</h1><p>'+escape(jobName(jobId))+'</p>'
         +(page==='scan-job'?'<p>Skann for å legge møbelet på oppdraget. Skann samme etikett igjen for å returnere møbelet til lager.</p>':'')
         +'<div class="actions">'+button('Start kamera','camera','',true)+button('Til oppdraget','job',jobId)+'</div><video muted playsinline hidden></video><form data-form="scan"><label>Etikett-ID<input name="id" required autocomplete="off" autocapitalize="characters"></label>'+submit('Registrer ID')+'</form>'
+        +'<div id="rentalPicks"></div>'
         +(!isAdminView()?'<details class="scanner-items"><summary>Møbler på oppdraget</summary><div id="scannerItems"></div></details>':'');
     }else if(page==='stock'||page==='pick'){
       const picking=page==='pick';
@@ -420,7 +423,17 @@ screen.oninput=e=>{
 async function move(i,action,job){
   await api('move',{id:i.id,revision:i.revision,action,job});await load();
 }
+function rentalPickList(job){
+  return job?.reservation?'<h2>Reservert til oppdraget</h2><ul>'+job.reservation.map(line=>{
+          const units=data.items.filter(i=>i.job===job.id&&i.state==='out'&&i.product===line.id);
+          const picked=units.filter(i=>!i.side).length+Math.min(...['left','right'].map(side=>units.filter(i=>i.side===side).length));
+          const name=data.products.find(p=>p.id===line.id)?.name||line.id;
+          return '<li>'+escape(name)+' · '+Math.min(line.quantity,picked)+' av '+line.quantity+' plukket</li>';
+        }).join('')+'</ul>':'';
+}
 function refreshScannerItems(){
+  const picks=screen.querySelector('#rentalPicks');
+  if(picks)picks.innerHTML=rentalPickList(data.jobs.find(j=>j.id===jobId));
   const list=screen.querySelector('#scannerItems');
   if(!list||!data)return;
   const items=data.items.filter(unit=>unit.job===jobId);
@@ -471,7 +484,7 @@ async function scan(raw){
     status.textContent=productName(i)+(result.already?' · allerede telt':' · registrert i tellingen');return;
   }
   const request={id:i.id,revision:i.revision,job:jobId};
-  let route='move',action=page==='scan-job'?'scan':page;
+  let route='move',action=page==='scan-job'?'scan':page==='out'?'qr-out':page;
   if(page==='scan-job'&&i.job&&i.job!==jobId&&['assigned','out'].includes(i.state)){
     if(data.jobs.find(job=>job.id===jobId)?.closed)throw Error('Oppdraget er avsluttet.');
     if(!confirm(productName(i)+' står på «'+(jobName(i.job)||'et annet oppdrag')+'» med status «'+states[i.state]+'». Flytt hit til «'+jobName(jobId)+'»?')){
@@ -697,6 +710,7 @@ screen.onsubmit=e=>{
   e.preventDefault();const form=e.target,fields=Object.fromEntries(new FormData(form));
   run(async()=>{
     switch(form.dataset.form){
+      case 'link-rental':await api('link-rental',{job:jobId,rental:fields.rental});await load();go('job');break;
       case 'count-start':{
         const {id}=await api('count-start',{category:fields.category});countSession=await api('count/'+id);go('count');break;
       }

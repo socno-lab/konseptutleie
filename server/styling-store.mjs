@@ -1,3 +1,4 @@
+import {pickedReservations,activeRentalsSQL} from './rental-picking.mjs';
 import {controlSchema,inventoryControl} from './inventory-control.mjs';
 import {reservedQuantity} from './enquiry-workflow.mjs';
 import {osloToday} from '../public/rental-dates.js';
@@ -57,9 +58,14 @@ export function stylingStore(init,pool,query,lockStockCatalog){
     await db.execute('UPDATE ku_styling_items SET state=?,job=?,revision=revision+1 WHERE id=?',[move.state,move.job,item.id]);
     await db.execute('INSERT INTO ku_styling_history(item,actor,state,job,created) VALUES(?,?,?,?,?)',[item.id,actor,historyState,job,at]);
   }
+  async function guardRentalJob(db,...jobs){
+    const [rows]=await db.execute(activeRentalsSQL);
+    if(rows.some(row=>{const r=JSON.parse(row.body);return r.reserved&&jobs.includes(r.stylingJobId)&&r.stylingJobId;}))
+      throw stylingError('Oppdraget har en leiereservasjon. Bruk Skann QR på oppdraget for å plukke eller returnere møbelet.',409);
+  }
   return {
     ...inventoryControl(transaction,query,recordMove),
-    async stylingOverview(){
+    async stylingOverview(admin=false){
       const [jobs,items]=await Promise.all([
         query('SELECT j.*,c.closed FROM ku_styling_jobs j LEFT JOIN ku_styling_job_closures c ON c.job=j.id ORDER BY j.created DESC'),
         query(`SELECT i.*,s.side,rp.item IS NOT NULL AS reprintRequested,p.printed AS labelPrinted,r.reason AS retiredReason,
@@ -68,7 +74,12 @@ export function stylingStore(init,pool,query,lockStockCatalog){
         ) AS labelPending
         FROM ku_styling_items i LEFT JOIN ku_styling_reprint_requests rp ON rp.item=i.id LEFT JOIN ku_styling_requeued_labels q ON q.item=i.id AND q.revision=i.revision LEFT JOIN ku_styling_item_sides s ON s.item=i.id LEFT JOIN ku_styling_printed_labels p ON p.item=i.id LEFT JOIN ku_stock_retirements r ON r.item=i.id ORDER BY i.name,s.side,i.id`)
       ]);
-      return {jobs:jobs[0],items:items[0]};
+      const [orders]=await query(activeRentalsSQL);
+      const rentals=orders.map(row=>JSON.parse(row.body)).filter(r=>r.reserved);
+      return {jobs:jobs[0].map(job=>{
+        const r=rentals.find(order=>order.stylingJobId===job.id);
+        return r?{...job,reservation:r.requirements}:job;
+      }),items:items[0],...(admin?{unlinkedRentals:rentals.filter(r=>!r.stylingJobId).map(r=>({id:r.id,address:r.deliveryAddress,start:r.deliveryDate}))}:{})};
     },
     async stylingRequeueLabel(id,revision){
       return transaction(async db=>{
@@ -100,12 +111,25 @@ export function stylingStore(init,pool,query,lockStockCatalog){
         }
       });
     },
+    async stylingLinkRental(job,id){
+      return transaction(async db=>{
+        await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');
+        if(await lockJob(db,job))throw stylingError('Oppdraget er avsluttet.',409);
+        const [rows]=await db.execute('SELECT body FROM ku_workflow FOR UPDATE');
+        const orders=rows.map(row=>JSON.parse(row.body)),order=orders.find(r=>r.id===id);
+        if(!order?.reserved||!['accepted','confirmed'].includes(order.status)||orders.some(r=>r.id!==id&&r.stylingJobId===job)||order.stylingJobId&&order.stylingJobId!==job)
+          throw stylingError('Kontroller at leiereservasjonen og oppdraget er ledige for kobling.',409);
+        if(order.stylingJobId===job)return;
+        order.stylingJobId=job;order.revision++;
+        await db.execute('UPDATE ku_workflow SET body=? WHERE id=?',[JSON.stringify(order),id]);
+      });
+    },
     async stylingJob(address,actor){
       const id=randomUUID();await query('INSERT INTO ku_styling_jobs VALUES(?,?,?,?)',[id,address,actor,Date.now()]);return {id};
     },
     async stylingDeleteJob(id){
       try{
-        await query('DELETE FROM ku_styling_jobs WHERE id=?',[id]);
+        await transaction(async db=>{await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');await guardRentalJob(db,id);await db.execute('DELETE FROM ku_styling_jobs WHERE id=?',[id]);});
       }catch(error){
         if(error.code==='ER_ROW_IS_REFERENCED_2'){
           throw stylingError('Skann inn alle møblene på oppdraget før du sletter det.',409);
@@ -148,7 +172,9 @@ export function stylingStore(init,pool,query,lockStockCatalog){
     },
     async stylingCloseJob(id,missingNote,actor){
       return transaction(async db=>{
+        await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');
         if(await lockJob(db,id))return;
+        await guardRentalJob(db,id);
         const [items]=await db.execute('SELECT id,state FROM ku_styling_items WHERE job=?',[id]);
         if(items.some(item=>item.state==='assigned'))throw stylingError('Sjekk ut eller fjern møblene som er lagt til før du avslutter oppdraget.',409);
         if(items.length&&!missingNote)throw stylingError('Beskriv avviket for møblene som fortsatt mangler.',409);
@@ -198,7 +224,9 @@ export function stylingStore(init,pool,query,lockStockCatalog){
     },
     async stylingCheckoutAll(job,actor){
       return transaction(async db=>{
+        await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');
         if(await lockJob(db,job))throw stylingError('Oppdraget er avsluttet.',409);
+        await guardRentalJob(db,job);
         const [items]=await db.execute("SELECT id,state,job FROM ku_styling_items WHERE job=? AND state='assigned' ORDER BY id FOR UPDATE",[job]);
         for(const item of items)await recordMove(db,item,nextMovement(item,'out',job),actor,job);
         return {count:items.length};
@@ -206,6 +234,8 @@ export function stylingStore(init,pool,query,lockStockCatalog){
     },
     async stylingTransferAll({fromJob,job,address,count,outCount},actor){
       return transaction(async db=>{
+        await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');
+        await guardRentalJob(db,fromJob,job);
         for(const lockedJob of (job?[fromJob,job]:[fromJob]).sort()){
           if(await lockJob(db,lockedJob))throw stylingError('Et av oppdragene er avsluttet.',409);
         }
@@ -230,6 +260,8 @@ export function stylingStore(init,pool,query,lockStockCatalog){
     async stylingTransfer(input,actor){
       const {fromJob,job,id,revision}=input;
       return transaction(async db=>{
+        await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');
+        await guardRentalJob(db,fromJob,job);
         for(const lockedJob of [fromJob,job].sort()){
           const closed=await lockJob(db,lockedJob);
           if(lockedJob===job&&closed)throw stylingError('Oppdraget er avsluttet.',409);
@@ -249,17 +281,23 @@ export function stylingStore(init,pool,query,lockStockCatalog){
       return transaction(async db=>{
         // Styling assignments have no planned return date. Protect peak outstanding
         // rental demand from today onward, serialized with rental confirmations.
-        const takesStock=['assign','out','scan'].includes(input.action);
+        const takesStock=['assign','out','qr-out','scan'].includes(input.action);
         if(takesStock)await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');
         const afterApproval=input.action==='ready'&&lockStockCatalog?await lockStockCatalog(db):null;
         let closure;
-        if(['in','out','scan','assign','unassign'].includes(input.action)){
+        if(['in','out','qr-out','scan','assign','unassign'].includes(input.action)){
           closure=await lockJob(db,input.job);
           if(closure&&!['scan','in'].includes(input.action))throw stylingError('Oppdraget er avsluttet.',409);
         }
         const [[item]]=await db.execute('SELECT * FROM ku_styling_items WHERE id=? FOR UPDATE',[input.id]);
         if(!item || item.revision!==input.revision)throw stylingError('Møbelet er endret. Kontroller status og prøv igjen.',409);
-        const move=nextMovement(item,input.action,input.job);
+        if(['assign','out'].includes(input.action))await guardRentalJob(db,input.job);
+        let action=input.action==='qr-out'?'out':input.action;
+        if(action==='scan'&&item.state==='assigned'&&item.job===input.job){
+          const [orders]=await db.execute(activeRentalsSQL);
+          if(orders.some(row=>{const r=JSON.parse(row.body);return r.reserved&&r.stylingJobId===item.job;}))action='out';
+        }
+        const move=nextMovement(item,action,input.job);
         const returned=input.action==='scan'&&move.state==='ready';
         if(closure&&input.action==='scan'&&!returned)throw stylingError('Oppdraget er avsluttet.',409);
         let historyJob=move.job||item.job;
@@ -276,11 +314,12 @@ export function stylingStore(init,pool,query,lockStockCatalog){
         }
         await recordMove(db,item,move,actor,historyJob,movement,at);
         if(takesStock&&item.state==='ready'&&move.job){
-          const [rows]=await db.execute("SELECT body FROM ku_workflow WHERE JSON_EXTRACT(body,'$.requirements[0].id') IS NOT NULL");
-          const today=osloToday(),reserved=reservedQuantity(rows.map(row=>JSON.parse(row.body)),item.product,today,'9999-12-31','',today);
+          const [rows]=await db.execute(activeRentalsSQL);
+          const [[part]]=rows.length?await db.execute('SELECT side FROM ku_styling_item_sides WHERE item=?',[item.id]):[[]];
+          const today=osloToday(),reserved=reservedQuantity(await pickedReservations(db,rows.map(row=>JSON.parse(row.body)),undefined,part?.side),item.product,today,'9999-12-31','',today);
           if(reserved){
             const [[catalog]]=await db.execute('SELECT body FROM ku_catalog WHERE id=1');
-            const [stock]=await reservationStock(db,JSON.parse(catalog.body).filter(p=>p.id===item.product),item.product);
+            const [stock]=await reservationStock(db,JSON.parse(catalog.body).filter(p=>p.id===item.product),item.product,part?.side);
             if(!stock||stock.stock-stock.unavailable<reserved)throw stylingError('Antallet som er igjen på lager trengs til en bekreftet leiereservasjon.',409);
           }
         }

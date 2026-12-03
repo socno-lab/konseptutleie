@@ -1,5 +1,5 @@
 import {offerPriceMode} from '../public/admin/offer-prices.js';
-import {reservationStock} from './qr-catalog-stock.mjs';
+import {reserveRental,pickedReservations} from './rental-picking.mjs';
 import {warehouseItems} from './warehouse-documents.mjs';
 import {invoiceReminderEvents} from './invoice-reminder.mjs';
 import {confirmationChanges,confirmationBaseline} from './confirmation-changes.mjs';
@@ -12,7 +12,7 @@ import {customerVisits} from '../public/admin/transport-model.js';
 import {rentalReminderEvents} from './rental-reminders.mjs';
 import {configureSiteSettings} from '../public/site-settings.js?v=produktvalg2';
 import {randomUUID} from 'node:crypto';
-import {documentDigest,workflowRecord,rentalWorkflowSource,editWorkflow,checkReservation,validateSend,workflowEmail,reservedQuantity,workflowExpired} from './enquiry-workflow.mjs';
+import {documentDigest,workflowRecord,rentalWorkflowSource,editWorkflow,validateSend,workflowEmail,reservedQuantity,workflowExpired} from './enquiry-workflow.mjs';
 import {issueOfferAccess,offerLink,tokenHash,day} from './offer-access.mjs';
 function validateConfirmationTransport(r,all){if(r.deliveryMode&&r.deliveryMode!=='pickup'&&!r.deliveryAddress)fail('Fyll inn leverings-/henteadresse før ordrebekreftelse.',400);if(r.deliveryMode==='undecided')fail('Velg leveringsmåte før ordrebekreftelse.',400);return scheduleAppointments(r,all);}
 const fail=(message,status=409)=>{throw Object.assign(Error(message),{status});};
@@ -21,6 +21,7 @@ export function workflowStore(init,pool,{today=osloToday}={}){
  async function records(){const source=await sync();const [rows]=await pool.execute('SELECT body FROM ku_workflow');return rows.map(row=>{const r=JSON.parse(row.body),original=source.get(r.id);if(original?.submittedPrice)r.submittedPrice=original.submittedPrice;if(!r.purpose&&original?.purpose)r.purpose=original.purpose;r.customerType=r.customerType||original?.customerType||'consumer';r.lines=r.lines.map(l=>{const old=original?.lines.find(x=>x.id===l.originalId&&x.key===l.key);return {...l,...(l.originalTotal==null&&old?.total!=null?{originalTotal:old.total,originalQuantity:old.quantity}:{})};});return r.deliveryMode?r:{...r,deliveryMode:original?.deliveryMode||'undecided',deliveryAddress:original?.deliveryAddress||'',pickupTime:r.pickupTime||'',returnTime:r.returnTime||''};});}
  return {
  workflowRecords:records,
+ async outstandingReservations(products){return pickedReservations(pool,await records(),new Set(products.filter(p=>p.qrStock).map(p=>p.id)));},
  async recordWorkflowMailSent(id,now){await init();const c=await pool.getConnection();try{await c.beginTransaction();await c.execute('SELECT body FROM ku_catalog WHERE id=1 FOR UPDATE');const [rows]=await c.execute('SELECT body FROM ku_workflow FOR UPDATE');for(const row of rows){const r=JSON.parse(row.body),h=r.history.find(h=>h.id===id);if(h&&!h.sentAt){h.sentAt=new Date(now).toISOString();r.revision++;await c.execute('UPDATE ku_workflow SET body=? WHERE id=?',[JSON.stringify(r),r.id]);break;}}await c.commit();}catch(error){await c.rollback();throw error;}finally{c.release();}},
  async queueWorkflowReminders(now=Date.now()){
  await init();const c=await pool.getConnection();try{await c.beginTransaction();
@@ -65,7 +66,7 @@ export function workflowStore(init,pool,{today=osloToday}={}){
  }
  await c.execute('DELETE FROM ku_workflow WHERE id=?',[r.id]);
  }await c.commit();}catch(error){await c.rollback();throw error;}finally{c.release();}},
- async workflowAvailability(products,start,end){const all=await records();return products.map(p=>({...p,unavailable:(p.unavailable||0)+reservedQuantity(all,p.id,start,end)}));},
+ async workflowAvailability(products,start,end){const all=await this.outstandingReservations(products);return products.map(p=>({...p,unavailable:(p.unavailable||0)+reservedQuantity(all,p.id,start,end)}));},
  async changeWorkflow(id,input,action,products){const prior=(await records()).find(r=>r.id===id);const c=await pool.getConnection();try{await c.beginTransaction();
  // All reservations and catalog stock edits serialize on this row.
  const [[catalog]]=await c.execute('SELECT body FROM ku_catalog WHERE id=1 FOR UPDATE');products=JSON.parse(catalog.body);const [[site]]=await c.execute('SELECT body FROM ku_site_settings WHERE id=1');configureSiteSettings(JSON.parse(site.body));
@@ -99,10 +100,10 @@ export function workflowStore(init,pool,{today=osloToday}={}){
  for(const h of current.history.filter(h=>h.type===action)){const [[job]]=await c.execute('SELECT status FROM ku_enquiry_mail WHERE submission_id=? AND channel=\'customer\' FOR UPDATE',[h.id]);if(job?.status==='sending')fail('Forrige dokument sendes nå. Vent til sendingen er ferdig.');await c.execute("UPDATE ku_enquiry_mail SET status='superseded' WHERE submission_id=? AND status IN ('pending','failed','uncertain')",[h.id]);}
  validateSend(next);if(input.previewDigest!==documentDigest({...next,rentalTermsSha256:preparedTerms.sha256}))fail('Tilbudet er endret. Åpne forhåndsvisningen på nytt.');if(action==='confirmation'&&current.status!=='accepted'&&current.status!=='confirmed')fail('Registrer kundens skriftlige aksept først.');
  if(action==='offer'&&current.status==='confirmed')fail('En bekreftet bestilling må endres med en ny ordrebekreftelse.');
- next.status=action==='offer'?'offered':'confirmed';if(action==='confirmation')next.reserved=input.reserve===true;
+ next.status=action==='offer'?'offered':'confirmed';if(action==='confirmation')next.reserved=Boolean(current.stylingJobId)||input.reserve===true;
  }
  if(action==='confirmation')next.appointments=validateConfirmationTransport(next,all);
- if(action==='confirmation'&&next.reserved){next.requirements=checkReservation(next,await reservationStock(c,products),all);next.reservation={start:next.deliveryDate,end:next.pickupDate};}else if(!next.reserved){next.requirements=[];next.reservation=null;}
+ if(action==='accept'||action==='confirmation'&&next.reserved){await reserveRental(c,next,products,all);}else if(!next.reserved){next.requirements=[];next.reservation=null;}
  if(action==='save'&&!next.offerStartedAt&&!current.history.some(h=>h.type==='offer'||h.type==='confirmation'))next.offerStartedAt=new Date().toISOString();
  next.revision++;next.updatedAt=new Date().toISOString();
  if(['offer','confirmation'].includes(action)){
@@ -178,6 +179,11 @@ export function workflowStore(init,pool,{today=osloToday}={}){
  const scheduled={...offered,id:r.id,appointments:r.appointments,pickupTime:selections.pickupTime||offered.pickupTime||'',returnTime:selections.returnTime||offered.returnTime||''};
  if(decision==='accept'){if(selections.agreement!==true)fail('Bekreft at du godtar tilbudet og vilkårene.',400);if(earlyStart.required&&selections.earlyStartConsent!==true)fail('Godkjenn særskilt at leien starter før angrefristen er utløpt.',400);r.earlyStartConsent=earlyStart.required?{at:new Date().toISOString(),text:earlyStart.text,deliveryDate:earlyStart.start,offerId:offer.id}:null;const appointments=scheduleAppointments(scheduled,all);r.appointments=appointments;for(const key of ['pickupTime','returnTime'])r[key]=scheduled[key];}
  r.status=decision==='accept'?'accepted':decision==='decline'?'cancelled':'changes_requested';if(decision==='decline'){r.closedAt=new Date().toISOString();r.reserved=false;r.requirements=[];r.reservation=null;r.appointments=[];}r.customerReply={action:decision,offerId:offer.id,at:new Date().toISOString()};if(decision==='accept')r.customerReply.agreement={at:r.customerReply.at,offerId:offer.id,termsVersion:offer.document.rentalTerms?.version||null,termsHash:offer.document.rentalTerms?.sha256||null};r.acceptedAt=decision==='accept'?new Date().toISOString():null;r.acceptanceSource='customer';r.acceptedOfferId=decision==='accept'?offer.id:null;r.updatedAt=r.customerReply.at;r.revision++;
+ if(decision==='accept'){
+  const [[catalog]]=await c.execute('SELECT body FROM ku_catalog WHERE id=1 FOR UPDATE');
+  const [orders]=await c.execute('SELECT body FROM ku_workflow FOR UPDATE');
+  await reserveRental(c,r,JSON.parse(catalog.body),orders.map(row=>JSON.parse(row.body)),offered);
+ }
  const id=randomUUID(),snapshot={id,email:r.email,kind:'rental',documentType:decision==='accept'?'acceptance':'offer_response',customerMessage:message.trim(),responseDecision:decision,receivedAt:r.updatedAt,workflow:{...offer.document.workflow,pickupTime:r.pickupTime,returnTime:r.returnTime,acceptedAt:r.acceptedAt,earlyStartConsent:r.earlyStartConsent,history:[]},lines:offer.document.lines};
  const {customerMessage,...historyDocument}=snapshot;r.history.push({id,type:decision==='accept'?'acceptance':'offer_response',at:r.updatedAt,document:historyDocument});
  await c.execute('INSERT INTO ku_enquiries(id,fingerprint,body,created_at) VALUES (?,?,?,?)',[id,'workflow',JSON.stringify(snapshot),Date.now()]);

@@ -145,7 +145,7 @@ export function createServer(options={}){
    }
    if(pathname==='/api/rental-availability'&&req.method==='GET'){
     const start=url.searchParams.get('start'),end=url.searchParams.get('end');if(!/^\d{4}-\d{2}-\d{2}$/.test(start||'')||!/^\d{4}-\d{2}-\d{2}$/.test(end||'')||start>end)throw error('Velg gyldige datoer.');
-    const catalog=await readPublicCatalog(),records=store.enabled&&store.workflowRecords?await store.workflowRecords():[];return out(200,{reserved:Object.fromEntries(catalog.products.map(p=>[p.id,reservedQuantity(records,p.id,start,end)]))});
+    const catalog=await readPublicCatalog(),records=store.enabled&&store.outstandingReservations?await store.outstandingReservations(catalog.products):store.enabled&&store.workflowRecords?await store.workflowRecords():[];return out(200,{reserved:Object.fromEntries(catalog.products.map(p=>[p.id,reservedQuantity(records,p.id,start,end)]))});
    }
    if(pathname==='/api/delivery-estimate'){
     if(req.method==='GET'){if(store.enabled)await readCatalog();return out(200,{enabled:delivery.enabled,rates:deliveryRates,warehouse});}
@@ -207,7 +207,7 @@ export function createServer(options={}){
     if(!await authenticated())return pathname.startsWith('/api/')?out(401,{error:'Logg inn for å fortsette.'}):redirect('/admin/login');
     if(['/admin','/admin/','/admin/index.html'].includes(pathname)&&['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(publicRoot,'admin/index.html')),'text/html; charset=utf-8');
     if(pathname==='/api/admin/availability'&&req.method==='POST'){
-     const d=await json(req,2000);if(!/^\d{4}-\d{2}-\d{2}$/.test(d.start||'')||!/^\d{4}-\d{2}-\d{2}$/.test(d.end||'')||d.start>d.end)throw error('Velg gyldige datoer.');const catalog=await readCatalog(),records=await store.workflowRecords();return out(200,{products:catalog.products.map(p=>({id:p.id,available:p.isService?null:Math.max(0,p.stock-p.unavailable-reservedQuantity(records,p.id,d.start,d.end,d.exclude))}))});
+     const d=await json(req,2000);if(!/^\d{4}-\d{2}-\d{2}$/.test(d.start||'')||!/^\d{4}-\d{2}-\d{2}$/.test(d.end||'')||d.start>d.end)throw error('Velg gyldige datoer.');const catalog=await readCatalog(),records=store.outstandingReservations?await store.outstandingReservations(catalog.products):await store.workflowRecords();return out(200,{products:catalog.products.map(p=>({id:p.id,available:p.isService?null:Math.max(0,p.stock-p.unavailable-reservedQuantity(records,p.id,d.start,d.end,d.exclude))}))});
     }
     if(pathname==='/api/admin/pickup-slots'&&req.method==='POST'){const input=await json(req,2000);if(!Array.isArray(input.dates)||input.dates.length>2||!input.dates.every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)))throw error('Velg gyldige datoer.');return out(200,{slots:await store.workflowSlots(input.dates,input.exclude)});}
     if(pathname==='/api/admin/return-email-test'){

@@ -229,5 +229,23 @@ test('Warehouse preserves label identity across sofa splits and address transfer
       assert.equal((await stats()).days,(6*3600000+1)/86400000);
       assert.equal((await stats()).checkouts,1);
     }finally{Date.now=clock;}
+    const merge={id:'merge',name:'Merge nattbord',stock:2,unavailable:0};
+    sql.prepare('UPDATE ku_catalog SET body=?').run(JSON.stringify([p,merge]));
+    const pair=(await store.stylingRegister(merge,2,'stylist')).ids;
+    for(const id of pair)await store.stylingMove({id,action:'ready',revision:1},'stylist');
+    const rental={id:'rental',status:'confirmed',reserved:true,deliveryDate:'2026-01-01',pickupDate:'2099-12-31',stylingJobId:job.id,requirements:[{id:'merge',quantity:2}]};
+    sql.prepare('INSERT INTO ku_workflow VALUES(?)').run(JSON.stringify(rental));
+    const pick=(id,jobId,revision=2,action='scan')=>store.stylingMove({id,job:jobId,revision,action},'stylist');
+    await assert.rejects(pick(pair[0],moved.job),{status:409});
+    await assert.rejects(pick(pair[0],job.id,2,'assign'),{status:409});
+    await pick(pair[0],job.id);
+    await assert.rejects(pick(pair[1],moved.job),{status:409});
+    await assert.rejects(pick(pair[0],job.id),{status:409});
+    await pick(pair[1],job.id);
+    const overview=await store.stylingOverview();
+    assert.deepEqual(overview.jobs.find(j=>j.id===job.id).reservation,rental.requirements);
+    assert.equal(overview.items.filter(i=>i.job===job.id&&i.product==='merge'&&i.state==='out').length,2);
+    await pick(pair[0],job.id,3);
+    await assert.rejects(pick(pair[0],moved.job,4),{status:409});
   }finally{sql.close();}
 });
