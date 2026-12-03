@@ -291,7 +291,7 @@ export function stylingStore(init,pool,query,lockStockCatalog){
         }
         const [[item]]=await db.execute('SELECT * FROM ku_styling_items WHERE id=? FOR UPDATE',[input.id]);
         if(!item || item.revision!==input.revision)throw stylingError('Møbelet er endret. Kontroller status og prøv igjen.',409);
-        if(['assign','out'].includes(input.action))await guardRentalJob(db,input.job);
+        if(input.action==='assign')await guardRentalJob(db,input.job);
         let action=input.action==='qr-out'?'out':input.action;
         if(action==='scan'&&item.state==='assigned'&&item.job===input.job){
           const [orders]=await db.execute(activeRentalsSQL);
