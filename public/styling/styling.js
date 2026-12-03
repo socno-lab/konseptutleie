@@ -95,7 +95,10 @@ function productFactCard(p){
   if(main.length)add('Mål ('+main.map(([key])=>axis[key]).join(' × ')+')',main.map(([key])=>cm(dims[key])).join(' × ')+' cm');
   for(const [key,label] of measured.filter(([key])=>!axis[key]))add(label,cm(dims[key])+' cm');
   add('Øvrige mål',dims.other);
-  if(p.stock!=null)add('Beholdning',p.stock+' totalt · '+Math.max(0,p.stock-(p.unavailable||0))+' tilgjengelige før reservasjoner');
+  add('Beholdning',p.items.length+' registrerte · '+p.available+' ledige på lager');
+  if(p.stock!=null&&p.stock!==p.items.length)add('Antall i katalogen',String(p.stock));
+  const held=p.items.filter(unit=>unit.state==='held').length;
+  if(held)add('Holdt tilbake',String(held));
   add('På oppdrag',String(p.items.filter(unit=>unit.state==='out').length));
   return '<section class="product-facts"><h2>'+escape(p.name)+'</h2>'+(info.length?'<p class="facts-meta">'+escape(info.join(' · '))+'</p>':'')
     +'<dl>'+facts.join('')+'</dl>'+(p.description?'<p class="facts-description">'+escape(p.description)+'</p>':'')+'</section>';
