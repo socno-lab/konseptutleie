@@ -318,6 +318,14 @@ export function stylingStore(init,pool,query,lockStockCatalog){
           closure=await lockJob(db,input.job);
           if(closure&&!['scan','in'].includes(input.action))throw stylingError('Oppdraget er avsluttet.',409);
         }
+        if(input.id===undefined&&input.action==='qr-out'&&input.manualProduct&&input.pickLine===input.manualProduct){
+          const [[progress]]=await db.execute("SELECT COUNT(*) AS picked FROM ku_styling_items WHERE job=? AND product=? AND state='out'",[input.job,input.manualProduct]);
+          if(progress.picked!==input.expectedPicked)throw stylingError('Plukkantallet har endret seg. Kontroller linjen på nytt.',409);
+          const [[available]]=await db.execute(`SELECT i.id,i.revision FROM ku_styling_items i WHERE i.product=? AND i.state='ready' AND i.job IS NULL
+            AND NOT EXISTS (SELECT 1 FROM ku_styling_item_sides s WHERE s.item=i.id) ORDER BY i.id LIMIT 1 FOR UPDATE`,[input.manualProduct]);
+          if(!available)throw stylingError('Ingen ledige eksemplarer på lager.',409);
+          input={...input,id:available.id,revision:available.revision};
+        }
         const [[item]]=await db.execute('SELECT * FROM ku_styling_items WHERE id=? FOR UPDATE',[input.id]);
         if(!item || item.revision!==input.revision)throw stylingError('Møbelet er endret. Kontroller status og prøv igjen.',409);
         if(input.manualProduct!==undefined){

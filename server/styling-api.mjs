@@ -165,6 +165,13 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
     if(!itemId.test(data.id)||!Number.isInteger(data.revision))throw stylingError('Velg grunnsofa.');
     return out(201,await store.stylingSplit(data.id,data.revision,(await store.readCatalog()).products.filter(physical),actor));
   }
+  if(post&&route==='pick-available'){
+    if(!jobId.test(data.job)||typeof data.product!=='string'||!Number.isSafeInteger(data.expected)||data.expected<0)
+      throw stylingError('Velg en reservert vare.');
+    const result=await store.stylingMove({action:'qr-out',job:data.job,pickLine:data.product,manualProduct:data.product,expectedPicked:data.expected},actor);
+    invalidatePublic();
+    return out(200,result);
+  }
   if(post&&route==='bedding-pick'){
     if(!jobId.test(data.job))throw stylingError('Velg et gyldig oppdrag.');
     return out(200,await store.stylingPickBedding(data));

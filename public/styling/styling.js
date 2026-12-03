@@ -476,8 +476,7 @@ function jobFurniture(job,items){
     if(!job.closed&&line.picked<line.quantity){
       if(bedding)actions=button('BEKREFT PLUKK','bedding-pick',line.id);
       else if(product?.manualJobPick){
-        const next=product.items.find(i=>i.state==='ready'&&!i.side);
-        actions=next?button('BEKREFT PLUKK','line-manual',next.id):'<span>Ingen ledige eksemplarer</span>';
+        actions=button('BEKREFT PLUKK','available-manual',line.id);
       }else actions=button('SCAN','line-scan',line.id);
     }
     if(!job.closed&&line.manualPicked>0)actions+=button('Angre 1 plukk','bedding-undo',line.id);
@@ -692,6 +691,14 @@ document.addEventListener('click',e=>{
       scanUnit=unit.id;scanProduct=unit.product;return openScanner('out');
     }
     if(action==='line-scan'){scanUnit='';scanProduct=value;return openScanner('out');}
+    if(action==='available-manual'){
+      const job=data.jobs.find(j=>j.id===jobId);
+      const line=reservationProgress(job,data.items).find(l=>l.id===value);
+      if(!line)return;
+      await api('pick-available',{job:jobId,product:value,expected:line.picked});
+      await load();await loadJobReturns();render();
+      status.textContent=(data.products.find(p=>p.id===value)?.name||value)+' er plukket.';return;
+    }
     if(action==='line-manual'){
       const unit=data.items.find(i=>i.id===value);
       if(!unit)return;

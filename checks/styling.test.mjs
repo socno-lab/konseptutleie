@@ -270,7 +270,10 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     sql.prepare('INSERT INTO ku_styling_catalog_stock(product) VALUES(?)').run(merge.id);
     await store.stylingMove({id:pair[1],action:'hold',revision:2},'stylist');
     await assert.rejects(manual(pair[0],2,moved.job),/leiereservasjon/);
-    await manual(pair[0],2,job.id);
+    const pickAvailable=expectedPicked=>store.stylingMove({job:job.id,action:'qr-out',pickLine:merge.id,manualProduct:merge.id,expectedPicked},'stylist');
+    await pickAvailable(0);
+    await assert.rejects(pickAvailable(0),/Plukkantallet/);
+    await assert.rejects(pickAvailable(1),/Ingen ledige/);
     await store.stylingMove({id:pair[1],action:'ready',revision:3},'stylist');
     await assert.rejects(pick(pair[1],moved.job,4),{status:409});
     await assert.rejects(pick(pair[0],job.id),{status:409});
