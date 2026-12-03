@@ -64,8 +64,8 @@ async function load(){
     mountAdminNavigation(shell);
   }
 }
-let scanProduct='';
-function go(next){if(next!=='out')scanProduct='';if(next!=='labels')reprintId='';stopCamera();page=next;status.textContent='';render();}
+let scanProduct='',scanUnit='';
+function go(next){if(next!=='out'){scanProduct='';scanUnit='';}if(next!=='labels')reprintId='';stopCamera();page=next;status.textContent='';render();}
 async function sendStylistInvite(email,replace=false){
   const invitation=await api('invite',{email,replace});
   inviteUrl=invitation.sent?'':invitation.url;
@@ -78,10 +78,17 @@ async function showItem(id){
 }
 const openJobs=()=>data.jobs.filter(job=>!job.closed);
 function jobOptions(){return openJobs().map(j=>'<option value="'+escape(j.id)+'" '+(j.id===jobId?'selected':'')+'>'+escape(j.address)+'</option>').join('');}
-function listItem(i){
-  return '<section class="record"><div class="scan-identity">'+itemPhoto(i)+'<div><h2>'+escape(productName(i))+'</h2><p>'+escape(i.id)+' · '+states[i.state]+'</p></div></div>'
-    +'<div class="actions">'+button('Åpne møbel','item',i.id)
-    +(i.state==='assigned'?button('Fjern fra oppdraget','unassign',i.id):'')+'</div></section>';
+function furnitureRow(image,name,description,actions){
+  return '<section class="record"><div class="scan-identity">'+image+'<div><h2>'+escape(name)+'</h2><p>'+description+'</p></div></div><div class="actions">'+actions+'</div></section>';
+}
+function listItem(i,job){
+  const manual=data.products.find(p=>p.id===i.product)?.manualJobPick;
+  const label=manual?'BEKREFT PLUKK':'SCAN';
+  const actions=i.state==='assigned'&&!job.closed
+    ?button(label,manual?'line-manual':'unit-scan',i.id)+button('Fjern fra oppdraget','unassign',i.id)
+    :'<button type="button" class="button button-outline" disabled title="Plukket">'+label+'</button>';
+  const identity='<a href="/styling/index.html?item='+encodeURIComponent(i.id)+'">'+escape(i.id)+'</a>';
+  return furnitureRow(itemPhoto(i),productName(i),identity+' · '+states[i.state]+(i.state==='out'?' · Plukket':''),actions);
 }
 let jobReturns={units:[],deviations:[]};
 async function loadJobReturns(){jobReturns=await api('job-returns/'+jobId);}
@@ -281,10 +288,10 @@ function render(){
       const assigned=items.filter(i=>i.state==='assigned');
       const out=items.filter(i=>i.state==='out');
       html='<div class="job-detail"><h1>'+escape(job.address)+'</h1>'
-        +jobPickList(job,items)
+        +'<div class="actions job-scan-primary">'+jobScanActions(job)+'</div>'
         +(isAdminView()&&!job.closed&&!job.reservation&&data.unlinkedRentals?.length?'<form data-form="link-rental"><label>Koble til eksisterende leiereservasjon<select name="rental" required><option value="">Velg reservasjon</option>'+data.unlinkedRentals.map(r=>'<option value="'+escape(r.id)+'">'+escape([r.address,r.start,r.id.slice(0,8)].filter(Boolean).join(' · '))+'</option>').join('')+'</select></label>'+submit('Koble reservasjonen til oppdraget')+'</form>':'')
+        +jobFurniture(job,items)
         +'<details><summary>Flere valg</summary><div class="actions job-actions">'
-          +(items.length||job.reservation?.length?jobScanActions(job):'')
           +(!job.closed?button('Registrer møbler','register')+(assigned.length?button('Sjekk ut alle ('+assigned.length+')','checkout-all'):'<button type="button" class="button button-outline" disabled>Sjekk ut alle</button>')
             +(assigned.length||out.length?button('Flytt til annen adresse','transfer-all'):'<button type="button" class="button button-outline" disabled>Flytt til annen adresse</button>')
             +(isAdminView()?button('Velg fra lager','pick'):''):'')
@@ -453,39 +460,27 @@ function paramsFromQr(){return new URLSearchParams(location.search).get('item')=
 function jobScanActions(job){
   return button('Skann QR','start-job-scan','scan-job')+(!job.closed?button('Finn produkt uten QR','manual-pick'):'');
 }
-function jobPickList(job,items){
-  const groups=new Map(reservationProgress(job,data.items).map(line=>[line.id,{line,units:[]}]));
-  for(const unit of items){
-    if(!groups.has(unit.product))groups.set(unit.product,{units:[]});
-    groups.get(unit.product).units.push(unit);
-  }
-  const records=[];
-  for(const [id,{line,units}] of groups){
-    const product=rows.find(p=>p.id===id);
-    const assigned=units.filter(i=>i.state==='assigned');
-    const out=units.filter(i=>i.state==='out');
-    const count=list=>{
-      const sides=side=>list.filter(i=>i.side===side).length;
-      return list.filter(i=>!i.side).length+Math.min(sides('left'),sides('right'));
-    };
-    const manual=line?.manualPicked;
-    const picked=count(out)+(manual||0);
-    const quantity=Math.max(line?.quantity||0,count(units)+(manual||0));
-    const pending=picked<quantity||assigned.length>0;
-    let action='';
-    if(!job.closed&&pending){
-      if(manual!==undefined)action=button('BEKREFT PLUKK','bedding-pick',id,true);
+function jobFurniture(job,items){
+  const records=items.map(i=>listItem(i,job));
+  for(const line of reservationProgress(job,data.items)){
+    const product=rows.find(p=>p.id===line.id);
+    const units=items.filter(i=>i.product===line.id);
+    const sideCount=side=>units.filter(i=>i.side===side).length;
+    const represented=units.filter(i=>!i.side).length+Math.min(sideCount('left'),sideCount('right'));
+    const bedding=line.manualPicked!==undefined;
+    if(!bedding&&represented>=line.quantity)continue;
+    let actions='';
+    if(!job.closed&&line.picked<line.quantity){
+      if(bedding)actions=button('BEKREFT PLUKK','bedding-pick',line.id);
       else if(product?.manualJobPick){
-        const next=assigned[0]||product.items.find(i=>i.state==='ready'&&!i.side);
-        action=next?button('BEKREFT PLUKK','line-manual',next.id,true):'<span>Ingen ledige eksemplarer</span>';
-      }else action=button('SCAN','line-scan',id,true);
+        const next=product.items.find(i=>i.state==='ready'&&!i.side);
+        actions=next?button('BEKREFT PLUKK','line-manual',next.id):'<span>Ingen ledige eksemplarer</span>';
+      }else actions=button('SCAN','line-scan',line.id);
     }
-    const details=units.length||manual>0?'<details><summary>Detaljer</summary>'
-      +(manual>0&&!job.closed?button('Angre 1 plukk','bedding-undo',id):'')+units.map(listItem).join('')+'</details>':'';
-    records.push('<section class="record"><div class="scan-identity">'+photo(product)+'<div><h2>'+escape(product?.name||units[0]?.name||id)+'</h2><p>'
-      +picked+' av '+quantity+' plukket</p>'+details+'</div></div>'+action+'</section>');
+    if(!job.closed&&line.manualPicked>0)actions+=button('Angre 1 plukk','bedding-undo',line.id);
+    records.push(furnitureRow(photo(product),product?.name||line.id,line.picked+' av '+line.quantity+' plukket',actions));
   }
-  return '<h2>Plukkliste</h2>'+ (records.length?records.join(''):'<div class="actions">'+jobScanActions(job)+'</div>');
+  return '<details open><summary>Møbler på oppdraget · '+records.length+'</summary>'+records.join('')+'</details>';
 }
 function rentalPickList(job){
   return job?.reservation?'<h2>Reservert til oppdraget</h2><ul>'+reservationProgress(job,data.items).map(line=>{
@@ -552,6 +547,7 @@ async function scan(raw){
   }
   const request={id:i.id,revision:i.revision,job:jobId};
   if(page==='out'&&scanProduct){
+    if(scanUnit&&i.id!==scanUnit)throw Error('Skann etiketten til eksemplaret du valgte.');
     if(i.product!==scanProduct)throw Error('Etiketten tilhører et annet produkt. Skann produktet du valgte.');
     request.pickLine=scanProduct;
   }
@@ -687,7 +683,12 @@ document.addEventListener('click',e=>{
       if(page==='job')render();else refreshScannerItems();
       return;
     }
-    if(action==='line-scan'){scanProduct=value;return openScanner('out');}
+    if(action==='unit-scan'){
+      const unit=data.items.find(i=>i.id===value);
+      if(!unit)return;
+      scanUnit=unit.id;scanProduct=unit.product;return openScanner('out');
+    }
+    if(action==='line-scan'){scanUnit='';scanProduct=value;return openScanner('out');}
     if(action==='line-manual'){
       const unit=data.items.find(i=>i.id===value);
       if(!unit)return;
