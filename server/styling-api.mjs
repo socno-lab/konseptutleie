@@ -43,8 +43,9 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
     if(!itemId.test(data.id)||!Number.isInteger(data.revision)||typeof data.reason!=='string')throw stylingError('Ugyldig lagerhandling.');
     const result=await store.retireUnit(data,actor);invalidatePublic();return out(200,result);
   }
-  if(['counts','count-start','count-scan','count-close'].includes(route)||route.startsWith('count/')){
+  if(['stock-exceptions','counts','count-start','count-scan','count-close'].includes(route)||route.startsWith('count/')){
    if(!admin)throw stylingError('Dette krever administratortilgang.',403);
+   if(!post&&route==='stock-exceptions')return out(200,await store.stockExceptions());
    if(!post&&route==='counts')return out(200,await store.countSessions());
    if(!post&&route.startsWith('count/')&&jobId.test(route.slice(6)))return out(200,await store.countDetails(route.slice(6)));
    if(post&&route==='count-start'&&typeof data.category==='string'&&data.category.length<=200)return out(201,await store.countStart(data.category,actor));
@@ -66,7 +67,7 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
       const category=categories.find(c=>c.id===p.category);
       const sub=p.subcategory||productSubcategory(p);
       const label=category?.subcategories?.find(s=>s.id===sub)?.label||p.subcategory;
-      return {...(p.manualJobPick?{manualJobPick:true}:{}),...(p.brand?{brand:p.brand}:{}),...(p.articleNumber?{articleNumber:p.articleNumber}:{}),...(p.moduleRole==='base'&&!p.qrStock?{pairedEnds:true}:{}),...(p.qrStock?{qrStock:true}:{}),...(p.imageBounds?{imageBounds:p.imageBounds}:{}),id:p.id,name:p.name,stock:p.stock,image:p.image,...(admin?{rentalStock:physicalRentalProduct(p),categoryId:p.category}:{}),category:category?.label||p.category,subcategory:label};
+      return {...(p.dimensions?{dimensions:p.dimensions}:{}),...(p.description?{description:p.description}:{}),...(p.unavailable!==undefined?{unavailable:p.unavailable}:{}),...(p.manualJobPick?{manualJobPick:true}:{}),...(p.brand?{brand:p.brand}:{}),...(p.articleNumber?{articleNumber:p.articleNumber}:{}),...(p.moduleRole==='base'&&!p.qrStock?{pairedEnds:true}:{}),...(p.qrStock?{qrStock:true}:{}),...(p.imageBounds?{imageBounds:p.imageBounds}:{}),id:p.id,name:p.name,stock:p.stock,image:p.image,...(admin?{rentalStock:physicalRentalProduct(p),categoryId:p.category}:{}),category:category?.label||p.category,subcategory:label};
     });
     const deletedProducts=new Set(catalog.products.filter(p=>p.deletedAt).map(p=>p.id));
     const items=inventory.items.filter(item=>item.state!=='withdrawn'&&(item.state!=='held'||!deletedProducts.has(item.product)));

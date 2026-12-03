@@ -1,7 +1,10 @@
+import {dimensionsMarkup} from '../product-dimensions.js?v=optionimages20261108';
 import {reasons,transitionTable,countingReport} from './inventory-control.js?v=stock-tools2';
 import {esc as escape,states,stockRows,stockControls,stockResults,jobResults,reservationProgress,defaults,jobDefaults,photo} from './workspace.js?v=10';
 import {foldProductSearch,inferProductBrand} from '../product-brand.js';
 const screen=document.querySelector('#screen'),nav=document.querySelector('#nav'),status=document.querySelector('#status'),stylistMenu=document.querySelector('#stylistMenu');
+const exceptionLabels={scrapped:'Kassert',lost:'Tapt',repair:'Til reparasjon'};
+let exceptions=[],exceptionFilter='';
 let sessions=[],countSession=null;
 const historyLabels={...states,...reasons,damaged:'Skadet',missing:'Meldt savnet','pick-undone':'Plukk angret · 0 leietid',returned:'Returnert til lager',transferred:'Flyttet til annet oppdrag','transferred-in':'Flyttet hit fra annet oppdrag',unassigned:'Fjernet fra oppdrag'};
 const itemPattern=/^K-[0-9A-F]{16}$/;
@@ -266,7 +269,7 @@ function render(){
     }else{
       nav.innerHTML=button('Oppdrag','jobs')+button('Lager','stock')+button('Avsluttede oppdrag','archive')
         +button('Bruksstatistikk','usage')+button('Stylister','staff')+'<a href="/styling/index.html?visning=stylist" target="_blank" rel="noopener">Forhåndsvis stylistvisning</a>';
-      const tab=['stock','register','labels','queue','counts','count','transition','retire-scan'].includes(page)||(page==='product'&&source==='stock')?'stock':
+      const tab=['stock','register','labels','queue','counts','count','transition','retire-scan','stock-exceptions'].includes(page)||(page==='product'&&source==='stock')?'stock':
         ['usage','staff','archive'].includes(page)?page:'jobs';
       nav.querySelector('[data-action="'+tab+'"]')?.setAttribute('aria-current','page');
     }
@@ -319,8 +322,15 @@ function render(){
       const picking=page==='pick';
       const toolsMenu=isAdminView()?'<details class="stock-tools"><summary class="button button-outline">Lagerverktøy</summary><div class="stock-tools-options">'
         +button('Varetelling','counts')+button('Status for QR-lager','transition')+button('Ta eksemplar ut av drift','retire-scan')+'</div></details>':'';
-      html=(picking?button('← Til oppdraget','job',jobId):'')+'<div class="page-heading"><h1>'+(picking?'Velg fra lager':'Lagerbeholdning')+'</h1>'+(!picking?'<div class="actions stock-actions">'+toolsMenu+button('Samle etiketter','queue')+(isAdminView()?'<a class="button button-outline" href="/admin/?new=warehouse">Nytt produkt</a>':'')+button('Registrer møbler','register','',true)+'</div>':'')+'</div>'
+      html=(picking?button('← Til oppdraget','job',jobId):'')+'<div class="page-heading"><h1>'+(picking?'Velg fra lager':'Lagerbeholdning')+'</h1>'+(!picking?'<div class="actions stock-actions">'+(isAdminView()?button('Kassert, tapt og til reparasjon','stock-exceptions'):'')+toolsMenu+button('Samle etiketter','queue')+(isAdminView()?'<a class="button button-outline" href="/admin/?new=warehouse">Nytt produkt</a>':'')+button('Registrer møbler','register','',true)+'</div>':'')+'</div>'
          +(picking?'<p>'+escape(jobName(jobId))+'</p>':'')+stockControls(rows,activeFilter(),button)+'<div id="results"></div>';
+    }else if(isAdminView()&&page==='stock-exceptions'){
+      const entries=exceptions.filter(r=>!exceptionFilter||r.reason===exceptionFilter);
+      html=button('← Til lageret','stock')+'<h1>Kassert, tapt og til reparasjon</h1>'
+        +'<label>Status<select id="exceptionFilter"><option value="">Alle statuser</option>'+Object.entries(exceptionLabels).map(([key,label])=>'<option value="'+key+'" '+(key===exceptionFilter?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'
+        +(entries.length?'<div class="usage-table"><table><thead><tr><th>Møbel</th><th>Status</th><th>Registrert av</th><th>Tidspunkt</th></tr></thead><tbody>'
+          +entries.map(r=>'<tr><td><strong>'+escape(data.products.find(p=>p.id===r.product)?.name||r.name)+'</strong><br>'+button(r.id,'item',r.id)+'</td><td>'+escape(exceptionLabels[r.reason])+'</td><td>'+escape(r.actor)+'</td><td>'+escape(date(r.created))+'</td></tr>').join('')
+          +'</tbody></table></div>':'<p>Ingen registrerte eksemplarer med valgt status.</p>');
     }else if(isAdminView()&&page==='transition'){
       html=button('← Til lageret','stock')+transitionTable(data.products,data.items,data.baselines);
     }else if(isAdminView()&&page==='counts'){
@@ -362,13 +372,22 @@ function render(){
           : '<div class="actions">'+button('Nytt stylingoppdrag','new')+holdButton+'</div>';
       }
       if(i?.state==='out')html+=button('Sjekk ut fra oppdraget','return');
-      if(i?.job&&['assigned','out'].includes(i.state))html+='<details><summary>Meld skade eller tap</summary><form data-form="item-deviation"><label>Avvik<select name="kind"><option value="damage">Skadet</option><option value="missing">Savnet</option></select></label><label>Merknad<input name="note" required maxlength="500"></label>'+submit('Registrer avvik og hold tilbake')+'</form></details>';
+      const deviationForm=i?.job&&['assigned','out'].includes(i.state)?'<form data-form="item-deviation"><label>Avvik<select name="kind"><option value="damage">Skadet</option><option value="missing">Savnet</option></select></label><label>Merknad<input name="note" required maxlength="500"></label>'+submit('Registrer avvik og hold tilbake')+'</form>':'';
       if(data.admin&&i?.state==='held'&&(!pendingLabel(i)||i.labelPrinted))html+=button('Legg i Ikke utskrevet','label-requeue',i.id);
       if(i&&['check','held'].includes(i.state))html+=button('Godkjenn for lager','ready');
       if(i?.state==='check')html+=holdButton;
       const retired=data.retired?.find(unit=>unit.id===itemId);
       if(retired)html='<h1>'+escape(productName(retired))+'</h1><p>'+escape(itemId)+' · Tatt ut av drift · '+escape(reasons[retired.retiredReason])+'</p>';
-      if(i)html+='<form data-form="retire"><label>Ta ut av drift<select name="reason" required><option value="">Velg årsak</option>'+Object.entries(reasons).filter(([key])=>isAdminView()||['scrapped','lost'].includes(key)).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label>'+submit('Ta dette eksemplaret ut av drift')+'</form>';
+      if(i)html+='<details><summary>Skade, tap og uttak av drift</summary>'+deviationForm+'<form data-form="retire"><label>Ta ut av drift<select name="reason" required><option value="">Velg årsak</option>'+Object.entries(reasons).filter(([key])=>isAdminView()||['scrapped','lost'].includes(key)).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label>'+submit('Ta dette eksemplaret ut av drift')+'</form></details>';
+      const product=rows.find(p=>p.id===(i||retired)?.product);
+      if(product){
+        const info=[product.brand,product.category,product.subcategory,product.articleNumber&&'Art.nr. '+product.articleNumber].filter(Boolean);
+        html+='<section><h2>Produkt og beholdning</h2>'+(info.length?'<p>'+escape(info.join(' · '))+'</p>':'')
+          +(product.description?'<p>'+escape(product.description)+'</p>':'')+dimensionsMarkup(product)
+          +(product.stock!=null?'<p>Beholdning: '+escape(product.stock)+' totalt · '+Math.max(0,product.stock-(product.unavailable||0))+' tilgjengelige før reservasjoner</p>':'')
+          +'<p>'+product.items.filter(u=>u.state==='out').length+' eksemplarer ute på oppdrag</p></section>';
+      }
+      if(itemOrigin==='stock-exceptions')html=button('← Til oversikten','stock-exceptions')+html;
       if(itemOrigin==='count'&&countSession)html+=button('← Til tellingen','open-count',countSession.id);
       if(i||retired)html+='<details><summary>Historikk</summary>'+history.map(h=>'<p>'+escape(date(h.created))+' · '+escape(historyLabels[h.state])+' · '+escape(h.actor)+' '+escape(jobName(h.job))+'</p>').join('')+'</details>';
     }else if(page==='usage'&&isAdminView()){
@@ -411,6 +430,7 @@ function refreshResults(){
   results.innerHTML=['jobs','archive'].includes(page)?jobResults(page==='jobs'?openJobs():archivedJobs(),jobFilter,button,data.items):stockResults(rows,activeFilter(),button);
 }
 screen.oninput=e=>{
+  if(e.target.id==='exceptionFilter'){exceptionFilter=e.target.value;render();screen.querySelector('#exceptionFilter').focus();return;}
   if(e.target.id==='manualSearch'){manualSearch=e.target.value;refreshManualResults();return;}
   if(e.target.id==='transitionSearch'){
     const term=foldProductSearch(e.target.value);
@@ -553,7 +573,7 @@ async function scan(raw){
   let route='move',action=page==='scan-job'?'scan':page==='out'?'qr-out':page;
   if(page==='scan-job'&&i.job&&i.job!==jobId&&['assigned','out'].includes(i.state)){
     if(data.jobs.find(job=>job.id===jobId)?.closed)throw Error('Oppdraget er avsluttet.');
-    if(!confirm(productName(i)+' står på «'+(jobName(i.job)||'et annet oppdrag')+'» med status «'+states[i.state]+'». Flytt hit til «'+jobName(jobId)+'»?')){
+    if(!await stockDialog('Flytt møbel',productName(i)+' står på «'+(jobName(i.job)||'et annet oppdrag')+'» med status «'+states[i.state]+'». Flytt hit til «'+jobName(jobId)+'»?')){
       status.textContent='Møbelet ble ikke flyttet.';
       return;
     }
@@ -565,7 +585,7 @@ async function scan(raw){
     result=await api(route,{...request,action});
   }catch(error){
     if(error.confirmationRequired!=='recent-job-return')throw error;
-    if(!confirm(productName(i)+' ('+i.id+') ble registrert på «'+jobName(request.job)+'» i løpet av de siste 24 timene. Vil du ta enheten av oppdraget og returnere den til lager?')){
+    if(!await stockDialog('Returner møbel',productName(i)+' ('+i.id+') ble registrert på «'+jobName(request.job)+'» i løpet av de siste 24 timene. Vil du ta enheten av oppdraget og returnere den til lager?')){
       status.textContent=productName(i)+' står fortsatt på «'+jobName(request.job)+'».';
       return;
     }
@@ -615,7 +635,7 @@ async function camera(){
   }
   frame();
 }
-const adminPages=['jobs','stock','archive','usage','staff'];
+const adminPages=['jobs','stock','stock-exceptions','archive','usage','staff'];
 function adminPageFromUrl(){
  const next=new URL(location.href).searchParams.get('tab');
  return adminPages.includes(next)?next:'jobs';
@@ -624,6 +644,7 @@ let pendingAdminPage=null;
 function openAdminPage(next, record=true){
   if(working){pendingAdminPage={next,record};return;}
   return run(async()=>{
+    if(next==='stock-exceptions')exceptions=await api('stock-exceptions');
     if(next==='usage')await loadUsage();
     if(record&&page!==next){
       const url=new URL(location.href);
@@ -634,28 +655,26 @@ function openAdminPage(next, record=true){
     go(next);
   });
 }
-function confirmStockAction(word,title,description){
+function stockDialog(title,description,{word='',note=false,action='Bekreft'}={}){
   const dialog=document.createElement('dialog');
   dialog.className='stock-confirmation';
   dialog.setAttribute('aria-labelledby','stock-confirm-title');
   dialog.innerHTML='<form method="dialog"><h2 id="stock-confirm-title">'+escape(title)+'</h2><p>'+escape(description)+'</p>'
-    +'<label>Skriv '+word+' for å bekrefte<input autofocus autocomplete="off" autocapitalize="characters"></label>'
-    +'<div class="actions"><button type="button" class="button button-outline">Avbryt</button>'
-    +'<button type="submit" class="button dark" disabled>Bekreft</button></div></form>';
-  const input=dialog.querySelector('input'),confirmButton=dialog.querySelector('[type=submit]');
-  input.oninput=()=>{confirmButton.disabled=input.value!==word;};
+    +(word?'<label>Skriv '+escape(word)+' for å bekrefte<input autofocus autocomplete="off" autocapitalize="characters"></label>':note?'<label>Skadebeskrivelse<textarea autofocus required maxlength="500"></textarea></label>':'')
+    +'<div class="actions"><button type="button" class="button button-outline" '+(!word&&!note?'autofocus':'')+'>Avbryt</button>'
+    +'<button type="submit" class="button dark">'+escape(action)+'</button></div></form>';
+  const input=dialog.querySelector('input,textarea'),ok=dialog.querySelector('[type=submit]');
+  if(input){const validate=()=>{ok.disabled=word?input.value!==word:!input.value.trim();};input.oninput=validate;validate();}
   dialog.querySelector('[type=button]').onclick=()=>dialog.close();
-  dialog.querySelector('form').onsubmit=e=>{
-    e.preventDefault();
-    if(input.value===word)dialog.close('confirmed');
-  };
+  dialog.querySelector('form').onsubmit=e=>{e.preventDefault();if(!ok.disabled)dialog.close('confirmed');};
   document.body.append(dialog);
   dialog.showModal();
   return new Promise(resolve=>dialog.addEventListener('close',()=>{
-    dialog.remove();
-    resolve(dialog.returnValue==='confirmed');
+    const result=dialog.returnValue==='confirmed'&&(note?input.value.trim():true);
+    dialog.remove();resolve(result);
   },{once:true}));
 }
+function confirmStockAction(word,title,description){return stockDialog(title,description,{word});}
 async function run(fn){
   if(working)return;working=true;
   try{await fn();}catch(e){
@@ -671,7 +690,7 @@ async function run(fn){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-action]');if(!b)return;
-  if(isAdminView()&&nav.contains(b)){openAdminPage(b.dataset.action);return;}
+  if(isAdminView()&&(nav.contains(b)||b.dataset.action==='stock-exceptions')){openAdminPage(b.dataset.action);return;}
   run(async()=>{
     const action=b.dataset.action,value=b.dataset.value;
     if(action==='bedding-pick'||action==='bedding-undo'){
@@ -707,7 +726,7 @@ document.addEventListener('click',e=>{
       const unit=data.items.find(i=>i.id===value);
       if(!unit)return;
       const returning=action==='manual-in';
-      if(!confirm((returning?'Registrer retur av 1 ':'Registrer 1 ')+productName(unit)+(returning?' fra «':' på «')+jobName(jobId)+'»?'))return;
+      if(!await stockDialog('Registrer møbel',(returning?'Registrer retur av 1 ':'Registrer 1 ')+productName(unit)+(returning?' fra «':' på «')+jobName(jobId)+'»?'))return;
       await api('move',{id:unit.id,revision:unit.revision,job:jobId,action:returning?'in':'qr-out',manualProduct:unit.product});
       await load();render();
       status.textContent=productName(unit)+(returning?' er tilbake på lager.':' er registrert på oppdraget.');
@@ -717,11 +736,11 @@ document.addEventListener('click',e=>{
     if(action==='transition'){await load();return go('transition');}
     if(action==='open-count'){await load();countSession=await api('count/'+value);return go('count');}
     if(action==='count-close'){
-      if(!confirm('Avslutt tellingen og lagre avvikene? Beholdningen endres ikke.'))return;
+      if(!await stockDialog('Avslutt telling','Avslutt tellingen og lagre avvikene? Beholdningen endres ikke.'))return;
       await api('count-close',{id:countSession.id});countSession=await api('count/'+countSession.id);return go('count');
     }
     if(action==='delete-job'&&isAdminView()&&page==='job'&&jobId===value){
-      if(!confirm('Slett oppdraget «'+jobName(value)+'»? Dette kan ikke angres.'))return;
+      if(!await stockDialog('Slett oppdrag','Slett oppdraget «'+jobName(value)+'»? Dette kan ikke angres.'))return;
       await api('delete-job',{id:value});
       await load();
       go('jobs');
@@ -736,7 +755,7 @@ document.addEventListener('click',e=>{
     }
     if(action==='return-all'&&page==='job'){
       const units=[...data.items.filter(i=>i.job===jobId),...pendingReturns()].map(({id,revision})=>({id,revision}));
-      if(!confirm('Bekreft at alle '+units.length+' eksemplarer er tilbake på lager. Har du registrert eventuelle skader og tap?'))return;
+      if(!await stockDialog('Sjekk ut alle fra oppdraget','Bekreft at alle '+units.length+' eksemplarer er tilbake på lager. Registrer eventuelle skader og tap først.',{action:'Sjekk ut alle'}))return;
       const {count}=await api('return-all',{job:jobId,units});
       await load();await loadJobReturns();go('job');status.textContent=count+' eksemplarer er tilbake på lager.';return;
     }
@@ -747,8 +766,8 @@ document.addEventListener('click',e=>{
     }
     if(action==='report-damage'){
       const unit=data.items.find(unit=>unit.id===value);
-      const note=prompt('Beskriv skaden på '+productName(unit));
-      if(!note?.trim())return;
+      const note=await stockDialog('Meld skade',productName(unit),{note:true,action:'Registrer skade'});
+      if(!note)return;
       await api('review-returns',{id:jobId,units:[{id:value,revision:unit.revision,note:note.trim()}]});
       await load();
       if(page==='job'){await loadJobReturns();render();}
@@ -772,7 +791,7 @@ document.addEventListener('click',e=>{
       status.textContent='Etiketten ligger under Samle etiketter → Ikke utskrevet.';return;
     }
     if(action==='confirm-printed'){
-      if(!confirm('Er alle '+labels.length+' etikettene i denne utskriften skrevet ut?'))return;
+      if(!await stockDialog('Bekreft utskrift','Er alle '+labels.length+' etikettene i denne utskriften skrevet ut?'))return;
       await api('labels-printed',{ids:labels});await load();
       printedView=false;restoreQueue();saveQueue();go('queue');
       status.textContent=labels.length+' etiketter bekreftet utskrevet.';return;
@@ -800,7 +819,7 @@ document.addEventListener('click',e=>{
     if(action==='item'){itemOrigin=page;return showItem(value);}
     if(action==='split'){
       const unit=data.items.find(i=>i.id===value);
-      if(!confirm('Del grunnsofaen i to? Den eksisterende etiketten blir venstre endemodul. Høyre ende får en ny etikett.'))return;
+      if(!await stockDialog('Del grunnsofa','Del grunnsofaen i to? Den eksisterende etiketten blir venstre endemodul. Høyre ende får en ny etikett.'))return;
       labels=(await api('split',{id:value,revision:unit.revision})).ids;await load();return go('labels');
     }
     if(action==='label'){reprintId=value;labels=[value];return go('labels');}
@@ -810,7 +829,7 @@ document.addEventListener('click',e=>{
     }
     if(action==='hold'&&!await confirmStockAction('HOLD','Hold tilbake',productName(item())+' ('+itemId+'). Eksemplaret blir utilgjengelig for utleie.'))return;
     if(['ready','hold','return'].includes(action)){await move(item(),action==='return'?'in':action,item().job);return showItem(itemId);}
-    if(action==='disable'){if(!confirm('Deaktiver tilgangen for '+value+'?'))return;await api('disable',{email:value});await load();inviteUrl='';return go('staff');}
+    if(action==='disable'){if(!await stockDialog('Deaktiver tilgang','Deaktiver tilgangen for '+value+'?'))return;await api('disable',{email:value});await load();inviteUrl='';return go('staff');}
     if(action==='resend-invite')return sendStylistInvite(value);
     if(action==='logout'){await api('logout',{});data=null;return go('home');}
     go(action);
@@ -853,7 +872,7 @@ screen.onsubmit=e=>{
         const create=fields.destination==='new';
         const address=create?fields.address.trim():jobName(fields.destination);
         if(!address)throw Error('Velg oppdraget eller oppgi den nye adressen.');
-        if(!confirm('Flytt '+count+' møbler fra «'+jobName(jobId)+'» til «'+address+'»?'))return;
+        if(!await stockDialog('Flytt møbler','Flytt '+count+' møbler fra «'+jobName(jobId)+'» til «'+address+'»?'))return;
         const result=await api('transfer-all',{fromJob:jobId,count,outCount,...(create?{address}:{job:fields.destination})});
         jobId=result.job;
         await load();await loadJobReturns();go('job');
@@ -861,7 +880,7 @@ screen.onsubmit=e=>{
         break;
       }
       case 'close-job':
-        if(!confirm('Avslutt dette oppdraget? Det stenges for nye utsjekkinger.'))return;
+        if(!await stockDialog('Avslutt oppdrag','Avslutt dette oppdraget? Det stenges for nye utsjekkinger.'))return;
         await api('close-job',{id:jobId,note:fields.note||''});
         await load();await loadJobReturns();go('job');
         status.textContent='Oppdraget er avsluttet.';
@@ -870,7 +889,7 @@ screen.onsubmit=e=>{
       case 'invite':{
         const email=fields.email.trim().toLowerCase();
         const replace=data.staff.some(s=>s.email===email&&s.active&&s.registered);
-        if(replace&&!confirm('Erstatt eksisterende tilgang med en ny invitasjon?'))return;
+        if(replace&&!await stockDialog('Erstatt invitasjon','Erstatt eksisterende tilgang med en ny invitasjon?'))return;
         await sendStylistInvite(email,replace);
         break;
       }
@@ -893,6 +912,7 @@ if(invitation)render();else await run(async()=>{await load();const product=new U
   else {go('stock');status.textContent='Produktet finnes ikke i lageroversikten.';}
 }else if(isAdminView()){
   const next=adminPageFromUrl();
-  if(next==='usage')await loadUsage();
+  if(next==='stock-exceptions')exceptions=await api('stock-exceptions');
+    if(next==='usage')await loadUsage();
   go(next);
 }else go(landingPage());});

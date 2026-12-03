@@ -11,6 +11,17 @@ export const controlSchema=[
 ];
 export function inventoryControl(transaction,query,recordMove){
  return {
+  async stockExceptions(){
+   const [rows]=await query(`SELECT i.id,i.product,i.name,COALESCE(r.reason,'repair') AS reason,h.actor,h.created
+     FROM ku_styling_items i
+     JOIN ku_styling_history h ON h.id=(SELECT MAX(e.id) FROM ku_styling_history e WHERE e.item=i.id)
+     LEFT JOIN ku_stock_retirements r ON r.item=i.id
+     WHERE (i.state='withdrawn' AND r.reason IN ('scrapped','lost') AND h.state=r.reason)
+       OR (i.state='held' AND (h.state='damaged' OR (h.state='held' AND EXISTS (
+         SELECT 1 FROM ku_styling_job_deviations d WHERE d.item=i.id AND d.job=h.job AND d.kind='damage'))))
+     ORDER BY h.created DESC,h.id DESC`);
+   return rows;
+  },
   async countSessions(){return (await query('SELECT id,category,started,closed FROM ku_stock_counts ORDER BY started DESC'))[0];},
   async countStart(category,actor){
    return transaction(async db=>{

@@ -53,6 +53,18 @@ test('scanning a count observes without moving; retirement is confirmed once and
   assert.equal((await store.stylingJobReturns(job.id)).units[0].movement,'lost');
   const legacy=JSON.parse(sql.prepare('SELECT body FROM ku_catalog').get().body)[0];
   assert.equal(legacy.stock,3);
+  await store.stylingMove({id:ids[1],revision:2,job:job.id,action:'scan'},'stylist');
+  await store.stylingItemDeviation({id:ids[1],revision:3,job:job.id,kind:'damage',note:'Løst ben'},'stylist');
+  const exceptions=await store.stockExceptions();
+  assert.deepEqual(exceptions.map(r=>[r.id,r.reason,r.actor]),[[ids[1],'repair','stylist'],[ids[2],'lost','admin']]);
+  assert.ok(exceptions.every(r=>r.created>0));
+  // The former return review recorded a hold with the damage note on the job.
+  sql.prepare("UPDATE ku_styling_history SET state='held' WHERE item=? AND state='damaged'").run(ids[1]);
+  assert.equal((await store.stockExceptions())[0].reason,'repair');
+  await store.stylingMove({id:ids[1],revision:4,action:'ready'},'admin');
+  assert.equal((await store.stockExceptions()).length,1);
+  await store.retireUnit({id:ids[1],revision:5,reason:'scrapped'},'admin');
+  assert.deepEqual((await store.stockExceptions()).map(r=>r.reason),['scrapped','lost']);
   const html=transitionTable([p],before.items,{});
   assert.match(html,/Manuell/);assert.match(html,/<td>3<\/td><td>1<\/td>/);
  }finally{sql.close();}
