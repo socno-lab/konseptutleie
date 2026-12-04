@@ -1,3 +1,5 @@
+import {isDeepStrictEqual} from 'node:util';
+import {validateCatalogOrder} from './public/catalog-manual-order.js';
 import {serverCard, dispatchMcp, wantsMarkdown} from './server/agent-resources.mjs';
 import {siteGuide} from './public/site-guide.js';
 import {resolvedProductPurposes} from './public/rental-purpose-model.js?v=produktvalg2';
@@ -291,9 +293,14 @@ export function createServer(options={}){
     }
     if(pathname==='/api/admin/site-settings'){
      if(req.method==='GET')return out(200,await store.readSiteSettings());
-     if(req.method==='PUT'){const input=await json(req,1000000);if(!Number.isInteger(input.revision))throw error('Ugyldig versjon.');const catalog=await readCatalog();let settings;try{const current=(await store.readSiteSettings()).settings;const home=input.settings.home&&{...input.settings.home};if(home)for(const key of ['productsHeading','productsIntro'])if(home[key]===undefined&&current.home?.[key]!==undefined)home[key]=current.home[key];const collections=input.settings.collections===undefined?current.collections:input.settings.collections;
+     if(req.method==='PUT'){const input=await json(req,1000000);if(!Number.isInteger(input.revision))throw error('Ugyldig versjon.');const catalog=await readCatalog();let settings;try{const current=(await store.readSiteSettings()).settings;const {catalogOrder: requestedOrder, ...otherSettings}=input.settings;
+     const {catalogOrder: existingOrder, ...storedSettings}=current;
+     if(requestedOrder!==undefined && isDeepStrictEqual(otherSettings,storedSettings)){
+      settings={...current,catalogOrder:validateCatalogOrder(requestedOrder)};
+     }else{
+     const home=input.settings.home&&{...input.settings.home};if(home)for(const key of ['productsHeading','productsIntro'])if(home[key]===undefined&&current.home?.[key]!==undefined)home[key]=current.home[key];const collections=input.settings.collections===undefined?current.collections:input.settings.collections;
      if(collections && typeof collections==='object' && !Array.isArray(collections) && collections.purposeCategories===undefined && current.collections?.purposeCategories)collections.purposeCategories=current.collections.purposeCategories;
-     settings=validateSiteSettings({...input.settings,confirmationLeadDays:input.settings.confirmationLeadDays??current.confirmationLeadDays,collections,home,catalogOrder:input.settings.catalogOrder??current.catalogOrder});validateSettingsUsage(settings,catalog.products);}catch(e){throw error(e.message);}const saved=await store.saveSiteSettings(input.revision,settings);if(saved){configureSiteSettings(settings);invalidatePublic();}return saved?out(200,saved):out(409,{error:'Innstillingene er endret i en annen fane. Last inn på nytt før lagring.'});}
+     settings=validateSiteSettings({...input.settings,confirmationLeadDays:input.settings.confirmationLeadDays??current.confirmationLeadDays,collections,home,catalogOrder:input.settings.catalogOrder??current.catalogOrder});validateSettingsUsage(settings,catalog.products);}}catch(e){throw error(e.message);}const saved=await store.saveSiteSettings(input.revision,settings);if(saved){configureSiteSettings(settings);invalidatePublic();}return saved?out(200,saved):out(409,{error:'Innstillingene er endret i en annen fane. Last inn på nytt før lagring.'});}
      return out(405,{error:'Metoden støttes ikke.'});
     }
     if(pathname==='/api/admin/catalog/image-descriptions'&&req.method==='POST'){
