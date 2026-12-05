@@ -279,7 +279,8 @@ export function createServer(options={}){
     if(pathname==='/api/admin/enquiry-mail-health'&&req.method==='GET')return out(200,enquiryHealth(await store.enquiryMailHealth(Date.now()),submissions.enabled));
     if(pathname==='/api/admin/enquiry-mail'&&req.method==='GET')return out(200,{messages:await store.enquiryMailStatus()});
     if(pathname==='/api/admin/enquiry-mail/retry'&&req.method==='POST'){
-     const data=await json(req,1000);if(!/^[a-f0-9-]{36}$/.test(data.reference||'')||!['internal','customer'].includes(data.channel))throw error('Ugyldig sendereferanse.');
+     const data=await json(req,1000);if(!/^[a-f0-9-]{36}$/.test(data.reference||'')||!['internal','customer','newsletter'].includes(data.channel))throw error('Ugyldig sendereferanse.');
+     if(data.channel==='newsletter'&&!submissions.newsletterEnabled)throw error('Reach er ikke aktivert.',503);
      const queued=await store.retryEnquiryMail(data.reference,data.channel,data.acknowledgeUncertain===true);if(!queued)return out(409,{error:'E-posten er allerede sendt, venter i kø eller behandles. Last inn status på nytt.'});void submissions.flush();return out(200,{ok:true});
     }
     if(pathname==='/api/admin/account'&&req.method==='GET'){const user=await store.admin();return out(200,{email:user.email});}
