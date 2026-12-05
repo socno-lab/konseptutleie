@@ -7,11 +7,15 @@ export function createReachNewsletter(env,request=fetch){
   const response=await request(url,{
    method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),
    headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json',Accept:'application/json'},
-   body:JSON.stringify({email:snapshot.email,note:`${snapshot.newsletterConsent.text} · Konseptuell forespørsel ${snapshot.id} · ${snapshot.newsletterConsent.at}`})
+   body:JSON.stringify({email:snapshot.email})
   });
-  if(response.body)await response.body.cancel();
-  if(response.ok)return 'sent';
-  console.warn('Reach contact creation rejected with HTTP',response.status);
+  if(response.ok){
+   if(response.body)await response.body.cancel();
+   return 'sent';
+  }
+  const payload=await response.json().catch(()=>null);
+  const fields=['email','name','surname','note','tagUuids','fields'].filter(field=>Object.hasOwn(payload?.errors||{},field));
+  console.warn('Reach contact creation rejected with HTTP',response.status,'validation fields',fields.join(',')||'unavailable');
   return response.status===429||response.status>=500?'pending':'failed';
  };
 }

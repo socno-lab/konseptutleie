@@ -28,11 +28,11 @@ test('checks thread headers in read-only mailboxes',async()=>{
  assert.equal(await hasOfferMailReply({offerId:offer.id,createClient:()=>client}),true);
  assert.deepEqual(seen,['INBOX','Arkiv','closed']);
 });
-test('Reach sends only the address and consent record',async()=>{
+test('Reach sends only the address',async()=>{
  const profile='8fec7266-9999-4139-864f-6b185b4d7ed2';
  const newsletter=createReachNewsletter({REACH_PROFILE_UUID:profile,REACH_API_TOKEN:'test'},async(url,options)=>{
   assert.match(url,new RegExp(profile+'/contacts$'));
-  assert.deepEqual(JSON.parse(options.body),{email:'test@example.invalid',note:'Samtykke · Konseptuell forespørsel id · date'});
+  assert.deepEqual(JSON.parse(options.body),{email:'test@example.invalid'});
   return new Response(null,{status:202});
  });
  assert.equal(await newsletter({email:'test@example.invalid',id:'id',newsletterConsent:{text:'Samtykke',at:'date'},name:'private'}),'sent');
