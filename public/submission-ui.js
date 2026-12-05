@@ -45,13 +45,21 @@ if(newsletterForms.length)fetch('/api/submissions',{cache:'no-store'}).then(resp
   const button=form.querySelector('[type="submit"], #saleExport');
   if(!button?.parentElement)continue;
   const label=document.createElement('label');
-  label.style.cssText='display:flex;align-items:flex-start;gap:10px;margin:12px 0;font-weight:400';
+  const terms=form.querySelectorAll('label.customer-acceptance');
+  const lastTerms=terms[terms.length-1];
   const input=document.createElement('input');
-  input.type='checkbox';input.name='newsletterConsent';input.value='yes';input.style.cssText='width:auto;min-height:0;margin-top:0.3em;flex:none';
+  input.type='checkbox';input.name='newsletterConsent';input.value='yes';
   const copy=document.createElement('span');
   copy.textContent=newsletterConsentText;
   label.append(input,copy);
-  button.before(label);
+  if(lastTerms){
+   label.className='check-label customer-acceptance';
+   lastTerms.after(label);
+  }else{
+   label.style.cssText='display:flex;align-items:flex-start;gap:10px;margin:12px 0;font-weight:400';
+   input.style.cssText='width:auto;min-height:0;margin-top:0.3em;flex:none';
+   button.before(label);
+  }
  }
 }).catch(()=>{});
 
