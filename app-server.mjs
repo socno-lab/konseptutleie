@@ -25,6 +25,7 @@ import {createPublicCatalogCache} from './server/public-catalog-cache.mjs';
 import {withPackageAddons} from './public/package-addon-model.js';
 import {readHtmlTemplate} from './server/html-templates.mjs';
 import {indexableEnvironment,pageModel,renderSeo,sitemap,robots} from './server/seo.mjs';
+import {reachProfiles,reachContactStatus} from './server/reach-newsletter.mjs';
 import {createSubmissionSender} from './server/submissions.mjs';
 import {createRequestGuard,contentPolicy} from './server/request-guard.mjs';
 import {defaultSettings,configureSiteSettings,validateSiteSettings,validateSettingsUsage,sortProducts} from './public/site-settings.js?v=optionimages20261108';
@@ -208,6 +209,14 @@ export function createServer(options={}){
     if(['/admin/login.js','/admin/admin.css'].includes(pathname)&&['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(publicRoot,pathname)),types[path.extname(pathname)]);
     if(!await authenticated())return pathname.startsWith('/api/')?out(401,{error:'Logg inn for å fortsette.'}):redirect('/admin/login');
     if(['/admin','/admin/','/admin/index.html'].includes(pathname)&&['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(publicRoot,'admin/index.html')),'text/html; charset=utf-8');
+    if(pathname==='/api/admin/reach/profiles'&&req.method==='GET')return out(200,await reachProfiles(env),{'Cache-Control':'no-store'});
+    if(pathname==='/api/admin/reach/contact'&&req.method==='GET'){
+     const reference=url.searchParams.get('reference');
+     if(!/^[a-f0-9-]{36}$/.test(reference||''))throw error('Ugyldig forespørselsreferanse.');
+     const enquiry=await store.readEnquiry(reference);
+     if(!enquiry?.snapshot?.newsletterConsent)throw error('Forespørselen har ikke nyhetsbrevsamtykke.',404);
+     return out(200,await reachContactStatus(env,enquiry.snapshot.email),{'Cache-Control':'no-store'});
+    }
     if(pathname==='/api/admin/availability'&&req.method==='POST'){
      const d=await json(req,2000);if(!/^\d{4}-\d{2}-\d{2}$/.test(d.start||'')||!/^\d{4}-\d{2}-\d{2}$/.test(d.end||'')||d.start>d.end)throw error('Velg gyldige datoer.');const catalog=await readCatalog(),records=store.outstandingReservations?await store.outstandingReservations(catalog.products):await store.workflowRecords();return out(200,{products:catalog.products.map(p=>({id:p.id,available:p.isService?null:Math.max(0,p.stock-p.unavailable-reservedQuantity(records,p.id,d.start,d.end,d.exclude))}))});
     }
