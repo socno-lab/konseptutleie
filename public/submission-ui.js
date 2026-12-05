@@ -2,9 +2,11 @@ import {receiptPriceDisplay} from './receipt-price-display.js';
 import {enquiryAcquisition,enquiryCopy} from './enquiry-copy.js?v=launch20261024';
 import {receiptEntries,receiptFacts,deliveryReceiptLine,receiptGroupLabel} from './receipt-layout.js?v=transportreceipt20261122';
 import {acceptedEnquiryTerms} from './enquiry-terms.js?v=launch20261024';
+import {newsletterConsentText} from './newsletter-consent.js';
 const submissions=new WeakMap();
 export async function submitEnquiry(form,{kind,basket,customRequest=false,requestType='',lines,businessChoices={},packageGroups=[],cartLinks={},purchaseSofas=[],rentalSofas=[],deliveryToken='',discountCode=''}){
  const fields=Object.fromEntries(new FormData(form)),payload={kind,name:fields.name||'',email:fields.email||'',terms:acceptedEnquiryTerms(fields),website:fields.website||'',basket,purchaseSofas,rentalSofas,customRequest,businessChoices,packageGroups,cartLinks,details:{phone:fields.phone||'',company:fields.company||'',address:fields.address||'',deliveryAddress:fields.deliveryAddress||'',pickupAddress:fields.pickupAddress||'',notes:fields.notes||'',occasion:fields.occasion||'',delivery:fields.delivery||fields.shipping||'',start:fields.start||'',end:fields.end||'',deliveryDate:fields.deliveryDate||'',pickupDate:fields.pickupDate||'',stylist:fields.stylist||'',stylingNotes:fields.stylingNotes||'',customRequest:fields.customRequest||'',deliveryToken,discountCode}};
+ if(fields.newsletterConsent==='yes')payload.newsletterConsent=true;
  if(requestType==='proposal'){payload.requestType='proposal';payload.details.period=fields.period||'';payload.details.place=fields.place||'';payload.details.budget=fields.budget||'';}
  const signature=JSON.stringify({...payload,details:{...payload.details,deliveryToken:''}}).replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g,'[tidspunkt]');
  let record=submissions.get(form);if(!record||record.signature!==signature){const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(signature)))].map(b=>b.toString(16).padStart(2,'0')).join('');let saved;try{saved=JSON.parse(sessionStorage.getItem('konsept-enquiry-'+kind)||'null');}catch{}record={signature,id:saved?.digest===digest?saved.id:crypto.randomUUID(),payload};try{sessionStorage.setItem('konsept-enquiry-'+kind,JSON.stringify({digest,id:record.id}));}catch{}submissions.set(form,record);}
@@ -35,6 +37,23 @@ for(const form of document.querySelectorAll('#requestForm, #saleRequestForm')){
  if(notice)notice.textContent='Du får en mottaksbekreftelse på e-post når forespørselen er registrert. Vi svarer normalt innen én virkedag. Vi følger opp med en avklaring før endelig bekreftelse og betalingslenke. Innsendingen er uforpliktende.';
  const button=form.querySelector('[type="submit"], #saleExport');if(button)button.textContent=form.id==='requestForm'?'Send leieforespørsel ↗':'Send kjøpsforespørsel ↗';
 }
+
+const newsletterForms=document.querySelectorAll('#requestForm, #saleRequestForm, #proposalForm');
+if(newsletterForms.length)fetch('/api/submissions').then(response=>response.ok?response.json():null).then(settings=>{
+ if(!settings?.newsletterEnabled)return;
+ for(const form of newsletterForms){
+  const button=form.querySelector('[type="submit"], #saleExport');
+  if(!button?.parentElement)continue;
+  const label=document.createElement('label');
+  label.style.cssText='display:flex;align-items:flex-start;gap:10px;margin:12px 0;font-weight:400';
+  const input=document.createElement('input');
+  input.type='checkbox';input.name='newsletterConsent';input.value='yes';input.style.cssText='width:auto;min-height:0;margin-top:0.3em;flex:none';
+  const copy=document.createElement('span');
+  copy.textContent=newsletterConsentText;
+  label.append(input,copy);
+  button.before(label);
+ }
+}).catch(()=>{});
 
 // The server has persisted the enquiry before this screen replaces the form.
 export function showEnquiryConfirmation({reference,kind,email,receipt}){

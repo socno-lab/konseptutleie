@@ -125,7 +125,7 @@ export function createServer(options={}){
    if(pathname.startsWith('/api/styling/'))return await stylingApi({req,route:pathname.slice('/api/styling/'.length),store,origin,secure,authenticated,json,out,invalidatePublic,sendInvitation:adminCodes.sendStylistInvitation});
    if(pathname==='/styling/index.html' && ['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(root,'server/templates/styling.html')),'text/html; charset=utf-8',{'Permissions-Policy':'camera=(self), microphone=(), geolocation=()'});
    if(pathname==='/api/submissions'){
-    if(req.method==='GET')return out(200,{enabled:submissions.enabled});
+    if(req.method==='GET')return out(200,{enabled:submissions.enabled,...(submissions.newsletterEnabled?{newsletterEnabled:true}:{})});
     if(req.method!=='POST')return out(405,{error:'Metoden støttes ikke.'});
     if(req.headers.origin!==origin)return out(403,{error:'Last inn siden på nytt før du sender.'});
     const input=await json(req,90000),catalog=store.enabled?await readCatalog():seed;
@@ -259,7 +259,7 @@ export function createServer(options={}){
     }
     const readLink=pathname.match(/^\/api\/admin\/enquiries\/([a-f0-9-]{36})\/read-link$/);
     if(readLink&&req.method==='POST'){const input=await json(req,1000);return out(200,await store.renewOfferReadLink(readLink[1],input.revision));}
-    const workflow=pathname.match(/^\/api\/admin\/enquiries\/([a-f0-9-]{36})\/(save|defer|preview|offer|accept|confirmation|cancel|complete|document)$/);
+    const workflow=pathname.match(/^\/api\/admin\/enquiries\/([a-f0-9-]{36})\/(save|defer|preview|offer|accept|confirmation|cancel|complete|document|stop-follow-up)$/);
     if(workflow&&req.method==='POST'){
      const input=await json(req,200000),catalog=await readCatalog(),action=workflow[2];configureWorkflowPricing(catalog.settings);
      if(action==='document'){const r=(await store.workflowRecords()).find(r=>r.id===workflow[1]),doc=r?.history.find(h=>h.id===input.historyId);if(!doc)throw error('Dokumentet finnes ikke.',404);return out(200,workflowEmail(doc.document));}

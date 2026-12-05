@@ -40,7 +40,7 @@
     "public/content-page.js": "26ead779068ccaabfeb95fb9b38e325e0f1f9f4972f9bf11bfa3a47b22d083f1",
     "public/copacabana-photo-parts.js": "58c1af448a04953fdfc51bd9c2da5ecc0c2cbbcaf7d6c76be426640a0f145b20",
     "public/customer-info.js": "de135fe07a60c4a27a4b153eda6f9ff11415b91e980babe59c8fed0e4ae1c518",
-    "public/customer-information-content.js": "5a995c856c24751a267d8790981f0c94e5e0e8b51a736aac418bbb53b04054df",
+    "public/customer-information-content.js": "c65f0a5fa4891ba8ba97351c082374088e97addead1f36f1ef0f74767b464dea",
     "public/customer-transport-plan.js": "cbfcb44f4abb35d786152233356b5aa482f9829306939bf315794e6092d0c771",
     "public/decor-examples.js": "1cf24f26e7ec9c4bfaee91ab55b17566981fe1e450e646e2161ec4e110babc36",
     "public/delivery-model.js": "58fe0378a20d353bac01734e15fa8ebb1a6bd31e0b90540ac67f4465ee1f7837",
@@ -77,6 +77,7 @@
     "public/module-joined-profiles.js": "91b9516f89e6e9f81806b08a6c38ad1199a55fc70b33aa23dda536dcfcab9884",
     "public/module-photo-preview.js": "f550929b7b13d2c9868927bf22f4eb52aeb64a2b006f88d369d6ee9f8b5cc635",
     "public/module-photo-profiles.js": "c4366006f7b7d15d38eed2e3169d4ed649569b86cc17666d53a27549c944dcff",
+    "public/newsletter-consent.js": "86afa865227790da037204b29be9c9dbe1d52df6f4ea3e778def13080478da9c",
     "public/occasion-landing-view.js": "595d5f9ee79a850a098a392cb5630becd71b20ebd93eec0931cda176ade0469b",
     "public/package-addon-model.js": "456999cf419a0233ec675f635f984ad34574b9e900ce79c8482fd15ab359443b",
     "public/package-cart-model.js": "cf1f2f04a48d42755ab87810ec7fc31fda6d9ff34650a9512b7c65282bdc34ee",
@@ -134,11 +135,11 @@
     "public/stable-form-update.js": "382a26fda826446759c5f79a34b78a48e5dacc7afc5acee1e416db7330cd4d9b",
     "public/storage-notice.js": "387ad9cf942c083ef951f4e0264bd12a364a9c8217f3c8584efde0b0df3f7a38",
     "public/storefront-feedback.js": "923fb83b2dbd7b6f8b3bba5efbf9b150843326e31b842d22ac809409edf10293",
-    "public/submission-ui.js": "518fab8bc797e6e6bdd1f9e866a6e75a3d738ae2ce0d8fcb4ae77372f0346015",
+    "public/submission-ui.js": "84788c0c5794bf9f200b439a87e51dbf6a6cabd14d8babc315abca176340bf6c",
     "public/terms-versions.js": "8871789b4145bdcb0d539757d8b60c55a4451d4d62609625915ef3e903b052c7",
     "public/transport-weekdays.js": "47c16eb909122632f7ca08d0232d31c05800ceeb2ffbd385f80fd5ada900b589",
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "f852d34a5a6011984d5d7553d65b14183ee53666cf9c7dc0fb6b7fb473543aec"
+  "digest": "ae4e98314b008e4ef1d2b77a9f4b0c8baa46a76b439cb1d1c71c353523414fda"
 }

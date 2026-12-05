@@ -169,14 +169,14 @@ export function createMysqlStore(env,seed){
     }
     await connection.execute('INSERT INTO ku_enquiries(id,fingerprint,body,created_at) VALUES (?,?,?,?)',[id,fingerprint,JSON.stringify(snapshot),now]);
     if(rentalWorkflowSource(snapshot))await connection.execute('INSERT IGNORE INTO ku_workflow(id,body) VALUES (?,?)',[id,JSON.stringify(workflowRecord(snapshot))]);
-    for(const channel of ['internal','customer'])await connection.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,?,?)",[id,channel,now]);
+    for(const channel of ['internal','customer',...(snapshot.newsletterConsent?['newsletter']:[])])await connection.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,?,?)",[id,channel,now]);
     await connection.commit();return {snapshot};
    }catch(error){await connection.rollback();throw error;}finally{connection.release();}
   },
-  async pendingEnquiryMail(now){
+  async pendingEnquiryMail(now,newsletterEnabled=false){
    // A process may have stopped after SMTP accepted DATA. Never blindly resend an expired lease.
    await query("UPDATE ku_enquiry_mail SET status='uncertain' WHERE status='sending' AND lease_until<?",[now]);
-   const [rows]=await query("SELECT m.submission_id AS id,m.channel,e.body,k.token FROM ku_enquiry_mail m JOIN ku_enquiries e ON e.id=m.submission_id LEFT JOIN ku_offer_mail_secret k ON k.message_id=e.id AND m.channel='customer' WHERE m.status='pending' AND m.attempts<5 AND m.next_at<=? ORDER BY m.next_at LIMIT 10",[now]);
+   const [rows]=await query("SELECT m.submission_id AS id,m.channel,e.body,k.token FROM ku_enquiry_mail m JOIN ku_enquiries e ON e.id=m.submission_id LEFT JOIN ku_offer_mail_secret k ON k.message_id=e.id AND m.channel='customer' WHERE m.status='pending' AND m.attempts<5 AND m.next_at<=? AND (m.channel<>'newsletter' OR ?=1) ORDER BY m.next_at LIMIT 10",[now,newsletterEnabled?1:0]);
    return rows.map(row=>({id:row.id,channel:row.channel,snapshot:{...JSON.parse(row.body),...(row.token?{acceptUrl:offerLink(row.token)}:{})}}));
   },
   async claimEnquiryMail(id,channel,now){const [result]=await query("UPDATE ku_enquiry_mail SET status='sending',attempts=attempts+1,lease_until=? WHERE submission_id=? AND channel=? AND status='pending' AND attempts<5 AND next_at<=?",[now+120000,id,channel,now]);return result.affectedRows===1;},
@@ -204,7 +204,7 @@ export function createMysqlStore(env,seed){
    // Keep bound status values out of MySQL IF expressions: connection/table collations can differ.
    await query("UPDATE ku_enquiry_mail SET status=?,next_at=?,lease_until=0 WHERE submission_id=? AND channel=? AND status='sending'",[status,now+300000,id,channel]);
    if(status==='sent'&&channel==='customer')await query('DELETE FROM ku_offer_mail_secret WHERE message_id=?',[id]);
-   if(status==='sent')await workflow.recordWorkflowMailSent(id,now);
+   if(status==='sent'&&channel!=='newsletter')await workflow.recordWorkflowMailSent(id,now);
    if(status==='pending')await query("UPDATE ku_enquiry_mail SET status='failed' WHERE submission_id=? AND channel=? AND status='pending' AND attempts>=5",[id,channel]);
   },
   async enquiryMailHealth(now){

@@ -7,6 +7,7 @@ import {invoiceReminderEmail} from './invoice-reminder.mjs';
 import {parseAdminDate} from '../public/admin/date-fields.js';
 import {enquiryLineTotal} from '../public/admin/enquiry-line-pricing.js';
 import {rentalReturnEmail} from './rental-return-email.mjs';
+import {offerFollowUpEmail} from './offer-follow-up.mjs';
 import {rentalReminderEmail} from './rental-reminders.mjs';
 import {osloToday} from '../public/admin/enquiries-model.js';
 import {consentSummary} from './early-start-consent.mjs';
@@ -72,6 +73,7 @@ const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const kr=n=>n==null?'Avklares':new Intl.NumberFormat('nb-NO',{style:'currency',currency:'NOK'}).format(n);
 const dt=s=>s?s.split('-').reverse().join('.'):'Ikke avtalt';
 export function workflowEmail(s){
+ if(s.documentType==='offer_follow_up')return offerFollowUpEmail(s);
  if(s.documentType==='invoice_reminder')return invoiceReminderEmail(s);
  if(s.documentType==='return')return rentalReturnEmail(s);
  if(s.documentType==='reminder')return rentalReminderEmail(s);

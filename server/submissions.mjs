@@ -6,6 +6,9 @@ const customerReceipt=s=>({acquisition:s.acquisition,lines:s.lines,facts:s.facts
 import {salesEnabled} from '../public/sales-model.js?v=fest20261114';
 import {validateEnquiryTerms} from '../public/terms-versions.js?v=purposemodal20261122';
 import {createEnquirySnapshot,requestDetails} from './enquiry-snapshot.mjs';
+import {hasOfferMailReply} from './offer-mail-replies.mjs';
+import {createReachNewsletter} from './reach-newsletter.mjs';
+import {newsletterConsentText} from '../public/newsletter-consent.js';
 import {enquiryEmail} from './enquiry-email.mjs';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -39,6 +42,7 @@ export function createSubmissionSender(env,store,sendOverride){
  const host=env.SMTP_HOST||'smtp.hostinger.com',port=Number(env.SMTP_PORT||465),user=env.SMTP_USER||mailbox;
  const enabled=Boolean(store.enabled&&env.SMTP_PASS&&user===mailbox&&[465,587].includes(port));
  const transport=enabled&&!sendOverride?nodemailer.createTransport({host,port,secure:port===465,requireTLS:true,auth:{user,pass:env.SMTP_PASS},tls:{minVersion:'TLSv1.2',rejectUnauthorized:true},connectionTimeout:8000,greetingTimeout:8000,socketTimeout:15000,disableFileAccess:true,disableUrlAccess:true}):null;
+ const newsletter=createReachNewsletter(env);
  const send=sendOverride||((message)=>transport.sendMail(message));let active=0,draining=false,flushAgain=false,lastPruned=0;
  const assetsRoot=fileURLToPath(new URL('../public/assets/',import.meta.url));
  async function illustrated(snapshot, size=112){
@@ -88,9 +92,20 @@ export function createSubmissionSender(env,store,sendOverride){
    if(typeof store.pruneEnquiries==='function'&&Date.now()-lastPruned>3600000){await store.pruneEnquiries(Date.now());lastPruned=Date.now();}
    if(!enabled)return;
    if(typeof store.queueWorkflowReminders==='function')await store.queueWorkflowReminders(Date.now());
-   let passes=0;do{flushAgain=false;const jobs=await store.pendingEnquiryMail(Date.now());if(jobs.length===10)flushAgain=true;
+   let passes=0;do{flushAgain=false;const jobs=await store.pendingEnquiryMail(Date.now(),Boolean(newsletter));if(jobs.length===10)flushAgain=true;
    for(const job of jobs){
-    const claimed=['reminder','invoice_reminder'].includes(job.snapshot.documentType)?await store.claimWorkflowReminder(job.id,job.snapshot,Date.now()):await store.claimEnquiryMail(job.id,job.channel,Date.now());if(!claimed)continue;
+    let answered=false;
+    if(job.snapshot.documentType==='offer_follow_up'){
+     try{answered=await hasOfferMailReply({user,pass:env.SMTP_PASS,offerId:job.snapshot.reminder.offerId});}
+     catch{console.error('Tilbudsoppfølging venter: kunne ikke kontrollere svar i Hostinger Mail.');continue;}
+    }
+    const claimed=['reminder','invoice_reminder','offer_follow_up'].includes(job.snapshot.documentType)?await store.claimWorkflowReminder(job.id,job.snapshot,Date.now()):await store.claimEnquiryMail(job.id,job.channel,Date.now());if(!claimed)continue;
+    if(answered){await store.finishEnquiryMail(job.id,job.channel,'cancelled',Date.now());continue;}
+    if(job.channel==='newsletter'){
+     let status='pending';
+     try{if(newsletter&&job.snapshot.newsletterConsent)status=await newsletter(job.snapshot);}catch{/* The Reach upsert preserves the existing subscription on retries. */}
+     await store.finishEnquiryMail(job.id,job.channel,status,Date.now());continue;
+    }
     if(job.snapshot.documentType==='transport_calendar'){
      await store.finishEnquiryMail(job.id,job.channel,'cancelled',Date.now());
      continue;
@@ -106,7 +121,7 @@ export function createSubmissionSender(env,store,sendOverride){
       status=result.accepted?.some(address=>String(address).toLowerCase()===mailbox)?'sent':'pending';
      }else{
      const terms=job.snapshot.rentalTerms,termsAttachment=terms&&['offer','confirmation'].includes(job.snapshot.documentType)?[{filename:rentalTermsFilename(terms),content:await rentalTermsPdf(terms),contentType:'application/pdf',contentDisposition:'attachment'}]:[];
-     const snapshot=['acceptance','offer_response','return','reminder','invoice_reminder'].includes(job.snapshot.documentType)?{...job.snapshot,lines:[]}:job.snapshot.documentType?{...job.snapshot,lines:job.snapshot.lines.map(l=>workflowAddonLine(l))}:job.snapshot;const pictures=await illustrated(snapshot),message=job.snapshot.documentType?workflowEmail({...pictures.snapshot,channel:job.channel,logoSrc:'cid:konseptuell-logo'}):job.snapshot.acquisition==='proposal'?proposalEmail(pictures.snapshot,job.channel):enquiryEmail(pictures.snapshot,job.channel),result=await send({...message,from:{name:'Konseptuell',address:mailbox},to,replyTo:internal&&job.snapshot.documentType!=='invoice_reminder'?{name:job.snapshot.name,address:job.snapshot.email}:{name:'Konseptuell',address:mailbox},messageId:`<${job.id}.${job.channel}@konseptuell.no>`,attachments:[{filename:'konseptuell-logo.png',content:await logoBytes(),cid:'konseptuell-logo',contentType:'image/png',contentDisposition:'inline'},...pictures.attachments,...termsAttachment],disableFileAccess:true,disableUrlAccess:true});
+     const snapshot=['acceptance','offer_response','return','reminder','invoice_reminder','offer_follow_up'].includes(job.snapshot.documentType)?{...job.snapshot,lines:[]}:job.snapshot.documentType?{...job.snapshot,lines:job.snapshot.lines.map(l=>workflowAddonLine(l))}:job.snapshot;const pictures=await illustrated(snapshot),message=job.snapshot.documentType?workflowEmail({...pictures.snapshot,channel:job.channel,logoSrc:'cid:konseptuell-logo'}):job.snapshot.acquisition==='proposal'?proposalEmail(pictures.snapshot,job.channel):enquiryEmail(pictures.snapshot,job.channel),result=await send({...message,from:{name:'Konseptuell',address:mailbox},to,replyTo:internal&&job.snapshot.documentType!=='invoice_reminder'?{name:job.snapshot.name,address:job.snapshot.email}:{name:'Konseptuell',address:mailbox},messageId:`<${job.id}.${job.channel}@konseptuell.no>`,attachments:[{filename:'konseptuell-logo.png',content:await logoBytes(),cid:'konseptuell-logo',contentType:'image/png',contentDisposition:'inline'},...pictures.attachments,...termsAttachment],disableFileAccess:true,disableUrlAccess:true});
      status=result.accepted?.some(address=>String(address).toLowerCase()===to.toLowerCase())?'sent':'pending';
      }
     }catch(error){status=status==='pending'||retryableMailError(error)?'pending':'uncertain';console.error('E-post '+job.channel+' '+job.id+': '+String(error.code||'SMTP').replace(/[^A-Z0-9_]/gi,''));}
@@ -117,7 +132,7 @@ export function createSubmissionSender(env,store,sendOverride){
    }while(flushAgain&&++passes<10);
   }catch(error){console.error('E-postkø: '+String(error.code||'STORE').replace(/[^A-Z0-9_]/gi,''));}finally{draining=false;}
  }
- return {enabled,flush,archivedWarehouseMessage,async submit(input,products,client,context={}){
+ return {enabled,newsletterEnabled:Boolean(newsletter),flush,archivedWarehouseMessage,async submit(input,products,client,context={}){
   if(!enabled)throw fail('E-postsending er ikke aktivert ennå. Kontakt post@konseptuell.no. Utvalget ditt er beholdt.',503);
   if(active>=2)throw fail('Mange sender samtidig. Vent litt før du prøver igjen.',429);
   active++;
@@ -132,6 +147,7 @@ export function createSubmissionSender(env,store,sendOverride){
    const value=validateSubmission(input,products);if(value.requestType!=='proposal')requestDetails(input);
    const codes=store.readDiscountCodes?(await store.readDiscountCodes()).codes:[];
    const snapshot=value.requestType==='proposal'?createProposalSnapshot(value,input):createEnquirySnapshot(value,input,products,{codes,confirmationLeadDays:context.confirmationLeadDays,verifyDelivery:context.verifyDelivery});
+   if(input.newsletterConsent===true)snapshot.newsletterConsent={at:new Date().toISOString(),text:newsletterConsentText};
    const claim=await store.reserveEnquiry(value.id,fingerprint,snapshot,client,Date.now());
    if(claim.limited)throw fail('For mange innsendinger. Vent 15 minutter eller kontakt post@konseptuell.no.',429);
    if(claim.conflict)throw fail('Denne referansen er allerede brukt av en annen forespørsel.',409);
