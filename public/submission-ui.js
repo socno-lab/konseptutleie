@@ -39,7 +39,7 @@ for(const form of document.querySelectorAll('#requestForm, #saleRequestForm')){
 }
 
 const newsletterForms=document.querySelectorAll('#requestForm, #saleRequestForm, #proposalForm');
-if(newsletterForms.length)fetch('/api/submissions').then(response=>response.ok?response.json():null).then(settings=>{
+if(newsletterForms.length)fetch('/api/submissions',{cache:'no-store'}).then(response=>response.ok?response.json():null).then(settings=>{
  if(!settings?.newsletterEnabled)return;
  for(const form of newsletterForms){
   const button=form.querySelector('[type="submit"], #saleExport');

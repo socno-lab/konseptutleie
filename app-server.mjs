@@ -126,7 +126,7 @@ export function createServer(options={}){
    if(pathname.startsWith('/api/styling/'))return await stylingApi({req,route:pathname.slice('/api/styling/'.length),store,origin,secure,authenticated,json,out,invalidatePublic,sendInvitation:adminCodes.sendStylistInvitation});
    if(pathname==='/styling/index.html' && ['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(root,'server/templates/styling.html')),'text/html; charset=utf-8',{'Permissions-Policy':'camera=(self), microphone=(), geolocation=()'});
    if(pathname==='/api/submissions'){
-    if(req.method==='GET')return out(200,{enabled:submissions.enabled,...(submissions.newsletterEnabled?{newsletterEnabled:true}:{})});
+    if(req.method==='GET')return out(200,{enabled:submissions.enabled,...(submissions.newsletterEnabled?{newsletterEnabled:true}:{})},{'Cache-Control':'no-store'});
     if(req.method!=='POST')return out(405,{error:'Metoden støttes ikke.'});
     if(req.headers.origin!==origin)return out(403,{error:'Last inn siden på nytt før du sender.'});
     const input=await json(req,90000),catalog=store.enabled?await readCatalog():seed;
