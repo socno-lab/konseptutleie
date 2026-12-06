@@ -1400,8 +1400,8 @@ span[data-price-gross]{display:inline;font:inherit;color:inherit;letter-spacing:
   padding:10px 12px;border:1px solid #849274;border-radius:4px;
   background:#f0f3e9;color:#394331
  }
- .rental-period-price:not([hidden])>strong{margin-inline-start:auto;font-size:17px;font-weight:600;line-height:1.25}
- .product-page #productPageHost .rental-period-price>strong{font-size:21px}
+ .rental-period-price:not([hidden])>strong{margin-inline-start:auto;font-size:15px;font-weight:600;line-height:1.25}
+ .product-page #productPageHost .rental-period-price>strong{font-size:17px}
 }
 @media screen and (max-width:640px){
  .rental-period-price:not([hidden]){padding:7px 8px;gap:2px 6px}
