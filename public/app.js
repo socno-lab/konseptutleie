@@ -12,7 +12,7 @@ import {rentalModuleView,rentalModuleInitialState,rentalWallView} from './rental
 import {rentalProductOptions} from './rental-product-options.js?v=modultomt20261206';
 import {readRefinement,writeRefinement,normalizeRefinement} from './catalog-refinement-model.js?v=compactsort20261119b';
 import {mountCatalogRefinements} from './catalog-refinements.js?v=compactsort20261119b';
-import {mobileCategoryCaption} from './mobile-category-caption.js?v=velgkategori20261206';
+import {mobileCategoryCaption,mobileCategoryKey} from './mobile-category-caption.js?v=kategorivalg20261206';
 import {countedSubcategoryButtons as subcategoryButtons} from './catalog-filter-count.js?v=counts20261118';
 import {priceMarkup,saveDefaultPriceMode} from './price-display-model.js?v=vatdefault20261116';
 let catalogManualOrder=[];
@@ -506,11 +506,13 @@ function syncMobileCatalog(){
  if((!isCatalogPage&&!isProductPage)||!el('mobileCategoryButton'))return;
  const categoryButtons=[...el('utvalg').querySelectorAll('.filters [data-filter]')].filter(b=>purpose!=='boligsalg'||b.dataset.filter!=='Pakker');
  const selectedCategory=categoryButtons.find(b=>b.dataset.filter===filter)?.textContent||'Alle';
- el('mobileCategoryButton').querySelector('span').textContent=mobileCategoryCaption(filter,selectedCategory);
- el('mobileCategoryButton').setAttribute('aria-label','Velg kategori: '+selectedCategory);
+ const caption=mobileCategoryCaption(filter,selectedCategory,purpose);
+ el('mobileCategoryButton').querySelector('span').textContent=caption.visible;
+ el('mobileCategoryButton').setAttribute('aria-label',caption.accessible);
  if(el('mobileCatalogUsageLabel'))el('mobileCatalogUsageLabel').textContent=!rentalScopeConfirmed?'Velg bruk for å se leiepriser':pricingScopeLabel();
  if(el('mobileChangeUsage'))el('mobileChangeUsage').textContent=rentalScopeConfirmed?'Endre formål':'Velg formål';
- el('mobileCategoryChoices').innerHTML=categoryButtons.map(b=>`<button type="button" data-mobile-filter="${html(b.dataset.filter)}" aria-pressed="${filter===b.dataset.filter}">${b.innerHTML}</button>`).join('');
+ const selected=mobileCategoryKey(filter,purpose);
+ el('mobileCategoryChoices').innerHTML=categoryButtons.filter(b=>mobileCategoryKey(b.dataset.filter,purpose)===b.dataset.filter).map(b=>`<button type="button" data-mobile-filter="${html(b.dataset.filter)}" aria-pressed="${selected===b.dataset.filter}">${purpose==='boligsalg'&&b.dataset.filter==='Alle'?'Alle produkter':b.innerHTML}</button>`).join('');
  if(el('mobileUsageChoices'))el('mobileUsageChoices').innerHTML=usageButtons();
 }
 function rememberPurpose(){savedPurpose=purpose;rememberRentalPurpose(purpose);}
