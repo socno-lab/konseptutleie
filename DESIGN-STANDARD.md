@@ -393,3 +393,5 @@ I leieoversikten skal døgn-, uke- og månedspriser flukte radvis på mobil og d
 På leie og kjøp, mobil og desktop, har enkle produkter et hvitt, rundt plusstegn nede til høyre i bildet. På desktop vises minus, antall og pluss etter valg. Minus ved én fjerner varen. På mobil vises bare pluss. Etter vellykket tillegg fylles sirkelen med olivengrønt og viser en hvit hake før pluss kommer tilbake etter 1,2 sekunder. Bildet beholder størrelse og plassering. Behold prislinjer, lagerstripe, favoritt og produktlenker på bilde og navn. Ved nødvendige valg åpner pluss produktsiden. Utleide kort har ingen plussknapp.
 
 I leieforespørselen på mobil og desktop vises datokonflikt på berørt vare i dempet terrakotta og delvis tilgjengelighet i lys beige. Kunden kan selv redusere antallet på enkle varer. Behold kundens valg og mulighet til å sende forespørselen.
+
+Hurtigvalg følger fargevisningen i både leie og kjøp på mobil og desktop. Eget kort per farge legger den viste varianten direkte i kurven. Flere farger samlet på ett kort åpner produktsiden for valg. Andre nødvendige produktvalg beholdes.

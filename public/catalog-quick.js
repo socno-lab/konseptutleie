@@ -1,3 +1,7 @@
+import {groupedColourCards} from './product-variants.js?v=fest20261114';
+export function needsColourChoice(variants){
+ return variants.length>1&&groupedColourCards(variants).length===1;
+}
 // Sibling controls keep the image and title as normal product links.
 const mounts=new WeakMap();
 const mobile=window.matchMedia('(max-width:640px)');
