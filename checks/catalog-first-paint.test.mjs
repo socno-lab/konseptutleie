@@ -65,7 +65,7 @@ test('mobile housing overview uses an unnumbered prompt before JavaScript',()=>{
  }
 });
 
-test('initial mobile category count follows colour and search but not the chosen subcategory',()=>{
+test('initial mobile category count follows colour and resets during search but not the chosen subcategory',()=>{
  const item=(id,name,subcategory)=>({id,name,category:'Stoler',subcategory,active:true,stock:4,maxQuantity:4,material:'Stoff',price:100,weekPrice:400,monthPrice:900,rentalEnabled:true,purposesExplicit:true,purposes:['messe']});
  const products=[item('green-chair','Spisestol grønn','Spisestoler'),item('green-lounge','Lenestol grønn','Loungestoler'),item('beige-chair','Spisestol beige','Spisestoler')];
  configureSiteSettings(data.settings);
@@ -74,9 +74,9 @@ test('initial mobile category count follows colour and search but not the chosen
  assert.equal(mobileCategoryLabel(html),'Stoler (2)');
  assert.match(html,/>1 produkt<\/p>/);
  params.set('sok','Spisestol');model=pageModel('/utvalg.html',params,products);html=renderSeo(source,model,products,true,data.settings);
- assert.equal(mobileCategoryLabel(html),'Stoler (1)');
+ assert.equal(mobileCategoryLabel(html),'Velg kategori');
  params.set('sok','ingen-treff');model=pageModel('/utvalg.html',params,products);html=renderSeo(source,model,products,true,data.settings);
- assert.equal(mobileCategoryLabel(html),'Stoler (0)');
+ assert.equal(mobileCategoryLabel(html),'Velg kategori');
 });
 
 test('initial mobile label preserves custom category text as escaped text and retains the arrow',()=>{

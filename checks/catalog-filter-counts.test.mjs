@@ -7,7 +7,7 @@ const settings=configureSiteSettings(defaultSettings);
 const item=(id,name,extra={})=>({id,name,category:'Stoler',subcategory:'Spisestoler',active:true,stock:40,maxQuantity:40,material:'Plast',price:100,saleEnabled:true,salePrice:700,purposesExplicit:true,purposes:['messe'],...extra});
 const products=[item('green','Hagestol grønn'),item('beige','Hagestol beige'),item('home','Lenestol beige',{subcategory:'Loungestoler',purposes:['boligsalg']}),item('addon','Tekstil',{addonOnly:true}),item('sofa-a','Sofa hjørne',{category:'Sofaer',subcategory:'Modulsofaer',moduleSeries:'Modulsofa grå'}),item('sofa-b','Sofa midt',{category:'Sofaer',subcategory:'Modulsofaer',moduleSeries:'Modulsofa grå'})];
 function number(markup,attribute,value){return Number(markup.match(new RegExp(attribute+'="'+value+'"[^>]*>[^<]*<span[^>]*>\\((\\d+)\\)'))?.[1]);}
-test('rental counts follow purpose and search, exclude add-ons, and count a module series once',()=>{
+test('rental counts follow purpose but ignore search, exclude add-ons, and count a module series once',()=>{
  const before=JSON.stringify(products);
  const markup=catalogFilters(products,settings,'Stoler','messe');
  assert.equal(number(markup,'data-filter','Stoler'),2);
@@ -15,17 +15,25 @@ test('rental counts follow purpose and search, exclude add-ons, and count a modu
  assert.equal(number(markup,'data-filter','Alle'),3);
  assert.equal(number(catalogFilters(products,settings,'Sofaer','messe'),'data-filter','Stoler'),2);
  assert.equal(number(catalogFilters(products,settings,'Stoler','boligsalg'),'data-filter','Stoler'),1);
- assert.equal(number(catalogFilters(products,settings,'Stoler','messe','grønn'),'data-filter','Stoler'),1);
- assert.equal(number(catalogFilters(products,settings,'Stoler','messe','zzzz'),'data-filter','Stoler'),0);
- assert.deepEqual(rentalSubcategoryCounts(products,settings,'messe','Stoler','beige',['Spisestoler','Loungestoler']),{'':1,Spisestoler:1,Loungestoler:0});
+ assert.equal(number(catalogFilters(products,settings,'Stoler','messe','grønn'),'data-filter','Stoler'),2);
+ assert.equal(number(catalogFilters(products,settings,'Stoler','messe','zzzz'),'data-filter','Stoler'),2);
+ assert.deepEqual(rentalSubcategoryCounts(products,settings,'messe','Stoler','beige',['Spisestoler','Loungestoler']),{'':2,Spisestoler:2,Loungestoler:0});
  assert.equal(JSON.stringify(products),before);
 });
-test('sale counts retain other categories when a subcategory is selected and follow search',()=>{
+test('sale counts retain other categories when a subcategory is selected and ignore search',()=>{
  const saleProducts=products.filter(p=>!p.addonOnly);
  const view=saleCatalogView({products:saleProducts,category:'Stoler',tableFilter:'Spisestoler',query:'beige'});
- assert.equal(view.shown.length,1);
- assert.equal(number(view.categoryHtml,'data-sale-category','Stoler'),2);
+ assert.equal(view.shown.length,2);
+ assert.equal(number(view.categoryHtml,'data-sale-category','Stoler'),3);
  assert.equal(number(view.subcategoryHtml,'data-table-type','Loungestoler'),1);
- assert.equal(number(view.subcategoryHtml,'data-table-type',''),2);
- assert.equal(number(saleCatalogView({products:saleProducts,query:'zzzz'}).categoryHtml,'data-sale-category','Stoler'),0);
+ assert.equal(number(view.subcategoryHtml,'data-table-type',''),3);
+ assert.equal(number(saleCatalogView({products:saleProducts,query:'zzzz'}).categoryHtml,'data-sale-category','Stoler'),3);
+});
+test('sofa search ranks sofas before tables and description hits across categories',async()=>{
+ const {rentalCatalogView}=await import('../public/rental-catalog-view.js');
+ const items=[item('copy','Stol',{description:'Passer til sofa'}),item('table','Sofabord',{category:'Bord'}),item('direct','Lys sofa',{category:'Sofaer'})];
+ const query='sofa';
+ const rent=rentalCatalogView({products:items,settings,purpose:'messe',filter:'Stoler',query});
+ const buy=saleCatalogView({products:items,category:'Stoler',query});
+ for(const ids of [rent.orderedCards.map(c=>c.product.id),buy.shown.map(p=>p.id)])assert.deepEqual(ids,['direct','table','copy']);
 });

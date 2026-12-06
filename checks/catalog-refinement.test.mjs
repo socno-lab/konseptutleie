@@ -62,7 +62,7 @@ test('colour selects the matching grouped variant and combines with category, se
  assert.deepEqual(ids(view.orderedCards),ids(rentalCatalogView({products,settings,filter:'Alle',purpose:'messe',refinement:{color:'gronn'},rentalScopeConfirmed:true}).orderedCards));
  assert.equal(view.cards.some(c=>c.product.id==='lamp-white'),false);
  const filtered=rentalCatalogView({products,settings,filter:'Stoler',purpose:'messe',query:'stol',tableFilter:'Spisestoler',refinement,rentalScopeConfirmed:true});
- assert.deepEqual(ids(filtered.orderedCards),['green']);
+ assert.deepEqual(ids(filtered.orderedCards),['green','other']);
  const counts=catalogFilters(products,settings,'Stoler','messe','',refinement);
  assert.match(counts,/data-filter="Stoler"[^>]*>Stoler <span[^>]*>\(2\)/);
  assert.match(counts,/data-filter="Belysning"[^>]*>Belysning <span[^>]*>\(1\)/);

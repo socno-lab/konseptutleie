@@ -378,3 +378,6 @@ Ved klikk og tastaturfokus i katalogsøket for leie og kjøp vises én 1 px ramm
 
 ### Leieformål fra favoritter og søk i toppmenyen
 «Se for leie» fra favoritter og produkttreff i toppmenyen åpner produktet med kundens sist valgte leieformål, også etter at siste vare er fjernet fra kurven. I en delt favorittliste brukes mottakerens eget valg. Hvis kunden ikke har valgt formål før, vises formålsvalget. «Endre formål» er fortsatt tilgjengelig på produktsiden på mobil og desktop.
+
+### Katalogsøk på leie og kjøp, mobil og desktop
+Søk på tvers av kategorier innenfor aktuelt utvalg. Prioriter direkte produkttreff før sammensatte navn og beskrivelsestreff ved standardsortering. Vis treffantallet separat. Kategori- og underkategoriknapper beholder plassering og tall uten aktiv markering under søk. Tømming gjenoppretter valgt kategori og underkategori. Valg av kategori avslutter søket.

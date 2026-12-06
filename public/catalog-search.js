@@ -1,0 +1,15 @@
+export function rankMatches(items,query){
+ const term=query.trim().toLocaleLowerCase('nb');
+ if(!term)return items;
+ function score(item){
+  const p=item.product||item;
+  const name=(p.name||'').toLocaleLowerCase('nb');
+  const category=(p.category||'').toLocaleLowerCase('nb');
+  if(name===term)return 0;
+  if(category===term||category===term+'er'||category===term+'r'||(term==='sofa'&&p.moduleSeries))return 1;
+  if(name.split(/[^\p{L}\p{N}]+/u).includes(term))return 2;
+  if(name.includes(term)||p.moduleSeries?.toLocaleLowerCase('nb').includes(term))return 3;
+  return 4;
+ }
+ return items.map(item=>({item,rank:score(item)})).sort((a,b)=>a.rank-b.rank).map(row=>row.item);
+}
