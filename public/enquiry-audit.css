@@ -12,3 +12,6 @@
  .product-page #productPageHost>.product-breadcrumbs:has(a[href="/foresporsel.html?type=kjop"]){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
  .product-page #productPageHost .product-page-back[href="/foresporsel.html?type=kjop"]{display:inline-flex;align-items:center;min-height:44px}
 }
+
+#saleEnquiryProductsHeading{font-size:20px;font-weight:600}
+#saleEnquiryProductCount{display:inline-grid;place-items:center;vertical-align:middle;min-width:25px;height:25px;padding:0 5px;margin-left:4px;border-radius:30px;background:var(--olive);color:#fff;font-size:13px;font-weight:600}

@@ -4,17 +4,18 @@
     "/enquiry-review.js?v=rentnoreview20261122",
     "/header-tools.js?v=motif20261126",
     "/mobile-navigation.js?v=fest20261114",
-    "/app.js?v=modultomt20261206",
+    "/app.js?v=sofatelling20261206",
     "/image-viewer.js?v=bildevisning20261128"
   ],
   "sources": {
     "public/addon-model.js": "d72b3e4e1df21673714a74f0a0255572d3552a3ffed292eff1a4d0554e922495",
     "public/addon-purchase-model.js": "2ad057c7debeb6fe820a8af2d2801b4b9ed17f6fc0b326e4d862f75ab60b6423",
-    "public/app.js": "bab173c81451d3413aa736d6cb9269cd143ec86719b9fd47ff240293781cdc4a",
+    "public/app.js": "2d4336b47e25cbbdac58ad92c9280d7276ac5c343440de47d507542ce6f46c8f",
     "public/business-purchase-model.js": "6cb224c04230df8ec682dd7f2b2b1005c313326cbbef9f19f28e7637833fb071",
     "public/buyout-model.js": "ee22a9cd7f4faa2369599af5948f6c05300978f9cf9960035ab96c83c49e6f58",
     "public/card-favorite-markup.js": "01e2dca55f40694a911eedeb78b2ae51056cf9f0cbea812d09358e516e1e8cbb",
     "public/card-favorites.js": "7bc42d8e5918990b74c1a41a26a0322be017151f3bea521d9d4b8d588292cf4f",
+    "public/cart-product-count.js": "e63fa6337baec1d9a4cd0f21912dc1715e9de37e4e1af3d4f5adbae2dfc96db7",
     "public/cart-thumbnail.js": "deef4cb0e6d49f42b77313d8821ea8db0ea54a2707c3dbfba5ca4f6d91d3f162",
     "public/catalog-card-markup.js": "fc38a76541b3ec40e2efa7d178bd6accafee5fd30ad206c0b02495978f7cb059",
     "public/catalog-filter-count.js": "5298e5b646ad1fb89114280715688ae15e31c84357763cb573980993b57b2be4",
@@ -144,5 +145,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "a3c57d1dfc57b12ca1216cc2e14f26e8c27c2480c183d280033e167c07841926"
+  "digest": "e306125cb83dfbaa9aa808fc68fd662ec7fceb554616a4c1dd22f2d88d64b70c"
 }

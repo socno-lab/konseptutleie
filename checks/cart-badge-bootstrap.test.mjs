@@ -71,7 +71,27 @@ test('storefront basket templates run a same-origin classic bootstrap before bod
   const scripts=[...head.matchAll(/<script\b([^>]*)src="(\/cart-badge-bootstrap\.js\?[^\"]*)"([^>]*)><\/script>/g)];
   assert.equal(scripts.length,1,name);
   assert.doesNotMatch(scripts[0][1]+scripts[0][3],/\b(?:type|defer|async)\b/,'must execute while parsing');
-  assert.match(scripts[0][2],/cartfirstpaint20261026/);
+  assert.match(scripts[0][2],/sofatelling20261206/);
   assert.doesNotMatch(html,/<span id="(?:count|saleCount)">…<\/span>/);
+ }
+});
+
+test('the prepaint script is built from the same unit counter as the cart',async()=>{
+ const {cartBadgeScript}=await import('../server/cart-badge-script.mjs');
+ assert.equal(source,cartBadgeScript());
+});
+test('module selections count per setup in each basket, with loose units and add-ons unchanged',async()=>{
+ const {cartProductCount}=await import('../public/cart-product-count.js');
+ const a={id:'a',selection:{end:2,mid:1},textileId:'fabric'},b={id:'b',selection:{end:2,mid:2}};
+ const basket={end:4,mid:4,chair:2,fabric:1}; // One extra loose middle module.
+ const saved=JSON.stringify(basket),setups=JSON.stringify([a,b]);
+ assert.equal(cartProductCount(basket,[a,b]),6);
+ assert.equal(cartProductCount({end:2,mid:1},[a]),1);
+ assert.equal(cartProductCount({end:2,mid:2},[b]),1);
+ assert.equal(cartProductCount({end:2},[a]),2);
+ assert.equal(cartProductCount({end:4,mid:2},[a,a]),4);
+ assert.equal(JSON.stringify(basket),saved);assert.equal(JSON.stringify([a,b]),setups);
+ for(const [badge,cart,sofas] of [['count','konsept-cart-v1','konsept-sofas-v1'],['saleCount','konsept-sale-cart-v1','konsept-sale-sofas-v1']]){
+  assert.equal(browser({local:{[cart]:saved,[sofas]:setups}}).append(badge).textContent,'6');
  }
 });

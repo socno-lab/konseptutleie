@@ -1,18 +1,10 @@
-// Classic head script: restore only the displayed count before the header paints.
-// The catalogue still validates the actual basket before it can be submitted.
-(() => {
+// Generated with node scripts/build-enquiry-bundle.mjs.
+(function paintBadges(cartProductCount){
  function read(area,key){try{return JSON.parse(window[area].getItem(key)||'null');}catch{return null;}}
- function countBasket(value,{rental=false}={}){
-  if(!value||typeof value!=='object'||Array.isArray(value))return 0;
-  return Object.values(value).reduce((sum,value)=>{
-   const quantity=rental&&typeof value==='string'?Number(value):value;
-   return sum+(Number.isInteger(quantity)&&quantity>0&&quantity<=99?quantity:0);
-  },0);
- }
  const custom=read('sessionStorage','konsept-custom-request-v1');
  const counts={
-  count:countBasket(read('localStorage','konsept-cart-v1'),{rental:true})+(custom?.active===true&&typeof custom.text==='string'?1:0),
-  saleCount:countBasket(read('localStorage','konsept-sale-cart-v1'))
+  count:cartProductCount(read('localStorage','konsept-cart-v1'),read('localStorage','konsept-sofas-v1'),{rental:true,maximum:99})+(custom?.active===true&&typeof custom.text==='string'?1:0),
+  saleCount:cartProductCount(read('localStorage','konsept-sale-cart-v1'),read('localStorage','konsept-sale-sofas-v1'),{maximum:99})
  };
  let observer;
  function paint(){
@@ -32,4 +24,22 @@
  observer.observe(document.documentElement,{childList:true,subtree:true});
  paint();
  document.addEventListener('DOMContentLoaded',()=>observer.disconnect(),{once:true});
-})();
+})(function cartProductCount(basket,setups,{rental=false,maximum=Infinity}={}){
+ if(!basket||typeof basket!=='object'||Array.isArray(basket))return 0;
+ const left=new Map();
+ let count=0;
+ for(const [id,value] of Object.entries(basket)){
+  const q=rental&&typeof value==='string'?Number(value):value;
+  if(Number.isSafeInteger(q)&&q>0&&q<=maximum){left.set(id,q);count+=q;}
+ }
+ const seen=new Set();
+ for(const s of Array.isArray(setups)?setups:[]){
+  if(!s||typeof s.id!=='string'||!s.id||seen.has(s.id)||!s.selection||typeof s.selection!=='object'||Array.isArray(s.selection))continue;
+  const parts=Object.entries(s.selection);
+  if(!parts.length||!parts.every(([id,q])=>Number.isSafeInteger(q)&&q>0&&q<=(left.get(id)||0)))continue;
+  seen.add(s.id);
+  for(const [id,q] of parts){left.set(id,left.get(id)-q);count-=q;}
+  count++;
+ }
+ return count;
+});
