@@ -2,6 +2,7 @@ import {approveMissingPhotos} from '../public/product-image-descriptions.js';
 import {migrateOfferAccess,offerLink} from './offer-access.mjs';
 import {inventoryCounts,physicalRentalProduct,promoteConfirmedStock} from './qr-catalog-stock.mjs';
 import {linkCatalogAddons} from './catalog-addon-links.mjs';
+import {updateTableCategories} from './table-categories.mjs';
 import {mergeOakTables,mergeOakWorkflow,retiredOakTableId} from './oak-table-migration.mjs';
 import {workflowRecord,rentalWorkflowSource} from './enquiry-workflow.mjs';
 import {workflowStore} from './workflow-store.mjs';
@@ -57,10 +58,13 @@ export function createMysqlStore(env,seed){
    try{
     await connection.beginTransaction();
     const [[settingsRow]]=await connection.execute('SELECT body FROM ku_site_settings WHERE id=1 FOR UPDATE');
-    const currentSettings=JSON.parse(settingsRow.body),nextSettings=migrateStylingPricing(currentSettings);
-    if(nextSettings!==currentSettings)await connection.execute('UPDATE ku_site_settings SET revision=revision+1,body=? WHERE id=1',[JSON.stringify(nextSettings)]);
+    const currentSettings=JSON.parse(settingsRow.body),nextSettings=migrateStylingPricing(structuredClone(currentSettings));
+
     const [[row]]=await connection.execute('SELECT body FROM ku_catalog WHERE id=1 FOR UPDATE');
-    const products=JSON.parse(row.body),cleaned=mergeOakTables(migrateCatalogDimensions(removeRetiredCosts(products)));
+    const products=JSON.parse(row.body);let cleaned=mergeOakTables(migrateCatalogDimensions(removeRetiredCosts(products)));
+    const [tables]=await connection.execute('INSERT IGNORE INTO ku_catalog_migrations (name) VALUES (?)',['table-categories-20261206']);
+    if(tables.affectedRows)cleaned=updateTableCategories(cleaned,nextSettings);
+    if(JSON.stringify(nextSettings)!==JSON.stringify(currentSettings))await connection.execute('UPDATE ku_site_settings SET revision=revision+1,body=? WHERE id=1',[JSON.stringify(nextSettings)]);
     await migrateOfferAccess(connection);
     const [addition]=await connection.execute('INSERT IGNORE INTO ku_catalog_migrations (name) VALUES (?)',['rental-furniture-20261123']);
     if(addition.affectedRows){
