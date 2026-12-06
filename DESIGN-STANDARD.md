@@ -326,6 +326,6 @@ Når kunden velger leieperiode, fremheves den beregnede leiesummen med en tynn o
 
 ## Produktkort og leieforespørsel · 6. desember 2026
 
-På produktkort for leie og kjøp er materialbeskrivelser og handlinger 13 px. Hjelpetekst, lagerantall, fargevarianter og tilleggsinfo er 12 px på mobil og desktop. Produktnavn på mobil er 15 px. Korte merker på bildet er 12 px. Raden for døgn, uke og måned og summen for valgt leieperiode beholder egne størrelser.
+På produktkort for leie og kjøp er materialbeskrivelser og handlinger 13 px. Hjelpetekst, lagerantall, fargevarianter og tilleggsinfo er 11 px på mobil og desktop. Produktnavn på mobil er 15 px. Korte merker på bildet er 12 px. Raden for døgn, uke og måned og summen for valgt leieperiode beholder egne størrelser.
 
-I leieforespørselen er feltnavn og «Fjern» 13 px. Hjelpetekst og tilleggsinfo er 12 px. Teksten kunden skriver er 16 px. På mobil har «Fjern» minst 44 × 44 px trykkflate. Det samme skillet mellom feltnavn og inntastet tekst gjelder i skjemaet uten valgte produkter.
+I leieforespørselen er feltnavn og «Fjern» 13 px. Hjelpetekst og tilleggsinfo er 11 px. Teksten kunden skriver er 16 px. På mobil har «Fjern» minst 44 × 44 px trykkflate. Det samme skillet mellom feltnavn og inntastet tekst gjelder i skjemaet uten valgte produkter.

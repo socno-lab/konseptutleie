@@ -1508,7 +1508,7 @@ span[data-price-gross]{display:inline;font:inherit;color:inherit;letter-spacing:
  #saleProducts .sale-card > small,
  body .recommendation-card :is(.rate-caption,small),
  :is(#products,#saleProducts) .custom-product-card :is(.hint,p .mobile-request-copy,p .desktop-request-copy) {
-  font-size:12px;line-height:1.45;
+  font-size:11px;line-height:1.45;
  }
  :is(#products,#saleProducts) .catalog-product-card .options-badge {font-weight:400;color:inherit}
  :is(#products,#saleProducts) :is(.product-art > span:not(.rental-stock-strip),.illustration-badge,.sale-kind,.rental-status-badge),

@@ -13,7 +13,7 @@
     "public/price-display.js": "0ff8cd80139ef76f4bd70bd693442eea045c6a8ede221db4961430082c0a7d5d",
     "public/catalog-search-alignment.css": "1c1ae13b5509282acdcaf8da430b6c292265a1692df0ebabfa0a93a6688fd334",
     "public/cart-usage-compact.css": "9b8c35df1e5d457abffcb63b04c72c2299f5e9fc136e310147cb2de541947855",
-    "public/enquiry-intro.css": "dea4dbb1e2ea4eb8969174c2c9fedd653ab1da06cb15dea1523b86026d9ba568",
+    "public/enquiry-intro.css": "0c16346671e99f305994a858e7ea91100f733aa970a77c8ad49cb3bd0a9e5917",
     "public/enquiry-page.css": "fe0bbf2718ed2d26738f69d42c0adcae36ca0636d333da140ee5bd46fa159623",
     "public/enquiry-review.css": "6b6835fa8c2ff1b6cab6b61e2bc2acbd97c9f3874e694ed2c658d5e94eb93276"
   },
@@ -83,5 +83,5 @@
   "adminReceiptPriceReview": "29. november 2026: Intern mottakskopi bruker kundens prisvisning for Messe og Bedrift. E-postens HTML og ren tekst sammenlignet med nettbekreftelsen ved 320, 390 og 1280 px. Kontrollert med intern testutboks og samme forsidegeometri.",
   "selectedPeriodReview": "6. desember 2026. Eier godkjente tynn olivengrønn ramme rundt valgt periodes beregnede leiesum. Kontrollert på Minglepakkens kort og produktside ved 320, 390, 768 og 1440 px, med og uten valgte datoer. Standardtariffer og prisberegning er uendret. Mobiljustering etter eiers ønske: Summen er venstrejustert på egen linje og høyrejustert når den deler linje med perioden. Kontrollert på kort og produktside fra 320 til 1440 px. Totalen på desktop er justert til samme 15 px på kort og inne på produktet, inkludert modulvelgeren. Sammenlignet før og etter ved 1024 og 1440 px. Mobil er uendret.",
   "moreProductsReview": "6. desember 2026. Eier godkjente 13 px tekst på lenken under Dine produkter og 44 px høy trykkflate på mobil. Målt ved 320, 390, 640, 641 og 1440 px, med klikkontroll langs kantene.",
-  "rentalFormTypeReview": "6. desember 2026. Eier ba om 13 px feltnavn, hjelpetekst og Fjern, 16 px inntasting og 44 px mobiltrykkflate. Kontrollert i nettleser ved 320, 390, 640 og 1280 px med enkeltvare, pakke og modulsofa. Deretter godkjente eier 12 px for hjelpetekst og tilleggsinfo. Feltnavn, Fjern, skrivefelt og trykkflater er kontrollert på nytt ved de samme breddene."
+  "rentalFormTypeReview": "6. desember 2026. Eier ba om 13 px feltnavn, hjelpetekst og Fjern, 16 px inntasting og 44 px mobiltrykkflate. Kontrollert i nettleser ved 320, 390, 640 og 1280 px med enkeltvare, pakke og modulsofa. Deretter godkjente eier 12 px for hjelpetekst og tilleggsinfo. Feltnavn, Fjern, skrivefelt og trykkflater er kontrollert på nytt ved de samme breddene. Hjelpetekst og tilleggsinfo justert videre til 11 px etter eiers ønske. Produktkort og skjema kontrollert på mobil og desktop."
 }

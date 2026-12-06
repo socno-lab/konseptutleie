@@ -261,7 +261,7 @@ body.enquiry-page #cart.enquiry-full .drawer-head h1 {
   font-size:13px;
  }
  #enquiryPage #cart.enquiry-full :is(.hint:not(:has([data-price-gross])), .demo-info, .enquiry-offer-note, .enquiry-submit-summary-note, .transport-choice-description, .route-credit, .transport-note p, .cart-addon-note, .cart-addon-details, .quote-cart-note, #priceEstimate > p, .estimate-line small, .package-cart-notice, .package-cart-copy > small, .package-cart-copy > p:not(:has([data-price-gross])), .package-cart-total small, .cart-count-label small, .cart-line-sum small, .cart-sofa-dimensions, .cart-sofa-extra) {
-  font-size:12px;
+  font-size:11px;
  }
  #enquiryPage #cart.enquiry-full :is(input:not([type]), input:is([type=text],[type=email],[type=tel],[type=search],[type=number],[type=url],[type=date],[type=time]), textarea, select) {
   font-size:16px;
