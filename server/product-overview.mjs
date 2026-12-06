@@ -1,5 +1,5 @@
 import {photoAlt} from '../public/product-image-descriptions.js';
-import {rentalModuleInitialState,rentalModuleSurface,rentalWallSurface} from '../public/rental-builder-options.js?v=continuation20261206';
+import {rentalModuleInitialState,rentalModuleSurface,rentalWallSurface} from '../public/rental-builder-options.js?v=sofavalg20261206';
 import {rentalProductOptions} from '../public/rental-product-options.js?v=continuation20261206';
 import {purchaseProductOptionsMarkup,purchaseModuleState} from '../public/purchase-product-options.js?v=choicesfirst20261119';
 import {productPageUrl} from '../public/product-page-model.js';

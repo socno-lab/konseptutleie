@@ -5,6 +5,9 @@ import {requiredModuleQuantity,moduleStartCandidates} from './module-builder-set
 import {moduleQuantityLimit} from './sofa-layout.js?v=launch20261024';
 import {sofaConfiguration,withoutSofas} from './sofa-model.js?v=longrent20261026';
 import {sofaCardConfiguration} from './sofa-card-model.js?v=longrent20261026';
+import {moduleCardImage,sofaCoverProfile} from './module-card-image.js?v=sofaframes20261025';
+import {joinedModuleCover} from './module-joined-profiles.js?v=lagoon20261025';
+import {detailImageAttributes} from './product-image-loading.js?v=detailfirst20261106';
 import {modulePhotoPreview} from './module-photo-preview.js?v=lagoon20261025';
 import {rentalStatusBadge,rentalStatusNotice,rentalSeriesRentedOut,isRentedOut} from './rental-status.js?v=reading20261206';
 import {responsiveImageAttributes} from './media-image.js?v=launch20261024';
@@ -26,6 +29,20 @@ export function rentalModuleInitialState(series,products,{cart={},setups=[],edit
   selection=pictured.selection;
  }else selection=moduleStartCandidates(modules,null,fallback).find(value=>value&&config(value).valid)||{};
  return {series,selection,textile:!!saved?.textileId,editingId:saved?.id||'',base,number:saved?setups.indexOf(saved)+1:setups.length+1};
+}
+// An empty selection shows the catalogue example without selecting or pricing it.
+function moduleCataloguePreview(modules,series,html){
+ const first=modules[0],outdoorBuilder=first?.category==='Utemøbler'&&first.builderImage;
+ const src=outdoorBuilder||moduleCardImage(modules);
+ if(!src)return '<p>Velg moduler for å se oppsettet.</p>';
+ const alt=html('Eksempel på '+series+' fra produktoversikten'),profile=!outdoorBuilder&&sofaCoverProfile(src);
+ let picture;
+ if(profile||outdoorBuilder){
+  const [left,top,right,bottom]=profile?[profile.left,profile.top,profile.right,profile.bottom]:first.builderCrop||[0,0,100,100];
+  const width=right-left,height=bottom-top,pad=width*.04;
+  picture=`<svg viewBox="${left-pad} ${top-pad} ${width+2*pad} ${height+2*pad}" role="img" aria-label="${alt}"><image href="${html(src)}" width="${profile?.width||100}" height="${profile?.height||100}" preserveAspectRatio="none"/></svg>`;
+ }else picture=`<img src="${html(src)}" ${detailImageAttributes(src)} alt="${alt}">`;
+ return '<figure class="module-photo" data-module-catalogue-cover>'+picture+(isKiPhoto(src)||joinedModuleCover(modules)?'<figcaption>'+kiDisclosure+'</figcaption>':'')+'</figure>';
 }
 export function rentalModuleView(context,state){
  const {products=[],days=null}=context,moduleSeries=state.series,moduleSelection=state.selection,moduleTextile=state.textile;
@@ -50,7 +67,7 @@ function moduleTextileChoices(textile,config){
 }
  const config=builderConfig(),textile=moduleTextileProduct();
  const guidance=config.modules.some(p=>requiredModuleQuantity(p)>0)?'Obligatoriske moduler følger med. Du kan legge til flere moduler innenfor tilgjengelig beholdning.':config.modules.every(p=>p.moduleRole==='middle')?'Sett sammen ønsket antall loungemoduler. Du kan bygge flere separate oppsett.':'Sett sammen moduler fra samme serie. En sofa kan ha maks to endemoduler, én på hver side. Legg til et nytt oppsett for flere sofaer.';
- let preview=config.count?modulePhotoPreview(config.modules,moduleSelection):'<p>Velg moduler for å se oppsettet.</p>';
+ let preview=config.count?modulePhotoPreview(config.modules,moduleSelection):moduleCataloguePreview(config.modules,moduleSeries,html);
  preview+=rentalStatusBadge(rentalSeriesRentedOut(config.modules,moduleSelection));
  if(config.modules.some(p=>moduleSelection[p.id]&&isKiPhoto(p.builderImage||p.image)))preview=preview.replace(/<figcaption>[\s\S]*?<\/figcaption>/,'<figcaption>'+kiDisclosure+'</figcaption>');
  const notice=rentalStatusNotice(rentalSeriesRentedOut(config.modules,moduleSelection));

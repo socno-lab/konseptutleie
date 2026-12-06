@@ -38,7 +38,8 @@
     "public/product-dimensions.js": "b9b1b7d38cef163be063506d643fd39cfa6089c26763a426ebcbf25779216234",
     "public/product-illustration.js": "4b0e248efd605cea3f1646aa785f6f004d96815665fb7f40663e720d2193adfb",
     "public/product-image-descriptions.js": "c3db80e959ee698f06f66a5fa8f5802eb40cf9dcc05552b185efd83f301be8a8",
-    "public/product-initial-state.js": "a9ae24f32440b125e45a1a0c3b8d1c77c0bc1d75f5307a1e58cf460ca4ada823",
+    "public/product-image-loading.js": "3049be5fa0d1f17a34ba6e6a6d2b41844197341304da53c5913570145c7bd793",
+    "public/product-initial-state.js": "acc3d131be5112e20e76ffc96b65685f413f219a741882983eab0c027bc6dff9",
     "public/product-page-model.js": "2d18b630a8982d2e0cb32e8e149c498c854aacaf11e304e56a6b3e0afc83702d",
     "public/product-period-markup.js": "8d971e84af611f34cd1d706e897137781da3dd68eaa334d28c22d0babe72bd04",
     "public/product-period-order.js": "5f1f52875646fa24807693c0e3fe8651eb560f41b62f680c92c1cbb65dc64e77",
@@ -50,7 +51,7 @@
     "public/purpose-model.js": "36d5dedc518e6c240e0aa1a6e66e8e2326862b5b64d9218487277fd6f4d0e036",
     "public/recommendation-model.js": "15e7bed94b943170d1de37fbaf8fa64609fe8461783463f1243bcc981b213ef8",
     "public/rental-availability-hint.js": "d690b392af053d1c1645b875ea5232b2b2449cc7b380a1e4d9d2c3497f06f1f3",
-    "public/rental-builder-options.js": "214a3e4c9b084226bde0fe4c0ec6b27f9dbc4eda8bd702e220225f68d39f25f9",
+    "public/rental-builder-options.js": "f775ec3dfc6fa716f7830a24a423207c566aec711d38f00ebcf36fbeeead017b",
     "public/rental-continuation-text.js": "c2bf2befa741eb6ebf1c296cd7db885cc1b55ca4f4c9d20883ffd6ec24e67ae7",
     "public/rental-dates.js": "4836a7beec0f45fbdad20995c8f9bd344643f03406307d51b56715279cd306d7",
     "public/rental-follow-up.js": "3a89ccce0431f70a33f15c38207eadc84c8d95d7d8dd9a52f5f826bbacac3460",
@@ -76,5 +77,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "server/product-initial-state-script.mjs": "814a4cc97c3bbb7e7428ed9560a8a390aadf119816448e6604d850ee92e93e74"
   },
-  "bundleSha256": "cd68aa85ec5965afe19392f42b04047e06999e1e781dd345301aa29cc869bae6"
+  "bundleSha256": "7f5344922a1d0b11fe4582c6a7d0a2747765c5237f48e79539a70ae1cd516d40"
 }

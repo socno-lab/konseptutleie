@@ -7,7 +7,7 @@ import {stableFormUpdate} from './stable-form-update.js?v=focusstable20261122';
 import {rememberedRentalPurpose,rememberRentalPurpose,rememberedPurposeState} from './rental-purpose-memory.js?v=focusstable20261122';
 import {weekendRentalEnd} from './weekend-rental.js?v=weekendboth20261122';
 import {rentalProductAvailabilityHint} from './rental-availability-hint.js';
-import {rentalModuleView,rentalModuleInitialState,rentalWallView} from './rental-builder-options.js?v=continuation20261206';
+import {rentalModuleView,rentalModuleInitialState,rentalWallView} from './rental-builder-options.js?v=sofavalg20261206';
 import {rentalProductOptions} from './rental-product-options.js?v=continuation20261206';
 import {readRefinement,writeRefinement,normalizeRefinement} from './catalog-refinement-model.js?v=compactsort20261119b';
 import {mountCatalogRefinements} from './catalog-refinements.js?v=compactsort20261119b';
