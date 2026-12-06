@@ -61,8 +61,8 @@ test('housing category and its count are present in initial mobile HTML before J
   const model=pageModel('/utvalg.html',new URLSearchParams({bruk:'boligsalg',kategori:requested}),data.products);
   const view=rentalCatalogView({products:applyRentalScope(data.products.filter(p=>p.rentalEnabled!==false),model.catalogUsage.scope),settings:data.settings,purpose:'boligsalg',filter:'Enkeltprodukter'});
   const html=renderSeo(source,model,data.products,true,data.settings);
-  assert.equal(mobileCategoryLabel(html),'Kategori ('+view.count+')');
-  assert.match(html,/id="mobileCategoryButton"[^>]*aria-label="Velg kategori: Enkeltprodukter \(\d+\)"[^>]*><span>Kategori \(\d+\)<\/span><svg width="10" height="6"[^>]*aria-hidden="true"/);
+  assert.equal(mobileCategoryLabel(html),'Velg kategori ('+view.count+')');
+  assert.match(html,/id="mobileCategoryButton"[^>]*aria-label="Velg kategori: Enkeltprodukter \(\d+\)"[^>]*><span>Velg kategori \(\d+\)<\/span><svg width="10" height="6"[^>]*aria-hidden="true"/);
  }
 });
 
@@ -135,6 +135,6 @@ test('rental catalogue ships the approved VAT picker styling with the controls',
 test('mobile default caption also covers Alle without changing the active filter',()=>{
  const model=pageModel('/utvalg.html',new URLSearchParams({bruk:'messe',kategori:'Alle'}),data.products);
  const html=renderSeo(source,model,data.products,true,data.settings);
- assert.match(mobileCategoryLabel(html),/^Kategori \(\d+\)$/);
+ assert.match(mobileCategoryLabel(html),/^Velg kategori \(\d+\)$/);
  assert.match(html,/aria-label="Velg kategori: Alle \(\d+\)"/);
 });

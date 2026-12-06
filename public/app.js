@@ -12,7 +12,7 @@ import {rentalModuleView,rentalModuleInitialState,rentalWallView} from './rental
 import {rentalProductOptions} from './rental-product-options.js?v=modultomt20261206';
 import {readRefinement,writeRefinement,normalizeRefinement} from './catalog-refinement-model.js?v=compactsort20261119b';
 import {mountCatalogRefinements} from './catalog-refinements.js?v=compactsort20261119b';
-import {mobileCategoryCaption} from './mobile-category-caption.js';
+import {mobileCategoryCaption} from './mobile-category-caption.js?v=velgkategori20261206';
 import {countedSubcategoryButtons as subcategoryButtons} from './catalog-filter-count.js?v=counts20261118';
 import {priceMarkup,saveDefaultPriceMode} from './price-display-model.js?v=vatdefault20261116';
 let catalogManualOrder=[];

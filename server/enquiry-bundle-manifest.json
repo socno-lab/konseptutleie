@@ -4,13 +4,13 @@
     "/enquiry-review.js?v=rentnoreview20261122",
     "/header-tools.js?v=motif20261126",
     "/mobile-navigation.js?v=fest20261114",
-    "/app.js?v=kategorifelt20261206",
+    "/app.js?v=velgkategori20261206",
     "/image-viewer.js?v=bildevisning20261128"
   ],
   "sources": {
     "public/addon-model.js": "d72b3e4e1df21673714a74f0a0255572d3552a3ffed292eff1a4d0554e922495",
     "public/addon-purchase-model.js": "2ad057c7debeb6fe820a8af2d2801b4b9ed17f6fc0b326e4d862f75ab60b6423",
-    "public/app.js": "d91c252b41093ae6023bb8d5c769aedf129710af5c165fbc26bf162ca02398c8",
+    "public/app.js": "c4f70e539faf450e711dd91dbc11664f4ad26e1fdc1ac5d2660afc7872f5fe71",
     "public/business-purchase-model.js": "6cb224c04230df8ec682dd7f2b2b1005c313326cbbef9f19f28e7637833fb071",
     "public/buyout-model.js": "ee22a9cd7f4faa2369599af5948f6c05300978f9cf9960035ab96c83c49e6f58",
     "public/card-favorite-markup.js": "01e2dca55f40694a911eedeb78b2ae51056cf9f0cbea812d09358e516e1e8cbb",
@@ -72,7 +72,7 @@
     "public/media-image.js": "54b997390022f8eb4aff0d676b28444b87fbbf05e2ee14d2545864b98454b149",
     "public/messe-landing.js": "1db563cda0abf9976aa8ac37710abeb1c09ea0ee08164cc9b5886668ddab509a",
     "public/messe-seo-content.js": "c0fbdcccbe317da8204c64c18933db684a1f0af9a6d9306b457ee2b0ee15023e",
-    "public/mobile-category-caption.js": "b2706b21702d4cfa977e1ab2662f03ca1496cdaf2bea2ad6fe8ae9da1edd9068",
+    "public/mobile-category-caption.js": "33125ed797c1bfc4c648cedab9c810295b63832e0a9d06bd5776c535fe932f9f",
     "public/mobile-navigation.js": "6fb36ae8b1ea310b011fd4386ce00ea1b138ab7b92a85257133304bd6eba09bc",
     "public/mobile-rental-dates.js": "3a3f2a1ef88f17b3821a8cff3e94d136d42fd0d15aca3b50a7093b117c5379c5",
     "public/module-builder-settings.js": "c3229eb6f98ff902126dcca6ccecc68ba343c74297efeb241b8e5f1a2abddca6",
@@ -146,5 +146,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "b2c749e0838d77c91e1daa405c600079e078af8cff03997ab2206b89dbe60db0"
+  "digest": "24d9f491d1dad216f589e7166f898a5fecf20fed624797aa3dbfa3526943f637"
 }
