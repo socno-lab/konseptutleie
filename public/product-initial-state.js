@@ -18,7 +18,7 @@ import {rentalModuleInitialState,rentalModuleSurface,rentalWallSurface} from './
 import {purchaseInitialSelection,purchaseModuleState,purchaseProductOptionsMarkup} from './purchase-product-options.js?v=bildetekst20261128';
 import {renderRecommendations} from './product-recommendations.js?v=reading20261206';
 import {productSummary} from './product-summary.js?v=continuation20261206';
-import {productPageUrl,safeCatalogReturn} from './product-page-model.js?v=kurvlenke20261206';
+import {productPageUrl,safeCatalogReturn} from './product-page-model.js?v=kjopstur20261206';
 
 const savedText=(storage,key)=>{try{return storage?.getItem(key);}catch{return null;}};
 const savedJSON=(storage,key,fallback)=>{try{return JSON.parse(savedText(storage,key)||'null')??fallback;}catch{return fallback;}};

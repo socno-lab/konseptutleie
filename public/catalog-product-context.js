@@ -1,5 +1,5 @@
 // Keep the catalogue context in this browser entry while the product URL is shareable.
-import {productPagePaths,safeCatalogReturn} from './product-page-model.js?v=kurvlenke20261206';
+import {productPagePaths,safeCatalogReturn} from './product-page-model.js?v=kjopstur20261206';
 
 export function catalogProductContext(win,referrer){
  const url=new URL(win.location.href);

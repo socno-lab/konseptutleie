@@ -161,3 +161,10 @@ test('mount preserves the SSR picker and layout classes, and supplies the same p
   if(originalDocument===undefined)delete globalThis.document;else globalThis.document=originalDocument;
  }
 });
+
+test('the catalogues expose a section heading before their product cards',async()=>{
+ const {readHtmlTemplate}=await import('../server/html-templates.mjs');
+ const {catalogUsageMarkup}=await import('../public/catalog-usage-markup.js');
+ assert.match(catalogUsageMarkup(),/<h2 id="catalogUsageHeading">Hva skal du bruke møblene til\?<\/h2>/);
+ assert.match(await readHtmlTemplate('kjop.html'),/<h2 class="sr-only">Produkter til kjøp<\/h2><div class="sale-grid" id="saleProducts">/);
+});

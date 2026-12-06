@@ -961,7 +961,7 @@ body>main.proposal-main{padding-bottom:32px;margin-bottom:0}
 .sale-quantity>button{display:grid;place-items:center;padding:0!important}
 
 .catalog-usage{margin:0 0 24px;padding:20px 24px;background:#e5e9df;border:1px solid #c7cebf;color:#2d332a}
-.catalog-usage h3{font-size:14px;font-weight:600;margin:0 0 10px}
+.catalog-usage #catalogUsageHeading{line-height:1.6;letter-spacing:normal;font-size:14px;font-weight:600;margin:0 0 10px}
 .catalog-usage>button{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;max-width:560px;min-height:48px;padding:12px 16px;border:1px solid #414b38;background:#fff;color:inherit;font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
 .catalog-usage>p{font-size:13px;line-height:1.6;margin:10px 0 0}
 .catalog-usage-dialog{width:min(640px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:28px;box-sizing:border-box;background:#f7f7f2;color:#2d332a}
@@ -1374,7 +1374,7 @@ span[data-price-gross]{display:inline;font:inherit;color:inherit;letter-spacing:
 /* Align the desktop VAT selector with the usage selector in the same grid row. */
 @media(min-width:761px){
  .catalog-usage.has-price-display{display:grid;grid-template-columns:minmax(0,560px) minmax(24px,1fr) auto;column-gap:0;row-gap:10px;padding-right:24px;align-items:center}
- .catalog-usage.has-price-display>h3{grid-column:1;grid-row:1;margin:0}
+ .catalog-usage.has-price-display>#catalogUsageHeading{grid-column:1;grid-row:1;margin:0}
  .catalog-usage.has-price-display>button{grid-column:1;grid-row:2}
  .catalog-usage.has-price-display>p{grid-column:1/-1;grid-row:3;margin:0}
  .catalog-usage>.price-display-picker{display:contents}
@@ -1543,4 +1543,19 @@ span[data-price-gross]{display:inline;font:inherit;color:inherit;letter-spacing:
    & > article.ready-package-card {grid-row:auto}
   }
  }
+}
+
+/* Keep the product name and independent removal action on the purchase row. */
+#saleCartItems a[data-enquiry-product]{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+#saleCartItems :is(button.remove,button[data-sale-sofa-remove]){font-size:13px}
+@media (max-width:640px){
+ #saleCartItems :is(button.remove,button[data-sale-sofa-remove]){min-width:44px;min-height:44px}
+}
+/* The existing olive for small copy meets the contrast target on the tinted panels. */
+.enquiry-page #cart .enquiry-overview-label,.enquiry-page #cart .cart-line-sum small,
+#saleRequestForm .enquiry-submit-summary .enquiry-submit-summary-note{color:#606754}
+#search::placeholder,#saleSearch::placeholder{color:#606754;opacity:1}
+@media(max-width:640px){
+ .product-page #productPageHost>.product-breadcrumbs:has(a[href="/foresporsel.html?type=kjop"]){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ .product-page #productPageHost .product-page-back[href="/foresporsel.html?type=kjop"]{display:inline-flex;align-items:center;min-height:44px}
 }

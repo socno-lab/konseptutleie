@@ -1,4 +1,4 @@
-import {mountEnquiryProductVisit} from './enquiry-product-visit.js';
+import {mountEnquiryProductVisit} from './enquiry-product-visit.js?v=kjopstur20261206';
 import {placeSelectedPrice} from './product-period-order.js?v=20261206';
 import {photoAlt} from './product-image-descriptions.js';
 import {catalogProductContext} from './catalog-product-context.js';
@@ -32,7 +32,7 @@ import {catalogIntroHtml,decorHeading} from './catalog-intro.js?v=decorbrand2026
 import {mountProductRentalPeriod,productPeriodState,periodChangeNotice} from './product-rental-period.js?v=choicesfirst20261119';
 import {setRentalPeriodImpact} from './mobile-rental-dates.js?v=enquiryoverview20261122';
 import {sofaCardConfiguration} from './sofa-card-model.js?v=longrent20261026';
-import {mountEnquiryFlow} from './enquiry-flow.js?v=kurvlenke20261206';
+import {mountEnquiryFlow} from './enquiry-flow.js?v=kjopstur20261206';
 import {mountSubmitSummary} from './enquiry-submit-summary.js?v=transportreceipt20261122';
 import {packageLineRentalPrice} from './enquiry-price-model.js?v=longrent20261026';
 import {detailSelectionPrices} from './detail-price-model.js?v=longrent20261026';
@@ -54,7 +54,7 @@ import {decorExamples} from './decor-examples.js?v=fest20261114';
 import {getSiteSettings,configureSiteSettings,categoryLabel} from './site-settings.js?v=produktvalg2';
 import {packageCartView,changePackageItem,removePackageGroup,packageGroupRates,packageGroupPeriodTotal,validPackageBasket} from './package-cart-model.js?v=longrent20261026';
 import {rentalDeliveryExport,rentalDeliveryReceipt,rentalDeliverySummary} from './customer-info.js?v=transportkompakt20261122';
-import {isProductPage,productLink,navigateProduct,selectPageProduct,showSurface,closeSurface,installProductLinks,restoreCatalogPosition,productPageError,refreshPageRecommendations} from './product-pages.js?v=kurvlenke20261206';
+import {isProductPage,productLink,navigateProduct,selectPageProduct,showSurface,closeSurface,installProductLinks,restoreCatalogPosition,productPageError,refreshPageRecommendations} from './product-pages.js?v=kjopstur20261206';
 import {moduleQuantityLimit} from './sofa-layout.js?v=launch20261024';
 import {modulePhotoPreview} from './module-photo-preview.js?v=lagoon20261025';
 import {moduleCardImage,sofaCardArt} from './module-card-image.js?v=sofaframes20261025';

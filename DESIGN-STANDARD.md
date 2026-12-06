@@ -355,3 +355,10 @@ I leieforespørselen er produktnavnet en understreket lenke til den valgte varen
 I leieforespørselen bruker «Endre», «Dupliser» og «Fjern» på en modulsofa samme skriftstørrelse på 13 px, normal vekt og samme tekstfarge. På mobil har alle tre minst 44 × 44 px trykkflate.
 
 «Dine produkter» har 24 px avstand over overskriftsraden i leieforespørselen, og 16 px på mobil opptil 640 px.
+
+## Kjøpskurv, kontrast og overskrifter · 6. desember 2026
+
+- I kjøpsforespørselen åpner produktnavnet den valgte varianten i samme fane. For modulsofa åpner navnet det lagrede oppsettet. «Tilbake til forespørselen» er tilgjengelig på mobil og desktop. Ved retur beholdes varene, antallet og kundens utfylte felt. Avkrysninger som kunden har valgt, skal bevares ved produktbesøket. Ingen skal forhåndsvelges.
+- «Fjern» på kjøpskurvens produktlinjer har 13 px tekst og minst 44 × 44 px trykkflate på mobil.
+- Eksempelteksten i katalogenes søkefelt, etikettene i leieoversikten, forklaringen under leiesummen og merknaden under kjøpesummen bruker olivengrå #606754 mot eksisterende bakgrunner. Målet er minst 4,5:1 uten endring av skriftstørrelsen.
+- Formålsvalget i leieoversikten er en H2 med samme utseende og plassering som før. I kjøpsoversikten kommer en skjermlesertilgjengelig H2 «Produkter til kjøp» før produktenes H3.

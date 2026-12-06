@@ -2,7 +2,7 @@ import {photoAlt} from './product-image-descriptions.js';
 import {normalizeRefinement,matchesColor,sortSaleProducts,writeRefinement} from './catalog-refinement-model.js?v=compactsort20261119b';
 import {priceMarkup} from './price-display-model.js?v=vatdefault20261116';
 import {dimensionSearchText} from './product-dimensions.js?v=optionimages20261108';
-import {productPageUrl} from './product-page-model.js?v=kurvlenke20261206';
+import {productPageUrl} from './product-page-model.js?v=kjopstur20261206';
 import {purchaseProductText} from './purchase-copy.js?v=copy20261028';
 import {responsiveImageAttributes} from './media-image.js?v=launch20261024';
 import {categoryLabel,getSiteSettings} from './site-settings.js?v=produktvalg2';

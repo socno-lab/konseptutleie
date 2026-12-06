@@ -1,5 +1,5 @@
 .catalog-usage{margin:0 0 24px;padding:20px 24px;background:#e5e9df;border:1px solid #c7cebf;color:#2d332a}
-.catalog-usage h3{font-size:14px;font-weight:600;margin:0 0 10px}
+.catalog-usage #catalogUsageHeading{line-height:1.6;letter-spacing:normal;font-size:14px;font-weight:600;margin:0 0 10px}
 .catalog-usage>button{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;max-width:560px;min-height:48px;padding:12px 16px;border:1px solid #414b38;background:#fff;color:inherit;font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
 .catalog-usage>p{font-size:13px;line-height:1.6;margin:10px 0 0}
 .catalog-usage-dialog{width:min(640px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:28px;box-sizing:border-box;background:#f7f7f2;color:#2d332a}

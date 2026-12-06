@@ -1,4 +1,4 @@
-import {productPageUrl} from '../product-page-model.js?v=kurvlenke20261206';
+import {productPageUrl} from '../product-page-model.js?v=kjopstur20261206';
 import {salesEnabled} from '../sales-model.js?v=fest20261114';
 
 export function productPreview(product, products) {

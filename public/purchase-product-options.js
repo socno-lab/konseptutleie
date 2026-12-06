@@ -4,7 +4,7 @@ import {salesEnabled,saleUnitPrice,saleEstimate,saleTermsForProduct,saleColours}
 import {purchaseProductText} from './purchase-copy.js?v=copy20261028';
 import {sofaLayoutError,moduleQuantityLimit} from './sofa-layout.js?v=launch20261024';
 import {modulePhotoPreview} from './module-photo-preview.js?v=lagoon20261025';
-import {productPageUrl} from './product-page-model.js?v=kurvlenke20261206';
+import {productPageUrl} from './product-page-model.js?v=kjopstur20261206';
 
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const saleProducts=products=>products.filter(p=>p.active&&!p.deletedAt&&salesEnabled(p));

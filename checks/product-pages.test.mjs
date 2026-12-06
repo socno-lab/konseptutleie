@@ -12,3 +12,13 @@ test('only the rental enquiry itself is used as an enquiry return destination',(
  assert.equal(safeCatalogReturn('https://elsewhere.test/foresporsel.html','rent'),'/utvalg.html');
  assert.equal(safeCatalogReturn('/foresporsel.html','buy'),'/kjop.html');
 });
+test('purchase cart links retain the selected product, setup and the canonical purchase return',async()=>{
+ const {productReturnLabel}=await import('../public/product-page-model.js');
+ const cart='/foresporsel.html?type=kjop';
+ const url=new URL(productPageUrl('specific-colour','buy',{returnTo:cart,oppsett:'sofa-2'}),'https://konseptuell.invalid');
+ assert.equal(url.searchParams.get('produkt'),'specific-colour');
+ assert.equal(url.searchParams.get('oppsett'),'sofa-2');assert.equal(url.searchParams.get('retur'),cart);
+ assert.equal(safeCatalogReturn(cart+'&extra=x#ignored','buy'),cart);
+ assert.equal(safeCatalogReturn('https://external.invalid'+cart,'buy'),'/kjop.html');
+ assert.equal(productReturnLabel(cart),'← Tilbake til forespørselen');
+});

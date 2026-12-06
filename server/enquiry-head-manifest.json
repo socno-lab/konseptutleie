@@ -21,13 +21,14 @@
     "/price-display.css",
     "/mobile-reading.css",
     "/desktop-reading.css",
-    "/product-card-type.css"
+    "/product-card-type.css",
+    "/enquiry-audit.css"
   ],
   "js": [
     "/cart-badge-bootstrap.js",
     "/price-display-first.js",
     "/rental-period-first.js"
   ],
-  "cssHash": "0c6e9b5562ef",
+  "cssHash": "ab483ce55622",
   "jsHash": "fa438cfea24d"
 }

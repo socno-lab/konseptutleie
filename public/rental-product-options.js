@@ -10,7 +10,7 @@ import {businessPackageIds,packagePurchaseSelectionPrice,acquisitionLabels} from
 import {packageBuyoutOption,addonBuyoutPrice} from './buyout-model.js?v=longrent20261026';
 import {detailSelectionPrices} from './detail-price-model.js?v=longrent20261026';
 import {variantFields,rentalVariants,variantColour} from './product-variants.js?v=fest20261114';
-import {productPageUrl} from './product-page-model.js?v=kurvlenke20261206';
+import {productPageUrl} from './product-page-model.js?v=kjopstur20261206';
 import {rentalStatusNotice,isRentedOut} from './rental-status.js?v=reading20261206';
 import {productPlaceholder} from './cart-thumbnail.js?v=launch20261024';
 import {decorExamples} from './decor-examples.js?v=fest20261114';
