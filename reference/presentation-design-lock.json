@@ -15,7 +15,8 @@
     "public/cart-usage-compact.css": "9b8c35df1e5d457abffcb63b04c72c2299f5e9fc136e310147cb2de541947855",
     "public/enquiry-intro.css": "3f876fe3c5224263e23041d4af2d1d59348562bb6e7ff94af514e5b06171d60c",
     "public/enquiry-page.css": "fe0bbf2718ed2d26738f69d42c0adcae36ca0636d333da140ee5bd46fa159623",
-    "public/enquiry-review.css": "6b6835fa8c2ff1b6cab6b61e2bc2acbd97c9f3874e694ed2c658d5e94eb93276"
+    "public/enquiry-review.css": "6b6835fa8c2ff1b6cab6b61e2bc2acbd97c9f3874e694ed2c658d5e94eb93276",
+    "public/product-pricing-scope.css": "8a803fa1e4ce0d200c7ba517ea4be8db73aca43e1e6be76999bbd5208856db0d"
   },
   "formFieldsReview": "2026-10-24: Uttrykkelig brukerbestilt samordning av Fra/Til dato og rabattkode med Anledning, samt 48 px felthøyde og Bruk kode-knapp. Målt desktop: 13 px / 400 og 48 px. Mobil 390 px: 16 px / 400 og 48 px for alle feltene. Kodefelt og knapp har identisk toppkant. Ingen andre beskyttede referanser endret.",
   "transportReview": "2026-10-24: Eier ba om å fjerne gjentatt standardtekst for tekstiltilvalg og vise transport med lastebilikon, leveringsmåte og pris i e-post og nettbekreftelse. Kontrollert desktop og mobil 390 px uten overlapp eller horisontal scrolling; egne ønsker og beløp beholdes.",
@@ -85,5 +86,6 @@
   "moreProductsReview": "6. desember 2026. Eier godkjente 13 px tekst på lenken under Dine produkter og 44 px høy trykkflate på mobil. Målt ved 320, 390, 640, 641 og 1440 px, med klikkontroll langs kantene.",
   "rentalFormTypeReview": "6. desember 2026. Eier ba om 13 px feltnavn, hjelpetekst og Fjern, 16 px inntasting og 44 px mobiltrykkflate. Kontrollert i nettleser ved 320, 390, 640 og 1280 px med enkeltvare, pakke og modulsofa. Deretter godkjente eier 12 px for hjelpetekst og tilleggsinfo. Feltnavn, Fjern, skrivefelt og trykkflater er kontrollert på nytt ved de samme breddene. Hjelpetekst og tilleggsinfo justert videre til 11 px etter eiers ønske. Produktkort og skjema kontrollert på mobil og desktop.",
   "enquiryProductVisitReview": "06.12.2026. Produktnavn kan åpne produktsiden fra forespørselen, også for et lagret sofaoppsett. Mva.-velgeren utgår ved Dine produkter. Navigasjon, antall, periode og skjemautkast kontrollert ved 390 og 1440 px. Endre, Dupliser og Fjern målt til 13 px på begge bredder og minst 44 × 44 px på mobil.",
-  "enquiryProductsSpacing": "06.12.2026. Avstand fra periodefelt til produktoverskrift målt til 16 px ved 320 og 390 px og 24 px ved 1440 px."
+  "enquiryProductsSpacing": "06.12.2026. Avstand fra periodefelt til produktoverskrift målt til 16 px ved 320 og 390 px og 24 px ved 1440 px.",
+  "productVatLabelReview": "06.12.2026. Etikett 4 px over knappene fra 761 px. Uendret bokshøyde ved 1024 og 1440 px, identisk mobilvisning ved 320, 390 og 640 px."
 }

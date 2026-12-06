@@ -2,6 +2,21 @@
 
 Godkjent av eier 24. oktober 2026. Dette er standarden for nye og eksisterende sider. Les sammen med AGENTS.md og den tidligere godkjente forsiden i reference/home-design-lock.json.
 
+## Gjeldende standard for leieutvalg, leieprodukt og leieforespørsel
+
+Godkjent av eier 6. desember 2026. Endre disse valgene bare når eier uttrykkelig ber om den konkrete endringen. En bestilling for desktop gjelder kun desktop. Tilsvarende gjelder mobil. Ved motstrid med eldre beskrivelser gjelder denne seksjonen sammen med «Produktkort og leieforespørsel» lenger ned.
+
+| Visning | Desktop | Mobil |
+| --- | --- | --- |
+| Leieutvalg | Behold den grønne boksen med formålsvalget til venstre. Helt til høyre står «Vis priser» over de to sammenhengende mva.-knappene. Den aktive knappen er mørkegrønn. | Én tekstlenke i forklaringen lar kunden bytte mva.-visning. Lenken viser valget kunden kan bytte til. |
+| Leieprodukt | Behold den kompakte raden med valgt formål og «Endre formål» til venstre. Fra 761 px står «Vis priser» venstrejustert 4 px over knappene helt til høyre. Bruk eksisterende plass. Referansehøyden for en vanlig rad med valgt formål er 102 px ved 1024 og 1440 px bredde. | Vis formålet og muligheten til å endre det. Ingen mva.-knapper inne på produktet. Behold prisvisningen kunden valgte i utvalget. |
+| Leieforespørsel | «Dine produkter» følger 24 px under den grønne oversikten for leieperiode og formål. Ingen mva.-velger ved overskriften. | Samme rekkefølge og 16 px avstand opptil 640 px. Ingen mva.-velger ved overskriften. |
+
+- **Produktkort og produktside.** Når leieperioden er valgt, står periodesummen i en lys, innrammet rad over døgn-, uke- og månedsprisene. Dette gjelder også senger og modulsofaer. Beløpet er 15 px på desktop. På mobil starter et beløp som brytes til neste linje ved venstrekanten. Behold konkrete langtidsvilkår. Utelat gjentatt standardtekst om mva. og bekreftelse av tilgjengelighet på produktkortene.
+- **Tilbake til forespørselen.** Produktnavnet under «Dine produkter» er en diskret understreket lenke som åpner riktig vare i samme fane. Returlenken heter «Tilbake til forespørselen» når kunden kom derfra. Antall, leieperiode og utfylt skjema skal bevares. «Fjern» og antallsvelgeren er egne handlinger. Tilvalg uten egen produktside beholder vanlig tekst.
+- **Handlinger og tekst.** I forespørselen bruker feltnavn, «+ Legg til flere produkter» og «Fjern» 13 px. Modulsofaens «Endre», «Dupliser» og «Fjern» har samme farge, normal vekt og 13 px skrift på begge skjermstørrelser. Mobilens «Fjern» og alle tre sofahandlingene har minst 44 × 44 px trykkflate. «+ Legg til flere produkter» har minst 44 px høyde på mobil. Hjelpetekst og tilleggsinfo på produktkort og i forespørselen er 11 px. Kundens inntastede tekst er 16 px.
+- **Transport.** Forklar ved adressefeltet at adressen brukes til å beregne pris på levering og henting. Behold feltrekkefølgen. Utelat den separate linjen «Prisene inkluderer mva.» under leveringsvalgene. Behold mva.-merkingen ved totalen.
+
 ## Felles uttrykk
 
 Behold logo, grønn/hvit profil, DM Sans på nettstedet, typografihierarki, skillelinjer og luft. Gjenbruk eksisterende komponenter og deres regler. Metadata, SEO, ytelse eller nye funksjoner er ikke grunn til å innføre et annet visuelt uttrykk. E-post beholder sin godkjente e-posttilpassede typografi og hvite innholdsflate med logo innenfor.
@@ -294,7 +309,7 @@ På desktop flukter underkanten av katalogens innledning til høyre med underkan
 
 Leieforespørselen bruker den godkjente enkeltsiden:
 - Tittel og kort innledning etterfulgt av grønn samlet oversikt for leieperiode og formål. Feltene står ved siden av hverandre på desktop og under hverandre på mobil. «Helt uforpliktende» vises bare på desktop.
-- «Dine produkter» og mva.-velger følger under oversikten. Produktprisene står under produktinformasjonen. «Fjern» står under prisen med felles typografi for alle produkttyper. Tekstilpakken følger produktoversiktens godkjente plassering og får bare relevante handlinger.
+- «Dine produkter» følger under oversikten uten mva.-velger. Produktprisene står under produktinformasjonen. «Fjern» står under prisen med felles typografi for alle produkttyper. Tekstilpakken følger produktoversiktens godkjente plassering og får bare relevante handlinger.
 - «+ Legg til flere produkter» følger produktene. Veiledende leiesum vises under produktoversikten. Den fjernede teksten om leiepriser og tilgjengelighet skal ikke gjeninnføres.
 - Kundens opplysninger og fakturaadresse følger videre på samme side. Ett valg åpner alternativ transportadresse.
 - Transportvalgene er kompakte kort. Valgt kort har grønn bakgrunn med datorader og full forklaring under datoene. Forklaringsavsnittene starter helt til venstre i kortets innholdsflate, under ikon og overskrift. Overskriften «Foreløpige datoer» er fjernet.

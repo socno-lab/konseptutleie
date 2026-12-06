@@ -2,6 +2,10 @@
 
 Brukeren godkjente gjeldende uttrykk 23. oktober 2026 og ba om at det låses mot utilsiktede endringer.
 
+## Designendringer krever en uttrykkelig bestilling fra eier
+
+Følg «Gjeldende standard for leieutvalg, leieprodukt og leieforespørsel» i [DESIGN-STANDARD.md](DESIGN-STANDARD.md). Bevar godkjent plassering, avstander, størrelser og navigasjon. Avgrens endringen til siden og skjermstørrelsen eier har bedt om. Kontroller også at den andre visningen er uendret. Ved en ny godkjent designendring skal standarden oppdateres i samme endring.
+
 ## Bevar som standard
 
 - Forsidens synlige overskrift: «Hva skal du leie til?» med samme fremheving og innledning som i HTML-malen.
