@@ -70,7 +70,6 @@
 .product-page:not(.buy-page) #productPageHost :is(.rate-grid,.rate-caption){--muted:#646b5b}
 @media(max-width:640px){
  .product-page #modules #moduleBasePrices .rate-grid{gap:8px}
- .product-page #modules #moduleSummary .rental-period-price strong{font-size:12px}
  .product-page:not(.buy-page) #productPageHost .rate-grid :is(span,strong){font-size:11px}
  .product-page:not(.buy-page) #productPageHost .rental-period-price strong{font-weight:600}
  .product-page #modules #moduleBasePrices p,.product-page #modules #moduleSummary p,.product-page #modules #moduleTextileOptions .hint{font-size:12px;line-height:1.5}
