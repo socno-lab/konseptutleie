@@ -1557,6 +1557,8 @@ span[data-price-gross]{display:inline;font:inherit;color:inherit;letter-spacing:
   & > article > .illustration-note {grid-row:auto}
   & > article > .rental-period-price {grid-row:-5;align-self:start}
   & > article > :is(.rate-grid,.quote-only,.cart-period-price,.rental-price-pending) {grid-row:-4}
+  /* The shared period row already separates the rates, even on cards without a period total. */
+  & > article > .rate-grid {border-top:0;padding-top:0}
   & > article > .rate-caption {grid-row:-3}
   & > article > :is(.module-build-button,.business-purchase-summary) {grid-row:-2}
   @media (max-width:640px) {
