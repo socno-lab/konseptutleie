@@ -139,9 +139,7 @@ function mountPriceDisplay(){
   const usage=document.getElementById('catalogUsage');
   if(usage){usage.classList.add('has-price-display');atHost(usage);}
   else atHost(document.getElementById('catalogPricingScope'));
-  before(document.getElementById('cartPricingScope'),'rental-cart');
-  const toolbar=document.querySelector('body.enquiry-page #cart .enquiry-products-toolbar'),cartPicker=document.querySelector('[data-price-location="rental-cart"]');
-  if(toolbar&&cartPicker&&cartPicker.parentElement!==toolbar)toolbar.append(cartPicker);
+  if(url.pathname!=='/foresporsel.html')before(document.getElementById('cartPricingScope'),'rental-cart');
   before(document.getElementById('saleCartItems'),'purchase-cart');
   before(document.getElementById('saleCategories')?.closest('.catalog-tools'),'purchase-catalog');
   before(document.getElementById('saleDetailContent'),'purchase-product');

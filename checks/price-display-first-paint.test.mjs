@@ -160,3 +160,11 @@ test('mobile VAT link waits for complete parser text without inserting or replac
  b.ready();assert.equal(button.childNodes[0],node);assert.equal(help.querySelectorAll('.mobile-price-switch').length,1);
  b.click(null,button);assert.equal(button.textContent,'Vis priser ekskl. mva.');assert.equal(help.childNodes[0].data,'Alle priser inkluderer mva. ');
 });
+test('rental enquiry adopts saved prices without adding a second VAT switch next to the products',()=>{
+ const b=browser({url:'https://konseptuell.no/foresporsel.html',local:{[priceDisplayKey]:'excl'}});
+ b.run();
+ const form=b.element('div',{id:'cartPricingScope'}),amount=b.element('span',{'data-price-gross':'125'},'125 kr');
+ b.body(form,amount);b.ready();
+ assert.equal(b.document.querySelector('[data-price-location="rental-cart"]'),null);
+ assert.equal(amount.textContent,formatPrice(100));
+});

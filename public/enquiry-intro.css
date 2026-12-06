@@ -120,7 +120,7 @@ body.enquiry-page #cart.enquiry-full .drawer-head h1 {
  border:0;
 }
 .enquiry-page #cart.enquiry-full :is(#cartItems,#moduleCartSummary) .cart-item:not(.cart-addon) .item-copy > h3 {font-size:16px}
-.enquiry-page #cart.enquiry-full .cart-sofa-row [data-sofa-remove] {color:var(--muted)}
+.enquiry-page #cart.enquiry-full .cart-sofa-row .cart-line-action {color:var(--ink)}
 .enquiry-page #cart.enquiry-full .enquiry-cart-daily {display:block;font-size:14px;font-weight:600;color:var(--ink)}
 .enquiry-page #cart.enquiry-full .enquiry-cart-rate {display:inline-block}
 @media(min-width:641px){
@@ -257,7 +257,7 @@ body.enquiry-page #cart.enquiry-full .drawer-head h1 {
 
 @media screen {
  #enquiryPage #cart.enquiry-full :is(label, .enquiry-overview-label, .transport-choice-name, [data-transport-label], .enquiry-field-error, .hint:has([data-price-gross]), #couponStatus),
- #enquiryPage #cart.enquiry-full :is(button.remove, [data-sofa-remove], #couponRemove) {
+ #enquiryPage #cart.enquiry-full :is(button.remove, .cart-sofa-row .cart-line-action, #couponRemove) {
   font-size:13px;
  }
  #enquiryPage #cart.enquiry-full :is(.hint:not(:has([data-price-gross])), .demo-info, .enquiry-offer-note, .enquiry-submit-summary-note, .transport-choice-description, .route-credit, .transport-note p, .cart-addon-note, .cart-addon-details, .quote-cart-note, #priceEstimate > p, .estimate-line small, .package-cart-notice, .package-cart-copy > small, .package-cart-copy > p:not(:has([data-price-gross])), .package-cart-total small, .cart-count-label small, .cart-line-sum small, .cart-sofa-dimensions, .cart-sofa-extra) {
@@ -268,7 +268,7 @@ body.enquiry-page #cart.enquiry-full .drawer-head h1 {
  }
 }
 @media screen and (max-width:640px) {
- #enquiryPage #cart.enquiry-full :is(button.remove, [data-sofa-remove], #couponRemove):not([hidden]) {
+ #enquiryPage #cart.enquiry-full :is(button.remove, .cart-sofa-row .cart-line-action, #couponRemove):not([hidden]) {
   box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;
  }
 }

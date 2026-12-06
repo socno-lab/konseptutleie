@@ -1,4 +1,4 @@
-import {productPageUrl} from './product-page-model.js?v=launch20261024';
+import {productPageUrl} from './product-page-model.js?v=kurvlenke20261206';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // Render the same linked layout that installProductLinks keeps in the browser.

@@ -5,15 +5,15 @@
     "public/cart-addons.css": "7b06822b3196afa333a9b9220d3a26b2f1cc442d215c173ef73b535fc0af7426",
     "public/service-detail.css": "eafc63b211fa8c34aea54aba657aca88141b260bd34fe6f52c3226c6ff00762c",
     "public/cart-thumbnail.js": "deef4cb0e6d49f42b77313d8821ea8db0ea54a2707c3dbfba5ca4f6d91d3f162",
-    "public/sofa-cart-row.js": "e80def0d26e28f3b0d1cd0ed9e1e42ceaaf2d53d8c6540192258e106233bd50b",
+    "public/sofa-cart-row.js": "793deb85654750fa1c60de82a8b082b2718d324f3068ab29b4ae8295b0f195ff",
     "public/receipt-layout.js": "8a42218899a1e44c53944f5c4de7d0bb9c3eb4cf8dbd959109c57922e64269c9",
     "server/enquiry-email.mjs": "cecf4b493dbda3aee07abcdd797cf5663136e65292a3c477e1a701672a82a76d",
     "confirmation-rendering": "90e3fafffa486a47593647c1c29d52f0d3d85c8029ae088a37f653759b2c5543",
     "public/price-display.css": "42b5b58bbdef0edd8e94cbd81e3f80da241b2c33c8a23b6712d3d7386cb36c7e",
-    "public/price-display.js": "0ff8cd80139ef76f4bd70bd693442eea045c6a8ede221db4961430082c0a7d5d",
+    "public/price-display.js": "a3446fbe5e50ae1d131e491767023df81b7a7a9c520bb041271587b07fea957f",
     "public/catalog-search-alignment.css": "1c1ae13b5509282acdcaf8da430b6c292265a1692df0ebabfa0a93a6688fd334",
     "public/cart-usage-compact.css": "9b8c35df1e5d457abffcb63b04c72c2299f5e9fc136e310147cb2de541947855",
-    "public/enquiry-intro.css": "0c16346671e99f305994a858e7ea91100f733aa970a77c8ad49cb3bd0a9e5917",
+    "public/enquiry-intro.css": "ca26fd4e652ea4caedd2635522274454cc403b308bfbd40a423f97b053f8c892",
     "public/enquiry-page.css": "fe0bbf2718ed2d26738f69d42c0adcae36ca0636d333da140ee5bd46fa159623",
     "public/enquiry-review.css": "6b6835fa8c2ff1b6cab6b61e2bc2acbd97c9f3874e694ed2c658d5e94eb93276"
   },
@@ -83,5 +83,6 @@
   "adminReceiptPriceReview": "29. november 2026: Intern mottakskopi bruker kundens prisvisning for Messe og Bedrift. E-postens HTML og ren tekst sammenlignet med nettbekreftelsen ved 320, 390 og 1280 px. Kontrollert med intern testutboks og samme forsidegeometri.",
   "selectedPeriodReview": "6. desember 2026. Eier godkjente tynn olivengrønn ramme rundt valgt periodes beregnede leiesum. Kontrollert på Minglepakkens kort og produktside ved 320, 390, 768 og 1440 px, med og uten valgte datoer. Standardtariffer og prisberegning er uendret. Mobiljustering etter eiers ønske: Summen er venstrejustert på egen linje og høyrejustert når den deler linje med perioden. Kontrollert på kort og produktside fra 320 til 1440 px. Totalen på desktop er justert til samme 15 px på kort og inne på produktet, inkludert modulvelgeren. Sammenlignet før og etter ved 1024 og 1440 px. Mobil er uendret.",
   "moreProductsReview": "6. desember 2026. Eier godkjente 13 px tekst på lenken under Dine produkter og 44 px høy trykkflate på mobil. Målt ved 320, 390, 640, 641 og 1440 px, med klikkontroll langs kantene.",
-  "rentalFormTypeReview": "6. desember 2026. Eier ba om 13 px feltnavn, hjelpetekst og Fjern, 16 px inntasting og 44 px mobiltrykkflate. Kontrollert i nettleser ved 320, 390, 640 og 1280 px med enkeltvare, pakke og modulsofa. Deretter godkjente eier 12 px for hjelpetekst og tilleggsinfo. Feltnavn, Fjern, skrivefelt og trykkflater er kontrollert på nytt ved de samme breddene. Hjelpetekst og tilleggsinfo justert videre til 11 px etter eiers ønske. Produktkort og skjema kontrollert på mobil og desktop."
+  "rentalFormTypeReview": "6. desember 2026. Eier ba om 13 px feltnavn, hjelpetekst og Fjern, 16 px inntasting og 44 px mobiltrykkflate. Kontrollert i nettleser ved 320, 390, 640 og 1280 px med enkeltvare, pakke og modulsofa. Deretter godkjente eier 12 px for hjelpetekst og tilleggsinfo. Feltnavn, Fjern, skrivefelt og trykkflater er kontrollert på nytt ved de samme breddene. Hjelpetekst og tilleggsinfo justert videre til 11 px etter eiers ønske. Produktkort og skjema kontrollert på mobil og desktop.",
+  "enquiryProductVisitReview": "06.12.2026. Produktnavn kan åpne produktsiden fra forespørselen, også for et lagret sofaoppsett. Mva.-velgeren utgår ved Dine produkter. Navigasjon, antall, periode og skjemautkast kontrollert ved 390 og 1440 px. Endre, Dupliser og Fjern målt til 13 px på begge bredder og minst 44 × 44 px på mobil."
 }

@@ -4,7 +4,7 @@ import {catalogLinkTarget} from './catalog-link-target.js';
 import {catalogPositionKey} from './catalog-position.js?v=launch20261024';
 import {purchaseProductText} from './purchase-copy.js?v=copy20261028';
 import {renderRecommendations} from './product-recommendations.js?v=reading20261206';
-import {productPagePaths,productPageUrl,safeCatalogReturn} from './product-page-model.js?v=launch20261024';
+import {productPagePaths,productPageUrl,safeCatalogReturn,productReturnLabel} from './product-page-model.js?v=kurvlenke20261206';
 import {mountPageAnchor} from './page-anchor.js?v=scrollrestore20261108b';
 export const isProductPage=Object.values(productPagePaths).includes(location.pathname);
 const primaryIds=new Set(['detail','modules','wall','saleDetail']);
@@ -29,11 +29,12 @@ function restoreSavedPosition(position){
 }
 
 
+function setReturnLink(link){const dest=catalogReturn();link.href=dest;link.textContent=productReturnLabel(dest);}
 function pageHost(){
  if(host)return host;
- host=document.getElementById('productPageHost');if(host){host.querySelector('.product-page-back').href=catalogReturn();return host;}
+ host=document.getElementById('productPageHost');if(host){setReturnLink(host.querySelector('.product-page-back'));return host;}
  document.body.classList.add('product-page');document.body.classList.remove('catalog-page','occasion-page','home-page');host=document.createElement('div');host.id='productPageHost';
- const back=document.createElement('a');back.className='product-page-back';back.textContent='← Tilbake til utvalget';back.href=catalogReturn();const crumbs=document.createElement('nav');crumbs.className='product-breadcrumbs';crumbs.setAttribute('aria-label','Brødsmuler');const home=document.createElement('a');home.href='/';home.textContent='Hjem';crumbs.append(home,document.createTextNode(' / '),back);host.append(crumbs);
+ const back=document.createElement('a');back.className='product-page-back';setReturnLink(back);const crumbs=document.createElement('nav');crumbs.className='product-breadcrumbs';crumbs.setAttribute('aria-label','Brødsmuler');const home=document.createElement('a');home.href='/';home.textContent='Hjem';crumbs.append(home,document.createTextNode(' / '),back);host.append(crumbs);
  const scope=document.getElementById('catalogPricingScope');if(scope)host.append(scope);
  const status=document.createElement('p');status.id='productPageStatus';status.setAttribute('role','status');status.textContent='Laster produkt …';host.append(status);document.querySelector('main').prepend(host);return host;
 }

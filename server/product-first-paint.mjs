@@ -2,7 +2,7 @@ import {productRecommendationsFirstPaint} from './product-recommendations-first-
 import {productOverview} from './product-overview.mjs';
 import {rentalScopeMarkup,rentalPurposeLabel} from '../public/rental-scope-markup.js?v=purposemodal20261122';
 import {rentalUsageLabels} from '../public/rental-usage-model.js?v=fest20261114';
-import {safeCatalogReturn} from '../public/product-page-model.js';
+import {safeCatalogReturn,productReturnLabel} from '../public/product-page-model.js';
 import {responsiveImageAttributes} from '../public/media-image.js';
 import {detailImageSizes} from '../public/product-image-loading.js';
 import {pricePickerContent} from '../public/price-display-markup.js';
@@ -27,7 +27,7 @@ export function productFirstPaint(html,model,products,settings){
  // Keep the purchase picker outside the temporary overview: the live controller
  // finds it by location and leaves it in place when that overview is replaced.
  const picker=model.buy?'<div class="price-display-picker" role="group" aria-label="Vis priser" data-price-location="purchase-product">'+pricePickerContent()+'</div>':'';
- const host='<div id="productPageHost"><nav class="product-breadcrumbs" aria-label="Brødsmuler"><a href="/">Hjem</a> / <a class="product-page-back" href="'+escape(returnTo)+'">← Tilbake til utvalget</a></nav>'+scope+picker+'<p id="productPageStatus" role="status" hidden></p>'+productOverview(model,products,settings)+productRecommendationsFirstPaint(model,products,settings)+'</div><script src="/product-shell-bootstrap.js?v=choicesfirst20261119"></script><span data-initial-product-ready hidden></span>';
+ const host='<div id="productPageHost"><nav class="product-breadcrumbs" aria-label="Brødsmuler"><a href="/">Hjem</a> / <a class="product-page-back" href="'+escape(returnTo)+'">'+productReturnLabel(returnTo)+'</a></nav>'+scope+picker+'<p id="productPageStatus" role="status" hidden></p>'+productOverview(model,products,settings)+productRecommendationsFirstPaint(model,products,settings)+'</div><script src="/product-shell-bootstrap.js?v=choicesfirst20261119"></script><span data-initial-product-ready hidden></span>';
  html=html.replace('</head>','<link rel="preload" as="script" href="/product-shell-bootstrap.js?v=choicesfirst20261119"></head>').replace('<main>',()=>'<main>'+snapshot+host);
 
  // Modular configurations can select a different composition in the browser.

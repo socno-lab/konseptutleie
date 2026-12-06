@@ -333,3 +333,7 @@ I leieforespørselen er feltnavn og «Fjern» 13 px. Hjelpetekst og tilleggsinfo
 Når leieperioden er valgt, står periodesummen over døgn-, uke- og månedsprisene. Kort i samme rad skal vise periodesummen på samme høyde, også når ett av kortene har fargevalg eller en liste over pakkeinnhold.
 
 På produktsiden for seng og modulsofa står den beregnede summen for valgt leieperiode før døgn-, uke- og månedsprisene. Samme oppsummering oppdateres ved endring av antall, moduler og tilvalg. Uten gyldig periode og prisbart oppsett beholdes ordinær visning.
+
+I leieforespørselen er produktnavnet en understreket lenke til den valgte varen. Produktsiden viser «Tilbake til forespørselen» ved besøk derfra. Tilvalg uten egen produktside beholder vanlig tekst. På mobil ligger mva.-valget i leieutvalget. Overskriften «Dine produkter» har ingen mva.-velger på mobil eller desktop.
+
+I leieforespørselen bruker «Endre», «Dupliser» og «Fjern» på en modulsofa samme skriftstørrelse på 13 px, normal vekt og samme tekstfarge. På mobil har alle tre minst 44 × 44 px trykkflate.
