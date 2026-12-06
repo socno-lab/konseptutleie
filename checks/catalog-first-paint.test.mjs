@@ -61,6 +61,7 @@ test('housing category and its count are present in initial mobile HTML before J
   const model=pageModel('/utvalg.html',new URLSearchParams({bruk:'boligsalg',kategori:requested}),data.products);
   const view=rentalCatalogView({products:applyRentalScope(data.products.filter(p=>p.rentalEnabled!==false),model.catalogUsage.scope),settings:data.settings,purpose:'boligsalg',filter:'Enkeltprodukter'});
   const html=renderSeo(source,model,data.products,true,data.settings);
+  assert.match(html,/<label class="mobile-catalog-only catalog-category-label" for="mobileCategoryButton">Kategori<\/label><button type="button" id="mobileCategoryButton"/);
   assert.equal(mobileCategoryLabel(html),'Enkeltprodukter ('+view.count+')');
   assert.match(html,/id="mobileCategoryButton"[^>]*aria-label="Velg kategori: Enkeltprodukter \(\d+\)"[^>]*><span>Enkeltprodukter \(\d+\)<\/span><span aria-hidden="true">⌄<\/span>/);
  }

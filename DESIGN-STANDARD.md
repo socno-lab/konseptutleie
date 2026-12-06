@@ -365,3 +365,6 @@ I leieforespørselen bruker «Endre», «Dupliser» og «Fjern» på en modulsof
 
 ### Telling av sofaoppsett i leie og kjøp
 Kurvikonet og «Dine produkter» teller hvert lagret sofaoppsett som ett produkt. En ekstra modul i samme sofa øker modulantallet på sofalinjen uten å øke produkttallet i kurven. En duplisert sofa teller som et nytt produkt. Vanlige varer, separate tilvalg og eventuelle løse moduler beholder sin vanlige telling. Regelen gjelder på mobil og desktop, også ved gjenåpning av kurven. Priser og lager beregnes fortsatt ut fra de faktiske varene og modulene.
+
+### Kategori i leieutvalget på mobil
+På skjermer opptil 640 px står feltnavnet «Kategori» over kategorivelgeren. Selve feltet viser valgt kategori og antall. Søk og kategorivelger står fortsatt på samme rad. Desktop beholder dagens kategoriknapper.
