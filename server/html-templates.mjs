@@ -62,7 +62,7 @@ export async function readHtmlTemplate(name,base=root){
  html=html.replace('</head>','<link rel="stylesheet" href="/price-display.css?v=periode20261206e"><script src="/price-display-first.js?v=kurvlenke20261206"></script></head>');
  if(['index.html','utvalg.html','anledning.html','leieprodukt.html'].includes(name))html=html.replace('</head>','<script src="/rental-period-first.js?v=periodfirst20261119"></script></head>');
  if(['leieprodukt.html','kjopsprodukt.html'].includes(name))html=html.replace('</head>','<script src="/product-initial-state-first.js?v=kjopstur20261206"></script></head>');
- html=html.replace('</head>','<link rel="stylesheet" href="/mobile-reading.css?v=20261206a"><link rel="stylesheet" href="/desktop-reading.css?v=20261206b"><link rel="stylesheet" href="/product-card-type.css?v=prisrekkefolge20261206"><link rel="stylesheet" href="/enquiry-audit.css?v=sofatelling20261206"></head>');
+ html=html.replace('</head>','<link rel="stylesheet" href="/mobile-reading.css?v=20261206a"><link rel="stylesheet" href="/desktop-reading.css?v=20261206b"><link rel="stylesheet" href="/product-card-type.css?v=bildeetikett20261206"><link rel="stylesheet" href="/enquiry-audit.css?v=sofatelling20261206"></head>');
  const version=await styleVersion(base);
  return version?html.replace(/(href=["']\/style\.css)(?:\?[^"']*)?(["'])/g,'$1?v='+version+'$2'):html;
 }

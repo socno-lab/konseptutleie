@@ -370,3 +370,6 @@ Kurvikonet og «Dine produkter» teller hvert lagret sofaoppsett som ett produkt
 Når hele utvalget vises, står det «Velg kategori» uten antall. Ved boligsalg samles «Alle» og «Enkeltprodukter» i ett menyvalg, «Alle produkter», uten antall. Der utvalget har pakker, er «Enkeltprodukter» et eget valg med antall både i listen og i feltet etter valg. For en konkret kategori viser feltet navnet og antallet, for eksempel «Stoler (90)». Feltet står på samme rad som søket uten egen overskrift og bruker samme nedoverpil som «Sorter etter». Kategorifeltet på mobil får bredde etter valgt tekst, slik at «Kunstige planter (34)» får plass på én linje ved 320 px skjermbredde. Desktop beholder de eksisterende kategoriknappene.
 
 Søkefeltet i leieutvalget viser «Søk» på mobil og desktop. Skjermlesernavnet er «Søk i utvalget». På mobil (opptil 640 px) er plassholderen og teksten i det lukkede kategorifeltet 16 px i vanlig skriftvekt. Teksten kunden skriver i søkefeltet er fortsatt 16 px.
+
+### Kategorimerker på produktbilder i leieutvalget
+På mobil er kategorinavnet oppå bildet satt til 11 px med linjehøyde 1,25 og innvendig avstand 2 px over og under og 6 px på sidene. Lange kategorinavn kan gå over to linjer. Dette gjelder bare kategorimerket i leieoversikten. Favoritthjertet og merker for utleiestatus og lager beholder gjeldende utforming.
