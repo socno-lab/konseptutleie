@@ -368,3 +368,5 @@ Kurvikonet og «Dine produkter» teller hvert lagret sofaoppsett som ett produkt
 
 ### Kategorivelger i leieutvalget på mobil
 Når «Alle» eller «Enkeltprodukter» er valgt, viser det lukkede feltet «Velg kategori» med produktantallet i parentes og vanlig skriftvekt. Valglisten beholder de opprinnelige valgene. For en konkret kategori viser feltet navnet og antallet, for eksempel «Stoler (90)». Feltet står på samme rad som søket uten egen overskrift og bruker samme nedoverpil som «Sorter etter». Desktop beholder de eksisterende kategoriknappene.
+
+Søkefeltet i leieutvalget viser «Søk» på mobil og desktop. Skjermlesernavnet er «Søk i utvalget».
