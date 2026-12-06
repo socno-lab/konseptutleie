@@ -329,3 +329,5 @@ Når kunden velger leieperiode, fremheves den beregnede leiesummen med en tynn o
 På produktkort for leie og kjøp er materialbeskrivelser og handlinger 13 px. Hjelpetekst, lagerantall, fargevarianter og tilleggsinfo er 11 px på mobil og desktop. Produktnavn på mobil er 15 px. Korte merker på bildet er 12 px. Raden for døgn, uke og måned og summen for valgt leieperiode beholder egne størrelser.
 
 I leieforespørselen er feltnavn og «Fjern» 13 px. Hjelpetekst og tilleggsinfo er 11 px. Teksten kunden skriver er 16 px. På mobil har «Fjern» minst 44 × 44 px trykkflate. Det samme skillet mellom feltnavn og inntastet tekst gjelder i skjemaet uten valgte produkter.
+
+Når leieperioden er valgt, står periodesummen over døgn-, uke- og månedsprisene. Kort i samme rad skal vise periodesummen på samme høyde, også når ett av kortene har fargevalg eller en liste over pakkeinnhold.

@@ -1521,3 +1521,26 @@ span[data-price-gross]{display:inline;font:inherit;color:inherit;letter-spacing:
  body .recommendation-card h3 {font-size:15px;line-height:1.35;overflow-wrap:anywhere}
  body .recommendation-card .recommendation-price {font-size:13px}
 }
+
+/* Anchor the pricing rows from the bottom of the shared grid. Allow room
+   above them for optional swatches, notices and expandable package details. */
+@supports (grid-template-rows:subgrid) {
+ #products:has(> article > .rental-period-price:not([hidden])) {
+  --card-rows:7;
+  --optional-rows:0;
+  &:has(> article > :is(.rental-colours,.illustration-note,.package-card-contents)) {--optional-rows:1}
+  &:has(> article > :is(.rental-colours,.illustration-note) ~ :is(.illustration-note,.package-card-contents)) {--optional-rows:2}
+  &:has(> article > .rental-colours ~ .illustration-note ~ .package-card-contents) {--optional-rows:3}
+
+  & > article {grid-row:span calc(var(--card-rows) + var(--optional-rows))}
+  & > article > .illustration-note {grid-row:auto}
+  & > article > .rental-period-price {grid-row:-5;align-self:start}
+  & > article > :is(.rate-grid,.quote-only,.cart-period-price,.rental-price-pending) {grid-row:-4}
+  & > article > .rate-caption {grid-row:-3}
+  & > article > :is(.module-build-button,.business-purchase-summary) {grid-row:-2}
+  @media (max-width:640px) {
+   --card-rows:8;
+   & > article.ready-package-card {grid-row:auto}
+  }
+ }
+}
