@@ -10,3 +10,14 @@ export function updateTableCategories(products,settings){
   return p;
  });
 }
+
+export function updateSideTableCopy(products){
+ const rename=text=>typeof text==='string'?text.replace(/\bsofabord\b/gi,'sidebord'):text;
+ return products.map(p=>{
+  if(!side.has(p.id)||p.subcategory!=='Sidebord')return p;
+  const next={...p,name:rename(p.name)};
+  if(p.description)next.description=rename(p.description);
+  if(p.imageDescriptions)next.imageDescriptions=Object.fromEntries(Object.entries(p.imageDescriptions).map(([url,text])=>[url,rename(text)]));
+  return next;
+ });
+}

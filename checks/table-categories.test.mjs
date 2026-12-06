@@ -10,3 +10,15 @@ test('table update preserves the filter key, unrelated tables and inventory',()=
  assert.equal(settings.categories.find(c=>c.id==='Bord').subcategories.find(s=>s.id==='Sidebord').label,'Sidebord og småbord');
  assert.deepEqual(updateTableCategories(next,settings),next);
 });
+
+test('only Noma and Magia copy changes, preserving image keys and empty descriptions',async()=>{
+ const {updateSideTableCopy}=await import('../server/table-categories.mjs');
+ const items=['obj_fc9e2ecde7a7433b8894d293aa3e90ef','obj_f56b19236e944312b455cd5300b6829e','other'].map((id,i)=>({id,subcategory:'Sidebord',name:'Bloomingville sofabord',description:i?'Beige sofabord':'',imageDescriptions:{'/sofabord':'Noma-sofabord'}}));
+ const result=updateSideTableCopy(items);
+ assert.equal(result[0].description,'');
+ assert.equal(result[1].description,'Beige sidebord');
+ assert.equal(result[0].imageDescriptions['/sofabord'],'Noma-sidebord');
+ assert.equal(result[1].name,'Bloomingville sidebord');
+ assert.equal(result[2],items[2]);
+ assert.deepEqual(updateSideTableCopy(result),result);
+});
