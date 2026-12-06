@@ -275,3 +275,8 @@ body.enquiry-page #cart.enquiry-full .drawer-head h1 {
   box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;
  }
 }
+
+#enquiryPage #cart .extra-actions{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+@media(max-width:640px){
+ #enquiryPage #cart.enquiry-full .cart-product-group > .cart-count-line > .cart-count-picker{margin-top:-6px}
+}

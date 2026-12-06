@@ -396,4 +396,7 @@ I leieforespørselen på mobil og desktop vises datokonflikt på berørt vare i 
 
 Hurtigvalg følger fargevisningen i både leie og kjøp på mobil og desktop. Eget kort per farge legger den viste varianten direkte i kurven. Flere farger samlet på ett kort åpner produktsiden for valg. Andre nødvendige produktvalg beholdes.
 Valgfrie dekor- og tekstilpakker legges ikke automatisk til og hindrer ikke hurtigvalg av selve møbelet.
-På mobil i leieforespørselen skal bildet på produktlinjer med antallsvelger kun bruke første rad. Behold 12 px mellom produktinformasjon og antallsvelger og minst 44 px trykkflate på Fjern.
+På mobil i leieforespørselen skal bildet på produktlinjer med antallsvelger kun bruke første rad. Behold 6 px mellom produktinformasjon og antallsvelger og minst 44 px trykkflate på Fjern.
+
+På mobil og desktop i leieforespørselen står «+ Legg til tekstilpakke» eller «+ Legg til dekorpakke» ved siden av «Fjern» for møbler med dette tilvalget. Ett trykk legger én pakke per valgt møbel på egen linje under møbelet. Skjul lenken mens pakken finnes. Antall og fjerning håndteres på pakkelinjen. Ved fjerning kommer lenken tilbake.
+Pakkelinjen bruker samme antallsvelger som produktet. Maks er antall av det tilhørende møbelet, også når flere møbler deler samme tilvalg.

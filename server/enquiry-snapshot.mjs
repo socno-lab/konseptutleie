@@ -75,7 +75,9 @@ export function createEnquirySnapshot(value,input,products,{codes=[],confirmatio
   if(line.group?.type==='sofa')continue;
   const linked=input.cartLinks?.[line.id]?.parentId;
   const eligible=lines.filter(parent=>parent.id!==line.id&&parent.group?.id===line.group?.id&&products.find(p=>p.id===parent.id)?.relatedAddOns?.includes(line.id));
-  const parents=eligible.some(p=>p.id===linked)?eligible.filter(p=>p.id===linked):eligible;
+  const allocation=input.cartLinks?.[line.id]?.furniture;
+  const assigned=eligible.filter(p=>Number.isInteger(allocation?.[p.id])&&allocation[p.id]>0);
+  const parents=assigned.length?assigned:eligible.some(p=>p.id===linked)?eligible.filter(p=>p.id===linked):eligible;
   if(parents.length)line.addonFor=parents.map(p=>({id:p.id,name:p.name}));
  }
  const facts=[];if(pricingEnd!==d.end)facts.push(['Helgeleie','Minimum to døgn ved disponering fredag–mandag.']);
