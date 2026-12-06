@@ -373,3 +373,5 @@ Søkefeltet i leieutvalget viser «Søk» på mobil og desktop. Skjermlesernavne
 
 ### Kategorimerker på produktbilder i leie- og kjøpsutvalget
 På mobil er kategorinavnet oppå bildet satt til 11 px med linjehøyde 1,25 og innvendig avstand 2 px over og under og 6 px på sidene. Lange kategorinavn kan gå over to linjer. Samme mål gjelder kategorimerket på kjøpskortene på mobil. Desktop beholder dagens størrelser. Favoritthjertet og merker for utleiestatus og lager beholder gjeldende utforming.
+
+Ved klikk og tastaturfokus i katalogsøket for leie og kjøp vises én 1 px ramme rundt hele søkefeltet, inkludert lupen. Tekstfeltet har ingen separat ramme. Feltets plassering er uendret, og andre kontroller beholder sine fokusmarkeringer.

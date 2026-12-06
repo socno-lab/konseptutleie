@@ -5,8 +5,16 @@
  .catalog-page #utvalg>.catalog-tools>.search>span:last-child{line-height:1}
 }
 
-/* On mobile, the search field itself carries the focus indicator. */
-@media(max-width:640px){
- .catalog-page #utvalg>.catalog-tools>.search input:focus{outline:none;box-shadow:none}
- .catalog-page #utvalg>.catalog-tools>.search:focus-within{border-color:var(--olive)}
+/* A single frame contains both the typing area and the search icon. */
+.catalog-tools>.search{position:relative}
+.catalog-tools>.search input[type="search"]:focus{outline:none;box-shadow:none}
+.catalog-tools>.search:focus-within{border-color:transparent}
+.catalog-tools>.search:focus-within::after{
+ content:"";position:absolute;inset:-1px;border:1px solid var(--olive);pointer-events:none
+}
+@media(min-width:641px){
+ .catalog-tools>.search:focus-within::after{inset:-1px -5px}
+}
+@media(forced-colors:active){
+ .catalog-tools>.search:focus-within::after{border-color:Highlight}
 }
