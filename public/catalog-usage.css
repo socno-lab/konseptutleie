@@ -24,5 +24,5 @@
 
 @media (max-width:640px){
  .catalog-page #mobileCategoryButton>span:first-child,
- .catalog-page #utvalg .search #search::placeholder{font-size:14px}
+ .catalog-page #utvalg .search #search::placeholder{font-size:16px}
 }
