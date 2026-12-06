@@ -13,7 +13,7 @@
     "public/price-display.js": "0ff8cd80139ef76f4bd70bd693442eea045c6a8ede221db4961430082c0a7d5d",
     "public/catalog-search-alignment.css": "1c1ae13b5509282acdcaf8da430b6c292265a1692df0ebabfa0a93a6688fd334",
     "public/cart-usage-compact.css": "9b8c35df1e5d457abffcb63b04c72c2299f5e9fc136e310147cb2de541947855",
-    "public/enquiry-intro.css": "7d15f18ba3e0e1e1e107d80541e9f42d9f7fd0cc3f790952053c0d88218dac4e",
+    "public/enquiry-intro.css": "dc6e77f8b727d2ad74ff26d68f05866db2df8d48c6bba55ffd4d62537fa619a4",
     "public/enquiry-page.css": "fe0bbf2718ed2d26738f69d42c0adcae36ca0636d333da140ee5bd46fa159623",
     "public/enquiry-review.css": "6b6835fa8c2ff1b6cab6b61e2bc2acbd97c9f3874e694ed2c658d5e94eb93276"
   },
@@ -81,5 +81,6 @@
   "rentalAvailabilityReview20261128": "Eier bestilte tilleggsinformasjon i kundekvitteringen ved leiestart etter oppfølgingsfristen. Eksisterende e-postmal og standardinnhold beholdes. Kontrollert i lokal Chrome ved 320, 390 og 1280 px.",
   "advanceEventReceiptReview": "28. november 2026: Egen mottakstekst om tidlig reservasjon for Messe, stand og event. E-postvarianten er kontrollert på 320, 390 og 1280 px samt i ren tekst. Bedrift og Bryllup og fest får nå samme forbehold om tidligere reservasjon ved større arrangementer i kalender, oppsummering og kvittering. Kontrollert med formålsbytte ved de samme skjermbreddene.",
   "adminReceiptPriceReview": "29. november 2026: Intern mottakskopi bruker kundens prisvisning for Messe og Bedrift. E-postens HTML og ren tekst sammenlignet med nettbekreftelsen ved 320, 390 og 1280 px. Kontrollert med intern testutboks og samme forsidegeometri.",
-  "selectedPeriodReview": "6. desember 2026. Eier godkjente tynn olivengrønn ramme rundt valgt periodes beregnede leiesum. Kontrollert på Minglepakkens kort og produktside ved 320, 390, 768 og 1440 px, med og uten valgte datoer. Standardtariffer og prisberegning er uendret. Mobiljustering etter eiers ønske: Summen er venstrejustert på egen linje og høyrejustert når den deler linje med perioden. Kontrollert på kort og produktside fra 320 til 1440 px. Totalen på desktop er justert til samme 15 px på kort og inne på produktet, inkludert modulvelgeren. Sammenlignet før og etter ved 1024 og 1440 px. Mobil er uendret."
+  "selectedPeriodReview": "6. desember 2026. Eier godkjente tynn olivengrønn ramme rundt valgt periodes beregnede leiesum. Kontrollert på Minglepakkens kort og produktside ved 320, 390, 768 og 1440 px, med og uten valgte datoer. Standardtariffer og prisberegning er uendret. Mobiljustering etter eiers ønske: Summen er venstrejustert på egen linje og høyrejustert når den deler linje med perioden. Kontrollert på kort og produktside fra 320 til 1440 px. Totalen på desktop er justert til samme 15 px på kort og inne på produktet, inkludert modulvelgeren. Sammenlignet før og etter ved 1024 og 1440 px. Mobil er uendret.",
+  "moreProductsReview": "6. desember 2026. Eier godkjente 13 px tekst på lenken under Dine produkter og 44 px høy trykkflate på mobil. Målt ved 320, 390, 640, 641 og 1440 px, med klikkontroll langs kantene."
 }

@@ -210,7 +210,10 @@ body.enquiry-page #cart.enquiry-full .drawer-head h1 {
  }
 }
 
-#cart .cart-more-products {margin-block:8px 12px}
+#cart .cart-more-products {margin-block:8px 12px;font-size:13px}
+@media (max-width:640px){
+ #cart .cart-more-products {display:inline-flex;align-items:center;min-height:44px}
+}
 #cart .discount-code summary {cursor:pointer}
 #cart .discount-code details[open] > summary {margin-bottom:12px}
 
