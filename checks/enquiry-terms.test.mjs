@@ -11,20 +11,17 @@ globalThis.document={querySelectorAll:()=>[]};
 const {submitEnquiry}=await import('../public/submission-ui.js');
 const {rental:rentalVersion,purchase:purchaseVersion}=getTermsVersions();
 function formFixture(){
- const fields={rentalTermsAccepted:{value:rentalVersion},termsAccepted:{value:purchaseVersion}};
- for(const field of Object.values(fields)){field.label={hidden:false,style:{display:'',priority:'',setProperty(name,value,priority){this[name]=value;this.priority=priority;},removeProperty(name){this[name]='';this.priority='';},getPropertyPriority(){return this.priority;}}};field.checked=true;field.closest=()=>field.label;}
- return {fields,querySelector(selector){if(selector==='#rentalTermsLabel')return fields.rentalTermsAccepted.label;return fields[selector.match(/name="([^"]+)"/)[1]];}};
+ const fields={},notes={'#rentalTermsLabel':{},'#purchaseTermsLabel':{}};
+ return {fields,notes,querySelector:selector=>notes[selector]};
 }
-test('rental-cart terms follow rental, purchase and mixed contents without a hidden required checkbox',()=>{
+test('only relevant links appear and requests never record acceptance',()=>{
  const form=formFixture();
  for(const state of [{rental:false,purchase:true},{rental:true,purchase:true},{rental:true,purchase:false}]){
   syncEnquiryTerms(form,state);
-  assert.equal(form.fields.rentalTermsAccepted.label.hidden,!state.rental);
-  for(const [name,needed] of [['termsAccepted',state.purchase]]){
-   const field=form.fields[name];assert.equal(field.required,needed);assert.equal(field.disabled,!needed);assert.equal(field.label.hidden,!needed);assert.equal(field.label.style.display,needed?'':'none');assert.equal(field.label.style.getPropertyPriority('display'),needed?'':'important');
-  }
+  assert.equal(form.notes['#rentalTermsLabel'].hidden,!state.rental);
+  assert.equal(form.notes['#purchaseTermsLabel'].hidden,!state.purchase);
  }
- assert.equal(acceptedEnquiryTerms({rentalTermsAccepted:rentalVersion,termsAccepted:purchaseVersion}),purchaseVersion);
+ assert.equal(acceptedEnquiryTerms({termsAccepted:purchaseVersion}),'');
 });
 test('pure business purchase and mixed rental/purchase submit their required terms and server-priced receipt',async()=>{
  const chair={id:'chair',name:'Stol',category:'Stoler',active:true,stock:10,unavailable:0,price:100,weekPrice:300,monthPrice:500,rentalPricingMode:'manual'};
@@ -39,13 +36,13 @@ test('pure business purchase and mixed rental/purchase submit their required ter
  try{
   for(const rental of [false,true]){
    const form=formFixture();form.rental=rental;syncEnquiryTerms(form,{rental,purchase:true});
-   globalThis.fetch=async(url,init)=>{const input=JSON.parse(init.body);assert.equal(input.terms,purchaseVersion);const value=validateSubmission(input,[chair,pack]),receipt=createEnquirySnapshot(value,input,[chair,pack]);assert.equal(receipt.total,rental?6100:6000);assert.equal(receipt.facts.some(([label])=>label==='Ønsket leieperiode'),rental);return Response.json({ok:true,reference:input.id,receipt});};
+   globalThis.fetch=async(url,init)=>{const input=JSON.parse(init.body);assert.equal(input.terms,'');const value=validateSubmission(input,[chair,pack]),receipt=createEnquirySnapshot(value,input,[chair,pack]);assert.equal(receipt.total,rental?6100:6000);assert.equal(receipt.facts.some(([label])=>label==='Ønsket leieperiode'),rental);return Response.json({ok:true,reference:input.id,receipt});};
    const sent=await submitEnquiry(form,{kind:'rental',basket:rental?{pack:1,chair:1}:{pack:1},businessChoices:{pack:'buy'}});assert.equal(sent.ok,true);
   }
  }finally{globalThis.FormData=nativeFormData;globalThis.fetch=oldFetch;globalThis.sessionStorage=oldStorage;}
 });
 test('release URLs refresh rental and purchase terms once without loading a second stale customer-info module',async()=>{
- const customerInfo=await readFile(new URL('../public/customer-info.js?v=stockmobile20261107',import.meta.url),'utf8');assert.match(customerInfo,/id="purchaseTermsLabel" hidden style="display:none!important"/,'inactive purchase terms must stay hidden before cart synchronisation despite important label display rules');
+ const customerInfo=await readFile(new URL('../public/customer-info.js?v=stockmobile20261107',import.meta.url),'utf8');assert.match(customerInfo,/id="purchaseTermsLabel" hidden/);assert.doesNotMatch(customerInfo,/name="termsAccepted"/);
  for(const name of publicHtmlNames){
   const html=await readHtmlTemplate(name),scripts=[...html.matchAll(/src="\/(app|shop|customer-info)\.js\?([^\"]+)"/g)];
   assert.ok(scripts.length,'bootstrap missing from '+name);for(const [,module,query] of scripts)assert.ok(new URLSearchParams(query).get('v'),name+' must version '+module);

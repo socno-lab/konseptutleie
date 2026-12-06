@@ -45,7 +45,7 @@ if(newsletterForms.length)fetch('/api/submissions',{cache:'no-store'}).then(resp
   const button=form.querySelector('[type="submit"], #saleExport');
   if(!button?.parentElement)continue;
   const label=document.createElement('label');
-  const terms=form.querySelectorAll('label.customer-acceptance');
+  const terms=form.querySelectorAll('#rentalTermsLabel, #purchaseTermsLabel, a[href="/kundeinfo.html#kjopsvilkar"]');
   const lastTerms=terms[terms.length-1];
   const input=document.createElement('input');
   input.type='checkbox';input.name='newsletterConsent';input.value='yes';
@@ -54,7 +54,7 @@ if(newsletterForms.length)fetch('/api/submissions',{cache:'no-store'}).then(resp
   label.append(input,copy);
   if(lastTerms){
    label.className='check-label customer-acceptance';
-   lastTerms.after(label);
+   (lastTerms.closest('p')||lastTerms).after(label);
   }else{
    label.style.cssText='display:flex;align-items:flex-start;gap:10px;margin:12px 0;font-weight:400';
    input.style.cssText='width:auto;min-height:0;margin-top:0.3em;flex:none';

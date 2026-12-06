@@ -28,7 +28,7 @@ function rentalDetails(data){return {...data,terms:requiredEnquiryTerms(data,pro
 test('buying a package moves precisely its selected addon quantities and needs only purchase terms and no dates',()=>{
  const data=input(),before=structuredClone(data),split=splitAcquisitionBasket(data.basket,data.businessChoices,products,data.cartLinks);
  assert.deepEqual(split,{rental:{},purchase:{[textile]:2,[decor]:1,lounge:1}});
- assert.deepEqual(requiredEnquiryTerms(data,products),[versions.purchase]);
+ assert.deepEqual(requiredEnquiryTerms(data,products),[]);
  const receipt=snapshot(data);assert.equal(receipt.acquisition,'purchase');assert.equal(receipt.total,12100);
  assert.equal(receipt.delivery.label,'Henter selv etter avtale');assert.deepEqual(receipt.purchaseOptions,[]);
  assert.ok(!receipt.facts.some(([label])=>label==='Ønsket leieperiode'||label==='Svarfrist for kjøp'));
@@ -54,7 +54,7 @@ test('a shared addon is split between bought and rented packages without losing 
  const data=rentalDetails(input({basket:{lounge:2,waiting:1,[decor]:3,[textile]:5},businessChoices:{lounge:'buy',waiting:'try'},cartLinks:{[decor]:{packageAllocations:{lounge:2,waiting:1}},[textile]:{packageAllocations:{lounge:3,waiting:2}}}}));
  const split=splitAcquisitionBasket(data.basket,data.businessChoices,products,data.cartLinks);
  assert.deepEqual(split,{purchase:{lounge:2,[decor]:2,[textile]:3},rental:{waiting:1,[decor]:1,[textile]:2}});
- assert.deepEqual(requiredEnquiryTerms(data,products),[versions.purchase]);
+ assert.deepEqual(requiredEnquiryTerms(data,products),[]);
  const receipt=snapshot(data);assert.equal(receipt.acquisition,'mixed');
  for(const id of [decor,textile])assert.equal(receipt.lines.filter(line=>line.id===id).reduce((sum,line)=>sum+line.quantity,0),data.basket[id]);
  assert.equal(receipt.lines.find(line=>line.id===decor&&line.group.id==='purchase:lounge').total,1800);
@@ -94,7 +94,7 @@ test('unknown addon purchase price keeps complete purchase total unknown and nev
 test('a forged relationship cannot convert an unrelated addon to purchase and invalid decor quantities still fail validation',()=>{
  const data=input({basket:{lounge:1,unrelated:1},cartLinks:{unrelated:{parentId:'lounge',packageQuantity:1}}});
  assert.deepEqual(splitAcquisitionBasket(data.basket,data.businessChoices,products,data.cartLinks),{rental:{unrelated:1},purchase:{lounge:1}});
- assert.deepEqual(requiredEnquiryTerms(data,products),[versions.purchase]);
+ assert.deepEqual(requiredEnquiryTerms(data,products),[]);
  assert.throws(()=>snapshot(data),/Velg ønsket leieperiode/);
  assert.throws(()=>snapshot(input({basket:{lounge:1,[decor]:2},cartLinks:{[decor]:{parentId:'lounge',packageQuantity:2}}})),/Tilvalgene krever/);
 });

@@ -46,17 +46,18 @@ test('submission snapshots and discount quotes enforce the same Oslo date limits
 });
 test('actual terms versions follow the displayed tariff and distinguish rental, purchase and mixed contents',()=>{
  const rental=input(),buy={...input(),kind:'purchase',terms:versions.purchase},allBuy={...input(),basket:{pack:1},businessChoices:{pack:'buy'},terms:versions.purchase},mixed={...allBuy,basket:{pack:1,chair:1},terms:versions.rental+' | '+versions.purchase};
- for(const request of [rental,buy,allBuy,mixed])assert.equal(validateSubmission(request,products).terms,request===rental?'':versions.purchase);
+ for(const request of [rental,buy,allBuy,mixed])assert.equal(validateSubmission(request,products).terms,'');
  assert.deepEqual(requiredEnquiryTerms({...allBuy,businessChoices:{pack:'try'}},products),[]);
- assert.deepEqual(requiredEnquiryTerms({...mixed,customRequest:true},products),[versions.purchase]);
- for(const request of [{...rental,terms:'2026-00-00-anything'},{...rental,terms:versions.purchase},{...buy,terms:versions.rental},{...mixed,terms:versions.rental},{...mixed,terms:''},{...mixed,terms:versions.purchase+' | '+versions.rental}])assert.throws(()=>validateSubmission(request,products),e=>e.status===400);
+ assert.deepEqual(requiredEnquiryTerms({...mixed,customRequest:true},products),[]);
+ for(const request of [{...rental,terms:'2026-00-00-anything'},{...rental,terms:versions.purchase},{...buy,terms:versions.rental},{...mixed,terms:versions.rental},{...mixed,terms:versions.purchase+' | '+versions.rental}])assert.throws(()=>validateSubmission(request,products),e=>e.status===400);
  const changed=getTermsVersions({...defaultSettings.delivery,normalSingle:defaultSettings.delivery.normalSingle+1});assert.notEqual(changed.rental,versions.rental);assert.equal(changed.purchase,versions.purchase);
  assert.throws(()=>validateEnquiryTerms(rental,products,changed),e=>e.status===400);
  // The validator accepts future revision strings by exact shared value, without a hard-coded year pattern.
  const next={rental:'2027-01-01-leie-1-tariff',purchase:'2027-01-01-kjop-1'};
  assert.equal(validateEnquiryTerms({...rental,terms:next.rental},products,next),'');
  assert.equal(validateSubmission({...rental,terms:undefined},products).terms,'');
- assert.equal(validateEnquiryTerms({...mixed,terms:next.rental+' | '+next.purchase},products,next),next.purchase);
+ assert.equal(validateEnquiryTerms({...mixed,terms:next.rental+' | '+next.purchase},products,next),'');
+ for(const request of [buy,allBuy,mixed])assert.equal(validateSubmission({...request,terms:undefined},products).terms,'');
 });
 test('pure business purchase omits rental dates while mixed contents still require rental dates and terms',()=>{
  const purchase={...input(),basket:{pack:1},businessChoices:{pack:'buy'},terms:versions.purchase,details:{...input().details,start:'',end:''}};

@@ -118,3 +118,17 @@ test('automatic reminders use the regular sender, fresh eligibility claim and cu
 });
 
 test('invoice reminder sends exclusively to internal mailbox with internal reply address',async()=>{const store=memory(),messages=[],snapshot={id:'invoice-example',email:'customer@example.invalid',documentType:'invoice_reminder',workflow:{id:'rental-example',deliveryDate:'2026-12-04',start:'2026-12-05',end:'2026-12-06',deliveryMode:'delivery',lines:[{total:1000}],transport:500,discount:0},reminder:{internal:true},lines:[]};store.jobs.push({id:snapshot.id,channel:'internal',snapshot,status:'pending',next:0});store.claimWorkflowReminder=async()=>{store.jobs[0].status='sending';return true;};await createSubmissionSender(env,store,async message=>{messages.push(message);return {accepted:[message.to]};}).flush();assert.equal(messages.length,1);assert.equal(messages[0].to,'post@konseptuell.no');assert.equal(messages[0].replyTo.address,'post@konseptuell.no');assert.equal(messages[0].attachments.length,1);assert.match(messages[0].subject,/Fakturapåminnelse/);});
+test('purchase requests and mixed requests defer consent to the separate confirmation',()=>{
+ const buy={...sample(),kind:'purchase',terms:'',details:{...sample().details,start:'',end:'',delivery:'Henter selv etter avtale'}};
+ const snap=createEnquirySnapshot(validateSubmission(buy,products),buy,products);
+ assert.equal(snap.terms,'');
+ for(const acquisition of ['purchase','mixed']){
+  const receipt=enquiryEmail({...snap,acquisition}),staff=enquiryEmail({...snap,acquisition},'internal');
+  for(const part of ['html','text']){
+   assert.match(receipt[part],/kjopsvilkar/);assert.match(receipt[part],/forplikter du deg til å betale/);
+   assert.doesNotMatch(receipt[part],/Tekst til ordrebekreftelsen/);
+   assert.match(staff[part],/Jeg godtar ordrebekreftelsen.*forplikter meg til å betale/);
+   assert.equal(staff[part].includes('#leiebetingelser'),acquisition==='mixed');
+  }
+ }
+});
