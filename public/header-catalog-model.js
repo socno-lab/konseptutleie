@@ -1,4 +1,4 @@
-import {rankMatches} from './catalog-search.js?v=stol20261206';
+import {rankMatches,sofaMatch} from './catalog-search.js?v=stol20261206ute';
 import {dimensionSearchText} from './product-dimensions.js?v=optionimages20261108';
 import {salesEnabled} from './sales-model.js?v=fest20261114';
 import {variantFields,productVariants} from './product-variants.js?v=fest20261114';
@@ -80,7 +80,7 @@ export function searchHeaderCatalog(entries,query,limit=8){
  const tokens=text.split(' '),max=Number.isInteger(limit)?Math.min(100,Math.max(0,limit)):8;
  const matches=entries.flatMap(entry=>{
   const aliases=aliasesForProduct(entry);
-  if(!tokens.every(token=>entry.searchText.includes(token)||aliases.includes(token)))return [];
+  if(!sofaMatch(entry,text)&&!tokens.every(token=>entry.searchText.includes(token)||aliases.includes(token)))return [];
   const words=entry.searchText.split(' ');
   const partial=tokens.filter(token=>!words.includes(token)&&!aliases.includes(token)).length;
   return [{entry,partial,product:{

@@ -1,8 +1,8 @@
 import {favoriteRentalHref} from './favorite-rental-href.js';
 import {readInitialCatalog} from './catalog-card-markup.js?v=kortbilder20261128';
 import {mountCardFavorites} from './card-favorites.js?v=hearts20261105';
-import {buildHeaderCatalog,searchHeaderCatalog,searchHeaderCategories,cleanFavoriteIds} from './header-catalog-model.js?v=product-brand1rankstol';
-import {parseSharedFavorites,favoriteShareUrl,resolveSharedFavorites,mergeSharedFavorites} from './favorite-sharing.js?v=share20261119rankstol';
+import {buildHeaderCatalog,searchHeaderCatalog,searchHeaderCategories,cleanFavoriteIds} from './header-catalog-model.js?v=product-brand1rankstolute';
+import {parseSharedFavorites,favoriteShareUrl,resolveSharedFavorites,mergeSharedFavorites} from './favorite-sharing.js?v=share20261119rankstolute';
 import {configureSiteSettings,imageUrl} from './site-settings.js?v=produktvalg2';
 
 const header=document.querySelector('body>header.has-header-tools'),layer=document.querySelector('.header-tools-layer');

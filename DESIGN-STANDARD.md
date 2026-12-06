@@ -384,3 +384,4 @@ Søk på tvers av kategorier innenfor aktuelt utvalg. Prioriter direkte produktt
 
 Toppsøket bruker samme relevanssortering som leie og kjøp før trefflisten avkortes. Behold kategoriforslag og separate produktlenker for leie og kjøp.
 Ved søk på «stol» prioriteres stoler foran puffer i toppsøket og i leie- og kjøpsutvalget. Puffer beholdes i trefflisten.
+Ved standardsortering viser «sofa» innendørs sofaer og modulsofaer før utesofaer, deretter sofabord og øvrige treff. «Utesofa» finner også utendørs sofamoduler uten ordet i navnet. Dette gjelder toppsøk, leie og kjøp.
