@@ -1,5 +1,5 @@
 import {photoAlt} from './product-image-descriptions.js';
-import {rentalProductOptions} from './rental-product-options.js?v=continuation20261206';
+import {rentalProductOptions} from './rental-product-options.js?v=modultomt20261206';
 import {remaining,modulePreset} from './catalog-model.js?v=longrent20261026';
 import {requiredModuleQuantity,moduleStartCandidates} from './module-builder-settings.js';
 import {moduleQuantityLimit} from './sofa-layout.js?v=launch20261024';
@@ -9,7 +9,7 @@ import {moduleCardImage,sofaCoverProfile} from './module-card-image.js?v=sofafra
 import {joinedModuleCover} from './module-joined-profiles.js?v=lagoon20261025';
 import {detailImageAttributes} from './product-image-loading.js?v=detailfirst20261106';
 import {modulePhotoPreview} from './module-photo-preview.js?v=lagoon20261025';
-import {rentalStatusBadge,rentalStatusNotice,rentalSeriesRentedOut,isRentedOut} from './rental-status.js?v=reading20261206';
+import {rentalStatusBadge,rentalSeriesRentedOut,isRentedOut} from './rental-status.js?v=reading20261206';
 import {responsiveImageAttributes} from './media-image.js?v=launch20261024';
 import {isKiPhoto,kiDisclosure} from './image-provenance.js?v=fest20261114';
 import {priceMarkup} from './price-display-model.js?v=vatdefault20261116';
@@ -67,10 +67,9 @@ function moduleTextileChoices(textile,config){
 }
  const config=builderConfig(),textile=moduleTextileProduct();
  const guidance=config.modules.some(p=>requiredModuleQuantity(p)>0)?'Obligatoriske moduler følger med. Du kan legge til flere moduler innenfor tilgjengelig beholdning.':config.modules.every(p=>p.moduleRole==='middle')?'Sett sammen ønsket antall loungemoduler. Du kan bygge flere separate oppsett.':'Sett sammen moduler fra samme serie. En sofa kan ha maks to endemoduler, én på hver side. Legg til et nytt oppsett for flere sofaer.';
- let preview=config.count?modulePhotoPreview(config.modules,moduleSelection):moduleCataloguePreview(config.modules,moduleSeries,html);
+ let preview=config.count||state.selectionEdited?modulePhotoPreview(config.modules,moduleSelection):moduleCataloguePreview(config.modules,moduleSeries,html);
  preview+=rentalStatusBadge(rentalSeriesRentedOut(config.modules,moduleSelection));
  if(config.modules.some(p=>moduleSelection[p.id]&&isKiPhoto(p.builderImage||p.image)))preview=preview.replace(/<figcaption>[\s\S]*?<\/figcaption>/,'<figcaption>'+kiDisclosure+'</figcaption>');
- const notice=rentalStatusNotice(rentalSeriesRentedOut(config.modules,moduleSelection));
  const presets=builderPresets().map(p=>config.modules.some(m=>m.moduleRole==='chaise')?{...p,label:p.label.replace(/midt/g,'sjeselong')}:p);
  const presetMarkup=presets.map((preset,i)=>{const selection=modulePreset(config.modules,preset.ends,preset.middle),valid=selection&&builderConfig(selection).valid;return `<button type="button" data-module-preset="${i}" ${valid?'':'disabled'}>${preset.label}</button>`;}).join('');
  let references=[...new Set(config.modules.flatMap(p=>p.gallery||[]))].map((src,i)=>`<figure><img src="${html(src)}" alt="${html(photoAlt(config.modules.find(p=>p.gallery?.includes(src)),src))}"><figcaption>${isKiPhoto(src)?kiDisclosure:src.includes('sofa-tekstilpakke-')?'Eksempel med tekstilpakke':outdoorSeries(moduleSeries)?'Produktbilde':'Eksempel på sammensetning'}</figcaption></figure>`).join('');
@@ -80,18 +79,18 @@ function moduleTextileChoices(textile,config){
  const usedInCart=config.modules.some(p=>(moduleSelection[p.id]||0)>remaining(p.id,config.base,products)&&remaining(p.id,config.base,products)<remaining(p.id,{},products));
  const invalidMessage=usedInCart?'Kurven inneholder allerede moduler som trengs til dette oppsettet. Tilpass oppsettet eller endre antallet i kurven.':'Velg gyldig antall for å se samlet pris.';
  const textileChoices=moduleTextileChoices(textile,config),summary=(config.valid?moduleSelectionPricing(config,moduleTextile?textile:null):'<p class="hint">'+invalidMessage+'</p>')+(config.minimum>1?'<p class="hint" role="status">Velg minst '+config.minimum+' moduler totalt fra denne serien. Tilvalg teller ikke.</p>':'')+'<p class="rate-caption">Bildevisningen viser en rett oppstilling. Skjøter og perspektiv kan avvike; dette er ikke en måltegning. Vi bekrefter kombinasjonen i tilbudet.</p>';
- return {config,guidance,preview,notice,presets:presetMarkup,references,choices,basePrices,textileChoices,summary,saveLabel:state.editingId?'Lagre oppsettet':'Legg til leieforespørsel',eyebrow:outdoorSeries(moduleSeries)?'UTEMODULER · DITT OPPSETT':'MODULSOFA · DITT OPPSETT'};
+ return {config,guidance,preview,presets:presetMarkup,references,choices,basePrices,textileChoices,summary,saveLabel:state.editingId?'Lagre oppsettet':'Legg til leieforespørsel',eyebrow:outdoorSeries(moduleSeries)?'UTEMODULER · DITT OPPSETT':'MODULSOFA · DITT OPPSETT'};
 }
 export function rentalModuleSurface(context,state){
  const view=rentalModuleView(context,state),{html}=rentalProductOptions(context);
- return '<section id="modules" class="product-page-surface" data-initial-builder="modules" aria-labelledby="moduleTitle" inert><div class="module-scroll"><div class="module-stage"><div id="modulePreview" class="module-preview">'+view.preview+'</div>'+view.notice+'<div id="moduleReferences" class="module-references">'+view.references+'</div><section class="rental-options" data-product-rental-period aria-label="Leieperiode for produktet">'+productPeriodMarkup()+'</section><div id="modulePresets" class="module-presets" role="group" aria-label="Forslag til oppsett">'+view.presets+'</div><p class="hint">'+view.guidance+'</p></div><div class="module-controls"><div class="module-heading"><div><p class="eyebrow">'+view.eyebrow+'</p><h1 id="moduleTitle">'+html(state.series)+'</h1></div><button class="close" aria-label="Lukk sofabygger" data-close="modules" hidden>✕</button></div><div id="moduleChoices">'+view.choices+'</div><div id="moduleBasePrices" aria-live="polite">'+view.basePrices+'</div><div id="moduleTextileOptions">'+view.textileChoices+'</div><div id="moduleSummary" class="rental-options" aria-label="Samlet pris for valget" aria-live="polite">'+view.summary+'</div><div class="module-actions"><button class="button button-outline" data-close="modules" hidden>Tilbake til utvalget</button><button class="button dark" id="saveModules" '+(view.config.valid?'':'disabled')+'>'+view.saveLabel+'</button></div></div></div></section>';
+ return '<section id="modules" class="product-page-surface" data-initial-builder="modules" aria-labelledby="moduleTitle" inert><div class="module-scroll"><div class="module-stage"><div id="modulePreview" class="module-preview">'+view.preview+'</div><div id="moduleReferences" class="module-references">'+view.references+'</div><section class="rental-options" data-product-rental-period aria-label="Leieperiode for produktet">'+productPeriodMarkup()+'</section><div id="modulePresets" class="module-presets" role="group" aria-label="Forslag til oppsett">'+view.presets+'</div><p class="hint">'+view.guidance+'</p></div><div class="module-controls"><div class="module-heading"><div><p class="eyebrow">'+view.eyebrow+'</p><h1 id="moduleTitle">'+html(state.series)+'</h1></div><button class="close" aria-label="Lukk sofabygger" data-close="modules" hidden>✕</button></div><div id="moduleChoices">'+view.choices+'</div><div id="moduleBasePrices" aria-live="polite">'+view.basePrices+'</div><div id="moduleTextileOptions">'+view.textileChoices+'</div><div id="moduleSummary" class="rental-options" aria-label="Samlet pris for valget" aria-live="polite">'+view.summary+'</div><div class="module-actions"><button class="button button-outline" data-close="modules" hidden>Tilbake til utvalget</button><button class="button dark" id="saveModules" '+(view.config.valid?'':'disabled')+'>'+view.saveLabel+'</button></div></div></div></section>';
 }
 export function rentalWallView(context,id,quantity=1){
  const {products=[],cart={}}=context,{html,rateGrid}=rentalProductOptions(context),p=products.find(x=>x.id===id);
  const items=products.filter(x=>isWall(x)&&x.wallGroup===p?.wallGroup).sort((a,b)=>(a.wallOrder||0)-(b.wallOrder||0)||a.name.localeCompare(b.name,'nb'));
  const layouts=items.map(p=>`<label class="wall-layout"><input type="radio" name="wallLayout" value="${p.id}" ${p.id===id?'checked':''}>${frameSketch(p.wallFrames?.length?p.wallFrames:presetFrames('gallery'),'Skisse: '+p.name)}${rentalStatusBadge(isRentedOut(p))}<strong>${html(wallLabel(p))}</strong><small>${p.priceOnRequest?'Pris på forespørsel':priceMarkup(p.price)+'/døgn'}</small></label>`).join('');
  const valid=p&&Number.isInteger(quantity)&&quantity>0&&quantity<=remaining(p.id,cart,products),q=quantity;
- const summary=(valid?`<p><strong>${q} × ${html(wallLabel(p))}</strong></p>${rateGrid({...p,price:p.price*q,weekPrice:p.weekPrice*q,monthPrice:p.monthPrice*q})}<p class="hint">Stylistens sammensetning inngår. Størrelser og plassering kan variere noe fra illustrasjonen, men helhetsuttrykket beholdes.</p>`:'<p class="hint">Velg et gyldig antall bildevegger.</p>')+rentalStatusNotice(isRentedOut(p));
+ const summary=(valid?`<p><strong>${q} × ${html(wallLabel(p))}</strong></p>${rateGrid({...p,price:p.price*q,weekPrice:p.weekPrice*q,monthPrice:p.monthPrice*q})}<p class="hint">Stylistens sammensetning inngår. Størrelser og plassering kan variere noe fra illustrasjonen, men helhetsuttrykket beholdes.</p>`:'<p class="hint">Velg et gyldig antall bildevegger.</p>');
  return {layouts,summary,valid};
 }
 export function rentalWallSurface(context,id){
