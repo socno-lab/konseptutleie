@@ -425,7 +425,9 @@ if(rentalForm){
   #requestForm .transport-choice-description{grid-column:2/-1;color:var(--muted);font-size:12px;line-height:1.45}
   #requestForm .route-credit{grid-column:2/-1;display:block;font-size:10px;line-height:1.4;font-weight:400;margin:0}
   #requestForm .route-credit span{display:inline;font:400 13px/1 sans-serif;color:#1f1f1f;white-space:nowrap}
-  #requestForm .rental-options .addon-choice.is-unavailable{opacity:.45;cursor:not-allowed}
+  #cart #priceEstimate,#requestForm .enquiry-submit-summary,#requestForm .rental-options:has(.rental-delivery-choice){--muted:#646b5b}
+  #requestForm .rental-options .addon-choice.is-unavailable{cursor:not-allowed}
+  #requestForm .addon-choice.is-unavailable :is(input,.transport-choice-name,[data-delivery-price]){opacity:.45}
   #requestForm .rental-options .addon-choice.is-unavailable input{cursor:not-allowed}
   #requestForm .rental-delivery-choice:has(> .addon-choice[hidden]){display:none}
   #requestForm .rental-delivery-choice:has(> .addon-choice input:checked){

@@ -39,7 +39,7 @@
     "public/content-hero-image.js": "b6f7466d0feac3bd8412da39ee3571d4b0c37d6e484cb1c166b6acacb132248c",
     "public/content-page.js": "26ead779068ccaabfeb95fb9b38e325e0f1f9f4972f9bf11bfa3a47b22d083f1",
     "public/copacabana-photo-parts.js": "58c1af448a04953fdfc51bd9c2da5ecc0c2cbbcaf7d6c76be426640a0f145b20",
-    "public/customer-info.js": "4b296e5441889229f9ee2a42523b1490a74d84ba718fc90a6b1a90a329cd3bef",
+    "public/customer-info.js": "eb20310717e88e7bd64f1d6037207bb058037a1f67b2d8487dc3c4aa5589e307",
     "public/customer-information-content.js": "851acc664498845fad70a85a07e4d189531c2132b6e7a595f6497666e14f0085",
     "public/customer-transport-plan.js": "cbfcb44f4abb35d786152233356b5aa482f9829306939bf315794e6092d0c771",
     "public/decor-examples.js": "1cf24f26e7ec9c4bfaee91ab55b17566981fe1e450e646e2161ec4e110babc36",
@@ -141,5 +141,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "7dc8eb7234b715831771ba1bb54cb89c5dff570f20e5820839227dfe960b2b71"
+  "digest": "cf61b84a7e520aec229d08a9844e02aea016e1a709f580cc1c990e092f012065"
 }

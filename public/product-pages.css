@@ -67,6 +67,7 @@
 .product-page #modules #moduleSummary .selection-total-label{margin:10px 0 0}
 .product-page #modules #moduleBasePrices .rate-caption,.product-page #modules #moduleSummary .rate-caption{font-size:9px;line-height:1.6;margin:6px 0 8px}
 .product-page #modules #moduleBasePrices .rate-caption{margin-bottom:0}
+.product-page:not(.buy-page) #productPageHost :is(.rate-grid,.rate-caption){--muted:#646b5b}
 @media(max-width:640px){
  .product-page #modules #moduleBasePrices .rate-grid{gap:8px}
  .product-page #modules #moduleSummary .rental-period-price strong{font-size:12px}
