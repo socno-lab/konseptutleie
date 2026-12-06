@@ -1,4 +1,4 @@
-import {rankMatches} from './catalog-search.js';
+import {rankMatches} from './catalog-search.js?v=stol20261206';
 import {dimensionSearchText} from './product-dimensions.js?v=optionimages20261108';
 import {salesEnabled} from './sales-model.js?v=fest20261114';
 import {variantFields,productVariants} from './product-variants.js?v=fest20261114';

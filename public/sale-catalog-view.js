@@ -1,5 +1,5 @@
 import {photoAlt} from './product-image-descriptions.js';
-import {rankMatches} from './catalog-search.js';
+import {rankMatches} from './catalog-search.js?v=stol20261206';
 import {normalizeRefinement,matchesColor,sortSaleProducts,writeRefinement} from './catalog-refinement-model.js?v=compactsort20261119b';
 import {priceMarkup} from './price-display-model.js?v=vatdefault20261116';
 import {dimensionSearchText} from './product-dimensions.js?v=optionimages20261108';

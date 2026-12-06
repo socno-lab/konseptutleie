@@ -5,6 +5,8 @@ export function rankMatches(items,query){
   const p=item.product||item;
   const name=(p.name||'').toLocaleLowerCase('nb');
   const category=(p.category||'').toLocaleLowerCase('nb');
+  // Keep poufs in the chair category, after chairs and before incidental mentions.
+  if(term==='stol'&&/(?:puff(?:er|en)?|pouffe?s?)\b/u.test(name))return 3.5;
   if(name===term)return 0;
   if(category===term||category===term+'er'||category===term+'r'||(term==='sofa'&&p.moduleSeries))return 1;
   if(name.split(/[^\p{L}\p{N}]+/u).includes(term))return 2;

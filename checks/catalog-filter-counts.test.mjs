@@ -37,3 +37,17 @@ test('sofa search ranks sofas before tables and description hits across categori
  const buy=saleCatalogView({products:items,category:'Stoler',query});
  for(const ids of [rent.orderedCards.map(c=>c.product.id),buy.shown.map(p=>p.id)])assert.deepEqual(ids,['direct','table','copy']);
 });
+
+test('stol keeps poufs after chairs in header, rental and purchase results',async()=>{
+ const {rentalCatalogView}=await import('../public/rental-catalog-view.js');
+ const {buildHeaderCatalog,searchHeaderCatalog}=await import('../public/header-catalog-model.js');
+ const items=[item('puff','Rocco puff, oker'),item('quinn','Quinn sittepuff'),item('chair','Dining Chair Natural'),item('seat','Spisestol i eik')];
+ const query='stol';
+ const rent=rentalCatalogView({products:items,settings,purpose:'messe',query});
+ const buy=saleCatalogView({products:items,query});
+ const header=searchHeaderCatalog(buildHeaderCatalog(items),query);
+ for(const ids of [rent.orderedCards.map(c=>c.product.id),buy.shown.map(p=>p.id),header.map(e=>e.productIds[0])]){
+  assert.equal(ids.length,4);
+  assert.deepEqual(new Set(ids.slice(-2)),new Set(['puff','quinn']));
+ }
+});
