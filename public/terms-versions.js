@@ -2,7 +2,7 @@ import {getSiteSettings} from './site-settings.js?v=produktvalg2';
 import {splitAcquisitionBasket} from './business-purchase-model.js';
 
 // These are the revisions displayed by customer-info.js, shared with the server.
-export const PURCHASE_TERMS_REVISION='2026-10-22-2';
+export const PURCHASE_TERMS_REVISION='2026-12-06-3';
 export const RENTAL_TERMS_REVISION='2026-11-21-leie-13';
 export function getTermsVersions(delivery=getSiteSettings().delivery){
  const tariffRevision=[...JSON.stringify(delivery)].reduce((hash,char)=>((hash*31+char.charCodeAt(0))>>>0),0).toString(36);

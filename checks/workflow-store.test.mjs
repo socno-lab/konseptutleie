@@ -237,3 +237,36 @@ test('order confirmation matches the offer in preview, customer email and saved 
   assert.match(workflowEmail({...queued,priceMode:undefined}).text,/Totalt inkl\. mva\./);
  }
 });
+test('purchase offer, revision, payment obligation and frozen confirmation never reserve rental stock',async()=>{
+ const f=fixture(),store=f.store;
+ const s={id:'buy',kind:'purchase',email:'test@example.invalid',name:'Test',receivedAt:new Date().toISOString(),address:'Oslo',delivery:{label:'Hentes'},lines:[{id:'chair',name:'Stol',quantity:9,total:900}]};
+ f.state.enquiries.push({id:s.id,snapshot:s});
+ const original=structuredClone(f.state.records);
+ let r=(await store.workflowRecords()).find(v=>v.id===s.id);
+ const send=async(type,extra={})=>{
+  const data={revision:r.revision,payment:'Faktura etter avtale',deliveryTime:'10 dager',returnCost:'250 kr',transport:100,...extra};
+  const preview=await store.workflowPreview(r.id,data,[product],type);
+  assert.equal(preview.canSend,true,preview.warning);
+  assert.match(preview.rentalTerms.html,/Angrerettskjema/);
+  assert.doesNotMatch(preview.text,/Leieperiode/);
+  r=await store.changeWorkflow(r.id,{...data,previewDigest:preview.previewDigest},type,[product]);
+  return f.state.secrets.at(-1).token;
+ };
+ const first=await send('offer');
+ await store.offerAcceptance(first,true,{decision:'change',message:'Senere levering'});
+ r=f.state.records.find(v=>v.id==='buy');assert.equal(r.status,'changes_requested');
+ const token=await send('offer',{deliveryTime:'12 dager'});
+ await assert.rejects(store.offerAcceptance(first));
+ const view=await store.offerAcceptance(token);assert.equal(view.total,1000);assert.equal(view.purchase,true);
+ const answer={agreement:true,paymentObligation:true,termsHash:view.rentalTerms.sha256};
+ for(const invalid of [{agreement:false},{paymentObligation:false},{termsHash:'bad'}])await assert.rejects(store.offerAcceptance(token,true,{...answer,...invalid}));
+ await store.offerAcceptance(token,true,answer);await store.offerAcceptance(token,true,answer);
+ r=f.state.records.find(v=>v.id==='buy');assert.equal(r.customerReply.agreement.total,1000);
+ assert.equal(r.history.filter(h=>h.type==='acceptance').length,1);
+ await send('confirmation',{transport:9000});
+ assert.equal(r.status,'confirmed');assert.equal(r.transport,100);assert.equal(r.deliveryTime,'12 dager');
+ assert.equal(r.reserved,false);assert.deepEqual(r.requirements,[]);assert.equal(f.state.stylingJobs.length,0);
+ assert.deepEqual(f.state.records.slice(0,2),original);
+ assert.equal(f.state.enquiries.at(-1).snapshot.warehouse,undefined);
+ assert.equal(r.history.at(-1).document.rentalTerms.sha256,answer.termsHash);
+});

@@ -409,4 +409,7 @@ Kjøpskurven på mobil viser «Fjern» rett under prisen på vanlige produktlinj
 På alle leieproduktsider, inkludert modulsofaer, skal beløpet for valgt leieperiode følge felles prisstil med 16 px på mobil til og med 640 px, 15 px på desktop og skriftvekt 600 på begge. Produktkortene i oversikten beholder egen størrelse.
 
 ### Leiebetingelser i forespørselen
-På mobil og desktop vises en lenke til leiebetingelsene uten avkrysning. Kunden godtar vilkårene ved aksept av tilbudet. Nyhetsbrev er frivillig. Ved kjøp og kombinerte forespørsler vises lenken til kjøpsvilkårene uten avkrysning. Innhent uttrykkelig aksept av vilkår og betalingsplikt i den separate ordrebekreftelsen. Bruk malen i det interne e-postvarselet.
+På mobil og desktop vises en lenke til leiebetingelsene uten avkrysning. Kunden godtar vilkårene ved aksept av tilbudet. Nyhetsbrev er frivillig. Ved kjøp og kombinerte forespørsler vises lenken til kjøpsvilkårene uten avkrysning. Kombinerte forespørsler håndteres manuelt med malen i det interne e-postvarselet.
+
+### Digitalt kjøpstilbud
+Rene kjøp vises med «Kjøp» i samme kø som leie under Henvendelser. Kunden kan be om endring, avslå eller godkjenne. Vis varer, total inkl. frakt og mva., kjøpsvilkår og angrerettskjema før godkjenning. Krev aktiv avkrysning og «Godkjenn og bestill med betalingsplikt». Bekreft det godkjente tilbudet uten å endre pris eller vilkår. Kjøp skal aldri reservere utleievarer, opprette plukklister eller be om returtid.

@@ -231,7 +231,7 @@ export function createServer(options={}){
      const [records,mail,archives,catalog]=await Promise.all([store.workflowRecords(),store.enquiryMailStatus(),store.warehouseArchiveIndex(),readCatalog()]);
      const index=new Map(archives.map(a=>[a.id,a]));
      for(const r of records)for(const h of r.history||[]){
-      if(h.type!=='confirmation'||!h.document?.workflow)continue;
+      if(r.kind==='purchase'||h.type!=='confirmation'||!h.document?.workflow)continue;
       const archive=index.get(h.id);
       h.warehouseView={hasLabels:archive?Boolean(archive.hasLabels):h.document.hasLabels??historicalWarehouseItems(h.document.workflow.lines||[],catalog.products).some(i=>i.physical),sentAt:archive?.sentAt||null};
      }
@@ -245,7 +245,7 @@ export function createServer(options={}){
       const order=(await store.workflowRecords()).find(r=>r.id===orderId);
       const h=order?.history.find(h=>h.id===id&&h.type==='confirmation');
       const doc=h?.document;
-      if(!doc?.workflow || doc.workflow.id!==orderId)throw error('Dokumentet finnes ikke.',404);
+      if(order?.kind==='purchase'||!doc?.workflow || doc.workflow.id!==orderId)throw error('Dokumentet finnes ikke.',404);
       const saved=(await store.readEnquiry(id))?.snapshot;
       let warehouse=saved?.warehouse;
       if(!warehouse){

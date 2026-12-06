@@ -5,20 +5,20 @@ import {plannedTransportDates,transportWeekdayPolicy,transportDateLimits,transpo
 import {scopeForOccasion} from './rental-pricing-model.js?v=fest20261114';
 import {customerFooterLinksMarkup} from './footer-links-markup.js?v=loadstable20261119';
 import {priceMarkup} from './price-display-model.js?v=vatdefault20261116';
-import {customerInformationPages} from './customer-information-content.js?v=reachprivacy20261205';
+import {customerInformationPages} from './customer-information-content.js?v=buyterms20261206';
 import {readInitialCatalog} from './catalog-card-markup.js?v=kortbilder20261128';
 import {mountMobileRentalDates} from './mobile-rental-dates.js?v=enquiryoverview20261122';
 import {mountStorageNotice} from './storage-notice.js?v=launch20261024';
 mountStorageNotice();
 import {configureSiteSettings,getSiteSettings} from './site-settings.js?v=produktvalg2';
-import {getTermsVersions} from './terms-versions.js?v=purposemodal20261122';
+import {getTermsVersions} from './terms-versions.js?v=buyterms20261206';
 const initialSettings=readInitialCatalog(document)?.settings;
 if(initialSettings)configureSiteSettings(initialSettings);else try{const response=await fetch('/api/site-settings',{cache:'no-store',signal:AbortSignal.timeout(8000)});if(response.ok)configureSiteSettings((await response.json()).settings);}catch{}
 import {requiresTwoPeople,rentalDeliveryCapacity} from './delivery-model.js?v=fest20261114';
 // Shared customer information for purchase, rental and information pages.
 export const rentalTermsVersion=getTermsVersions().rental;
 export const termsVersion=getTermsVersions().purchase;
-const purchaseTermsNote=(inRentalCart=false)=>`<p class="hint"${inRentalCart?' id="purchaseTermsLabel" hidden':''}>Kjøpsforespørselen er uforpliktende. Du forplikter deg først til å betale når du godkjenner ordrebekreftelsen og <a href="/kundeinfo.html#kjopsvilkar" target="_blank" rel="noopener">kjøpsvilkårene</a>.</p>`;
+const purchaseTermsNote=(inRentalCart=false)=>`<p class="hint"${inRentalCart?' id="purchaseTermsLabel" hidden':''}>Kjøpsforespørselen er uforpliktende. Du forplikter deg først til å betale når du godkjenner kjøpstilbudet og <a href="/kundeinfo.html#kjopsvilkar" target="_blank" rel="noopener">kjøpsvilkårene</a>.</p>`;
 const pages=customerInformationPages();
 const legal=document.getElementById('customerInfo');
 if(legal&&!document.querySelector('main>.customer-links a[href="#leiebetingelser"]'))document.querySelector('main>.customer-links')?.insertAdjacentHTML('afterbegin','<a href="#leiebetingelser">Leiebetingelser</a>');
@@ -49,7 +49,7 @@ function mountAddressFields(form){
  form.addEventListener('formdata',event=>{event.formData.set('address',completeAddress(form));event.formData.delete('postalCode');event.formData.delete('postalCity');});
 }
 const saleForm=document.getElementById('saleRequestForm');
-if(saleForm){const address=saleForm.querySelector('[name="address"]');address.closest('label').insertAdjacentHTML('beforebegin','<label>Levering eller henting *<select required name="shipping" aria-describedby="shippingHelp"><option value="">Velg leveringsmåte</option><option value="Ønsker levering">Ønsker levering</option><option value="Henter selv etter avtale">Henter selv etter avtale</option></select></label><p id="shippingHelp" class="hint">Fraktpris og eventuell montering bekreftes før du godkjenner ordrebekreftelsen. Hentested og tidspunkt avtales med oss.</p>');saleForm.querySelector('#saleExport').insertAdjacentHTML('beforebegin',`${purchaseTermsNote()}<p class="hint">Les om behandling av opplysninger i <a href="/kundeinfo.html#personvern" target="_blank" rel="noopener">personvernerklæringen</a>.</p>`);}
+if(saleForm){const address=saleForm.querySelector('[name="address"]');address.closest('label').insertAdjacentHTML('beforebegin','<label>Levering eller henting *<select required name="shipping" aria-describedby="shippingHelp"><option value="">Velg leveringsmåte</option><option value="Ønsker levering">Ønsker levering</option><option value="Henter selv etter avtale">Henter selv etter avtale</option></select></label><p id="shippingHelp" class="hint">Fraktpris og eventuell montering bekreftes før du godkjenner kjøpstilbudet. Hentested og tidspunkt avtales med oss.</p>');saleForm.querySelector('#saleExport').insertAdjacentHTML('beforebegin',`${purchaseTermsNote()}<p class="hint">Les om behandling av opplysninger i <a href="/kundeinfo.html#personvern" target="_blank" rel="noopener">personvernerklæringen</a>.</p>`);}
 if(saleForm)mountAddressFields(saleForm);
 const rentalForm=document.getElementById('requestForm');
 if(rentalForm){rentalForm.querySelector('[type="submit"]').insertAdjacentHTML('beforebegin',`<p class="hint" id="rentalTermsLabel">Forespørselen er helt uforpliktende. Du mottar et samlet tilbud før du bestemmer deg. Se våre <a href="/kundeinfo.html#leiebetingelser" target="_blank" rel="noopener">leiebetingelser</a>.</p>${purchaseTermsNote(true)}<p class="hint" id="rentalPaymentNote"><span data-payment-copy>Leieperioden forhåndsbetales via Vipps. Bedrifter kan be om faktura etter avtale. Du kan hente på lageret i Segelckes vei 15, 2010 Strømmen, eller avtale transport.</span> Les <a href="/kundeinfo.html#personvern" target="_blank" rel="noopener">personvernerklæringen</a>.</p>`);mountRentalDelivery(rentalForm);}
@@ -292,7 +292,7 @@ function mountRentalDelivery(form){
   if(purchaseOnly()){
    const choice=selected()[0];if(![choices[0][0],choices[2][0]].includes(choice))group.querySelector('[name=delivery]').checked=true;
    for(const [i,[value]] of choices.entries()){const radio=group.querySelectorAll('[name=delivery]')[i],label=radio.closest('label'),visible=i===0||i===2;radio.disabled=!visible;label.hidden=!visible;label.style.display=visible?'':'none';label.querySelector('span').innerHTML=caption(i===0?'Henter selv etter avtale':i===2?'Ønsker levering':choices[i][1]);group.querySelector('[data-delivery-price="'+i+'"]').innerHTML=i===0?'0 kr':'Avklares';}
-   wasLocked=false;deliveryQuote=selected()[2]===0?null:{manual:true};includedNote.hidden=true;addressNotice.hidden=true;result.textContent='Leveringsdato og eventuell fraktpris bekreftes i ordrebekreftelsen.';return;
+   wasLocked=false;deliveryQuote=selected()[2]===0?null:{manual:true};includedNote.hidden=true;addressNotice.hidden=true;result.textContent='Leveringsdato og eventuell fraktpris oppgis i kjøpstilbudet.';return;
   }
   for(const [i,choice] of choices.entries()){const radio=group.querySelectorAll('[name=delivery]')[i];radio.disabled=false;radio.closest('label').querySelector('span').innerHTML=caption(choice[1],choice[3]);}
   if(load.includedOnly){for(const radio of group.querySelectorAll('[name=delivery]')){radio.checked=radio.value==='Ønsker levering og henting';radio.closest('label').hidden=!radio.checked;radio.closest('label').style.display=radio.checked?'':'none';}syncTransportDates();group.querySelector('[data-delivery-price="1"]').textContent='Inkludert';deliveryQuote={manual:false,total:0,included:true};addressNotice.hidden=true;result.textContent='Levering og henting er inkludert i prisen.';return;}

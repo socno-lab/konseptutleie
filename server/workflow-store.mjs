@@ -1,3 +1,4 @@
+import {purchaseSource,purchaseTerms,purchaseTotal} from './purchase-workflow.mjs';
 import {offerPriceMode} from '../public/admin/offer-prices.js';
 import {reserveRental,pickedReservations} from './rental-picking.mjs';
 import {warehouseItems} from './warehouse-documents.mjs';
@@ -18,7 +19,7 @@ import {issueOfferAccess,offerLink,tokenHash,day} from './offer-access.mjs';
 function validateConfirmationTransport(r,all){if(r.deliveryMode&&r.deliveryMode!=='pickup'&&!r.deliveryAddress)fail('Fyll inn leverings-/henteadresse før ordrebekreftelse.',400);if(r.deliveryMode==='undecided')fail('Velg leveringsmåte før ordrebekreftelse.',400);return scheduleAppointments(r,all);}
 const fail=(message,status=409)=>{throw Object.assign(Error(message),{status});};
 export function workflowStore(init,pool,{today=osloToday}={}){
- async function sync(){await init();const source=new Map();const [rows]=await pool.execute('SELECT body FROM ku_enquiries');for(const row of rows){const s=JSON.parse(row.body);if(!rentalWorkflowSource(s))continue;const r=workflowRecord(s);source.set(r.id,r);await pool.execute('INSERT IGNORE INTO ku_workflow(id,body) VALUES (?,?)',[r.id,JSON.stringify(r)]);}return source;}
+ async function sync(){await init();const source=new Map();const [rows]=await pool.execute('SELECT body FROM ku_enquiries');for(const row of rows){const s=JSON.parse(row.body);if(!rentalWorkflowSource(s)&&!purchaseSource(s))continue;const r=workflowRecord(s);source.set(r.id,r);await pool.execute('INSERT IGNORE INTO ku_workflow(id,body) VALUES (?,?)',[r.id,JSON.stringify(r)]);}return source;}
  async function records(){const source=await sync();const [rows]=await pool.execute('SELECT body FROM ku_workflow');return rows.map(row=>{const r=JSON.parse(row.body),original=source.get(r.id);if(original?.submittedPrice)r.submittedPrice=original.submittedPrice;if(!r.purpose&&original?.purpose)r.purpose=original.purpose;r.customerType=r.customerType||original?.customerType||'consumer';r.lines=r.lines.map(l=>{const old=original?.lines.find(x=>x.id===l.originalId&&x.key===l.key);return {...l,...(l.originalTotal==null&&old?.total!=null?{originalTotal:old.total,originalQuantity:old.quantity}:{})};});return r.deliveryMode?r:{...r,deliveryMode:original?.deliveryMode||'undecided',deliveryAddress:original?.deliveryAddress||'',pickupTime:r.pickupTime||'',returnTime:r.returnTime||''};});}
  return {
  workflowRecords:records,
@@ -28,7 +29,7 @@ export function workflowStore(init,pool,{today=osloToday}={}){
  await init();const c=await pool.getConnection();try{await c.beginTransaction();
  await c.execute('SELECT body FROM ku_catalog WHERE id=1 FOR UPDATE');
  const [rows]=await c.execute('SELECT body FROM ku_workflow FOR UPDATE');let queued=0;
- for(const row of rows){const r=JSON.parse(row.body),events=[...rentalReminderEvents(r,now),...invoiceReminderEvents(r,now),...offerFollowUpEvents(r,now)];let changed=false;
+ for(const row of rows){const r=JSON.parse(row.body),events=r.kind==='purchase'?[]:[...rentalReminderEvents(r,now),...invoiceReminderEvents(r,now),...offerFollowUpEvents(r,now)];let changed=false;
  for(const event of events){const previous=r.history.filter(h=>['reminder','invoice_reminder','offer_follow_up'].includes(h.type)&&h.document?.reminder?.key===event.key).at(-1);if(previous){if(event.offerId)continue;const [[job]]=await c.execute("SELECT status FROM ku_enquiry_mail WHERE submission_id=? AND channel=? FOR UPDATE",[previous.id,event.internal?'internal':'customer']);if(!job||!['cancelled','superseded'].includes(job.status))continue;}
  const id=randomUUID(),source=r.history.findLast(h=>h.type===(event.offerId?'offer':'confirmation')).document;
  const documentType=event.documentType||(event.internal?'invoice_reminder':'reminder');
@@ -85,6 +86,13 @@ export function workflowStore(init,pool,{today=osloToday}={}){
   await c.execute("UPDATE ku_enquiry_mail SET status='superseded' WHERE submission_id=? AND channel='internal' AND status IN ('pending','failed','uncertain')",[h.id]);
  }
  if(action==='complete'&&current.status==='completed'){await c.commit();return current;}
+ const sale=current.kind==='purchase';
+ if(sale){
+  if(!['offer','confirmation','save','cancel'].includes(action)||input.reserve)fail('Dette valget gjelder ikke kjøp.');
+  if(['confirmed','completed','cancelled'].includes(current.status)||current.status==='accepted'&&action!=='confirmation')fail('Godkjente kjøp kan ikke endres her.');
+  if(current.status==='offered'&&action==='save')fail('Send et oppdatert tilbud i stedet.');
+  if(action==='confirmation'&&(!current.acceptedOfferId||!current.customerReply?.agreement?.paymentObligation))fail('Kunden må godkjenne kjøpet digitalt.');
+ }
  if(action==='stop-follow-up'){
   if(current.status!=='offered'||!current.offerAcceptance?.offerId)fail('Det finnes ikke et åpent tilbud.');
   const next={...current,offerFollowUpStoppedFor:current.offerAcceptance.offerId,revision:current.revision+1,updatedAt:new Date().toISOString()};
@@ -104,21 +112,21 @@ export function workflowStore(init,pool,{today=osloToday}={}){
 
  let preparedTerms;
  if(['offer','confirmation'].includes(action)){
- preparedTerms=action==='offer'?rentalTermsSnapshot(JSON.parse(site.body)):current.history.filter(h=>h.type==='confirmation').at(-1)?.document?.rentalTerms||current.history.filter(h=>h.type==='offer').at(-1)?.document?.rentalTerms||rentalTermsSnapshot(JSON.parse(site.body));
+ preparedTerms=sale?purchaseTerms(current,JSON.parse(site.body)):action==='offer'?rentalTermsSnapshot(JSON.parse(site.body)):current.history.filter(h=>h.type==='confirmation').at(-1)?.document?.rentalTerms||current.history.filter(h=>h.type==='offer').at(-1)?.document?.rentalTerms||rentalTermsSnapshot(JSON.parse(site.body));
  for(const h of current.history.filter(h=>h.type===action)){const [[job]]=await c.execute('SELECT status FROM ku_enquiry_mail WHERE submission_id=? AND channel=\'customer\' FOR UPDATE',[h.id]);if(job?.status==='sending')fail('Forrige dokument sendes nå. Vent til sendingen er ferdig.');await c.execute("UPDATE ku_enquiry_mail SET status='superseded' WHERE submission_id=? AND status IN ('pending','failed','uncertain')",[h.id]);}
  validateSend(next);if(input.previewDigest!==documentDigest({...next,rentalTermsSha256:preparedTerms.sha256}))fail('Tilbudet er endret. Åpne forhåndsvisningen på nytt.');if(action==='confirmation'&&current.status!=='accepted'&&current.status!=='confirmed')fail('Registrer kundens skriftlige aksept først.');
  if(action==='offer'&&current.status==='confirmed')fail('En bekreftet bestilling må endres med en ny ordrebekreftelse.');
  next.status=action==='offer'?'offered':'confirmed';if(action==='confirmation')next.reserved=Boolean(current.stylingJobId)||input.reserve===true;
  }
- if(action==='confirmation')next.appointments=validateConfirmationTransport(next,all);
+ if(action==='confirmation'&&!sale)next.appointments=validateConfirmationTransport(next,all);
  if(action==='accept'||action==='confirmation'&&next.reserved){await reserveRental(c,next,products,all);}else if(!next.reserved){next.requirements=[];next.reservation=null;}
  if(action==='save'&&!next.offerStartedAt&&!current.history.some(h=>h.type==='offer'||h.type==='confirmation'))next.offerStartedAt=new Date().toISOString();
  next.revision++;next.updatedAt=new Date().toISOString();
  if(['offer','confirmation'].includes(action)){
- const version=current.history.filter(h=>h.type===action).length+1;const messageId=randomUUID(),copy={...next,history:[]},snapshot={id:messageId,email:next.email,kind:'rental',receivedAt:next.updatedAt,documentType:action,version,workflow:copy,lines:copy.lines};
+ const version=current.history.filter(h=>h.type===action).length+1;const messageId=randomUUID(),copy={...next,history:[]},snapshot={id:messageId,email:next.email,kind:next.kind,receivedAt:next.updatedAt,documentType:action,version,workflow:copy,lines:copy.lines};
  snapshot.priceMode=offerPriceMode(next);
  snapshot.rentalTerms=preparedTerms;
- if(action==='confirmation')snapshot.confirmationChanges=confirmationChanges(await confirmationBaseline(current,c),next);
+ if(action==='confirmation'&&!sale)snapshot.confirmationChanges=confirmationChanges(await confirmationBaseline(current,c),next);
  let mailToken;
  if(action==='offer'){
   const now=Date.now();
@@ -126,8 +134,8 @@ export function workflowStore(init,pool,{today=osloToday}={}){
   mailToken=await issueOfferAccess(c,id,messageId,'reply',now+30*day);
  }
 
- next.history=[...current.history,{id:messageId,type:action,at:next.updatedAt,...(action==='offer'?{followUpEnabled:true}:{}),document:{...snapshot}}];
- if(action==='confirmation'){
+ next.history=[...current.history,{id:messageId,type:action,at:next.updatedAt,...(action==='offer'?{followUpEnabled:!sale}:{}),document:{...snapshot}}];
+ if(action==='confirmation'&&!sale){
   const [[source]]=await c.execute('SELECT body FROM ku_enquiries WHERE id=?',[current.id]);
   const original=source?JSON.parse(source.body):{};
   snapshot.warehouse={name:original.name,company:original.company,items:warehouseItems(copy.lines,products)};
@@ -178,30 +186,31 @@ export function workflowStore(init,pool,{today=osloToday}={}){
  const accepted=r.acceptedOfferId===offer.id&&['accepted','confirmed','completed'].includes(r.status);
  if(!accepted&&!reply&&r.status!=='offered')fail('Tilbudet kan ikke aksepteres nå. Kontakt oss for et oppdatert tilbud.');
  if(termsOnly&&!accept){await c.commit();return {rentalTerms:offer.document.rentalTerms||null};}
- const offered=offer.document.workflow,earlyStart=earlyStartRequirement({...offered,customerType:offered.customerType||r.customerType});
- const visits=customerVisits(offered);
+ const sale=r.kind==='purchase',offered=offer.document.workflow,earlyStart=sale?{required:false}:earlyStartRequirement({...offered,customerType:offered.customerType||r.customerType});
+ const visits=sale?[]:customerVisits(offered);
  const [bookings]=visits.length&&!readOnly&&!reply&&!accepted?await c.execute("SELECT id,JSON_EXTRACT(body,'$.appointments') AS appointments FROM ku_workflow WHERE JSON_UNQUOTE(JSON_EXTRACT(body,'$.status')) <> 'cancelled' AND JSON_LENGTH(JSON_EXTRACT(body,'$.appointments')) > 0"):[[]];
  const all=bookings.map(row=>({id:row.id,appointments:typeof row.appointments==='string'?JSON.parse(row.appointments):row.appointments}));
  if(accept&&!accepted&&reply&&reply.action!==decision)fail('Du har allerede svart på dette tilbudet. Kontakt oss hvis du vil endre svaret.');
  if(accept&&!accepted&&!reply){
  const scheduled={...offered,id:r.id,appointments:r.appointments,pickupTime:selections.pickupTime||offered.pickupTime||'',returnTime:selections.returnTime||offered.returnTime||''};
- if(decision==='accept'){if(selections.agreement!==true)fail('Bekreft at du godtar tilbudet og vilkårene.',400);if(earlyStart.required&&selections.earlyStartConsent!==true)fail('Godkjenn særskilt at leien starter før angrefristen er utløpt.',400);r.earlyStartConsent=earlyStart.required?{at:new Date().toISOString(),text:earlyStart.text,deliveryDate:earlyStart.start,offerId:offer.id}:null;const appointments=scheduleAppointments(scheduled,all);r.appointments=appointments;for(const key of ['pickupTime','returnTime'])r[key]=scheduled[key];}
- r.status=decision==='accept'?'accepted':decision==='decline'?'cancelled':'changes_requested';if(decision==='decline'){r.closedAt=new Date().toISOString();r.reserved=false;r.requirements=[];r.reservation=null;r.appointments=[];}r.customerReply={action:decision,offerId:offer.id,at:new Date().toISOString()};if(decision==='accept')r.customerReply.agreement={at:r.customerReply.at,offerId:offer.id,termsVersion:offer.document.rentalTerms?.version||null,termsHash:offer.document.rentalTerms?.sha256||null};r.acceptedAt=decision==='accept'?new Date().toISOString():null;r.acceptanceSource='customer';r.acceptedOfferId=decision==='accept'?offer.id:null;r.updatedAt=r.customerReply.at;r.revision++;
- if(decision==='accept'){
+ if(sale&&decision==='accept'&&(selections.paymentObligation!==true||selections.termsHash!==offer.document.rentalTerms?.sha256||!offer.document.rentalTerms?.purchase))fail('Godkjenn kjøpsvilkårene og betalingsplikten.',400);
+ if(decision==='accept'){if(selections.agreement!==true)fail('Bekreft at du godtar tilbudet og vilkårene.',400);if(earlyStart.required&&selections.earlyStartConsent!==true)fail('Godkjenn særskilt at leien starter før angrefristen er utløpt.',400);r.earlyStartConsent=earlyStart.required?{at:new Date().toISOString(),text:earlyStart.text,deliveryDate:earlyStart.start,offerId:offer.id}:null;const appointments=sale?[]:scheduleAppointments(scheduled,all);r.appointments=appointments;for(const key of ['pickupTime','returnTime'])r[key]=scheduled[key];}
+ r.status=decision==='accept'?'accepted':decision==='decline'?'cancelled':'changes_requested';if(decision==='decline'){r.closedAt=new Date().toISOString();r.reserved=false;r.requirements=[];r.reservation=null;r.appointments=[];}r.customerReply={action:decision,offerId:offer.id,at:new Date().toISOString()};if(decision==='accept')r.customerReply.agreement={...(sale?{paymentObligation:true,total:purchaseTotal(offered)}:{}),at:r.customerReply.at,offerId:offer.id,termsVersion:offer.document.rentalTerms?.version||null,termsHash:offer.document.rentalTerms?.sha256||null};r.acceptedAt=decision==='accept'?new Date().toISOString():null;r.acceptanceSource='customer';r.acceptedOfferId=decision==='accept'?offer.id:null;r.updatedAt=r.customerReply.at;r.revision++;
+ if(decision==='accept'&&!sale){
   const [[catalog]]=await c.execute('SELECT body FROM ku_catalog WHERE id=1 FOR UPDATE');
   const [orders]=await c.execute('SELECT body FROM ku_workflow FOR UPDATE');
   await reserveRental(c,r,JSON.parse(catalog.body),orders.map(row=>JSON.parse(row.body)),offered);
  }
- const id=randomUUID(),snapshot={id,email:r.email,kind:'rental',documentType:decision==='accept'?'acceptance':'offer_response',customerMessage:message.trim(),responseDecision:decision,receivedAt:r.updatedAt,workflow:{...offer.document.workflow,pickupTime:r.pickupTime,returnTime:r.returnTime,acceptedAt:r.acceptedAt,earlyStartConsent:r.earlyStartConsent,history:[]},lines:offer.document.lines};
+ const id=randomUUID(),snapshot={id,email:r.email,kind:r.kind,documentType:decision==='accept'?'acceptance':'offer_response',customerMessage:message.trim(),responseDecision:decision,receivedAt:r.updatedAt,workflow:{...offer.document.workflow,pickupTime:r.pickupTime,returnTime:r.returnTime,acceptedAt:r.acceptedAt,earlyStartConsent:r.earlyStartConsent,history:[]},lines:offer.document.lines};
  const {customerMessage,...historyDocument}=snapshot;r.history.push({id,type:decision==='accept'?'acceptance':'offer_response',at:r.updatedAt,document:historyDocument});
  await c.execute('INSERT INTO ku_enquiries(id,fingerprint,body,created_at) VALUES (?,?,?,?)',[id,'workflow',JSON.stringify(snapshot),Date.now()]);
  await c.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,'internal',?)",[id,Date.now()]);
  if(decision==='accept'&&r.earlyStartConsent)await c.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,'customer',?)",[id,Date.now()]);
  await c.execute('UPDATE ku_workflow SET body=? WHERE id=?',[JSON.stringify(r),r.id]);
  }
- await c.commit();return {readOnly,earlyStart,accepted:accepted||(accept&&decision==='accept'),response:accepted?'accept':r.customerReply?.offerId===offer.id?r.customerReply.action:null,rentalTerms:offer.document.rentalTerms||null,slots:customerVisits(offered).map(v=>({...v,times:availableSlots(all,v.date,r.id)})),html:workflowEmail({...offer.document,workflow:{...offered,...((accepted||accept)?{pickupTime:r.pickupTime,returnTime:r.returnTime}:{} )},acceptUrl:null}).html};
+ await c.commit();return {readOnly,earlyStart,...(sale?{purchase:true,total:purchaseTotal(offered),items:offered.lines.map(l=>l.quantity+' × '+l.name)}:{}),accepted:accepted||(accept&&decision==='accept'),response:accepted?'accept':r.customerReply?.offerId===offer.id?r.customerReply.action:null,rentalTerms:offer.document.rentalTerms||null,slots:visits.map(v=>({...v,times:availableSlots(all,v.date,r.id)})),html:workflowEmail({...offer.document,workflow:{...offered,...((accepted||accept)?{pickupTime:r.pickupTime,returnTime:r.returnTime}:{} )},acceptUrl:null}).html};
  }catch(error){await c.rollback();throw error;}finally{c.release();}
  },
- async workflowPreview(id,input,products,type){await init();const [[site]]=await pool.execute('SELECT body FROM ku_site_settings WHERE id=1');configureSiteSettings(JSON.parse(site.body));const all=await records(),current=all.find(r=>r.id===id);if(!current)fail('Henvendelsen finnes ikke.',404);if(type==='return'){if(!canConfirmReturn(current,today()))fail('Retur kan ikke bekreftes før den bekreftede leieperioden har startet.');if(current.status!=='confirmed')fail('Kun et ordrebekreftet leieforhold kan bekreftes returnert.');if(input.revision!==current.revision)fail('Henvendelsen er endret. Last inn på nytt.');return {canSend:true,warning:'Alle varene bekreftes returnert/hentet, reservasjonen frigis og denne e-posten sendes til kunden.',...workflowEmail({workflow:current,documentType:'return'}),previewDigest:documentDigest(current)};}const r=editWorkflow(current,input,products);let warning='';try{validateSend(r);if(type==='confirmation')validateConfirmationTransport(r,all);}catch(error){warning=error.message;}const rentalTerms=type==='offer'?rentalTermsSnapshot(JSON.parse(site.body)):current.history.filter(h=>h.type==='confirmation').at(-1)?.document?.rentalTerms||current.history.filter(h=>h.type==='offer').at(-1)?.document?.rentalTerms||rentalTermsSnapshot(JSON.parse(site.body));const changes=type==='confirmation'?confirmationChanges(await confirmationBaseline(current,pool),r):null;return {canSend:!warning,warning,rentalTerms,...workflowEmail({priceMode:offerPriceMode(r),confirmationChanges:changes,workflow:r,lines:r.lines,rentalTerms,documentType:type,version:current.history.filter(h=>h.type===type).length+1}),previewDigest:documentDigest({...r,rentalTermsSha256:rentalTerms.sha256})};}
+ async workflowPreview(id,input,products,type){await init();const [[site]]=await pool.execute('SELECT body FROM ku_site_settings WHERE id=1');configureSiteSettings(JSON.parse(site.body));const all=await records(),current=all.find(r=>r.id===id);if(!current)fail('Henvendelsen finnes ikke.',404);if(current.kind==='purchase'&&(type==='return'||(type==='confirmation')!==(current.status==='accepted')))fail('Kontroller status på kjøpet.');if(type==='return'){if(!canConfirmReturn(current,today()))fail('Retur kan ikke bekreftes før den bekreftede leieperioden har startet.');if(current.status!=='confirmed')fail('Kun et ordrebekreftet leieforhold kan bekreftes returnert.');if(input.revision!==current.revision)fail('Henvendelsen er endret. Last inn på nytt.');return {canSend:true,warning:'Alle varene bekreftes returnert/hentet, reservasjonen frigis og denne e-posten sendes til kunden.',...workflowEmail({workflow:current,documentType:'return'}),previewDigest:documentDigest(current)};}const r=editWorkflow(current,input,products);let warning='';try{validateSend(r);if(type==='confirmation'&&r.kind!=='purchase')validateConfirmationTransport(r,all);}catch(error){warning=error.message;}const rentalTerms=r.kind==='purchase'?purchaseTerms(current,JSON.parse(site.body)):type==='offer'?rentalTermsSnapshot(JSON.parse(site.body)):current.history.filter(h=>h.type==='confirmation').at(-1)?.document?.rentalTerms||current.history.filter(h=>h.type==='offer').at(-1)?.document?.rentalTerms||rentalTermsSnapshot(JSON.parse(site.body));const changes=type==='confirmation'&&r.kind!=='purchase'?confirmationChanges(await confirmationBaseline(current,pool),r):null;return {canSend:!warning,warning,rentalTerms,...workflowEmail({priceMode:offerPriceMode(r),confirmationChanges:changes,workflow:r,lines:r.lines,rentalTerms,documentType:type,version:current.history.filter(h=>h.type===type).length+1}),previewDigest:documentDigest({...r,rentalTermsSha256:rentalTerms.sha256})};}
  };
 }

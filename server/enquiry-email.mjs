@@ -15,7 +15,7 @@ export function enquiryEmail(request,audience='customer'){
  const termsUrl='https://konseptuell.no/kundeinfo.html#kjopsvilkar';
  const acceptance=acquisition==='mixed'?'Jeg godtar ordrebekreftelsen, kjøpsvilkårene og leiebetingelsene og forplikter meg til å betale totalbeløpet som er oppgitt.':'Jeg godtar ordrebekreftelsen og kjøpsvilkårene og forplikter meg til å betale totalbeløpet som er oppgitt.';
  const links='Kjøpsvilkår: '+termsUrl+(acquisition==='mixed'?'\nLeiebetingelser: https://konseptuell.no/kundeinfo.html#leiebetingelser':'');
- const purchaseNotice=!purchase?'':internal?
+ const purchaseNotice=acquisition==='purchase'?(internal?'Åpne Henvendelser og send et kjøpstilbud for digital godkjenning.':'Forespørselen er uforpliktende. Først når du godkjenner kjøpstilbudet og kjøpsvilkårene, forplikter du deg til å betale totalbeløpet.\n'+links):!purchase?'':internal?
   'Før bestilling: Oppgi varer, antall, levering og totalpris inkludert frakt og avgifter. Legg ved gjeldende vilkår og relevant angrerettskjema. Lagre kundens uttrykkelige svar før bestillingen behandles.\n\nTekst til ordrebekreftelsen\n'+links+'\nLes vilkårene og kontroller varene og totalprisen før du svarer. Når du godkjenner ordrebekreftelsen, blir bestillingen bindende og du får betalingsplikt. For å bestille, svar på denne e-posten med «'+acceptance+'»':
   'Forespørselen er uforpliktende. Du får en egen ordrebekreftelse med varer, levering, totalpris og vilkår. Først når du uttrykkelig godkjenner ordrebekreftelsen og vilkårene, forplikter du deg til å betale totalbeløpet.\n'+links;
  const intro=internal?'En ny forespørsel er registrert. Kontroller tilgjengelighet og praktiske opplysninger før tilbud eller ordrebekreftelse.':`Hei ${request.name.split(/\s+/)[0]},\n\nVi har mottatt forespørselen din om ${copy.about}. Vi svarer normalt innen én virkedag. ${acquisition==='purchase'?'Vi sjekker tilgjengelighet og leveringstid, og kommer tilbake til deg med en avklaring.':'Vi sjekker tilgjengelighet og muligheten for å levere til ønsket tidspunkt, og kommer tilbake til deg med en avklaring.'}`;
@@ -24,7 +24,7 @@ export function enquiryEmail(request,audience='customer'){
  let planning='';
  if(advance&&purpose==='messe')planning='Vi sjekker hvilke møbler som er ledige til arrangementet ditt. Til messer, stands og eventer kan vi ofte reservere møbler i god tid. Vi tar kontakt med deg for å avtale hva vi kan holde av.';
  else if(advance)planning=advanceReceipt(request.confirmationLeadDays,purpose);
- const confirmation='Når vi har avklart at vi kan levere, sender vi deg en egen bekreftelse med leveringsinformasjon og betalingslenke til Vipps.';
+ const confirmation=acquisition==='purchase'?'Vi sender et kjøpstilbud med totalpris og leveringstid. Du kan godkjenne, avslå eller be om endringer.':'Når vi har avklart at vi kan levere, sender vi deg en egen bekreftelse med leveringsinformasjon og betalingslenke til Vipps.';
  const alternatives=advance?'Vi kan som regel tilby varen du ønsker, eller et tilsvarende alternativ. Hvis noe er utilgjengelig, sender vi deg forslag som du kan ta stilling til.':'Dersom noe ikke er tilgjengelig, tar vi kontakt for å avklare alternativer.';
  const next=[planning,confirmation+' '+alternatives].filter(Boolean).join('\n\n');
  const notice=(advance?'Forespørselen reserverer ingen varer. ':'')+'Dette er en bekreftelse på at forespørselen er mottatt. Varene og leveringstidspunktet er foreløpig ikke bekreftet. Du skal ikke betale noe nå.';

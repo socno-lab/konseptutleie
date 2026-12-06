@@ -127,7 +127,7 @@ test('purchase requests and mixed requests defer consent to the separate confirm
   for(const part of ['html','text']){
    assert.match(receipt[part],/kjopsvilkar/);assert.match(receipt[part],/forplikter du deg til å betale/);
    assert.doesNotMatch(receipt[part],/Tekst til ordrebekreftelsen/);
-   assert.match(staff[part],/Jeg godtar ordrebekreftelsen.*forplikter meg til å betale/);
+   assert.match(staff[part],acquisition==='mixed'?/Jeg godtar ordrebekreftelsen.*forplikter meg til å betale/:/Henvendelser/);
    assert.equal(staff[part].includes('#leiebetingelser'),acquisition==='mixed');
   }
  }

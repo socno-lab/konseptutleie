@@ -10,13 +10,13 @@ export function rentalTermsSnapshot(settings=getSiteSettings()){
 }
 const decode=s=>s.replace(/&(?:amp|lt|gt|quot|apos|nbsp|#39);/g,c=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&#39;':"'",'&nbsp;':' '}[c])).replace(/&#(x[0-9a-f]+|\d+);/gi,(_,v)=>String.fromCodePoint(v[0].toLowerCase()==='x'?parseInt(v.slice(1),16):Number(v)));
 export function rentalTermsBlocks(html){return [...html.matchAll(/<(h2|h3|p|li|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(([,tag,content])=>({tag,text:decode(content.replace(/<br\s*\/?\s*>/gi,'\n').replace(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi,(_,url,text)=>{const href=url.startsWith('/')?'https://konseptuell.no'+url:url;return /^https?:/.test(href)?`${text} (${href})`:text;}).replace(/<[^>]+>/g,'')).trim()})).filter(b=>b.text);}
-export function rentalTermsFilename(terms){return 'Leiebetingelser-Konseptuell-'+terms.version.replace(/[^a-zA-Z0-9-]/g,'')+'.pdf';}
+export function rentalTermsFilename(terms){return (terms.purchase?'Kjopsvilkar-Konseptuell-':'Leiebetingelser-Konseptuell-')+terms.version.replace(/[^a-zA-Z0-9-]/g,'')+'.pdf';}
 export async function rentalTermsPdf(terms){
  if(!terms?.html||!terms.version)throw Error('Leiebetingelser mangler.');
- const document=new PDFDocument({size:'A4',margins:{top:48,bottom:52,left:48,right:48},bufferPages:true,info:{Title:'Leiebetingelser – Konseptuell',Author:'Konsept Boligstyling AS',Subject:'Versjon '+terms.version}}),chunks=[];
+ const document=new PDFDocument({size:'A4',margins:{top:48,bottom:52,left:48,right:48},bufferPages:true,info:{Title:terms.purchase?'Kjøpsvilkår – Konseptuell':'Leiebetingelser – Konseptuell',Author:'Konsept Boligstyling AS',Subject:'Versjon '+terms.version}}),chunks=[];
  const complete=new Promise((resolve,reject)=>{document.on('data',chunk=>chunks.push(chunk));document.on('error',reject);document.on('end',()=>resolve(Buffer.concat(chunks)));});
  document.image(fileURLToPath(new URL('../public/assets/konseptuell-leie-og-kjop-logo.png',import.meta.url)),48,40,{width:220});document.y=115;
- document.fillColor('#414b38').font('Helvetica-Bold').fontSize(23).text('Leiebetingelser').moveDown(.5);
+ document.fillColor('#414b38').font('Helvetica-Bold').fontSize(23).text(terms.purchase?'Kjøpsvilkår':'Leiebetingelser').moveDown(.5);
  const width=document.page.width-96;
  const blocks=rentalTermsBlocks(terms.html);
  for(const [index,block]of blocks.entries()){
