@@ -323,3 +323,9 @@ Fra 641 px bruker leiekort, modulvelger og leieforespørsel 12 px for prisetiket
 På kjøpssidene gjelder samme minste skriftstørrelse for leveringsinformasjon, produktmerker, bildetekster, anbefalinger og feltnavn i kjøpsforespørselen.
 
 Når kunden velger leieperiode, fremheves den beregnede leiesummen med en tynn olivengrønn ramme og lys bakgrunn på produktkort og produktside. På mobil står summen til høyre når den får plass på samme linje. Ved linjeskift starter summen ved samme venstrekant som periodeteksten. Ordinære prissatser beholder dagens visning.
+
+## Produktkort og leieforespørsel · 6. desember 2026
+
+På produktkort for leie og kjøp er beskrivelser, lagerinformasjon og tilvalg 13 px på mobil og desktop. Produktnavn på mobil er 15 px. Korte merker på bildet er 12 px. Raden for døgn, uke og måned og summen for valgt leieperiode beholder egne størrelser.
+
+I leieforespørselen er feltnavn, hjelpetekst og «Fjern» 13 px. Teksten kunden skriver er 16 px. På mobil har «Fjern» minst 44 × 44 px trykkflate. Det samme skillet mellom feltnavn og inntastet tekst gjelder i skjemaet uten valgte produkter.

@@ -1494,3 +1494,23 @@ span[data-price-gross]{display:inline;font:inherit;color:inherit;letter-spacing:
   font-size:max(12px,.75rem)
  }
 }
+
+/* Supporting copy on catalogue and related-product cards. Price grids keep their own scale. */
+@media screen {
+ :is(#products,#saleProducts) .catalog-product-card :is(.product-meta p,.sale-card-info p,.stock-note,.options-badge,.rental-stock-strip,.rental-stock-mobile,.rental-colours p,.sale-colour-options p,.variant-swatch span,.rate-caption),
+ body .package-product-card small,
+ #saleProducts .sale-card > small,
+ body .recommendation-card :is(.recommendation-material,.rate-caption,small,.button),
+ :is(#products,#saleProducts) .custom-product-card :is(.hint,p .mobile-request-copy,p .desktop-request-copy,.text-button) {
+  font-size:13px;line-height:1.45;
+ }
+ :is(#products,#saleProducts) :is(.product-art > span:not(.rental-stock-strip),.illustration-badge,.sale-kind,.rental-status-badge),
+ body .recommendation-card .rental-status-badge,
+ :is(#products,#saleProducts) .custom-package-art .eyebrow {font-size:12px}
+}
+@media screen and (max-width:640px) {
+ :is(#products,#saleProducts) .catalog-product-card h3,
+ body .package-product-card strong,
+ body .recommendation-card h3 {font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+ body .recommendation-card .recommendation-price {font-size:13px}
+}
