@@ -2,7 +2,7 @@
   "entries": [
     "/icons.js?v=enquirypage20261025b",
     "/enquiry-review.js?v=rentnoreview20261122",
-    "/header-tools.js?v=favorittformal20261206",
+    "/header-tools.js?v=sokeformal20261206",
     "/mobile-navigation.js?v=fest20261114",
     "/app.js?v=kategorivalg20261206",
     "/image-viewer.js?v=bildevisning20261128"
@@ -60,7 +60,7 @@
     "public/favorite-sharing.js": "499f16cc7d90b52f0c99475a062fabb4dcc1f67980c92feb6208e70ba9942aa9",
     "public/footer-links-markup.js": "5371575258b660777af621b24777dd7dd2da865a8aeda611b5bee784527572e2",
     "public/header-catalog-model.js": "872d7da221f943f178a23afd0fc051af4a30f57807c4e006afacc4d7b083bfbc",
-    "public/header-tools.js": "fa58d097404683ab0562c5eaca80675cda965a79a7dda03e9f32baa7a0e10a95",
+    "public/header-tools.js": "6abce8a09842d05467328ca215effbebd5cb10588fe2c311f636363146111b7f",
     "public/home-occasions.js": "6e7986b1f5ffd0d36eff68e10460991773f1b90fbaa2d0f6d406d58e907f751e",
     "public/home-product-copy.js": "74b74f9c61faa531ffe44fcf19054bb6ae4cad9e46d29be8c30799381cdbc94e",
     "public/home-sections.js": "610996c9ed17e4f932e2eb0833e162cd509160dff385a8b90bb95632e707a91f",
@@ -147,5 +147,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "5440ae008fdcf811da844a1ce73b52005ad790f43afea72ee06f8cc9cab2e3d4"
+  "digest": "3d7468ea0a827a73d7fb673bad53a3e0281985f2ccba47335c8ae174704dc54c"
 }

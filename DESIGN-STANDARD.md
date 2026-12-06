@@ -376,5 +376,5 @@ På mobil er kategorinavnet oppå bildet satt til 11 px med linjehøyde 1,25 og 
 
 Ved klikk og tastaturfokus i katalogsøket for leie og kjøp vises én 1 px ramme rundt hele søkefeltet, inkludert lupen. Tekstfeltet har ingen separat ramme. Feltets plassering er uendret, og andre kontroller beholder sine fokusmarkeringer.
 
-### Leieformål fra favoritter
-«Se for leie» åpner produktet med kundens sist valgte leieformål, også etter at siste vare er fjernet fra kurven. I en delt favorittliste brukes mottakerens eget valg. Hvis kunden ikke har valgt formål før, vises formålsvalget. «Endre formål» er fortsatt tilgjengelig på produktsiden på mobil og desktop.
+### Leieformål fra favoritter og søk i toppmenyen
+«Se for leie» fra favoritter og produkttreff i toppmenyen åpner produktet med kundens sist valgte leieformål, også etter at siste vare er fjernet fra kurven. I en delt favorittliste brukes mottakerens eget valg. Hvis kunden ikke har valgt formål før, vises formålsvalget. «Endre formål» er fortsatt tilgjengelig på produktsiden på mobil og desktop.
