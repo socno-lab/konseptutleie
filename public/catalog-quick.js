@@ -6,16 +6,18 @@ export function needsColourChoice(variants){
 const mounts=new WeakMap();
 const mobile=window.matchMedia('(max-width:640px)');
 let dismissQuickNotice;
-function showQuickNotice(sale){
+export function showQuickNotice(sale,updated=false){
+ if(!mobile.matches)return false;
  dismissQuickNotice?.();
  const bag=document.getElementById(sale?'openSaleCart':'openCart');
- if(!bag)return;
+ if(!bag)return false;
  const notice=document.createElement('div');
  notice.className='quick-confirmation';
  notice.setAttribute('role','status');
  const button=document.createElement('button');
  button.type='button';
  button.innerHTML=sale?'Produktet er lagt i <u>handlekurven</u>':'Produktet er lagt i <u>leieforespørselen</u>';
+ if(updated)button.innerHTML=sale?'Oppsettet er oppdatert i <u>handlekurven</u>':'Oppsettet er oppdatert i <u>leieforespørselen</u>';
  document.body.append(notice);
  notice.append(button);
  const position=()=>{
@@ -35,11 +37,17 @@ function showQuickNotice(sale){
  const resize=()=>mobile.matches?position():hide();
  const timer=setTimeout(hide,2500);
  dismissQuickNotice=hide;
- button.onclick=()=>{hide();bag.click();};
+ button.onclick=()=>{
+  hide();
+  if(location.pathname==='/foresporsel.html'){
+   document.getElementById(sale?'saleCartItems':'cartItems')?.scrollIntoView({block:'center'});
+  }else bag.click();
+ };
  window.addEventListener('resize',resize);
  window.addEventListener('scroll',position,{passive:true});
  window.addEventListener('pagehide',hide);
  position();
+ return true;
 }
 export function confirmQuick(grid,id){
  if(!mobile.matches)return;
