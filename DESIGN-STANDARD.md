@@ -416,3 +416,6 @@ Rene kjøp vises med «Kjøp» i samme kø som leie under Henvendelser. Kunden k
 
 ### Mva. i kjøpsoversikten
 På desktop står «Vis priser» over knappene helt til høyre ved introduksjonen. På mobil brukes samme understrekede lenke i hjelpeteksten som i leieoversikten. Produkt- og kurvsidene har egne plasseringer.
+
+### Navigasjon mellom leie og kjøp
+Bruk den felles hovedmenyen på desktop og hamburgermenyen på mobil. De tidligere separate knapperadene skal ikke ligge i sidemalene, heller ikke skjult under innlasting.

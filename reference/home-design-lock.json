@@ -1,6 +1,6 @@
 {
   "approved": "2026-10-23",
-  "reason": "Bruker godkjente opprinnelig overskrift og korrigert responsiv kortvisning. 23.11.2026: Eier godkjente bunnjustering av katalogens overskrift og innledning på desktop. Kun katalogsidens desktopregel endres. Kontrollert ved 320, 390 og 1440 px. Mobil har identiske koordinater før/etter og ingen horisontal scrolling. Synlig tekst er etterkontrollert pikselvis og innledningen løftet ytterligere 6 px for optisk bunnjustering.",
+  "reason": "Bruker godkjente opprinnelig overskrift og korrigert responsiv kortvisning. 23.11.2026: Eier godkjente bunnjustering av katalogens overskrift og innledning på desktop. Kun katalogsidens desktopregel endres. Kontrollert ved 320, 390 og 1440 px. Mobil har identiske koordinater før/etter og ingen horisontal scrolling. Synlig tekst er etterkontrollert pikselvis og innledningen løftet ytterligere 6 px for optisk bunnjustering. 06.12.2026: Fjernet tidligere knapperader for leie og kjøp fra maler og stilark. Navigasjon kontrollert ved 390 og 1440 px.",
   "productAltReview": "28.11.2026: Kun alt-tekst er endret i bildemarkupen. Forsiden er sammenlignet med referansebildene ved 320, 390 og 1280 px. To, to og tre kolonner, ingen sideveis rulling, kortbilder på 169,5 × 147,4 px ved 390.",
   "mobile": {
     "viewport": 390,
@@ -13,10 +13,10 @@
     "imageAspectRatio": 1.6
   },
   "fingerprints": {
-    "shared-styles": "4db3d86ec845b67caa65145f4cef2866ca53a146086bc3b82c0c35e332a6a11c",
+    "shared-styles": "4762059bf102cdfdd477837eaaf6bdb3d4c358f70fc41d4bc0b0844e9dc28423",
     "commerce-styles": "b28cced379bf3dc965935c2e2ca71907483e98f75fa3996bba990c55d140dd52",
-    "home-hero": "7ea9347370666a220397d875eac915913ce1244cdea28c53b48483b79dc54dcd",
-    "rendered-home-hero": "7ea9347370666a220397d875eac915913ce1244cdea28c53b48483b79dc54dcd",
+    "home-hero": "bb17741efa2c43d3fd6de0a1534ecf1e4e3bed08bd43a5c6652c883301086bea",
+    "rendered-home-hero": "bb17741efa2c43d3fd6de0a1534ecf1e4e3bed08bd43a5c6652c883301086bea",
     "home-card-renderer": "8c86d196ef071a43e2988390f04b9ea2c3735c7d363f06de9bab087ac7b52a16",
     "rental-image-markup": "740700da6a36dd4a9e6f4295c8b0291ebdbbb1d5af93cb24d2153ffd402e6ffe",
     "purchase-image-markup": "6cee56bfde1a25edc9c4cef8f543ace09155ac104b755ffa234e9e553904b1d3"

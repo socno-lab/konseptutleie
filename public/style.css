@@ -253,29 +253,19 @@
 .icon-arrow-up-right{display:inline-block;width:1em;height:1em;vertical-align:-.13em;flex-shrink:0;color:inherit;overflow:visible}.bag>.icon-arrow-up-right{width:17px;height:17px;vertical-align:middle}@media(max-width:640px){header{height:auto;min-height:87px;flex-wrap:wrap;gap:14px;padding:16px 0}header>nav{display:flex;order:3;flex-basis:100%;gap:0;border:1px solid var(--line);font-size:14px}header>nav>a{display:none}header>nav>a:nth-child(-n+2){display:flex;flex:1;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:0}body:not(.buy-page) header>nav>a:first-child,.buy-page header>nav>a[aria-current=page]{background:var(--olive);color:white}.occasion-home .rental-hero-actions{gap:12px}}
 
 
-.commerce-mode-switch{display:flex;gap:0;width:fit-content;margin:16px 5% 0 auto;border:1px solid var(--olive);font-size:14px}.commerce-mode-switch>a{display:flex;align-items:center;justify-content:center;min-width:106px;min-height:46px;padding:10px 22px;border:0}.commerce-mode-switch>a+a{border-left:1px solid var(--olive)}.commerce-mode-switch>a[aria-current="page"]{background:var(--olive);color:white}.commerce-mode-switch>a:hover{border-bottom:0;background:#e5e8de}.commerce-mode-switch>a[aria-current="page"]:hover{background:#343c2c}
-/* Homepage: the desktop mode switch shares the eyebrow row without reserving a separate row above the hero. */
 @media(min-width:641px){
  .occasion-home .hero{margin-top:16px}
  .occasion-home .hero-copy{padding-top:0}
  .occasion-home .hero-topline{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:7px}
  .occasion-home .hero-topline>.eyebrow{margin:0}
- .occasion-home .hero-topline>.commerce-mode-switch{flex-shrink:0;margin:0}
 }
-@media(max-width:640px){.commerce-mode-switch{display:none}}
 
-/* The other storefront pages share their first content row with the desktop
-   mode switch. Reserve its width in that row, rather than a blank row above it.
-   The 48px height includes the switch's two borders; mobile stays in flow. */
 @media(min-width:641px){
- body:is(.catalog-page,.occasion-page,.buy-page,.product-page):not([data-enquiry-page])>.commerce-mode-switch{position:relative;z-index:1;margin-bottom:-48px}
  body.catalog-page:not([data-enquiry-page]) .catalog,body.occasion-page:not([data-enquiry-page]) .occasion-landing,body.buy-page:not(.product-page):not([data-enquiry-page]) .sale-catalog,body.product-page:not([data-enquiry-page]) main>#productPageHost{padding-top:0}
- body.catalog-page .catalog-home-link,body.occasion-page .occasion-landing>.text-button,body.buy-page .sale-catalog-heading>.eyebrow,body.product-page .product-breadcrumbs{min-height:48px;max-width:calc(100% - 236px);display:flex;align-items:center}
+ body.catalog-page .catalog-home-link,body.occasion-page .occasion-landing>.text-button,body.buy-page .sale-catalog-heading>.eyebrow,body.product-page .product-breadcrumbs{min-height:48px;display:flex;align-items:center}
  body.catalog-page .catalog-home-link,body.occasion-page .occasion-landing>.text-button{width:fit-content}
  body.product-page .product-breadcrumbs{flex-wrap:wrap}
- body.occasion-page .occasion-landing>h1:first-child{max-width:calc(100% - 236px)}
 }
-/* Match the purchase introduction's 22px gap below the mobile mode switch. */
 @media(max-width:640px){.occasion-home .hero{margin-top:22px}.occasion-home .hero-copy{padding-top:0}}
 
 .mobile-catalog-only,.mobile-catalog-title{display:none}.mobile-catalog-sheet{max-width:640px;width:100%;border:1px solid var(--line)}.mobile-sheet-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}.mobile-sheet-heading h2{font-size:24px;margin:0;letter-spacing:-.5px}.mobile-sheet-heading .close{float:none;flex-shrink:0}.mobile-sheet-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mobile-sheet-choices button{border:1px solid var(--line);background:transparent;padding:12px;text-align:left;min-height:48px;font-size:14px}.mobile-sheet-choices button[aria-pressed=true]{background:var(--olive);border-color:var(--olive);color:white}
@@ -298,9 +288,7 @@ html{scroll-padding-top:calc(var(--storefront-header-height,106px) + 16px)}
 .added-notice[hidden]{display:none}.added-notice>div{flex:1;min-width:0}.added-notice strong{display:block;font-size:14px}.added-notice p{margin:5px 0 8px}.added-notice-view{padding:4px 0;min-height:36px;background:transparent;border:0;border-bottom:1px solid currentColor;font-weight:600;text-align:left}.added-notice-close{align-self:flex-start;flex-shrink:0;width:36px;height:36px;border:0;background:transparent;font-size:25px;line-height:1}
 @media(max-width:640px){body>header{padding-inline:5%}.added-notice{right:4%;width:92vw;padding:14px 16px;gap:10px}}
 
-/* The mobile mode selector scrolls with the page; only logo and basket stick. */
-.mobile-commerce-mode-switch{display:none}
-@media(max-width:640px){body>header>nav{display:none!important}body>header{flex-wrap:nowrap;min-height:87px}.mobile-commerce-mode-switch{display:flex;gap:0;margin:14px 5% 0;border:1px solid var(--line);font-size:14px}.mobile-commerce-mode-switch>a{display:flex;flex:1;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:0}.mobile-commerce-mode-switch>a[aria-current="page"]{background:var(--olive);color:white}}
+@media(max-width:640px){body>header>nav{display:none!important}body>header{flex-wrap:nowrap;min-height:87px}}
 
 /* Do not pass scrolling from an open dialog to the page behind it. */
 dialog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -696,7 +684,6 @@ dialog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #cart .quantity>button,#cart .quantity>span,#cart .quantity>output{display:grid;place-items:center;box-sizing:border-box;height:40px;min-height:40px;min-width:32px;margin:0;padding:0;line-height:1;align-self:center}
 
 /* Follow the centered 1500px content and its 5% inner gutter on wide screens. */
-@media(min-width:1600px){.commerce-mode-switch{margin-right:calc((100% - 1350px)/2)}}
 @media(min-width:1600px){body>header{max-width:none;padding-inline:calc((100% - 1350px)/2)}}
 .package-product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}.package-product-card{display:flex;align-items:center;gap:12px;min-width:0;border:1px solid var(--line);padding:12px}.package-product-card>img,.package-product-placeholder{width:84px;height:84px;object-fit:contain;flex-shrink:0;background:white}.package-product-placeholder{display:grid;place-items:center;font-size:12px;color:var(--muted)}.package-product-card strong{display:block;font-size:14px}.package-product-card small{display:block;color:var(--muted);font-size:12px}.package-product-card>span:last-child{min-width:0}.package-product-card[href]:hover{border-color:var(--olive);background:#eceee5}@media(max-width:640px){.package-product-grid{grid-template-columns:1fr}.package-product-card>img,.package-product-placeholder{width:72px;height:72px}}
 

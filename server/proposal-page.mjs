@@ -2,7 +2,7 @@ import {headerToolsLayer} from './header-tools.mjs';
 // Reuse the storefront shell and fonts; this page has no checkout bootstrap.
 export function proposalPageHtml(source){
  const head=source.slice(0,source.indexOf('</head>')).replace(/<title>[\s\S]*?<\/title>/,'<title>Fortell oss hva du trenger | Konseptuell</title>');
- const shell=source.slice(source.indexOf('</head>')+7,source.indexOf('<main')).replace(/<body\b[^>]*>/,'<body class="proposal-page">').replace(/<nav class="mobile-commerce-mode-switch"[\s\S]*?<\/nav>/g,'');
+ const shell=source.slice(source.indexOf('</head>')+7,source.indexOf('<main')).replace(/<body\b[^>]*>/,'<body class="proposal-page">');
  const footer=source.match(/<footer\b[\s\S]*?<\/footer>/)?.[0]||'';
  return head+'<script src="/request-route-bootstrap.js?v=customfirst20261115"></script><meta name="robots" content="noindex,nofollow,noarchive"><link rel="stylesheet" href="/proposal-form.css?v=hjelpetekst11-20261206"><script type="module" src="/proposal-form.js?v=reach20261205"></script></head>'+shell+`<main class="proposal-main" id="proposalMain">
 <a class="text-button" href="/">← Til forsiden</a>
