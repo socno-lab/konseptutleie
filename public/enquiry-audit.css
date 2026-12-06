@@ -15,3 +15,12 @@
 
 #saleEnquiryProductsHeading{font-size:20px;font-weight:600}
 #saleEnquiryProductCount{display:inline-grid;place-items:center;vertical-align:middle;min-width:25px;height:25px;padding:0 5px;margin-left:4px;border-radius:30px;background:var(--olive);color:#fff;font-size:13px;font-weight:600}
+
+@media (max-width:640px){
+ #saleCartItems > .sale-row{grid-template-columns:var(--cart-image-size) minmax(0,1fr);gap:0 var(--cart-image-gap);align-items:start}
+ #saleCartItems > .sale-row > .cart-product-summary{display:contents}
+ #saleCartItems > .sale-row .cart-thumbnail{grid-area:1/1/3/2}
+ #saleCartItems > .sale-row .sale-row-copy{grid-area:1/2}
+ #saleCartItems > .sale-row > button.remove{grid-area:2/2;justify-self:start;display:inline-flex;align-items:center;justify-content:flex-start;padding:0;text-align:left}
+ #saleCartItems > .sale-row > .sale-quantity{grid-area:3/1/4/-1;margin-top:6px}
+}
