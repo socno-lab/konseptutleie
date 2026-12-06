@@ -20,8 +20,23 @@
 @media(max-width:640px){
  .catalog-quick{right:1px;top:calc(var(--quick-bottom,0px) - 44px)}
  .catalog-quick::before{inset:6px}
- .catalog-quick.has-quantity{right:50%;transform:translateX(50%)}
- .catalog-product-card:has(> .catalog-quick.has-quantity) > :is(.product-art,.sale-photo) img{
-  scale:.78;translate:0 -9%;
+ .catalog-quick.has-quantity::before{border-color:#c9cebf}
+ .catalog-quick [data-quick-action="minus"],.catalog-quick span{display:none}
+ .catalog-quick.is-added::before{
+  border-color:var(--olive);background:var(--olive);animation:quick-fill 220ms ease-out;
+ }
+ .catalog-quick.is-added button{color:transparent;opacity:1;cursor:default}
+ .catalog-quick.is-added::after{
+  content:"";position:absolute;pointer-events:none;width:7px;height:13px;
+  border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg);
+  animation:quick-tick 150ms ease-out 160ms both;
+ }
+ @keyframes quick-fill{
+  from{background:white;box-shadow:inset 0 0 0 0 var(--olive)}
+  to{background:white;box-shadow:inset 0 0 0 16px var(--olive)}
+ }
+ @keyframes quick-tick{from{opacity:0}to{opacity:1}}
+ @media(prefers-reduced-motion:reduce){
+  .catalog-quick.is-added::before,.catalog-quick.is-added::after{animation:none}
  }
 }

@@ -1,5 +1,14 @@
 // Sibling controls keep the image and title as normal product links.
 const mounts=new WeakMap();
+const mobile=window.matchMedia('(max-width:640px)');
+export function confirmQuick(grid,id){
+ if(!mobile.matches)return;
+ mounts.get(grid)?.();
+ const box=[...grid.querySelectorAll('.catalog-quick')].find(x=>x.dataset.quickId===id);
+ if(!box)return;
+ box.classList.add('is-added');
+ setTimeout(()=>box.classList.remove('is-added'),1200);
+}
 export function mountQuick(grid,read,change){
  if(!grid)return;
  if(mounts.has(grid)){mounts.get(grid)();return;}
@@ -52,6 +61,7 @@ export function mountQuick(grid,read,change){
   const b=event.target.closest('[data-quick-action]');if(!b)return;
   event.preventDefault();event.stopPropagation();
   const card=b.closest('article'),id=b.parentElement.dataset.quickId,action=b.dataset.quickAction;
+  if(mobile.matches&&b.parentElement.classList.contains('is-added'))return;
   if(action==='choose'){card.querySelector('h3 a[data-product-link]').click();return;}
   change(id,action==='plus'?1:-1);
   sync();

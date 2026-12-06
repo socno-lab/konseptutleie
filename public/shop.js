@@ -1,4 +1,4 @@
-import {mountQuick} from './catalog-quick.js';
+import {mountQuick,confirmQuick} from './catalog-quick.js?v=mobilecheck';
 import {cartProductCount} from './cart-product-count.js';
 import {photoAlt} from './product-image-descriptions.js';
 import {readRefinement,writeRefinement,normalizeRefinement} from './catalog-refinement-model.js?v=compactsort20261119b';
@@ -63,6 +63,7 @@ function syncSaleQuick(){
   if(quantity<0||quantity>99)return;
   if(quantity)basket[id]=quantity;else delete basket[id];
   renderCart();
+  if(delta>0)confirmQuick(el('saleProducts'),id);
  });
 }
 function renderCatalog(push=false){
