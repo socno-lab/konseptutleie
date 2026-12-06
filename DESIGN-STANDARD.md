@@ -381,3 +381,5 @@ Ved klikk og tastaturfokus i katalogsøket for leie og kjøp vises én 1 px ramm
 
 ### Katalogsøk på leie og kjøp, mobil og desktop
 Søk på tvers av kategorier innenfor aktuelt utvalg. Prioriter direkte produkttreff før sammensatte navn og beskrivelsestreff ved standardsortering. Vis treffantallet separat. Kategori- og underkategoriknapper beholder plassering og tall uten aktiv markering under søk. Tømming gjenoppretter valgt kategori og underkategori. Valg av kategori avslutter søket.
+
+Toppsøket bruker samme relevanssortering som leie og kjøp før trefflisten avkortes. Behold kategoriforslag og separate produktlenker for leie og kjøp.

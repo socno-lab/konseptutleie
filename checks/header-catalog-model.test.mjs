@@ -156,3 +156,12 @@ test('favorite storage rejects malformed values, deduplicates and bounds retaine
  const many=Array.from({length:150},(_,i)=>'product:id'+i);
  assert.equal(cleanFavoriteIds(many).length,100);assert.equal(cleanFavoriteIds(many).at(-1),'product:id99');
 });
+
+test('header ranks matches before truncation using catalogue priority',()=>{
+ const entries=buildHeaderCatalog([
+  item('table',{name:'Sofabord',category:'Bord'}),
+  item('family',{name:'Senzo',category:'Sofaer'}),
+  item('exact',{name:'Sofa',category:'Sofaer'})
+ ]);
+ assert.deepEqual(searchHeaderCatalog(entries,'sofa',2).map(e=>e.id),['product:exact','product:family']);
+});

@@ -1,3 +1,4 @@
+import {rankMatches} from './catalog-search.js';
 import {dimensionSearchText} from './product-dimensions.js?v=optionimages20261108';
 import {salesEnabled} from './sales-model.js?v=fest20261114';
 import {variantFields,productVariants} from './product-variants.js?v=fest20261114';
@@ -77,14 +78,20 @@ export function searchHeaderCatalog(entries,query,limit=8){
  const text=queryText(query);
  if(!text||!Array.isArray(entries))return [];
  const tokens=text.split(' '),max=Number.isInteger(limit)?Math.min(100,Math.max(0,limit)):8;
- return entries.map((entry,index)=>{
-  const title=normalized(entry.title),titleWords=title.split(' '),searchWords=normalized(entry.searchText).split(' '),aliases=aliasesForProduct(entry);
-  // Whole words and category aliases outrank partial compound words. Thus “sofa”
-  // finds all Sofaer families before a Sofabord, even if its title omits “sofa”.
-  const scores=tokens.map(token=>titleWords.includes(token)?0:aliases.includes(token)?2:searchWords.includes(token)?4:titleWords.some(word=>word.startsWith(token))?8:searchWords.some(word=>word.startsWith(token))?10:title.includes(token)?16:entry.searchText.includes(token)?18:Infinity);
-  const score=scores.reduce((sum,value)=>sum+value,0)-(title===text?20:0);
-  return {entry,index,score,partialCount:scores.filter(value=>value>=8).length};
- }).filter(result=>Number.isFinite(result.score)).sort((a,b)=>a.partialCount-b.partialCount||a.score-b.score||a.index-b.index).slice(0,max).map(result=>result.entry);
+ const matches=entries.flatMap(entry=>{
+  const aliases=aliasesForProduct(entry);
+  if(!tokens.every(token=>entry.searchText.includes(token)||aliases.includes(token)))return [];
+  const words=entry.searchText.split(' ');
+  const partial=tokens.filter(token=>!words.includes(token)&&!aliases.includes(token)).length;
+  return [{entry,partial,product:{
+  name:normalized(entry.title),category:normalized(entry.category),
+  moduleSeries:entry.kind==='module'?normalized(entry.title):''
+  }}];
+ });
+ // For non-contiguous phrases, prefer complete terms when relevance ties.
+ if(tokens.length>1)matches.sort((a,b)=>a.partial-b.partial);
+ // Rank the full set before limiting the preview. Keep both original mode links.
+ return rankMatches(matches,text).slice(0,max).map(row=>row.entry);
 }
 
 // Category results are separate navigation choices, never product/favorite IDs.

@@ -2,7 +2,7 @@
   "entries": [
     "/icons.js?v=enquirypage20261025b",
     "/enquiry-review.js?v=rentnoreview20261122",
-    "/header-tools.js?v=sokeformal20261206",
+    "/header-tools.js?v=sokeformal20261206rank",
     "/mobile-navigation.js?v=fest20261114",
     "/app.js?v=kategorivalg20261206sok",
     "/image-viewer.js?v=bildevisning20261128"
@@ -58,10 +58,10 @@
     "public/enquiry-terms.js": "95bfb35159182b70041288fc9b9748bdc9a1a96a09a2a6b053ae202fdad0f2cb",
     "public/enquiry-thumbnails.js": "4da24a37b375fc9a1134eb027d593ab72f6918995ddd09c5507686d37373718a",
     "public/favorite-rental-href.js": "94794acc0e26c13c9813e953ba3cfff307302fe37b84bd7f7dacc2d3686b0d0e",
-    "public/favorite-sharing.js": "499f16cc7d90b52f0c99475a062fabb4dcc1f67980c92feb6208e70ba9942aa9",
+    "public/favorite-sharing.js": "32cce36a0eaeb9b99f62285617a997db4ade56dfe14904c87176ea06e7387d38",
     "public/footer-links-markup.js": "5371575258b660777af621b24777dd7dd2da865a8aeda611b5bee784527572e2",
-    "public/header-catalog-model.js": "872d7da221f943f178a23afd0fc051af4a30f57807c4e006afacc4d7b083bfbc",
-    "public/header-tools.js": "6abce8a09842d05467328ca215effbebd5cb10588fe2c311f636363146111b7f",
+    "public/header-catalog-model.js": "165625174b264b0f47d0773942505458638219988e48c00fc05a42e514db0769",
+    "public/header-tools.js": "18292b3df7f2886193a2f427d494b3631be3f21116216dc1154bd271ef0468f5",
     "public/home-occasions.js": "6e7986b1f5ffd0d36eff68e10460991773f1b90fbaa2d0f6d406d58e907f751e",
     "public/home-product-copy.js": "74b74f9c61faa531ffe44fcf19054bb6ae4cad9e46d29be8c30799381cdbc94e",
     "public/home-sections.js": "610996c9ed17e4f932e2eb0833e162cd509160dff385a8b90bb95632e707a91f",
@@ -148,5 +148,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "972d9101bcac4aacf5f7db1bbb649150f92d43ff14e0e9f700c137bb4461ceea"
+  "digest": "e8919880dc90aa7653940f38f7a5203d201553dc973f7ef1252e3ba95204cbcf"
 }
