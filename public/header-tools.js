@@ -1,3 +1,4 @@
+import {favoriteRentalHref} from './favorite-rental-href.js';
 import {readInitialCatalog} from './catalog-card-markup.js?v=kortbilder20261128';
 import {mountCardFavorites} from './card-favorites.js?v=hearts20261105';
 import {buildHeaderCatalog,searchHeaderCatalog,searchHeaderCategories,cleanFavoriteIds} from './header-catalog-model.js?v=product-brand1';
@@ -49,7 +50,7 @@ function mount(){
   const img=document.createElement('img');img.className='header-result-image';img.alt='';img.width=64;img.height=64;img.loading='lazy';if(entry.image&&imageUrl(entry.image))img.src=entry.image;else img.hidden=true;img.addEventListener('error',()=>{img.removeAttribute('src');img.hidden=true;},{once:true});
   const copy=document.createElement('div'),name=document.createElement('p');name.className='header-result-title';name.textContent=entry.title;copy.append(name);
   const kind=document.createElement('p');kind.className='header-result-kind';kind.textContent=entry.category==='Pakker'?'Pakker og tjenester':entry.category;copy.append(kind);
-  const links=document.createElement('div');links.className='header-result-links';for(const [label,href] of [['Se for leie',entry.rentHref],['Se for kjøp',entry.buyHref]])if(href){const a=document.createElement('a');a.textContent=label;a.href=label==='Se for leie'?rentalHref(href):href;if(mode==='shared'&&shared?.valid){const target=new URL(a.href,location.origin);target.searchParams.set('retur','/'+location.hash);a.href=target.pathname+target.search;}links.append(a);}copy.append(links);
+  const links=document.createElement('div');links.className='header-result-links';for(const [label,href] of [['Se for leie',entry.rentHref],['Se for kjøp',entry.buyHref]])if(href){const a=document.createElement('a');a.textContent=label;a.href=label==='Se for leie'?(mode==='favorites'||mode==='shared'?favoriteRentalHref(href):rentalHref(href)):href;if(mode==='shared'&&shared?.valid){const target=new URL(a.href,location.origin);target.searchParams.set('retur','/'+location.hash);a.href=target.pathname+target.search;}links.append(a);}copy.append(links);
   const favorite=document.createElement('button');favorite.type='button';favorite.className='header-favorite-toggle';favorite.dataset.favorite=entry.id;favorite.innerHTML=heart;setFavoriteState(favorite,entry.id);favorite.onclick=()=>toggle(entry.id);
   item.append(img,copy,favorite);return item;
  }

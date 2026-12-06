@@ -20,3 +20,13 @@ test('legacy confirmed draft restores a purpose but an internal tariff alone nev
 test('blocked or corrupt storage leaves a new visitor unconfirmed',()=>{
  const host={get localStorage(){throw Error('blocked');},sessionStorage:{getItem:()=>'{broken',setItem(){throw Error('blocked');}}};assert.equal(rememberedRentalPurpose(host),'alle');assert.doesNotThrow(()=>rememberRentalPurpose('messe',host));
 });
+
+test('favorite rental links remember purpose even with an empty cart, but a tariff alone cannot confirm it',async()=>{
+ const {favoriteRentalHref}=await import('../public/favorite-rental-href.js');
+ const host={location:{origin:'https://konseptuell.no'},localStorage:storage({'konsept-cart-v1':'{}','konsept-rental-scope-v1':'messe'}),sessionStorage:storage()};
+ const link='/leieprodukt.html?produkt=chair&bruk=alle&prisbruk=messe#bilde';
+ const target=()=>new URL(favoriteRentalHref(link,host),host.location.origin);
+ assert.equal(target().searchParams.get('bruk'),'alle');assert.equal(target().searchParams.has('prisbruk'),false);
+ rememberRentalPurpose('boligsalg',host);host.sessionStorage=storage();assert.equal(target().searchParams.get('bruk'),'boligsalg');assert.equal(target().searchParams.get('prisbruk'),'standard');
+ rememberRentalPurpose('fest',host);assert.equal(target().searchParams.get('bruk'),'fest');assert.equal(target().searchParams.get('prisbruk'),'messe');assert.equal(target().searchParams.get('produkt'),'chair');assert.equal(target().hash,'#bilde');
+});
