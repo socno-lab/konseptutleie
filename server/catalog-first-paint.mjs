@@ -6,6 +6,7 @@ import {renderCatalogCard} from '../public/catalog-card-markup.js?v=kortbilder20
 import {catalogPaginationMarkup} from '../public/catalog-pagination.js?v=choicesfirst20261119';
 import {applyRentalScope} from '../public/rental-pricing-model.js?v=fest20261114';
 import {getSiteSettings,configureSiteSettings} from '../public/site-settings.js?v=produktvalg2';
+import {mobileCategoryCaption} from '../public/mobile-category-caption.js';
 import {countedSubcategoryButtons as subcategoryButtons} from '../public/catalog-filter-count.js?v=counts20261118';
 import {rentalSubcategoryCounts} from '../public/catalog-filters.js?v=choicesfirst20261119';
 import {renderArrowIcons} from './arrow-icons.mjs';
@@ -31,7 +32,7 @@ export function catalogFirstPaint(html,model,catalogProducts,settings){
   // Keep the already escaped text and remove only the decorative count span.
   const categoryButtons=html.match(/<div class="filters"[^>]*>([\s\S]*?)<\/div>/)?.[1]||'';
   const selectedCategory=[...categoryButtons.matchAll(/<button\b[^>]*\bdata-filter="([^"]*)"[^>]*>([\s\S]*?)<\/button>/g)].find(match=>match[1]===escape(filter))?.[2].replace(/<[^>]*>/g,'')||'Alle';
-  html=html.replace(/(<button\b[^>]*\bid="mobileCategoryButton"[^>]*)(>\s*<span>)[\s\S]*?(<\/span>)/,(_,open,label,close)=>open.replace(/\saria-label="[^"]*"/,'')+' aria-label="Velg kategori: '+selectedCategory+'"'+label+selectedCategory+close);
+  html=html.replace(/(<button\b[^>]*\bid="mobileCategoryButton"[^>]*)(>\s*<span>)[\s\S]*?(<\/span>)/,(_,open,label,close)=>open.replace(/\saria-label="[^"]*"/,'')+' aria-label="Velg kategori: '+selectedCategory+'"'+label+mobileCategoryCaption(filter,selectedCategory)+close);
   html=html.replace(/(<p id="purposeResults"[^>]*>)[\s\S]*?<\/p>/,(_,open)=>open+escape(view.desktopCount)+'</p>');
   html=html.replace(/(<p id="mobileCatalogResults"[^>]*>)[\s\S]*?<\/p>/,(_,open)=>open+escape(view.mobileCount)+'</p>');
   const subcategories='<div id="rentalTableTypes" class="catalog-subcategories" role="group" aria-label="Underkategorier"'+(view.types.length?'':' hidden')+'>'+subcategoryButtons(view.types,view.tableFilter,filter,rentalSubcategoryCounts(products,settings,model.catalogUsage.purpose,filter,model.catalogQuery,view.types,model.catalogRefinement))+'</div>';

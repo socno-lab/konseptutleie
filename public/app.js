@@ -12,6 +12,7 @@ import {rentalModuleView,rentalModuleInitialState,rentalWallView} from './rental
 import {rentalProductOptions} from './rental-product-options.js?v=modultomt20261206';
 import {readRefinement,writeRefinement,normalizeRefinement} from './catalog-refinement-model.js?v=compactsort20261119b';
 import {mountCatalogRefinements} from './catalog-refinements.js?v=compactsort20261119b';
+import {mobileCategoryCaption} from './mobile-category-caption.js';
 import {countedSubcategoryButtons as subcategoryButtons} from './catalog-filter-count.js?v=counts20261118';
 import {priceMarkup,saveDefaultPriceMode} from './price-display-model.js?v=vatdefault20261116';
 let catalogManualOrder=[];
@@ -505,7 +506,7 @@ function syncMobileCatalog(){
  if((!isCatalogPage&&!isProductPage)||!el('mobileCategoryButton'))return;
  const categoryButtons=[...el('utvalg').querySelectorAll('.filters [data-filter]')].filter(b=>purpose!=='boligsalg'||b.dataset.filter!=='Pakker');
  const selectedCategory=categoryButtons.find(b=>b.dataset.filter===filter)?.textContent||'Alle';
- el('mobileCategoryButton').querySelector('span').textContent=selectedCategory;
+ el('mobileCategoryButton').querySelector('span').textContent=mobileCategoryCaption(filter,selectedCategory);
  el('mobileCategoryButton').setAttribute('aria-label','Velg kategori: '+selectedCategory);
  if(el('mobileCatalogUsageLabel'))el('mobileCatalogUsageLabel').textContent=!rentalScopeConfirmed?'Velg bruk for å se leiepriser':pricingScopeLabel();
  if(el('mobileChangeUsage'))el('mobileChangeUsage').textContent=rentalScopeConfirmed?'Endre formål':'Velg formål';
