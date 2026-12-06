@@ -413,3 +413,6 @@ På mobil og desktop vises en lenke til leiebetingelsene uten avkrysning. Kunden
 
 ### Digitalt kjøpstilbud
 Rene kjøp vises med «Kjøp» i samme kø som leie under Henvendelser. Kunden kan be om endring, avslå eller godkjenne. Vis varer, total inkl. frakt og mva., kjøpsvilkår og angrerettskjema før godkjenning. Krev aktiv avkrysning og «Godkjenn og bestill med betalingsplikt». Bekreft det godkjente tilbudet uten å endre pris eller vilkår. Kjøp skal aldri reservere utleievarer, opprette plukklister eller be om returtid.
+
+### Mva. i kjøpsoversikten
+På desktop står «Vis priser» over knappene helt til høyre ved introduksjonen. På mobil brukes samme understrekede lenke i hjelpeteksten som i leieoversikten. Produkt- og kurvsidene har egne plasseringer.

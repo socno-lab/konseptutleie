@@ -12,7 +12,7 @@ export function saleCatalogFirstPaint(html,model,products,settings){
  try{
   const view=saleCatalogView({products,category:model.saleCategory,tableFilter:model.saleSubcategory,query:model.saleQuery,refinement:model.catalogRefinement});
   const saleProducts=products.filter(p=>p.active&&!p.deletedAt&&salesEnabled(p));
-  html=html.replace('<div class="catalog-tools">',()=>'<div class="price-display-picker" role="group" aria-label="Vis priser" data-price-location="purchase-catalog">'+pricePickerContent()+'</div><div class="catalog-tools">');
+  html=html.replace('</div><div class="catalog-tools">',()=>'<div class="price-display-picker" role="group" aria-label="Vis priser" data-price-location="purchase-catalog">'+pricePickerContent()+'</div></div><div class="catalog-tools">');
   html=html.replace(/(<div[^>]*id="saleCategories"[^>]*>)[\s\S]*?<\/div>/,(_,open)=>open+view.categoryHtml+'</div>');
   html=html.replace('<input id="saleSearch"',()=>'<input value="'+escape(view.query)+'" id="saleSearch"');
   html=html.replace(/<p id="saleStatus"[^>]*>[\s\S]*?<\/p>/,()=>'<div id="saleTableTypes" class="catalog-subcategories" role="group" aria-label="Underkategorier"'+(view.types.length?'':' hidden')+'>'+view.subcategoryHtml+'</div><div class="catalog-sort-row"><p id="saleStatus" class="sale-status" role="status">'+escape(view.status)+'</p>'+catalogRefinementsMarkup({state:model.catalogRefinement,products:saleProducts,sale:true})+'</div>');
