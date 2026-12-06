@@ -331,3 +331,5 @@ På produktkort for leie og kjøp er materialbeskrivelser og handlinger 13 px. H
 I leieforespørselen er feltnavn og «Fjern» 13 px. Hjelpetekst og tilleggsinfo er 11 px. Teksten kunden skriver er 16 px. På mobil har «Fjern» minst 44 × 44 px trykkflate. Det samme skillet mellom feltnavn og inntastet tekst gjelder i skjemaet uten valgte produkter.
 
 Når leieperioden er valgt, står periodesummen over døgn-, uke- og månedsprisene. Kort i samme rad skal vise periodesummen på samme høyde, også når ett av kortene har fargevalg eller en liste over pakkeinnhold.
+
+På produktsiden for seng og modulsofa står den beregnede summen for valgt leieperiode før døgn-, uke- og månedsprisene. Samme oppsummering oppdateres ved endring av antall, moduler og tilvalg. Uten gyldig periode og prisbart oppsett beholdes ordinær visning.

@@ -1,3 +1,4 @@
+import {placeSelectedPrice} from './product-period-order.js?v=20261206';
 import {photoAlt} from './product-image-descriptions.js';
 import {catalogProductContext} from './catalog-product-context.js';
 import {enquiryThumbnails} from './enquiry-thumbnails.js?v=kortbilder20261128';
@@ -159,10 +160,17 @@ function renderDetailPrices(base,quantity,extras,valid){
  const target=el('selectionPrices');if(!target)return;
  for(const note of el('detailContent').querySelectorAll('[data-detail-addon-buyout]'))note.hidden=el('businessAcquisition')?.value!=='try';
  for(const note of el('detailContent').querySelectorAll('[data-detail-addon-price]')){const extra=products.find(p=>p.id===note.dataset.detailAddonPrice);if(extra)note.innerHTML=el('businessAcquisition')?.value==='buy'?(acquisitionPurchasePrice(extra)===null?'Kjøp: pris på forespørsel':'Kjøp: '+priceMarkup(acquisitionPurchasePrice(extra))+' per sett · inkl. mva.'):addonPrice(extra);}
- if(!valid){target.innerHTML='<p class="hint">Velg gyldig antall for å se samlet pris.</p>';return;}
- const days=selectedRentalDays(),quote=detailSelectionPrices(base,quantity,extras,products,days),mode=el('businessAcquisition')?.value;
- const rental=mode==='buy'?'':rentalSelectionSummary(quote,extras,days);
- target.innerHTML=rental+(['try','buy'].includes(mode)?businessPurchaseSummary(base,quantity,extras,false,mode,true):'');
+ if(!valid){
+  target.innerHTML='<p class="hint">Velg gyldig antall for å se samlet pris.</p>';
+ }else{
+  const days=selectedRentalDays(),quote=detailSelectionPrices(base,quantity,extras,products,days),mode=el('businessAcquisition')?.value;
+  const rental=mode==='buy'?'':rentalSelectionSummary(quote,extras,days);
+  target.innerHTML=rental+(['try','buy'].includes(mode)?businessPurchaseSummary(base,quantity,extras,false,mode,true):'');
+ }
+ if(base.category==='Senger'||isBedChoice(base)){
+  const content=el('detailContent');
+  placeSelectedPrice(target,content.querySelector('[data-product-unit-price]'),content.querySelector('.product-actions'));
+ }
 }
 
 function refreshPackageSelection(base,quantity,button){
@@ -265,6 +273,7 @@ function renderModuleBuilder(){
  let basePrices=el('moduleBasePrices');if(!basePrices){basePrices=document.createElement('div');basePrices.id='moduleBasePrices';basePrices.setAttribute('aria-live','polite');el('moduleTextileOptions').before(basePrices);}
  basePrices.innerHTML=view.basePrices;el('moduleTextileOptions').innerHTML=view.textileChoices;
  el('moduleSummary').className='rental-options';el('moduleSummary').setAttribute('aria-label','Samlet pris for valget');el('moduleSummary').innerHTML=view.summary;
+ placeSelectedPrice(el('moduleSummary'),basePrices,el('modules').querySelector('.module-actions'));
  el('saveModules').disabled=!view.config.valid;el('saveModules').textContent=view.saveLabel;
 }
 document.addEventListener('click',e=>{const build=e.target.closest('[data-build]');if(build){openModuleBuilder(build.dataset.build);return;}const change=e.target.closest('[data-module-change]');if(change){const id=change.dataset.moduleChange,config=builderConfig();const next=(moduleSelection[id]||0)+Number(change.dataset.moduleDelta);if(next>=requiredModuleQuantity(config.modules.find(p=>p.id===id))&&next<=remaining(id,config.base,products)&&next<=moduleQuantityLimit(config.modules,moduleSelection,config.modules.find(p=>p.id===id))){moduleSelection[id]=next;renderModuleBuilder();}return;}const preset=e.target.closest('[data-module-preset]');if(preset){const choice=builderPresets()[Number(preset.dataset.modulePreset)],config=builderConfig({});const selection=choice&&modulePreset(config.modules,choice.ends,choice.middle);if(selection&&builderConfig(selection).valid){moduleSelection=selection;renderModuleBuilder();}}});

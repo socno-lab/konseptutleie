@@ -1,3 +1,4 @@
+import {placeSelectedPrice} from './product-period-order.js?v=20261206';
 import {catalogProductContext} from './catalog-product-context.js';
 import {rememberedPurposeState} from './rental-purpose-memory.js?v=focusstable20261122';
 import {configureSiteSettings} from './site-settings.js?v=produktvalg2';
@@ -81,9 +82,12 @@ export function projectInitialProduct(doc,href,storage){
   }else if(p.wallGroup){
    const old=host.querySelector('[data-initial-builder="wall"]');if(old)old.outerHTML=rentalWallSurface(context,p.id);
   }else if(options){
-   options.innerHTML=rentalProductOptions(context).productOptions(p,{initial:true});
+   const view=rentalProductOptions(context);
+   options.innerHTML=view.productOptions(p,{initial:true});
    const summary=host.querySelector('[data-product-summary]');if(summary)summary.outerHTML=productSummary(p,products,{confirmed:context.rentalScopeConfirmed,purpose:context.purpose,category:state.category});
+   if(p.category==='Senger'||view.isBedChoice(p))placeSelectedPrice(options.querySelector('[data-initial-selection-price]'),host.querySelector('[data-product-unit-price]'),options.querySelector('.product-actions'));
   }
+  if(p.moduleSeries)placeSelectedPrice(host.querySelector('#moduleSummary'),host.querySelector('#moduleBasePrices'),host.querySelector('.module-actions'));
   projectPeriod(doc,period,context.mode==='buy');
  }
  const mode=buy?'buy':'rent',context=buy?{}:{bruk:state.context.purpose,prisbruk:state.context.rentalScopeConfirmed?state.context.rentalScope:'',basket:state.context.cart};

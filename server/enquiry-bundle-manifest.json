@@ -4,13 +4,13 @@
     "/enquiry-review.js?v=rentnoreview20261122",
     "/header-tools.js?v=motif20261126",
     "/mobile-navigation.js?v=fest20261114",
-    "/app.js?v=continuation20261206",
+    "/app.js?v=produktsum20261206",
     "/image-viewer.js?v=bildevisning20261128"
   ],
   "sources": {
     "public/addon-model.js": "d72b3e4e1df21673714a74f0a0255572d3552a3ffed292eff1a4d0554e922495",
     "public/addon-purchase-model.js": "2ad057c7debeb6fe820a8af2d2801b4b9ed17f6fc0b326e4d862f75ab60b6423",
-    "public/app.js": "8281c1eb76900465cc16d47e6e8fde73ddc9e6f11b0e8e28ac97bf4f60b8e284",
+    "public/app.js": "072b43372549954c095c6e816f2f5610b478b69c25746ef6c17516ff97585f88",
     "public/business-purchase-model.js": "6cb224c04230df8ec682dd7f2b2b1005c313326cbbef9f19f28e7637833fb071",
     "public/buyout-model.js": "ee22a9cd7f4faa2369599af5948f6c05300978f9cf9960035ab96c83c49e6f58",
     "public/card-favorite-markup.js": "01e2dca55f40694a911eedeb78b2ae51056cf9f0cbea812d09358e516e1e8cbb",
@@ -96,6 +96,7 @@
     "public/product-page-model.js": "01d129d98c2235d3b5335aaf385931759bcc729864662f1b20db29ca9d4fcea0",
     "public/product-pages.js": "d788a31c97a213ba559327c43dfdfd9b98ca71ecd76cc5a44738e681df5660bd",
     "public/product-period-markup.js": "8d971e84af611f34cd1d706e897137781da3dd68eaa334d28c22d0babe72bd04",
+    "public/product-period-order.js": "5f1f52875646fa24807693c0e3fe8651eb560f41b62f680c92c1cbb65dc64e77",
     "public/product-recommendations.js": "9a7501a50821a4de574b77dbf29c7dd06993f717763c2d0354bcf432f8a5d33b",
     "public/product-rental-period.js": "36f2e331a1ca3582af16a6abaa0bc94a7f6fa8f61500c6f36fe57dd87fe98984",
     "public/product-summary.js": "a2c960b626cae816840125ea968c4ce4fcafc7b9c88514b7b9c1c8abfc4a499b",
@@ -142,5 +143,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "62105d71bb119f842e4d2f9bd0f5aa941c54162d2485e9211a48743219768539"
+  "digest": "6c350280eb1f4ae4a5634523b537039f845b487e500d0a150be6dde3024da069"
 }
