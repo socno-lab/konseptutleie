@@ -388,3 +388,6 @@ Ved standardsortering viser «sofa» innendørs sofaer og modulsofaer før uteso
 Ved standardsortering i toppsøk, leie og kjøp prioriteres innestoler og innebord ved «stol» og «bord». Deretter følger tilsvarende utemøbler, så eventuelle puffer ved «stol», deretter øvrige treff. «Utestol» og «utebord» prioriterer respektive uteunderkategorier.
 På mobil skal kort på samme rad på forsiden ha bunnstreker på samme høyde under bruksområdene. La materialteksten ta opp ledig høyde slik at prisrammer og prislister flukter parvis uten å kutte tekst eller endre bildeformat.
 I leieoversikten skal døgn-, uke- og månedspriser flukte radvis på mobil og desktop også når et kort, som vasen med kunstige blomster, mangler egen periodesum.
+
+### Hurtigvalg i produktoversiktene
+På leie og kjøp, mobil og desktop, har enkle produkter et hvitt, rundt plusstegn nede til høyre i bildet. Etter valg vises minus, antall og pluss. Minus ved én fjerner varen. På mobil sentreres antallsvelgeren nederst og bildet får plass over den. Behold prislinjer, lagerstripe, favoritt og produktlenker på bilde og navn. Ved nødvendige valg åpner pluss produktsiden. Utleide kort har ingen plussknapp.

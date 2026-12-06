@@ -4,13 +4,13 @@
     "/enquiry-review.js?v=rentnoreview20261122",
     "/header-tools.js?v=sokeformal20261206rankstolutebord",
     "/mobile-navigation.js?v=fest20261114",
-    "/app.js?v=kategorivalg20261206sokstolutebord",
+    "/app.js?v=kategorivalg20261206sokstolutebordquick",
     "/image-viewer.js?v=bildevisning20261128"
   ],
   "sources": {
     "public/addon-model.js": "d72b3e4e1df21673714a74f0a0255572d3552a3ffed292eff1a4d0554e922495",
     "public/addon-purchase-model.js": "2ad057c7debeb6fe820a8af2d2801b4b9ed17f6fc0b326e4d862f75ab60b6423",
-    "public/app.js": "809dc863ecaf3872f420600f10ec196786b43b43a2969e67561d147b9a71dc0f",
+    "public/app.js": "f329172c0509ba2b2c5c62963f68a86b93e3c47cc3098905612540aea8878d47",
     "public/business-purchase-model.js": "6cb224c04230df8ec682dd7f2b2b1005c313326cbbef9f19f28e7637833fb071",
     "public/buyout-model.js": "ee22a9cd7f4faa2369599af5948f6c05300978f9cf9960035ab96c83c49e6f58",
     "public/card-favorite-markup.js": "01e2dca55f40694a911eedeb78b2ae51056cf9f0cbea812d09358e516e1e8cbb",
@@ -30,6 +30,7 @@
     "public/catalog-pagination.js": "3a4b98dea06b9226d18b06a68655dae54e680b1ff7c7f22150eaeeb7f37704bc",
     "public/catalog-position.js": "86548a09c506478beb9216308099e87fd0021b58d7cd9d8fafb9885eeeb4ddde",
     "public/catalog-product-context.js": "fe3eb4131a9756b72b98e1a2573ae711be1840022789f1a16ed7d411665741c3",
+    "public/catalog-quick.js": "3a216ce38f0d0a0b61587a416dca921d9094c0f2f83076d64ec0cff71126e3c3",
     "public/catalog-refinement-model.js": "033e9b26a5e2ea7258daba587914e136fab733ed6bb6d30f9ac986d05539bdbc",
     "public/catalog-refinements.js": "fc13667b8728afb600d55104c82b2d352af4e1af4d3c21ae941350d4774904ed",
     "public/catalog-search.js": "ee5ae0740048e8eac69c687dafba1253cf0b2e7acfbe6132ad76f1aa88009223",
@@ -148,5 +149,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "aefcc372eb58f14b592e2255968415697882adb33060568aca43cd2fbb3adfdb"
+  "digest": "c1678b8d07e90a95e2fde7734017826f4aaa91920847b9bbf23a0bf3e7e87433"
 }

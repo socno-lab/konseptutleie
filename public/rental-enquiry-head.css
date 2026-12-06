@@ -1026,6 +1026,34 @@ footer.site-footer .footer-social-links{gap:12px}footer.site-footer .footer-soci
 
 .product-dimensions{margin:18px 0}#productPageHost .product-dimensions h2{font:600 14px/1.5 "DM Sans",sans-serif;letter-spacing:normal;margin:0 0 8px}.product-dimensions dl{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0}.product-dimensions dt{font-size:12px;color:var(--muted,#727767)}.product-dimensions dd{font-size:13px;margin:3px 0 0}.product-dimension-other{flex-basis:100%}.product-dimension-other dd{overflow-wrap:anywhere}
 
+:is(#products,#saleProducts) > article:has(.catalog-quick){position:relative}
+.catalog-quick{
+ position:absolute;right:6px;top:calc(var(--quick-bottom,0px) - 48px);z-index:3;
+ display:flex;align-items:center;justify-content:center;height:44px;
+ color:var(--olive);font-size:14px;font-weight:500;isolation:isolate;
+}
+.catalog-quick::before{
+ content:"";position:absolute;inset:4px;z-index:-1;border:1px solid #c9cebf;
+ background:white;border-radius:40px;box-shadow:0 2px 6px #20291218;
+}
+.catalog-quick.has-quantity::before{border-color:#78816e}
+.catalog-quick button{
+ display:grid;place-items:center;width:44px;height:44px;min-height:44px;
+ color:inherit;background:transparent;border:0;padding:0;font:400 21px/1 Arial,sans-serif;
+ border-radius:50%;cursor:pointer;touch-action:manipulation;
+}
+.catalog-quick button:disabled{opacity:.36;cursor:default}
+.catalog-quick button:focus-visible{outline:2px solid var(--olive);outline-offset:-3px}
+.catalog-quick span{min-width:14px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:640px){
+ .catalog-quick{right:1px;top:calc(var(--quick-bottom,0px) - 44px)}
+ .catalog-quick::before{inset:6px}
+ .catalog-quick.has-quantity{right:50%;transform:translateX(50%)}
+ .catalog-product-card:has(> .catalog-quick.has-quantity) > :is(.product-art,.sale-photo) img{
+  scale:.78;translate:0 -9%;
+ }
+}
+
 .catalog-empty{grid-column:1/-1}.catalog-empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:24px}.catalog-empty-actions .button{box-sizing:border-box;min-height:48px;white-space:normal;text-align:left}.catalog-empty-actions .button-outline{border:1px solid var(--olive);background:transparent;color:var(--olive)}
 
 /* Align the search underline with the bottom of the first category row. */

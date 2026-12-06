@@ -7,6 +7,7 @@
     "/product-image-adjustments.css",
     "/footer-contact.css",
     "/product-dimensions.css",
+    "/catalog-quick.css",
     "/catalog-empty.css",
     "/catalog-search-alignment.css",
     "/cart-usage-compact.css",
@@ -29,6 +30,6 @@
     "/price-display-first.js",
     "/rental-period-first.js"
   ],
-  "cssHash": "7b9e172d5bbd",
+  "cssHash": "06aadfb35280",
   "jsHash": "f1bcb6253df4"
 }
