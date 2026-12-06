@@ -11,3 +11,10 @@
 @media(min-width:641px){.product-page #catalogPricingScope>.price-display-picker{margin-left:auto;flex-shrink:0}}
 
 .product-page .rental-purpose-inline>[data-change-rental-purpose]{appearance:none;border:0;background:transparent;color:inherit;font:inherit;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;cursor:pointer}
+
+/* Keep the existing VAT selector visible once at page level on mobile.
+   A direct link to a builder can show prices without a catalogue header. */
+@media(max-width:640px){
+ .product-page #catalogPricingScope:has(.rental-selected-usage)>.price-display-picker{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:8px 0 0;font-size:12px}
+ .product-page #catalogPricingScope>.price-display-picker .price-display-options button{padding:6px 10px}
+}
