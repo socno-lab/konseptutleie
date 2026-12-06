@@ -404,3 +404,4 @@ Ved reduksjon av møbelantall begrenses tilhørende tekstil- og dekorpakker til 
 På mobil tegnes den olivengrønne ringen med klokken, sirkelen fylles og en hvit hake tegnes før pluss kommer tilbake. Ved redusert bevegelse vises haken direkte.
 Ved vellykket hurtigvalg på mobil vises én klikkbar, lys olivengrønn bekreftelse under kurvikonet i 2,5 sekunder fra siste tillegg. Åpne riktig leieforespørsel eller kjøpskurv ved trykk. Behold plussanimasjonen og vis ingen slik melding på desktop.
 Samme klikkbare mobilbekreftelse i 2,5 sekunder gjelder også fra produktsider, moduloppsett, pakker, bildevegg og nye tilvalg på leie og kjøp. Desktop beholder tidligere bekreftelser.
+I leieforespørselen på mobil skal handlingene under prisen starte på samme venstrekant som pristeksten. Venstrejuster «Fjern» innenfor trykkflaten på minst 44 × 44 px.

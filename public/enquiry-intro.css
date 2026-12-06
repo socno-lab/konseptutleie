@@ -280,3 +280,6 @@ body.enquiry-page #cart.enquiry-full .drawer-head h1 {
 @media(max-width:640px){
  #enquiryPage #cart.enquiry-full .cart-product-group > .cart-count-line > .cart-count-picker{margin-top:-6px}
 }
+@media screen and (max-width:640px){
+ #enquiryPage #cart.enquiry-full #cartItems button.remove:not([hidden]){justify-content:flex-start;text-align:left}
+}
