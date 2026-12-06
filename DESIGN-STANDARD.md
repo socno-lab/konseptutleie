@@ -386,3 +386,4 @@ Toppsøket bruker samme relevanssortering som leie og kjøp før trefflisten avk
 Ved søk på «stol» prioriteres stoler foran puffer i toppsøket og i leie- og kjøpsutvalget. Puffer beholdes i trefflisten.
 Ved standardsortering viser «sofa» innendørs sofaer og modulsofaer før utesofaer, deretter sofabord og øvrige treff. «Utesofa» finner også utendørs sofamoduler uten ordet i navnet. Dette gjelder toppsøk, leie og kjøp.
 Ved standardsortering i toppsøk, leie og kjøp prioriteres innestoler og innebord ved «stol» og «bord». Deretter følger tilsvarende utemøbler, så eventuelle puffer ved «stol», deretter øvrige treff. «Utestol» og «utebord» prioriterer respektive uteunderkategorier.
+På mobil skal kort på samme rad på forsiden ha bunnstreker på samme høyde under bruksområdene. La materialteksten ta opp ledig høyde slik at prisrammer og prislister flukter parvis uten å kutte tekst eller endre bildeformat.

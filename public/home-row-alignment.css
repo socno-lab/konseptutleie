@@ -1,0 +1,5 @@
+@media (max-width:640px) {
+ .use-case-grid > a {display:flex;flex-direction:column}
+ .use-case-grid > a > div {flex:1;align-items:flex-start}
+ .home-product-grid > article > .rental-product-copy > h3 + p {flex-grow:1}
+}
