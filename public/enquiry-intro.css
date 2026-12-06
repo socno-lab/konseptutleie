@@ -77,6 +77,7 @@ body.enquiry-page #cart.enquiry-full .drawer-head h1 {
  padding-bottom:8px;
  margin-bottom:13px;
 }
+.enquiry-page #cart.enquiry-full .enquiry-products-toolbar:has(> h2:not([hidden])) {margin-top:24px}
 .enquiry-page #cart.enquiry-full .enquiry-product-count {
  display:inline-grid;
  place-items:center;
@@ -130,6 +131,7 @@ body.enquiry-page #cart.enquiry-full .drawer-head h1 {
  body.enquiry-page #cart.enquiry-full .drawer-head {grid-template-columns:minmax(0,1fr)}
  .enquiry-page #cart.enquiry-full .enquiry-assurance {display:none}
  .enquiry-page #cart.enquiry-full .enquiry-overview {padding:0 10px}
+ .enquiry-page #cart.enquiry-full .enquiry-products-toolbar:has(> h2:not([hidden])) {margin-top:16px}
  .enquiry-page #cart.enquiry-full .enquiry-overview > #cartPricingScope:not([hidden]) {border-left:0;border-top:1px solid #cbd2c2}
  .enquiry-page #cart.enquiry-full .enquiry-setting {padding:8px 4px;gap:8px}
  .enquiry-page #cart.enquiry-full .enquiry-setting-icon {width:23px;height:23px}

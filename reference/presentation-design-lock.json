@@ -13,7 +13,7 @@
     "public/price-display.js": "a3446fbe5e50ae1d131e491767023df81b7a7a9c520bb041271587b07fea957f",
     "public/catalog-search-alignment.css": "1c1ae13b5509282acdcaf8da430b6c292265a1692df0ebabfa0a93a6688fd334",
     "public/cart-usage-compact.css": "9b8c35df1e5d457abffcb63b04c72c2299f5e9fc136e310147cb2de541947855",
-    "public/enquiry-intro.css": "ca26fd4e652ea4caedd2635522274454cc403b308bfbd40a423f97b053f8c892",
+    "public/enquiry-intro.css": "3f876fe3c5224263e23041d4af2d1d59348562bb6e7ff94af514e5b06171d60c",
     "public/enquiry-page.css": "fe0bbf2718ed2d26738f69d42c0adcae36ca0636d333da140ee5bd46fa159623",
     "public/enquiry-review.css": "6b6835fa8c2ff1b6cab6b61e2bc2acbd97c9f3874e694ed2c658d5e94eb93276"
   },
@@ -84,5 +84,6 @@
   "selectedPeriodReview": "6. desember 2026. Eier godkjente tynn olivengrønn ramme rundt valgt periodes beregnede leiesum. Kontrollert på Minglepakkens kort og produktside ved 320, 390, 768 og 1440 px, med og uten valgte datoer. Standardtariffer og prisberegning er uendret. Mobiljustering etter eiers ønske: Summen er venstrejustert på egen linje og høyrejustert når den deler linje med perioden. Kontrollert på kort og produktside fra 320 til 1440 px. Totalen på desktop er justert til samme 15 px på kort og inne på produktet, inkludert modulvelgeren. Sammenlignet før og etter ved 1024 og 1440 px. Mobil er uendret.",
   "moreProductsReview": "6. desember 2026. Eier godkjente 13 px tekst på lenken under Dine produkter og 44 px høy trykkflate på mobil. Målt ved 320, 390, 640, 641 og 1440 px, med klikkontroll langs kantene.",
   "rentalFormTypeReview": "6. desember 2026. Eier ba om 13 px feltnavn, hjelpetekst og Fjern, 16 px inntasting og 44 px mobiltrykkflate. Kontrollert i nettleser ved 320, 390, 640 og 1280 px med enkeltvare, pakke og modulsofa. Deretter godkjente eier 12 px for hjelpetekst og tilleggsinfo. Feltnavn, Fjern, skrivefelt og trykkflater er kontrollert på nytt ved de samme breddene. Hjelpetekst og tilleggsinfo justert videre til 11 px etter eiers ønske. Produktkort og skjema kontrollert på mobil og desktop.",
-  "enquiryProductVisitReview": "06.12.2026. Produktnavn kan åpne produktsiden fra forespørselen, også for et lagret sofaoppsett. Mva.-velgeren utgår ved Dine produkter. Navigasjon, antall, periode og skjemautkast kontrollert ved 390 og 1440 px. Endre, Dupliser og Fjern målt til 13 px på begge bredder og minst 44 × 44 px på mobil."
+  "enquiryProductVisitReview": "06.12.2026. Produktnavn kan åpne produktsiden fra forespørselen, også for et lagret sofaoppsett. Mva.-velgeren utgår ved Dine produkter. Navigasjon, antall, periode og skjemautkast kontrollert ved 390 og 1440 px. Endre, Dupliser og Fjern målt til 13 px på begge bredder og minst 44 × 44 px på mobil.",
+  "enquiryProductsSpacing": "06.12.2026. Avstand fra periodefelt til produktoverskrift målt til 16 px ved 320 og 390 px og 24 px ved 1440 px."
 }
