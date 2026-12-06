@@ -319,3 +319,5 @@ Mva.-visningen forklares der kunden velger prisvisning. Leiekort skal ikke gjent
 ## Lesbarhet på desktop · 6. desember 2026
 
 Fra 641 px bruker leiekort, modulvelger og leieforespørsel 12 px for prisetiketter, korte prisvilkår og forklaringer ved produkt- og transportvalg. Beløpene i prisraden beholder sin egen størrelse og vekt. Reglene ligger i `public/desktop-reading.css` og gjelder bare skjerm.
+
+På kjøpssidene gjelder samme minste skriftstørrelse for leveringsinformasjon, produktmerker, bildetekster, anbefalinger og feltnavn i kjøpsforespørselen.

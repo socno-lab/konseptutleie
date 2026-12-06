@@ -62,7 +62,7 @@ export async function readHtmlTemplate(name,base=root){
  html=html.replace('</head>','<link rel="stylesheet" href="/price-display.css?v=vatcarttop20261115"><script src="/price-display-first.js?v=enquirypdf20261122"></script></head>');
  if(['index.html','utvalg.html','anledning.html','leieprodukt.html'].includes(name))html=html.replace('</head>','<script src="/rental-period-first.js?v=periodfirst20261119"></script></head>');
  if(['leieprodukt.html','kjopsprodukt.html'].includes(name))html=html.replace('</head>','<script src="/product-initial-state-first.js?v=continuation20261206"></script></head>');
- html=html.replace('</head>','<link rel="stylesheet" href="/mobile-reading.css?v=20261206a"><link rel="stylesheet" href="/desktop-reading.css?v=20261206"></head>');
+ html=html.replace('</head>','<link rel="stylesheet" href="/mobile-reading.css?v=20261206a"><link rel="stylesheet" href="/desktop-reading.css?v=20261206b"></head>');
  const version=await styleVersion(base);
  return version?html.replace(/(href=["']\/style\.css)(?:\?[^"']*)?(["'])/g,'$1?v='+version+'$2'):html;
 }

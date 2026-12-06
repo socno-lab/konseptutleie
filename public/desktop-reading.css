@@ -23,3 +23,17 @@
  .package-product-card>span:has(>strong){min-width:0;overflow-wrap:anywhere}
  .package-product-placeholder>svg{display:block;width:100%;height:100%}
 }
+
+/* Purchase pages share a 12 px minimum for supporting text on desktop. */
+@media screen and (min-width:641px){
+ .buy-page .sale-catalog-heading>p:is(.eyebrow,.hint),
+ .buy-page #saleStatus,.buy-page .sale-kind,.buy-page #saleProducts .sale-card small,
+ .buy-page .product-page-information .eyebrow,.buy-page .module-photo figcaption,
+ .buy-page .recommendation-card :is(.recommendation-material,small,.button),
+ #saleCart>.eyebrow,#saleCart #saleSummary .hint,#saleCart #discountCode label,
+ #saleRequestForm fieldset label:not(.check-label),#saleRequestForm fieldset>.hint,
+ #saleRequestForm .enquiry-submit-summary .enquiry-submit-summary-note,
+ :is(.buy-page,.enquiry-page:has(#saleCart)) .site-footer :is(.footer-top h2,.footer-meta,.customer-links){
+  font-size:max(12px,.75rem)
+ }
+}
