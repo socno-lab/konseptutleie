@@ -33,7 +33,10 @@ function mountAddressFields(form){
  choice.closest('label').before(address.closest('label'),form.querySelector('[name="postalCode"]').closest('.two'));
  const fields=['address','postalCode','postalCity'].map(name=>form.querySelector('[name="'+name+'"]'));
  for(const input of fields)input.required=true;
- address.closest('label').insertAdjacentHTML('beforebegin','<p class="hint">Adressen brukes som fakturainformasjon og kreves også ved egen henting.</p>');
+ const addressHint=form.id==='requestForm'
+  ? 'Vi bruker adressen til å beregne prisen på levering og henting. Velger du å hente og returnere selv, trenger vi den bare som fakturaadresse.'
+  : 'Adressen brukes som fakturainformasjon og kreves også ved egen henting.';
+ address.closest('label').insertAdjacentHTML('beforebegin','<p class="hint">'+addressHint+'</p>');
  if(form.id==='requestForm'){
   const alternatives=document.createElement('div');
   alternatives.innerHTML=['delivery','pickup'].map(leg=>{
