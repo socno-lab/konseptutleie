@@ -1,5 +1,5 @@
 import {renderProductCopy} from '../public/home-product-copy.js?v=productcopy20261115';
-import {homeProductCards,homeSeasonContent,homeRateGrid} from '../public/home-sections.js?v=reading20261206';
+import {homeProductCards,homeSeasonContent,homeRateGrid} from '../public/home-sections.js?v=continuation20261206';
 import {applyRentalScope} from '../public/rental-pricing-model.js?v=fest20261114';
 export function homeFirstPaint(html,products,settings){
  html=renderProductCopy(html,settings.home);

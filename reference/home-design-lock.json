@@ -17,7 +17,7 @@
     "commerce-styles": "86a2306765b53db23579e396aaafbe0e1632b038e7b175ca3a7b55a5bd8e1dd0",
     "home-hero": "7ea9347370666a220397d875eac915913ce1244cdea28c53b48483b79dc54dcd",
     "rendered-home-hero": "7ea9347370666a220397d875eac915913ce1244cdea28c53b48483b79dc54dcd",
-    "home-card-renderer": "696d517812bfe19d8b974ce9d90e119f15bfff7cc02c49412cfff572aa84c255",
+    "home-card-renderer": "8c86d196ef071a43e2988390f04b9ea2c3735c7d363f06de9bab087ac7b52a16",
     "rental-image-markup": "740700da6a36dd4a9e6f4295c8b0291ebdbbb1d5af93cb24d2153ffd402e6ffe",
     "purchase-image-markup": "6cee56bfde1a25edc9c4cef8f543ace09155ac104b755ffa234e9e553904b1d3"
   },
@@ -62,5 +62,6 @@
   "moduleIdentityReview": "2026-11-17: Eier ba om retting av 25 testavvik uten designendring. Kun de to importadressene i home-sections.js er samordnet med eksisterende moduler. Ingen funksjonskode, HTML, CSS eller bilder endret. Fem serverrenderte sider er byte-identiske mot 2442116. Forsiden kontrollert visuelt på 1280/390/320 px; to mobilkolonner, 169.5 × 147.4 px ved 390 og ingen horisontal rulling. Kun home-card-renderer-fingeravtrykket oppdatert etter kontroll.",
   "productStateFirstPaintReview20261119": "2026-11-19: Eier ba om stabil førstevisning av lagret leieperiode og produktvalg/anbefalinger. Delte renderere og målrettede CSS-aliaser bevarer godkjent utforming. Katalog og seks produktvisninger sammenlignet før/etter hovedmodulene ved 1280/390/320 px uten målte forskyvninger eller horisontal scrolling; datobytte, tilvalg og lagret sofaoppsett testet. Forsiden beholder overskrift, 2/2/3 kolonner og bildeformat (169,5 × 147,4 ved390); én kjent manglende lokal bildefil. Se DESIGN-STANDARD.md.",
   "greenFocusReview": "2026-11-22: Eier ba om å fjerne gjenværende brune omramminger. Kun fokusfarge endret fra #b87e49 til eksisterende --olive; tastaturfokus beholdes. Forside visuelt kontrollert ved 320/390/1280 px: uendret 2/2/3 kortkolonner og ingen horisontal scrolling. Grønn tastaturfokus bekreftet i nettleseren.",
-  "mobileReadingReview": "6. desember 2026: Etter eiers bestilling er standardteksten om mva. og tilgjengelighet fjernet under hvert leieprodukt. Tekst og importens versjon i home-sections.js påvirker dette fingeravtrykket. Overskrift og bildefelt kontrollert på 320, 390 og 1280 px. Forsidens kort og bildeutsnitt er uendret."
+  "mobileReadingReview": "6. desember 2026: Etter eiers bestilling er standardteksten om mva. og tilgjengelighet fjernet under hvert leieprodukt. Tekst og importens versjon i home-sections.js påvirker dette fingeravtrykket. Overskrift og bildefelt kontrollert på 320, 390 og 1280 px. Forsidens kort og bildeutsnitt er uendret.",
+  "continuationReview": "6. desember 2026. Prismerknaden bruker den valgte pakkens innhold. Forsidetoppen og bildeutsnittene er kontrollert ved 320, 390 og 1280 px. Uendrede kolonner og ingen horisontal rulling."
 }

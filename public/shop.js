@@ -2,7 +2,7 @@ import {photoAlt} from './product-image-descriptions.js';
 import {readRefinement,writeRefinement,normalizeRefinement} from './catalog-refinement-model.js?v=compactsort20261119b';
 import {mountCatalogRefinements} from './catalog-refinements.js?v=compactsort20261119b';
 import {priceMarkup} from './price-display-model.js?v=vatdefault20261116';
-import {productSummary} from './product-summary.js?v=reading20261206';
+import {productSummary} from './product-summary.js?v=continuation20261206';
 import {detailImageAttributes,setDetailPhotoSource} from './product-image-loading.js?v=detailfirst20261106';
 import {saleCatalogView} from './sale-catalog-view.js?v=kortbilder20261128';
 import {saleQuantityControl as quantityControl,purchaseInitialSelection,purchaseModuleState,purchaseProductOptionsMarkup} from './purchase-product-options.js?v=bildetekst20261128';

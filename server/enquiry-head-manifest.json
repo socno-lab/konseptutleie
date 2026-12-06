@@ -19,13 +19,14 @@
     "/rental-status.css",
     "/primary-navigation.css",
     "/price-display.css",
-    "/mobile-reading.css"
+    "/mobile-reading.css",
+    "/desktop-reading.css"
   ],
   "js": [
     "/cart-badge-bootstrap.js",
     "/price-display-first.js",
     "/rental-period-first.js"
   ],
-  "cssHash": "6eeed0f1ec84",
+  "cssHash": "8f43ec8efb73",
   "jsHash": "ed7d0004d74e"
 }

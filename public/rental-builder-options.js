@@ -1,5 +1,5 @@
 import {photoAlt} from './product-image-descriptions.js';
-import {rentalProductOptions} from './rental-product-options.js?v=reading20261206';
+import {rentalProductOptions} from './rental-product-options.js?v=continuation20261206';
 import {remaining,modulePreset} from './catalog-model.js?v=longrent20261026';
 import {requiredModuleQuantity,moduleStartCandidates} from './module-builder-settings.js';
 import {moduleQuantityLimit} from './sofa-layout.js?v=launch20261024';

@@ -1,6 +1,6 @@
 import {preloadFirstCardImage} from './catalog-image-preload.mjs';
 import {catalogRefinementsMarkup} from '../public/catalog-refinements.js?v=compactsort20261119b';
-import {rentalCatalogView} from '../public/rental-catalog-view.js?v=reading20261206';
+import {rentalCatalogView} from '../public/rental-catalog-view.js?v=continuation20261206';
 import {renderCatalogCard} from '../public/catalog-card-markup.js?v=kortbilder20261128';
 import {catalogPaginationMarkup} from '../public/catalog-pagination.js?v=choicesfirst20261119';
 import {applyRentalScope} from '../public/rental-pricing-model.js?v=fest20261114';

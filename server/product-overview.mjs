@@ -1,6 +1,6 @@
 import {photoAlt} from '../public/product-image-descriptions.js';
-import {rentalModuleInitialState,rentalModuleSurface,rentalWallSurface} from '../public/rental-builder-options.js?v=reading20261206';
-import {rentalProductOptions} from '../public/rental-product-options.js?v=reading20261206';
+import {rentalModuleInitialState,rentalModuleSurface,rentalWallSurface} from '../public/rental-builder-options.js?v=continuation20261206';
+import {rentalProductOptions} from '../public/rental-product-options.js?v=continuation20261206';
 import {purchaseProductOptionsMarkup,purchaseModuleState} from '../public/purchase-product-options.js?v=choicesfirst20261119';
 import {productPageUrl} from '../public/product-page-model.js';
 import {applyRentalScope} from '../public/rental-pricing-model.js?v=fest20261114';
@@ -13,7 +13,7 @@ import {sofaCardConfiguration} from '../public/sofa-card-model.js';
 import {frameSketch,presetFrames} from '../public/wall-model.js';
 import {productIllustrationText} from '../public/product-illustration.js';
 import {kiDisclosure,isKiPhoto} from '../public/image-provenance.js?v=fest20261114';
-import {productSummary,productUnitPrice} from '../public/product-summary.js?v=reading20261206';
+import {productSummary,productUnitPrice} from '../public/product-summary.js?v=continuation20261206';
 import {detailImageAttributes} from '../public/product-image-loading.js';
 import {getSiteSettings,configureSiteSettings} from '../public/site-settings.js?v=produktvalg2';
 import {rentalStatusBadge,isRentedOut} from '../public/rental-status.js?v=reading20261206';
@@ -47,8 +47,8 @@ export function productOverview(model,products,settings){
   const form=buy?purchaseProductOptionsMarkup(p,products,{initial:true,rentalHref:p.rentalEnabled===false?'':productPageUrl(p.id,'rent')}):special?'':rentalOptions(usage.scope,usage.confirmed);
   const period=buy||special?'':'<section class="rental-options" data-product-rental-period aria-label="Leieperiode for produktet">'+productPeriodMarkup()+'</section>';
   const options={buy,confirmed:usage.confirmed,purpose:model.productPurpose,category:model.productCategory};
-  const summary=productSummary(buy?p:scoped(usage.scope),products,options);
-  const prices=buy?'':['standard','messe'].map(scope=>'<template id="initialProductPrice-'+scope+'">'+productUnitPrice(scoped(scope),{confirmed:true})+'</template>').join('');
+  const summary=productSummary(buy?p:scoped(usage.scope),buy?products:applyRentalScope(products,usage.scope),options);
+  const prices=buy?'':['standard','messe'].map(scope=>'<template id="initialProductPrice-'+scope+'">'+productUnitPrice(scoped(scope),{confirmed:true,products:applyRentalScope(products,scope)})+'</template>').join('');
   return '<section id="initialProductOverview" class="'+(buy?'sale-dialog':'product-mode product-scroll')+'" data-product-id="'+esc(p.id)+'" aria-label="Produktinformasjon"><div class="product-page-media">'+media+gallery+caption+'</div><div class="product-page-information">'+summary+period+'<div data-initial-product-options inert>'+form+'</div></div></section>'+prices+(!buy&&!special?['standard','messe'].map(scope=>'<template id="initialProductOptions-'+scope+'">'+rentalOptions(scope,true)+'</template>').join(''):'');
  }finally{configureSiteSettings(previous);}
 }

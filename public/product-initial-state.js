@@ -12,11 +12,11 @@ import {salesEnabled,cleanSaleBasket} from './sales-model.js?v=fest20261114';
 import {restoreSaleSetups} from './sale-sofa-model.js?v=fest20261114';
 import {readSavedRentalPeriod} from './rental-period-display.js?v=choicesfirst20261119';
 import {parseDateOnly} from './rental-dates.js?v=launch20261024';
-import {rentalProductOptions} from './rental-product-options.js?v=reading20261206';
-import {rentalModuleInitialState,rentalModuleSurface,rentalWallSurface} from './rental-builder-options.js?v=reading20261206';
+import {rentalProductOptions} from './rental-product-options.js?v=continuation20261206';
+import {rentalModuleInitialState,rentalModuleSurface,rentalWallSurface} from './rental-builder-options.js?v=continuation20261206';
 import {purchaseInitialSelection,purchaseModuleState,purchaseProductOptionsMarkup} from './purchase-product-options.js?v=bildetekst20261128';
 import {renderRecommendations} from './product-recommendations.js?v=reading20261206';
-import {productSummary} from './product-summary.js?v=reading20261206';
+import {productSummary} from './product-summary.js?v=continuation20261206';
 import {productPageUrl,safeCatalogReturn} from './product-page-model.js?v=launch20261024';
 
 const savedText=(storage,key)=>{try{return storage?.getItem(key);}catch{return null;}};

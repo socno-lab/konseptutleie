@@ -1,0 +1,25 @@
+/* Supporting text on rental cards, product choices and the enquiry form. */
+@media screen and (min-width:641px){
+ body .rate-grid>div>span:first-child,
+ body .product-scroll .rate-grid>div>span:first-child,
+ body .products .rate-grid>div>span:first-child,
+ body .offer-body .rate-grid>div>span:first-child{font-size:12px}
+ body .rate-caption,body .product-scroll .rate-caption,body .offer-body .rate-caption,
+ #modules :is(.module-photo,.module-references) figcaption,
+ .product-page #modules :is(#moduleBasePrices,#moduleSummary) .rate-caption,
+ .product-page [data-product-summary] .rate-caption,#wallSummary .rate-caption,
+ body .stock-note,body .stock-note .options-badge,
+ .product-page #modules .module-copy p,.product-page #modules .module-stage>.hint,
+ .product-page #modules .module-copy .module-end-note,
+ body .addon-choice small,body .product-meta p,
+ body .price-estimate>p,#requestForm .transport-choice-description,
+ #requestForm .transport-note p,#requestForm .rental-delivery-details>.hint,
+ #requestForm .rental-options:has(.rental-delivery-choice)>.hint,
+ #requestForm .enquiry-submit-summary-note{font-size:max(12px,0.75rem);line-height:1.5}
+ body .rate-caption,body .product-scroll .rate-caption,body .stock-note,
+ #requestForm .price-estimate>p,#requestForm .transport-choice-description,
+ #requestForm .transport-note p,#requestForm .rental-delivery-details>.hint{color:#606754}
+ /* Long component names and fallback illustrations must fit the package column. */
+ .package-product-card>span:has(>strong){min-width:0;overflow-wrap:anywhere}
+ .package-product-placeholder>svg{display:block;width:100%;height:100%}
+}
