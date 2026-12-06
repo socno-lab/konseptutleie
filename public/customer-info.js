@@ -87,7 +87,7 @@ function mountRentalDelivery(form){
   '<div class="rental-delivery-choice"><label class="addon-choice"><input type="radio" name="delivery" value="'+value+'" '+(i===0?'checked':'')+'>'+
   '<span class="transport-choice-copy">'+caption(title,description)+'</span>'+
   '<strong data-delivery-price="'+i+'">'+(visits===0?'0 kr':visits===null?'Avklares':'Adresse kreves')+'</strong></label></div>'
- ).join('')+'</div><p class="hint">Prisene inkluderer mva.</p><div role="status" aria-live="polite"></div>';
+ ).join('')+'</div><div role="status" aria-live="polite"></div>';
  select.closest('label').replaceWith(group);
  const transportFields=document.createElement('div');transportFields.className='rental-transport-dates';transportFields.innerHTML='<label><span data-transport-label="deliveryDate">Ønsket leveringsdato</span><strong data-transport-value="deliveryDate"></strong><input hidden type="date" name="deliveryDate"></label><label><span data-transport-label="pickupDate">Ønsket hentedato</span><strong data-transport-value="pickupDate"></strong><input hidden type="date" name="pickupDate"></label>';group.append(transportFields);
  const pickupTimeNote=document.createElement('p');pickupTimeNote.className='hint';pickupTimeNote.textContent='Tidspunkt for uthenting på lageret avtales i tilbudet.';pickupTimeNote.hidden=true;transportFields.after(pickupTimeNote);

@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {preloadFirstCardImage} from './catalog-image-preload.mjs';
 import {catalogRefinementsMarkup} from '../public/catalog-refinements.js?v=compactsort20261119b';
 import {rentalCatalogView} from '../public/rental-catalog-view.js?v=continuation20261206';
@@ -10,7 +11,11 @@ import {rentalSubcategoryCounts} from '../public/catalog-filters.js?v=choicesfir
 import {renderArrowIcons} from './arrow-icons.mjs';
 import {decorHeading} from '../public/catalog-intro.js';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Keep the approved VAT control in its desktop position on first paint even if
+// a separate stylesheet request is delayed or fails. Use the original rules.
+const priceDisplayCss=readFileSync(new URL('../public/price-display.css',import.meta.url),'utf8');
 export function catalogFirstPaint(html,model,catalogProducts,settings){
+ html=html.replace(/<link rel="stylesheet" href="\/price-display\.css(?:\?[^"]*)?">/,()=>'<style id="catalog-price-display-style">'+priceDisplayCss+'</style>');
  const previous=getSiteSettings();configureSiteSettings(settings);
  try{
   const products=applyRentalScope(catalogProducts.filter(p=>p.rentalEnabled!==false),model.catalogUsage.scope);

@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readHtmlTemplate} from '../server/html-templates.mjs';
@@ -121,4 +122,12 @@ test('rental image preload follows the first filtered card and skips image-free 
   assert.ok(html.indexOf(hints[0])<html.indexOf('rel="stylesheet"'));
  }
  assert.ok(matches>0);
+});
+
+test('rental catalogue ships the approved VAT picker styling with the controls',async()=>{
+ const model=pageModel('/utvalg.html',new URLSearchParams({bruk:'boligsalg',kategori:'Belysning'}),data.products);
+ const html=renderSeo(source,model,data.products,true,data.settings);
+ const expected=await readFile(new URL('../public/price-display.css',import.meta.url),'utf8');
+ assert.equal(html.match(/<style id="catalog-price-display-style">([\s\S]*?)<\/style>/)?.[1],expected);
+ assert.doesNotMatch(html,/<link[^>]+href="\/price-display\.css/);
 });
