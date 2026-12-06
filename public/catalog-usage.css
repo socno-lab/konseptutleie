@@ -21,10 +21,3 @@
 
 /* Keep result counts from pushing filters when the catalogue response arrives. */
 .catalog-page #purposeResults,.catalog-page #mobileCatalogResults{min-height:1.6em}
-
-@media (max-width:640px){
- .catalog-page #utvalg>.catalog-tools:has(>.catalog-category-label){row-gap:4px}
- .catalog-page .catalog-category-label{grid-area:1 / 2;font-size:13px;font-weight:600;line-height:1.4}
- .catalog-page .catalog-category-label~.search{grid-area:2 / 1}
- .catalog-page .catalog-category-label+#mobileCategoryButton{grid-area:2 / 2}
-}
