@@ -400,3 +400,4 @@ På mobil i leieforespørselen skal bildet på produktlinjer med antallsvelger k
 
 På mobil og desktop i leieforespørselen står «+ Legg til tekstilpakke» eller «+ Legg til dekorpakke» ved siden av «Fjern» for møbler med dette tilvalget. Ett trykk legger én pakke per valgt møbel på egen linje under møbelet. Skjul lenken mens pakken finnes. Antall og fjerning håndteres på pakkelinjen. Ved fjerning kommer lenken tilbake.
 Pakkelinjen bruker samme antallsvelger som produktet. Maks er antall av det tilhørende møbelet, også når flere møbler deler samme tilvalg.
+Ved reduksjon av møbelantall begrenses tilhørende tekstil- og dekorpakker til det nye antallet. Ved fjerning slettes bare møbelets egne pakker. Flere møbler øker aldri antallet tilvalg automatisk.

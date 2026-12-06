@@ -302,6 +302,7 @@ function changeRentalQuick(id,delta){
  if(!p||!matchesPurpose(p,purpose)||delta>0&&remaining(id,cart,products)<=0)return;
  const quantity=(cart[id]||0)+delta;
  if(quantity<0)return;
+ if(delta<0&&reduceLinkedExtra(id,(loosePackageBasket()[id]||0)+delta)){renderCart();renderProducts();return;}
  const next=cartChange(cart,products,id,quantity);
  if(!next){toast('Kontroller tilvalgene i leieforespørselen.');return;}
  cart=next;renderCart();renderProducts();
@@ -424,12 +425,8 @@ document.addEventListener('click',event=>{
   event.preventDefault();event.stopImmediatePropagation();
   changeFurnitureExtra(owned.dataset.extraParent,r?0:Number(owned.dataset.extraCount)+Number(q.dataset.delta));return;
  }
- const extra=furnitureExtra(products.find(p=>p.id===id));
- if(extra){
-  const loose=loosePackageBasket(),n=extraParts(extra,loose)[id]||0;
-  if(n&&(r||loose[id]+Number(q.dataset.delta)<n)){
-   event.preventDefault();event.stopImmediatePropagation();toast('Fjern eller reduser tilvalget først.');return;
-  }
+ if((r||Number(q.dataset.delta)<0)&&reduceLinkedExtra(id,r?0:(loosePackageBasket()[id]||0)+Number(q.dataset.delta))){
+  event.preventDefault();event.stopImmediatePropagation();renderCart();renderProducts();return;
  }
  const free=loosePackageBasket(),reserved=(cart[id]||0)-(free[id]||0);if(!reserved)return;
  event.preventDefault();event.stopImmediatePropagation();const amount=r?reserved:(cart[id]||0)+Number(q.dataset.delta);if(q&&amount<reserved)return;const next=cartChange(cart,products,id,amount);if(next&&validPackageBasket(next,products)){cart=next;renderCart();renderProducts();}else toast('Endringen kan ikke gjennomføres med valgt beholdning og tilvalg.');
@@ -473,16 +470,17 @@ document.addEventListener('change',event=>{
   if(restore)document.getElementById('count-'+id)?.closest('.cart-count-picker')?.querySelector('input[type="'+field.type+'"]')?.focus({preventScroll:true});
   return;
  }
- const base=products.find(p=>p.id===id),extra=furnitureExtra(base);
- const next=extra&&qty<(extraParts(extra,loosePackageBasket())[id]||0)?null:cartChange(cart,products,id,cart[id]-loose+qty);
+ if(qty>=loose||!reduceLinkedExtra(id,qty)){
+ const next=cartChange(cart,products,id,cart[id]-loose+qty);
  if(next&&validPackageBasket(next,products))cart=next;
  else toast('Antallet kan ikke endres med valgte tilvalg og beholdning.');
+ }
  const restore=document.activeElement===field;
  renderCart();renderProducts();
  if(restore)document.getElementById('count-'+id)?.closest('.cart-count-picker')?.querySelector('input[type="'+field.type+'"]')?.focus({preventScroll:true});
 });
 function furnitureExtra(base){
- if(!isEnquiryPage||!base||base.isPackage||base.moduleSeries||base.addonOnly||businessChoices[base.id]==='buy')return;
+ if(!base||base.isPackage||base.moduleSeries||base.addonOnly||businessChoices[base.id]==='buy')return;
  return products.find(x=>base.relatedAddOns?.includes(x.id)&&x.active&&!x.deletedAt&&x.rentalEnabled!==false&&x.addonOnly&&/^(Tekstilpakke|Dekorpakke) til /i.test(x.name));
 }
 // A shared textile SKU is priced once in the basket, but belongs to individual furniture lines.
@@ -507,18 +505,29 @@ function furnitureActions(p,basket,remove){
  const kind=textileUnit(x)?'tekstilpakke':'dekorpakke',id=html(p.id);
  return `<div class="extra-actions"><button type="button" class="remove" data-extra-add="${id}" data-extra-max="${max}">+ Legg til ${kind}</button>${remove}</div>`;
 }
-function changeFurnitureExtra(id,n){
+// Only reduce this furniture line's share. Validate both quantities before committing either.
+function reduceLinkedExtra(id,qty){
+ const x=furnitureExtra(products.find(p=>p.id===id));
+ if(!x||qty<0||!cart[x.id])return false;
+ const loose=loosePackageBasket();
+ if(!loose[id]||qty>=(extraParts(x,loose)[id]||0))return false;
+ changeFurnitureExtra(id,qty,cart[id]-loose[id]+qty);
+ return true;
+}
+function changeFurnitureExtra(id,n,baseQuantity=null){
  const base=products.find(p=>p.id===id),x=furnitureExtra(base),basket=loosePackageBasket();
  if(!x||!Number.isInteger(n)||n<0||n>basket[id])return;
  const parts=extraParts(x,basket),delta=n-(parts[id]||0);
  if(delta>remaining(x.id,cart,products))return;
- const next=cartChange(cart,products,x.id,(cart[x.id]||0)+delta);
+ let next=cartChange(cart,products,x.id,(cart[x.id]||0)+delta);
+ if(next&&baseQuantity!==null)next=cartChange(next,products,id,baseQuantity);
  if(!next||!validPackageBasket(next,products)){toast('Sjekk antall møbler og tilvalg.');return;}
  if(n)parts[id]=n;else delete parts[id];
  const keys=Object.keys(parts),old=cartLinks[x.id]||{};
  if(!next[x.id])delete cartLinks[x.id];
  else cartLinks[x.id]={...old,furniture:parts,parentId:keys.length===1?keys[0]:keys.length?'':Object.keys(old.packageAllocations||{})[0]||'',choices:[]};
- cart=next;renderCart();
+ cart=next;
+ if(baseQuantity===null)renderCart();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-extra-add]');
