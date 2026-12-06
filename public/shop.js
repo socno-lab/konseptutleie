@@ -1,4 +1,4 @@
-import {mountQuick,confirmQuick,needsColourChoice} from './catalog-quick.js?v=colourcards';
+import {mountQuick,confirmQuick,needsColourChoice} from './catalog-quick.js?v=colouraddons';
 import {cartProductCount} from './cart-product-count.js';
 import {photoAlt} from './product-image-descriptions.js';
 import {readRefinement,writeRefinement,normalizeRefinement} from './catalog-refinement-model.js?v=compactsort20261119b';
@@ -55,7 +55,7 @@ function syncSaleQuick(){
  mountQuick(el('saleProducts'),id=>{
   const p=products.find(x=>x.id===id);
   if(!p)return null;
-  if(p.moduleSeries||needsColourChoice(saleColours(p,products))||p.isPackage||p.relatedAddOns?.length)return {choose:true,quantity:0};
+  if(p.moduleSeries||needsColourChoice(saleColours(p,products))||p.isPackage)return {choose:true,quantity:0};
   const quantity=basket[id]||0;
   return {quantity,full:quantity>=99};
  },(id,delta)=>{

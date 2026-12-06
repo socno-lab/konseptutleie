@@ -395,3 +395,4 @@ På leie og kjøp, mobil og desktop, har enkle produkter et hvitt, rundt plusste
 I leieforespørselen på mobil og desktop vises datokonflikt på berørt vare i dempet terrakotta og delvis tilgjengelighet i lys beige. Kunden kan selv redusere antallet på enkle varer. Behold kundens valg og mulighet til å sende forespørselen.
 
 Hurtigvalg følger fargevisningen i både leie og kjøp på mobil og desktop. Eget kort per farge legger den viste varianten direkte i kurven. Flere farger samlet på ett kort åpner produktsiden for valg. Andre nødvendige produktvalg beholdes.
+Valgfrie dekor- og tekstilpakker legges ikke automatisk til og hindrer ikke hurtigvalg av selve møbelet.

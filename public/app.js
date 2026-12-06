@@ -1,4 +1,4 @@
-import {mountQuick,confirmQuick,needsColourChoice} from './catalog-quick.js?v=colourcards';
+import {mountQuick,confirmQuick,needsColourChoice} from './catalog-quick.js?v=colouraddons';
 import {cartProductCount} from './cart-product-count.js';
 import {mountEnquiryProductVisit} from './enquiry-product-visit.js?v=kjopstur20261206';
 import {placeSelectedPrice} from './product-period-order.js?v=20261206';
@@ -291,7 +291,7 @@ function rentalQuickState(id,card){
  const p=products.find(x=>x.id===id);
  if(!p||p.addonOnly||card.querySelector('.rental-status-badge'))return null;
  const quantity=cart[id]||0;
- const choose=p.moduleSeries||p.isPackage||p.isProposal||isServiceOffering(p)||isWall(p)||isTablewareRental(p,products)||p.category==='Senger'||isBedChoice(p)||isOakTable(p)||p.relatedAddOns?.length||needsColourChoice(rentalVariants(p,products))||businessPackageIds.has(id)||cartLinks[id]||p.priceOnRequest;
+ const choose=p.moduleSeries||p.isPackage||p.isProposal||isServiceOffering(p)||isWall(p)||isTablewareRental(p,products)||p.category==='Senger'||isBedChoice(p)||isOakTable(p)||isChristmasTreePackage(p)||needsColourChoice(rentalVariants(p,products))||businessPackageIds.has(id)||cartLinks[id]||p.priceOnRequest;
  if(choose)return {choose:true,quantity:0};
  const full=remaining(id,cart,products)<=0;
  return full&&!quantity?null:{quantity,full};
