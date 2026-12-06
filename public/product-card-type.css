@@ -1,12 +1,19 @@
 /* Supporting copy on catalogue and related-product cards. Price grids keep their own scale. */
 @media screen {
- :is(#products,#saleProducts) .catalog-product-card :is(.product-meta p,.sale-card-info p,.stock-note,.options-badge,.rental-stock-strip,.rental-stock-mobile,.rental-colours p,.sale-colour-options p,.variant-swatch span,.rate-caption),
- body .package-product-card small,
- #saleProducts .sale-card > small,
- body .recommendation-card :is(.recommendation-material,.rate-caption,small,.button),
- :is(#products,#saleProducts) .custom-product-card :is(.hint,p .mobile-request-copy,p .desktop-request-copy,.text-button) {
+ :is(#products,#saleProducts) .catalog-product-card :is(.product-meta p,.sale-card-info p),
+ body .recommendation-card :is(.recommendation-material,.button),
+ :is(#products,#saleProducts) .custom-product-card .text-button {
   font-size:13px;line-height:1.45;
  }
+ :is(#products,#saleProducts) .catalog-product-card :is(.stock-note,.options-badge,.rental-stock-strip,.rental-stock-mobile,.rental-colours p,.sale-colour-options p,.variant-swatch span,.rate-caption,.sale-module-note),
+ :is(#products,#saleProducts) :is(.module-card,.wall-card) .product-meta p,
+ body .package-product-card small,
+ #saleProducts .sale-card > small,
+ body .recommendation-card :is(.rate-caption,small),
+ :is(#products,#saleProducts) .custom-product-card :is(.hint,p .mobile-request-copy,p .desktop-request-copy) {
+  font-size:12px;line-height:1.45;
+ }
+ :is(#products,#saleProducts) .catalog-product-card .options-badge {font-weight:400;color:inherit}
  :is(#products,#saleProducts) :is(.product-art > span:not(.rental-stock-strip),.illustration-badge,.sale-kind,.rental-status-badge),
  body .recommendation-card .rental-status-badge,
  :is(#products,#saleProducts) .custom-package-art .eyebrow {font-size:12px}
