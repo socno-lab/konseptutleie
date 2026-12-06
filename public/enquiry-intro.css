@@ -240,6 +240,7 @@ body.enquiry-page #cart.enquiry-full .drawer-head h1 {
 #cart .cart-single-count {justify-self:end}
 @media(max-width:640px){
  #enquiryPage #cart.enquiry-full .cart-product-group > .cart-count-line {grid-template-columns:var(--cart-image-size) minmax(0,1fr);gap:12px}
+ #enquiryPage #cart.enquiry-full .cart-product-group > .cart-count-line:has(> .cart-count-picker) > .thumb {grid-row:1}
  #cart .cart-count-picker {grid-column:1/-1}
  #cart .cart-single-count {grid-column:2;justify-self:start}
 }

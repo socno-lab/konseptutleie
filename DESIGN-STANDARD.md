@@ -396,3 +396,4 @@ I leieforespørselen på mobil og desktop vises datokonflikt på berørt vare i 
 
 Hurtigvalg følger fargevisningen i både leie og kjøp på mobil og desktop. Eget kort per farge legger den viste varianten direkte i kurven. Flere farger samlet på ett kort åpner produktsiden for valg. Andre nødvendige produktvalg beholdes.
 Valgfrie dekor- og tekstilpakker legges ikke automatisk til og hindrer ikke hurtigvalg av selve møbelet.
+På mobil i leieforespørselen skal bildet på produktlinjer med antallsvelger kun bruke første rad. Behold 12 px mellom produktinformasjon og antallsvelger og minst 44 px trykkflate på Fjern.
