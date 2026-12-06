@@ -1,4 +1,4 @@
-import {mountQuick,confirmQuick,needsColourChoice} from './catalog-quick.js?v=colouraddons';
+import {mountQuick,confirmQuick,needsColourChoice} from './catalog-quick.js?v=notice2500';
 import {cartProductCount} from './cart-product-count.js';
 import {photoAlt} from './product-image-descriptions.js';
 import {readRefinement,writeRefinement,normalizeRefinement} from './catalog-refinement-model.js?v=compactsort20261119b';

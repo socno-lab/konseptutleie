@@ -5,8 +5,45 @@ export function needsColourChoice(variants){
 // Sibling controls keep the image and title as normal product links.
 const mounts=new WeakMap();
 const mobile=window.matchMedia('(max-width:640px)');
+let dismissQuickNotice;
+function showQuickNotice(sale){
+ dismissQuickNotice?.();
+ const bag=document.getElementById(sale?'openSaleCart':'openCart');
+ if(!bag)return;
+ const notice=document.createElement('div');
+ notice.className='quick-confirmation';
+ notice.setAttribute('role','status');
+ const button=document.createElement('button');
+ button.type='button';
+ button.innerHTML=sale?'Produktet er lagt i <u>handlekurven</u>':'Produktet er lagt i <u>leieforespørselen</u>';
+ document.body.append(notice);
+ notice.append(button);
+ const position=()=>{
+  const rect=bag.getBoundingClientRect();
+  const bottom=bag.closest('header')?.getBoundingClientRect().bottom||rect.bottom;
+  notice.style.top=Math.max(8,bottom+8)+'px';
+  notice.style.right=Math.max(12,Math.min(innerWidth-12-notice.offsetWidth,innerWidth-rect.right))+'px';
+ };
+ const hide=()=>{
+  clearTimeout(timer);
+  notice.remove();
+  window.removeEventListener('resize',resize);
+  window.removeEventListener('scroll',position);
+  window.removeEventListener('pagehide',hide);
+  dismissQuickNotice=null;
+ };
+ const resize=()=>mobile.matches?position():hide();
+ const timer=setTimeout(hide,2500);
+ dismissQuickNotice=hide;
+ button.onclick=()=>{hide();bag.click();};
+ window.addEventListener('resize',resize);
+ window.addEventListener('scroll',position,{passive:true});
+ window.addEventListener('pagehide',hide);
+ position();
+}
 export function confirmQuick(grid,id){
  if(!mobile.matches)return;
+ showQuickNotice(grid.id==='saleProducts');
  mounts.get(grid)?.();
  const box=[...grid.querySelectorAll('.catalog-quick')].find(x=>x.dataset.quickId===id);
  if(!box)return;

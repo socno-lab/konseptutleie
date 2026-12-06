@@ -402,3 +402,4 @@ På mobil og desktop i leieforespørselen står «+ Legg til tekstilpakke» elle
 Pakkelinjen bruker samme antallsvelger som produktet. Maks er antall av det tilhørende møbelet, også når flere møbler deler samme tilvalg.
 Ved reduksjon av møbelantall begrenses tilhørende tekstil- og dekorpakker til det nye antallet. Ved fjerning slettes bare møbelets egne pakker. Flere møbler øker aldri antallet tilvalg automatisk.
 På mobil tegnes den olivengrønne ringen med klokken, sirkelen fylles og en hvit hake tegnes før pluss kommer tilbake. Ved redusert bevegelse vises haken direkte.
+Ved vellykket hurtigvalg på mobil vises én klikkbar, lys olivengrønn bekreftelse under kurvikonet i 2,5 sekunder fra siste tillegg. Åpne riktig leieforespørsel eller kjøpskurv ved trykk. Behold plussanimasjonen og vis ingen slik melding på desktop.

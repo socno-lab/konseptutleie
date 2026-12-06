@@ -1,4 +1,4 @@
-import {mountQuick,confirmQuick,needsColourChoice} from './catalog-quick.js?v=colouraddons';
+import {mountQuick,confirmQuick,needsColourChoice} from './catalog-quick.js?v=notice2500';
 import {cartProductCount} from './cart-product-count.js';
 import {mountEnquiryProductVisit} from './enquiry-product-visit.js?v=kjopstur20261206';
 import {placeSelectedPrice} from './product-period-order.js?v=20261206';

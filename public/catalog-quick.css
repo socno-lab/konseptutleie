@@ -70,3 +70,17 @@
   .catalog-quick.is-added button::before{display:none}
  }
 }
+.quick-confirmation{display:none}
+@media(max-width:640px){
+ .quick-confirmation{display:block;position:fixed;z-index:1200;max-width:calc(100vw - 24px)}
+ .quick-confirmation button{
+  display:block;position:relative;box-sizing:border-box;max-width:100%;min-height:44px;
+  border:1px solid #c9d2be;border-radius:6px;background:#e7eddf;color:#2e3828;
+  padding:10px 13px 10px 34px;text-align:left;font:500 13px/1.4 'DM Sans',sans-serif;
+  box-shadow:0 3px 10px #20291214;text-underline-offset:3px;cursor:pointer;
+ }
+ .quick-confirmation button::before{
+  content:"";position:absolute;left:15px;top:50%;width:6px;height:11px;
+  border:solid var(--olive);border-width:0 2px 2px 0;transform:translateY(-60%) rotate(45deg);
+ }
+}
