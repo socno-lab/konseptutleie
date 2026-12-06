@@ -19,8 +19,9 @@
  :is(#products,#saleProducts) .custom-package-art .eyebrow {font-size:12px}
 }
 @media screen and (max-width:640px) {
- /* Only the category at the top of the rental photo. Status and stock keep their own scale. */
- .catalog-page #products .product-art>span:first-child:not([class]){
+ /* Only category badges over catalogue photos. Status and stock keep their own scale. */
+ .catalog-page #products .product-art>span:first-child:not([class]),
+ .buy-page #saleProducts .sale-photo>.sale-kind{
   font-size:11px;line-height:1.25;padding:2px 6px;
  }
  :is(#products,#saleProducts) .catalog-product-card h3,

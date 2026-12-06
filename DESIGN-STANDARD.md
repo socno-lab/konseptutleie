@@ -371,5 +371,5 @@ Når hele utvalget vises, står det «Velg kategori» uten antall. Ved boligsalg
 
 Søkefeltet i leieutvalget viser «Søk» på mobil og desktop. Skjermlesernavnet er «Søk i utvalget». På mobil (opptil 640 px) er plassholderen og teksten i det lukkede kategorifeltet 16 px i vanlig skriftvekt. Teksten kunden skriver i søkefeltet er fortsatt 16 px.
 
-### Kategorimerker på produktbilder i leieutvalget
-På mobil er kategorinavnet oppå bildet satt til 11 px med linjehøyde 1,25 og innvendig avstand 2 px over og under og 6 px på sidene. Lange kategorinavn kan gå over to linjer. Dette gjelder bare kategorimerket i leieoversikten. Favoritthjertet og merker for utleiestatus og lager beholder gjeldende utforming.
+### Kategorimerker på produktbilder i leie- og kjøpsutvalget
+På mobil er kategorinavnet oppå bildet satt til 11 px med linjehøyde 1,25 og innvendig avstand 2 px over og under og 6 px på sidene. Lange kategorinavn kan gå over to linjer. Samme mål gjelder kategorimerket på kjøpskortene på mobil. Desktop beholder dagens størrelser. Favoritthjertet og merker for utleiestatus og lager beholder gjeldende utforming.
