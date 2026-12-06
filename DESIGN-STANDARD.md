@@ -419,3 +419,6 @@ På desktop står «Vis priser» over knappene helt til høyre ved introduksjone
 
 ### Navigasjon mellom leie og kjøp
 Bruk den felles hovedmenyen på desktop og hamburgermenyen på mobil. De tidligere separate knapperadene skal ikke ligge i sidemalene, heller ikke skjult under innlasting.
+
+### Kjøpstilbud og ordrebekreftelse
+Forhåndsvisning, e-post og kundens tilbudsside bruker samme dokumentramme som leie. Vis produktbilde, lenke til kjøpsproduktet, antall, stykkpris og linjesum. Prisoversikten viser varesum, eventuell rabatt, egen fraktlinje også ved 0 kr og total inkl. mva. Vis leveringstid, leveringsmåte og adresse under Levering. På smale skjermer står linjesummen under produktinformasjonen.

@@ -159,3 +159,20 @@ test('business offers preserve net edits and round each displayed amount before 
 });
 
 test('offer and confirmation SMTP messages include the frozen purchase terms PDF',async()=>{const {rentalTermsSnapshot}=await import('../server/rental-terms-pdf.mjs');const {createSubmissionSender}=await import('../server/submissions.mjs');const {purchaseTerms}=await import('../server/purchase-workflow.mjs');const {defaultSettings}=await import('../public/site-settings.js');const r={...record(),kind:'purchase'},terms=purchaseTerms(r,defaultSettings);for(const documentType of ['offer','confirmation']){let message;const sender=createSubmissionSender({SMTP_PASS:'fake'},{enabled:true,pendingEnquiryMail:async()=>[{id:'terms-document',channel:'customer',snapshot:{email:r.email,acceptUrl:"https://konseptuell.no/aksepter-tilbud.html#token=example",documentType,workflow:r,lines:r.lines,rentalTerms:terms}}],claimEnquiryMail:async()=>true,finishEnquiryMail:async()=>{}},async m=>{message=m;return {accepted:[r.email]};});await sender.flush();sender.close();const pdf=message.attachments.find(a=>a.contentType==='application/pdf');assert.ok(pdf);assert.equal(pdf.contentDisposition,'attachment');assert.ok(pdf.filename.includes(terms.version));assert.equal(pdf.content.subarray(0,5).toString(),'%PDF-');assert.match(message.text,/Kjøpsvilkår og angrerettskjema/);assert.match(pdf.filename,/Kjopsvilkar/);assert.equal(message.html.includes('#token=example'),documentType==='offer');}});
+
+test('purchase previews recover missing catalogue images and show freight, prices and delivery in the offer and confirmation',async()=>{
+ const {purchaseRecord,editPurchase,purchaseEmail}=await import('../server/purchase-workflow.mjs');
+ const r=purchaseRecord({id:'sample',kind:'purchase',lines:[{id:'desk',quantity:2,total:8198,name:'Bord & stol'}]});
+ const workflow=editPurchase(r,{lines:r.lines,transport:350,deliveryTime:'12 virkedager'},[{id:'desk',image:'/assets/heritage-sofabord-produkt.jpg'}]);
+ for(const documentType of ['offer','confirmation']){
+  const {html,text}=purchaseEmail({documentType,workflow,lines:workflow.lines});
+  assert.match(html,/heritage-sofabord-produkt.jpg/);assert.match(html,/kjopsprodukt.html\?produkt=desk/);
+  assert.match(html,/Oversikt over produktene/);assert.match(html,/Prisoversikt/);
+  for(const source of [html,text]){
+   const plain=source.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');
+   assert.match(plain,/2 stk. × 4 099 kr/);assert.match(plain,/Frakt:? 350 kr/);
+   assert.match(plain,/Totalt inkl. mva.:? 8 548 kr/);assert.match(plain,/12 virkedager/);
+  }
+  assert.match(purchaseEmail({documentType,workflow,lines:[{...workflow.lines[0],imageSrc:'cid:product-0'}]}).html,/src="cid:product-0"/);
+ }
+});
