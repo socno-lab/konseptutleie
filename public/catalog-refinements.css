@@ -10,5 +10,7 @@
 .catalog-product-card :is(.rate-grid,.rate-caption){--muted:#646b5b}
 @media(max-width:640px){
  .catalog-product-card .rate-grid :is(span,strong){font-size:11px}
+ .catalog-product-card.module-card :is(.product-meta p,.stock-note,.rate-caption){color:#646b5b;font-size:11px;line-height:1.5}
+ .catalog-product-card.module-card .product-meta p{font-size:12px}
  .catalog-product-card .rental-period-price strong{font-weight:600}
 }

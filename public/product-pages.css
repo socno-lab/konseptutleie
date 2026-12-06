@@ -74,7 +74,11 @@
  .product-page:not(.buy-page) #productPageHost .rate-grid :is(span,strong){font-size:11px}
  .product-page:not(.buy-page) #productPageHost .rental-period-price strong{font-weight:600}
  .product-page #modules #moduleBasePrices p,.product-page #modules #moduleSummary p,.product-page #modules #moduleTextileOptions .hint{font-size:12px;line-height:1.5}
- .product-page #modules #moduleBasePrices .rate-caption,.product-page #modules #moduleSummary .rate-caption{font-size:9px;line-height:1.6}
+ .product-page #modules{--muted:#646b5b}
+ .product-page #modules .module-copy h3{font-size:14px}
+ .product-page #modules .module-copy p{font-size:12px;line-height:1.5}
+ .product-page #modules .module-copy>p:last-of-type,.product-page #modules .module-presets button{font-size:11px}
+ .product-page #modules :is(.module-photo,.module-references) figcaption,.product-page #modules #moduleBasePrices .rate-caption,.product-page #modules #moduleSummary .rate-caption{font-size:11px;line-height:1.5}
 }
 
 /* Keep the footer/logo below the viewport while product controls initialize. */
