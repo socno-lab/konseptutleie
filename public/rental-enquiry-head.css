@@ -1406,7 +1406,8 @@ span[data-price-gross]{display:inline;font:inherit;color:inherit;letter-spacing:
 @media screen and (max-width:640px){
  .rental-period-price:not([hidden]){padding:7px 8px;gap:2px 6px}
  .rental-period-price:not([hidden])>span:first-child{font-size:11px;line-height:1.4}
- .rental-period-price:not([hidden])>strong{font-size:14px}
+ /* Space-between separates a full row and starts a wrapped price at the left. */
+ .rental-period-price:not([hidden])>strong{margin-inline-start:0;font-size:14px}
  .product-page #productPageHost .rental-period-price>strong{font-size:16px}
 }
 
