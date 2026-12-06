@@ -15,7 +15,7 @@
     "public/cart-usage-compact.css": "9b8c35df1e5d457abffcb63b04c72c2299f5e9fc136e310147cb2de541947855",
     "public/enquiry-intro.css": "3f876fe3c5224263e23041d4af2d1d59348562bb6e7ff94af514e5b06171d60c",
     "public/enquiry-page.css": "fe0bbf2718ed2d26738f69d42c0adcae36ca0636d333da140ee5bd46fa159623",
-    "public/enquiry-review.css": "6b6835fa8c2ff1b6cab6b61e2bc2acbd97c9f3874e694ed2c658d5e94eb93276",
+    "public/enquiry-review.css": "56f82008f7e43a1b8622567a74106bca1a9c232d803830c3e3be3a20713941f4",
     "public/product-pricing-scope.css": "8a803fa1e4ce0d200c7ba517ea4be8db73aca43e1e6be76999bbd5208856db0d"
   },
   "formFieldsReview": "2026-10-24: Uttrykkelig brukerbestilt samordning av Fra/Til dato og rabattkode med Anledning, samt 48 px felthøyde og Bruk kode-knapp. Målt desktop: 13 px / 400 og 48 px. Mobil 390 px: 16 px / 400 og 48 px for alle feltene. Kodefelt og knapp har identisk toppkant. Ingen andre beskyttede referanser endret.",
