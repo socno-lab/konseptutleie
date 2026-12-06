@@ -70,7 +70,7 @@ test('sofa ranks indoor before outdoor before tables, utesofa finds outdoor seri
 test('chair and table searches use outdoor subcategories in all three catalogues',async()=>{
  const {rentalCatalogView}=await import('../public/rental-catalog-view.js');
  const {buildHeaderCatalog,searchHeaderCatalog}=await import('../public/header-catalog-model.js');
- const items=[item('puff','Rocco puff'),item('garden','Hagestol',{category:'Utemøbler',subcategory:''}),item('patio','Copacabana sofabord',{category:'Utemøbler',subcategory:'Utebord'}),item('table','Spisebord',{category:'Bord',subcategory:'Spisebord'}),item('chair','Dining Chair')];
+ const items=[item('puff','Rocco puff'),item('garden','Hagestol i plast – stablebar',{category:'Utemøbler',subcategory:''}),item('patio','Copacabana sofabord',{category:'Utemøbler',subcategory:'Utebord'}),item('table','Spisebord',{category:'Bord',subcategory:'Spisebord'}),item('chair','Dining Chair')];
  for(const [query,expected] of Object.entries({stol:['chair','garden','puff'],bord:['table','patio'],utestol:['garden'],utebord:['patio']})){
   const rent=rentalCatalogView({products:items,settings,purpose:'messe',query});
   const buy=saleCatalogView({products:items,query});

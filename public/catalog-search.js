@@ -11,7 +11,10 @@ export function sofaType(p){
 }
 const outdoorTypes=new Map([['stol','Utestoler'],['utestol','Utestoler'],['bord','Utebord'],['utebord','Utebord']]);
 function isOutdoorMatch(p,term){
- return p.category==='Utemøbler'&&outdoorTypes.has(term)&&productSubcategory(p,'Utemøbler')===outdoorTypes.get(term);
+ if(p.category!=='Utemøbler'||!outdoorTypes.has(term))return false;
+ // Avoid interpreting the letters “table” in Norwegian “stablebar” as a table.
+ const candidate=!p.subcategory&&/stablebar/i.test(p.name)?{...p,name:p.name.replace(/stablebar/gi,'')}:p;
+ return productSubcategory(candidate,'Utemøbler')===outdoorTypes.get(term);
 }
 export function furnitureMatch(p,term){
  if(outdoorTypes.has(term))return isOutdoorMatch(p,term);
