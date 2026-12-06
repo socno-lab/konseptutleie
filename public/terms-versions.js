@@ -11,13 +11,14 @@ export function getTermsVersions(delivery=getSiteSettings().delivery){
 export function requiredEnquiryTerms(input,products,versions=getTermsVersions()){
  const choices=input.businessChoices&&typeof input.businessChoices==='object'&&!Array.isArray(input.businessChoices)?input.businessChoices:{};
  const split=splitAcquisitionBasket(input.basket||{},choices,products,input.cartLinks||{},input.packageGroups||[]);
- const rental=input.kind==='rental'&&(input.customRequest===true||Object.keys(split.rental).length>0);
  const purchase=input.kind==='purchase'||input.kind==='rental'&&Object.keys(split.purchase).length>0;
- return [rental?versions.rental:'',purchase?versions.purchase:''].filter(Boolean);
+ return purchase?[versions.purchase]:[];
 }
 export function validateEnquiryTerms(input,products,versions=getTermsVersions()){
- const expected=requiredEnquiryTerms(input,products,versions),actual=typeof input.terms==='string'?input.terms.split(' | '):[];
- if(!expected.length||actual.length!==expected.length||actual.some((version,index)=>version!==expected[index]))
+ const expected=requiredEnquiryTerms(input,products,versions),actual=typeof input.terms==='string'&&input.terms?input.terms.split(' | '):[];
+ // Older rental forms still send a rental revision. Never record it as agreement.
+ if(input.kind==='rental'&&actual[0]===versions.rental)actual.shift();
+ if(actual.length!==expected.length||actual.some((version,index)=>version!==expected[index]))
   throw Object.assign(Error('Vilkårene er endret eller ikke godkjent. Last inn siden på nytt og godta gjeldende vilkår før innsending.'),{status:400});
  return expected.join(' | ');
 }

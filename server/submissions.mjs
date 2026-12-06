@@ -24,7 +24,7 @@ export function validateSubmission(input,products){
  const clean=(key,max,required=false)=>{const v=input[key]??'';if(typeof v!=='string'||v.length>max||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(v)||(required&&!v.trim()))throw fail('Kontroller '+key+' i skjemaet.');return v.trim();};
  const proposal=input.requestType==='proposal';
  if(input.requestType!==undefined&&!proposal)throw fail('Kontroller forespørselstypen.');
- const name=clean('name',100,true),email=clean('email',200,true),terms=clean('terms',100,!proposal);clean('text',60000);
+ const name=clean('name',100,true),email=clean('email',200,true),terms=clean('terms',100,false);clean('text',60000);
  if(/[\r\n]/.test(name+email+terms)||! /^[^\s<>@,;:]+@[^\s<>@,;:]+\.[^\s<>@,;:]+$/.test(email))throw fail('Oppgi en gyldig e-postadresse.');
  if(input.website)throw fail('Kunne ikke sende skjemaet.');
  if(!input.basket||typeof input.basket!=='object'||Array.isArray(input.basket)||Object.keys(input.basket).length>150)throw fail('Kontroller produktutvalget.');

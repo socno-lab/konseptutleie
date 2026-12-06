@@ -16,7 +16,7 @@ test('short form cannot bypass product terms, inject headers or submit unbounded
  const product={id:'chair',active:true,rentalEnabled:true};
  for(const change of [{basket:{chair:1}},{kind:'purchase'},{customRequest:false},{email:'a@example.invalid\r\nBcc:x@example.invalid'},{name:'Kari\nBcc:evil'},{website:'spam'},{requestType:'other'}])assert.throws(()=>validateSubmission({...sample(),...change},[product]));
  for(const details of [{customRequest:''},{place:' '},{budget:'x'.repeat(201)},{period:42},{phone:'abc'},{customRequest:'x'.repeat(3001)},{place:'a\0b'}]){const input={...sample(),details:{...sample().details,...details}};assert.throws(()=>createProposalSnapshot(validateSubmission(input,[]),input));}
- const legacy={...sample()};delete legacy.requestType;assert.throws(()=>validateSubmission(legacy,[]),/terms/);
+ const legacy={...sample()};delete legacy.requestType;assert.equal(validateSubmission(legacy,[]).terms,'');
 });
 test('proposal email escapes customer text and omits checkout totals, terms and payments',()=>{
  const input=sample(),snapshot=createProposalSnapshot(validateSubmission(input,[]),input);

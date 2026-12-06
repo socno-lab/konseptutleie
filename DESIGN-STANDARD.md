@@ -407,3 +407,6 @@ Samme klikkbare mobilbekreftelse i 2,5 sekunder gjelder også fra produktsider, 
 I leieforespørselen på mobil skal handlingene under prisen starte på samme venstrekant som pristeksten. Venstrejuster «Fjern» innenfor trykkflaten på minst 44 × 44 px.
 Kjøpskurven på mobil viser «Fjern» rett under prisen på vanlige produktlinjer, med felles venstrekant og 44 × 44 px trykkflate. Behold modulsofaenes handlingsrad og desktop.
 På alle leieproduktsider, inkludert modulsofaer, skal beløpet for valgt leieperiode følge felles prisstil med 16 px på mobil til og med 640 px, 15 px på desktop og skriftvekt 600 på begge. Produktkortene i oversikten beholder egen størrelse.
+
+### Leiebetingelser i forespørselen
+På mobil og desktop vises en lenke til leiebetingelsene uten avkrysning. Kunden godtar vilkårene ved aksept av tilbudet. Nyhetsbrev er frivillig. Kjøpsvilkår beholdes ved kjøp, også i kombinerte forespørsler.

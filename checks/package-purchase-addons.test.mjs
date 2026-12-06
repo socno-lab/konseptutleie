@@ -54,7 +54,7 @@ test('a shared addon is split between bought and rented packages without losing 
  const data=rentalDetails(input({basket:{lounge:2,waiting:1,[decor]:3,[textile]:5},businessChoices:{lounge:'buy',waiting:'try'},cartLinks:{[decor]:{packageAllocations:{lounge:2,waiting:1}},[textile]:{packageAllocations:{lounge:3,waiting:2}}}}));
  const split=splitAcquisitionBasket(data.basket,data.businessChoices,products,data.cartLinks);
  assert.deepEqual(split,{purchase:{lounge:2,[decor]:2,[textile]:3},rental:{waiting:1,[decor]:1,[textile]:2}});
- assert.deepEqual(requiredEnquiryTerms(data,products),[versions.rental,versions.purchase]);
+ assert.deepEqual(requiredEnquiryTerms(data,products),[versions.purchase]);
  const receipt=snapshot(data);assert.equal(receipt.acquisition,'mixed');
  for(const id of [decor,textile])assert.equal(receipt.lines.filter(line=>line.id===id).reduce((sum,line)=>sum+line.quantity,0),data.basket[id]);
  assert.equal(receipt.lines.find(line=>line.id===decor&&line.group.id==='purchase:lounge').total,1800);
@@ -69,10 +69,10 @@ test('multiple bought packages share a single addon ID while retaining distinct 
  assert.deepEqual(receipt.lines.filter(line=>line.id===decor).map(line=>[line.quantity,line.total,line.addonFor[0].id]),[[1,900,'lounge'],[2,1800,'waiting']]);
 });
 
-test('rent and optional purchase-after-rental keep all addons rented and preserve rental terms',()=>{
+test('rent and optional purchase-after-rental keep all addons rented and defer rental agreement',()=>{
  for(const mode of ['rent','try']){
   const data=rentalDetails(input({businessChoices:{lounge:mode}})),split=splitAcquisitionBasket(data.basket,data.businessChoices,products,data.cartLinks);
-  assert.deepEqual(split,{rental:data.basket,purchase:{}});assert.deepEqual(requiredEnquiryTerms(data,products),[versions.rental]);
+  assert.deepEqual(split,{rental:data.basket,purchase:{}});assert.deepEqual(requiredEnquiryTerms(data,products),[]);
   const receipt=snapshot(data);assert.equal(receipt.acquisition,'rental');assert.equal(receipt.lines.find(line=>line.id===decor).total,250);
   assert.equal(receipt.purchaseOptions.length,mode==='try'?1:0);if(mode==='try')assert.equal(receipt.purchaseOptions[0].total,12100);
  }
@@ -94,7 +94,7 @@ test('unknown addon purchase price keeps complete purchase total unknown and nev
 test('a forged relationship cannot convert an unrelated addon to purchase and invalid decor quantities still fail validation',()=>{
  const data=input({basket:{lounge:1,unrelated:1},cartLinks:{unrelated:{parentId:'lounge',packageQuantity:1}}});
  assert.deepEqual(splitAcquisitionBasket(data.basket,data.businessChoices,products,data.cartLinks),{rental:{unrelated:1},purchase:{lounge:1}});
- assert.deepEqual(requiredEnquiryTerms(data,products),[versions.rental,versions.purchase]);
- assert.throws(()=>snapshot(data),/Vilkårene/);
+ assert.deepEqual(requiredEnquiryTerms(data,products),[versions.purchase]);
+ assert.throws(()=>snapshot(data),/Velg ønsket leieperiode/);
  assert.throws(()=>snapshot(input({basket:{lounge:1,[decor]:2},cartLinks:{[decor]:{parentId:'lounge',packageQuantity:2}}})),/Tilvalgene krever/);
 });

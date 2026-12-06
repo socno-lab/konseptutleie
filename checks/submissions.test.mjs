@@ -54,9 +54,10 @@ test('ambiguous DATA acknowledgement is quarantined, not blindly sent twice',asy
 });
 test('server ignores client prices; purchase, empty optional fields, custom requests, dates and period additions',()=>{
  configureSiteSettings(defaultSettings);const input=sample(),value=validateSubmission(input,products),s=createEnquirySnapshot(value,{...input,total:1,details:{...input.details,total:1}},products);assert.equal(s.total,200);
+ assert.equal(validateSubmission({...input,terms:''},products).terms,'');
  const buy={...input,kind:'purchase',terms:getTermsVersions().purchase,details:{...input.details,start:'',end:'',notes:'',company:'',delivery:'Henter selv etter avtale'}};const snap=createEnquirySnapshot(validateSubmission(buy,products),buy,products);assert.equal(snap.total,1990);assert.ok(!enquiryEmail(snap).text.includes('Ønsket leieperiode'));
  const extra={...products[0],rentalPricingMode:'period',price:400};const long={...input,details:{...input.details,end:addDateDays(input.details.start,30)}};assert.equal(createEnquirySnapshot(value,long,[extra]).lines[0].total,800);
- for(const patch of [{email:'test@example.invalid\r\nBcc:evil@example.invalid'},{name:'Test\nBCC'},{terms:''},{basket:{missing:1}},{basket:{chair:0}},{basket:{}},{website:'spam'}])assert.throws(()=>validateSubmission({...input,...patch},products));
+ for(const patch of [{email:'test@example.invalid\r\nBcc:evil@example.invalid'},{name:'Test\nBCC'},{terms:'invalid'},{basket:{missing:1}},{basket:{chair:0}},{basket:{}},{website:'spam'}])assert.throws(()=>validateSubmission({...input,...patch},products));
  for(const details of [{...input.details,end:'2026-02-30'},{...input.details,end:'2026-10-01'},{...input.details,notes:'x'.repeat(3001)}])assert.throws(()=>createEnquirySnapshot(value,{...input,details},products));
  const custom={...input,basket:{},customRequest:true,details:{...input.details,delivery:'Avklares senere',customRequest:'Et rom med stoler'}};assert.equal(createEnquirySnapshot(validateSubmission(custom,products),custom,products).total,null);
  assert.equal(submissionFingerprint({...input,text:'old generated price'}),submissionFingerprint({...input,text:'different generated price'}));
