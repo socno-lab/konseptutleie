@@ -12,7 +12,7 @@ test('detail uses selected variant and does not expose rental stock on purchase 
  const a={id:'a',name:'Natur',stock:4,category:'Stoler'},b={...a,id:'b',name:'Brun',stock:7};
  assert.match(productSummary(a,[a,b]),/Vi har 4 stk/);assert.match(productSummary(b,[a,b]),/Vi har 7 stk/);
  assert.doesNotMatch(productSummary(a,[a,b],{buy:true}),/Vi har 4 stk/);
- assert.match(productSummary(a,[a,b]),/Tilgjengelighet for ønsket leieperiode bekreftes i tilbudet/);
+ assert.doesNotMatch(productSummary(a,[a,b]),/Tilgjengelighet for ønsket leieperiode bekreftes i tilbudet/);
  const stockProduct={...a,stock:3,unavailable:1};
  const forRequestedDates={...stockProduct,unavailable:3,maxQuantity:0};
  assert.match(productSummary(forRequestedDates,[forRequestedDates],{stockProduct}),/Vi har 3 stk\. totalt, hvorav 2 er ledige nå\./);

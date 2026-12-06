@@ -307,3 +307,11 @@ Referansebildene for toppen av katalogen og leieforespørselen ligger i referenc
 Leieforespørsler for «Messe, stand og event» og «Bedrift» viser varelinjer, rabatt, transport og total ekskl. mva. som standard. Totalen følger kundens eventuelle manuelle prisvalg. Vis én total, og merk leiesummen med «+ transport» når transportprisen avklares senere. Godkjent 29. november 2026.
 
 Mottaksbekreftelsen for «Messe, stand og event» og «Bedrift» viser varelinjer, rabatt, transport og beregnet sum ekskl. mva. både på nettsiden og i kundens e-post. Leieformålet fra innsendingen styrer visningen. Ukjent total avklares i tilbudet. Godkjent 29. november 2026.
+
+## Lesbarhet på mobil · 6. desember 2026
+
+På skjermer opptil 640 px brukes modulvelgeren som referanse på tvers av leie, kjøp og forespørsler. Modulnavn er 14 px. Kompakte produktbeskrivelser er 12 px med linjehøyde 1,5. Prisradene for døgn, uke og måned, bildetekster og korte merknader har minst 11 px. Større brødtekst og overskrifter beholder sitt hierarki. Vanlige inntastingsfelt bruker minst 16 px. Valgt periode beholder den tydeligere totalsummen. Logoens faste undertittel følger merkeprofilen.
+
+Gjenbruk variablene i `public/mobile-reading.css`. Kontroller sekundærtekst mot den faktiske bakgrunnen med kontrast på minst 4,5:1. Prøv nye visninger ved 320 og 390 CSS-piksler, også med lange produktnavn og utfylte skjema. Kontroller at tekst kan brytes uten å dekke beløp eller knapper. Bevar produktbilder, kortinndeling og desktopvisningen.
+
+Mva.-visningen forklares der kunden velger prisvisning. Leiekort skal ikke gjenta standardtekst om mva. eller at tilgjengelighet bekreftes i tilbudet. Behold konkrete prisvilkår som halv pris etter 30 dager, statusen «Utleid nå» og faktisk lagerinformasjon.

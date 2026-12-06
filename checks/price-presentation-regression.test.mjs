@@ -35,7 +35,7 @@ test('sofa builder keeps 400 kr period addon outside all three furniture tariffs
  assert.match(html,/<span>Måned · 30 døgn<\/span><strong>2800 kr<\/strong>/);
  assert.match(html,/400 kr per påbegynte 30 dager/);
  assert.doesNotMatch(html,/680 kr|1700 kr|3200 kr|rental-period-price/);
- assert.match(html,/Leiepriser uten tilvalg/);
+ assert.match(html,/priser over er uten tilvalg/);
 });
 
 test('sofa builder shows one actual full-period total after dates, renewing addon every 30 days',()=>{

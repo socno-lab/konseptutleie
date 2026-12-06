@@ -364,7 +364,7 @@ function rentalSelectionSummaryMarkup(quote,extras,{days=null,products=[],confir
    }
    if(days)rental+=quote.selectedTotal!==null?'<div class="rental-period-price"><span>Valgt leieperiode · '+days+' døgn</span><strong>'+priceMarkup(quote.selectedTotal)+'</strong></div>':'<p class="hint">Samlet pris avklares i tilbudet. Valgte produkter eller tilvalg omfatter pris på forespørsel.</p>';
    else rental+='<p class="hint">Velg leieperiode over for å se beregnet leiesum. Produktets døgn-, uke- og månedspriser over er uten tilvalg.</p>';
-   rental+='<p class="rate-caption">Inkl. mva.'+(quote.hasPeriodExtras?' Tilvalg belastes én gang per påbegynte 30 dager, uansett antall leiedøgn i perioden.':'')+' Transport kommer i tillegg der den ikke er inkludert. Tilgjengelighet bekreftes i tilbudet.</p>';
+   rental+='<p class="rate-caption">Inkl. mva.'+(quote.hasPeriodExtras?' Tilvalg belastes én gang per påbegynte 30 dager, uansett antall leiedøgn i perioden.':'')+' Transport kommer i tillegg der den ikke er inkludert.</p>';
   }
  return rental;
 }

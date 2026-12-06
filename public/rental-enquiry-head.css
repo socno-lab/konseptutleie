@@ -1391,3 +1391,48 @@ span[data-price-gross]{display:inline;font:inherit;color:inherit;letter-spacing:
  body.enquiry-page #cart.enquiry-full .drawer-head h1{grid-column:1;grid-row:2}
  body.enquiry-page #cart.enquiry-full .drawer-head>.price-display-picker{grid-column:2;grid-row:2;margin:0 0 24px;flex-wrap:nowrap}
 }
+
+/* Shared mobile type scale. Keep desktop, logotypes, icons and print intact. */
+@media screen and (max-width:640px){
+ :root{--reading-note:11px;--reading-detail:12px;--reading-muted:#606754;--muted:var(--reading-muted)}
+ body{--muted:var(--reading-muted)}
+ #konsept-messe-preview{--quiet:var(--reading-muted)}
+ .content-page :is(.content-note,figcaption){color:var(--reading-muted)}
+ /* Notes and inline price units must also match in the initial server-rendered view. */
+ body .rate-caption,body .product-scroll .rate-caption,body .offer-body .rate-caption,
+ .product-page [data-product-summary] .rate-caption,#wallSummary .rate-caption,
+ body .rental-product-copy .rate-grid :is(span,strong),body .offer-body .rate-grid :is(span,strong),
+ body .products .rate-grid :is(span,strong),body .product-scroll .rate-grid :is(span,strong),
+ .recommendation-card .rate-grid :is(span,strong),body .wall-layout small,
+ body .recommendation-card small,body .recommendation-card>.button,
+ body .catalog-product-card .stock-note,body .stock-note .options-badge,#saleProducts .sale-card small,
+ body .product-art>span,body .sale-kind,#products .product-art .illustration-badge,
+ body .rental-status-badge,body .wall-layout>.rental-status-badge,
+ body .package-cart-head .eyebrow,body .custom-package-art .eyebrow,body .occasion-choice-grid .eyebrow,body.enquiry-page #cart .drawer-head .eyebrow,
+ body .eyebrow,body .about-main .eyebrow,body .product-page-information .eyebrow,
+ body .module-heading .eyebrow,body .drawer-head .eyebrow,
+ #konsept-messe-preview .km-eyebrow,#konsept-messe-preview .km-case-copy .km-eyebrow,
+ body .catalog-subcategories button,body .catalog-filter-count,.buy-page .catalog-sort-row>#saleStatus,
+ body .mobile-menu-section-title,body .header-favorites-count,
+ body>header.has-header-tools>.bag>span:not(.mobile-bag-label),
+ body .product-actions .quote-action-note,body .module-cart-summary span,
+ body .cart-addon-label,body .cart-addon-details,body .package-cart-copy .remove,
+ body .custom-request-heading .remove,body .estimate-line small,
+ body .sale-photo-zoom>span,body .module-photo-zoom>span,
+ .buy-page .module-photo figcaption,.initial-sale-module .module-photo figcaption,
+ body .hero-image figcaption,body .package-feature figcaption,body .offer-body figcaption,
+ body .stylist-teaser figcaption,body .home-season figcaption,body .home-example,
+ body .styling-photo span,body .use-case-grid figure>span{font-size:var(--reading-note)}
+ body .catalog-product-card .product-meta p,body .rental-product-copy .hint,
+ body .addon-choice small,body .wall-layout strong,body .wall-scroll>.hint,#wallSummary .hint,
+ body .product-scroll>.hint,body .offer-body .hint,body .price-estimate>p,
+ .product-page #catalogPricingScope>.hint{font-size:var(--reading-detail);line-height:1.5}
+ body .catalog-product-card .rate-caption,body .recommendation-card .rate-caption,
+ body .catalog-product-card .stock-note{line-height:1.5}
+ #requestForm .route-credit,#requestForm .transport-note .information-box-icon{font-size:var(--reading-note)}
+ body :is(input:not([type]),input[type="text"],input[type="email"],input[type="tel"],input[type="search"],input[type="date"],input[type="number"],input[type="password"],textarea,select):not([type="hidden"]){font-size:16px}
+ body :is(#tableStylistOccasion,#initial-tableStylistOccasion),#wallQuantity,.catalog-page #utvalg .search input,.search :is(#search,#saleSearch),.catalog-refinements select{font-size:16px}
+ /* Internal screens use the same legible minimum for secondary actions. */
+ .admin-body :is(.component-row small,.product-gallery-admin button,.media-card small,.media-card p,.media-card .media-original,.enquiry-progress li),
+ #objectList .admin-item-thumbnail>span{font-size:var(--reading-note)}
+}

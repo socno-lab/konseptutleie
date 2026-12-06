@@ -1,6 +1,6 @@
 import {priceMarkup} from './price-display-model.js?v=vatdefault20261116';
 import {dimensionsMarkup} from './product-dimensions.js?v=optionimages20261108';
-import {rentalOwnedCount,rentalStockMarkup} from './rental-stock.js?v=stockcount20261108';
+import {rentalOwnedCount,rentalStockMarkup} from './rental-stock.js?v=reading20261206';
 import {saleUnitPrice} from './sales-model.js?v=fest20261114';
 import {purchaseProductText} from './purchase-copy.js?v=copy20261028';
 import {isServiceOffering} from './service-model.js?v=launch20261024';
@@ -23,7 +23,7 @@ function detailStockMarkup(product,products){
  if(!total||product.isPackage||product.moduleSeries)return rentalStockMarkup(product,{detail:true,products});
  const available=Math.max(0,total-(product.unavailable||0));
  const availability=available===0?'. Ingen er ledige nå.':`, hvorav ${available} er ${available===1?'ledig':'ledige'} nå.`;
- return `<p class="hint rental-stock">Vi har ${total} stk. totalt${availability} Tilgjengelighet for ønsket leieperiode bekreftes i tilbudet.</p>`;
+ return `<p class="hint rental-stock">Vi har ${total} stk. totalt${availability}</p>`;
 }
 export function productSummary(p,products,{buy=false,confirmed=true,purpose='alle',category='Alle',stockProduct=p}={}){
  const service=isServiceOffering(p),tableware=!buy&&isTablewareRental(p,products),bed=p.id==='obj_41926e1953e546398f78ac60eeaf68a3'||p.isPackage&&p.components?.some(c=>c.id==='obj_41926e1953e546398f78ac60eeaf68a3');

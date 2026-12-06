@@ -87,11 +87,11 @@ test('rental recommendation images show the label while purchase rendering stays
  assert.doesNotMatch(render(marked,'buy'),/UTLEID|rental-status/);
 });
 
-test('status copy confirms availability for the requested period without promising reservation',()=>{
+test('rented status remains visible without a duplicate availability disclaimer',()=>{
  assert.equal(rentalStatusBadge(false),'');assert.equal(rentalStatusNotice(false),'');
  assert.match(rentalStatusBadge(true),/>UTLEID</);
  assert.match(rentalStatusBadge(true),/ønsket periode må bekreftes/);
- assert.match(rentalStatusNotice(true),/ønsket leieperiode må bekreftes i tilbudet/);
+ assert.match(rentalStatusNotice(true),/>Utleid nå\.<\/p>/);
 });
 
 test('only rental page templates load the overlay stylesheet',async()=>{

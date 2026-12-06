@@ -18,4 +18,4 @@ export function rentalSeriesRentedOut(products, selection) {
 }
 
 export const rentalStatusBadge = rented => rented ? '<strong class="rental-status-badge" title="Utleid nå. Tilgjengelighet for ønsket periode må bekreftes.">UTLEID</strong>' : '';
-export const rentalStatusNotice = rented => rented ? '<p class="rental-status-notice">Utleid nå. Tilgjengelighet for ønsket leieperiode må bekreftes i tilbudet.</p>' : '';
+export const rentalStatusNotice = rented => rented ? '<p class="rental-status-notice">Utleid nå.</p>' : '';

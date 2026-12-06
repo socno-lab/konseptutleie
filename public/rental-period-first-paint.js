@@ -1,6 +1,6 @@
 import {readSavedRentalPeriod,rentalPeriodPresentation} from './rental-period-display.js?v=choicesfirst20261119';
 import {detailSelectionPrices} from './detail-price-model.js?v=longrent20261026';
-import {rentalSelectionSummaryMarkup} from './rental-selection-summary.js?v=choicesfirst20261119';
+import {rentalSelectionSummaryMarkup} from './rental-selection-summary.js?v=reading20261206';
 
 export function mountRentalPeriodFirstPaint(doc,storage,win=window){
  const state=readSavedRentalPeriod(storage);win.konseptInitialRentalPeriod=state;

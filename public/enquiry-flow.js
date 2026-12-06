@@ -47,10 +47,7 @@ export function mountEnquiryFlow({cartId,formId,mode}){
    assurance.className='enquiry-assurance';
    assurance.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Helt uforpliktende';
    cart.querySelector('.drawer-head')?.append(assurance);
-   const offerNote=document.createElement('p');
-   offerNote.className='enquiry-offer-note';
-   offerNote.textContent='Pris og tilgjengelighet bekreftes i tilbudet.';
-   intro.after(overview,offerNote);
+   intro.after(overview);
    overview.append(period,document.getElementById('cartPricingScope'));
    const productsHeading=document.getElementById('customRequestProductsHeading');
    const productsToolbar=document.createElement('div');
