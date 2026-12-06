@@ -23,6 +23,9 @@
 .catalog-page #purposeResults,.catalog-page #mobileCatalogResults{min-height:1.6em}
 
 @media (max-width:640px){
+ .catalog-page #utvalg>.catalog-tools{grid-template-columns:minmax(min(80px,30%),1fr) minmax(0,max-content)}
+ .catalog-page #mobileCategoryButton{min-width:0;max-width:none}
+ .catalog-page #mobileCategoryButton>svg{flex:none}
  .catalog-page #mobileCategoryButton>span:first-child,
  .catalog-page #utvalg .search #search::placeholder{font-size:16px}
 }
