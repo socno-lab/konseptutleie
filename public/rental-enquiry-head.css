@@ -984,6 +984,11 @@ body>main.proposal-main{padding-bottom:32px;margin-bottom:0}
 /* Keep result counts from pushing filters when the catalogue response arrives. */
 .catalog-page #purposeResults,.catalog-page #mobileCatalogResults{min-height:1.6em}
 
+@media (max-width:640px){
+ .catalog-page #mobileCategoryButton>span:first-child,
+ .catalog-page #utvalg .search #search::placeholder{font-size:14px}
+}
+
 /* Preserve the original wordmark; render the approved tagline as crisp text. */
 .brand:has(>.brand-tagline){position:relative}
 .brand:has(>.brand-tagline)>img{clip-path:inset(0 0 36% 0)}

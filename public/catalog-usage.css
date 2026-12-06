@@ -21,3 +21,8 @@
 
 /* Keep result counts from pushing filters when the catalogue response arrives. */
 .catalog-page #purposeResults,.catalog-page #mobileCatalogResults{min-height:1.6em}
+
+@media (max-width:640px){
+ .catalog-page #mobileCategoryButton>span:first-child,
+ .catalog-page #utvalg .search #search::placeholder{font-size:14px}
+}
