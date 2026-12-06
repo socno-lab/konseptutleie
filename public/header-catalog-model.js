@@ -1,4 +1,4 @@
-import {rankMatches,sofaMatch} from './catalog-search.js?v=stol20261206ute';
+import {rankMatches,furnitureMatch} from './catalog-search.js?v=stol20261206utebord';
 import {dimensionSearchText} from './product-dimensions.js?v=optionimages20261108';
 import {salesEnabled} from './sales-model.js?v=fest20261114';
 import {variantFields,productVariants} from './product-variants.js?v=fest20261114';
@@ -70,21 +70,21 @@ export function buildHeaderCatalog(products){
   const image=kind==='module'?moduleCardImage(members):kind==='wall'?ordered.find(p=>p.wallCover)?.wallCover||first.image:first.image;
   const categories=[...new Set(members.map(p=>p.category).filter(Boolean))].map(category=>({category,rentable:members.some(p=>p.category===category&&p.rentalEnabled!==false),purchasable:members.some(p=>p.category===category&&salesEnabled(p))}));
   const searchText=normalized([title,...members.flatMap(p=>[p.name,p.brand,p.material,dimensionSearchText(p),p.category,categoryTitle(p.category),p.subcategory,p.moduleSeries,p.wallGroup,p.serviceGroup,p.serviceVariant,variantFields(p).variantLabel,...(Array.isArray(p.includes)?p.includes:[]),...(Array.isArray(p.components)?p.components.map(c=>byId.get(c.id)?.name):[])])].join(' '));
-  return {id:key,title,image:image||'',category:first.category||'',categories,kind,productIds:ordered.map(p=>p.id),rentHref:rent?productPageUrl(rent.id,'rent',{bruk:'alle'}):'',buyHref:buy?productPageUrl(buy.id,'buy'):'',rentable:!!rent,purchasable:!!buy,searchText};
+  return {id:key,title,image:image||'',category:first.category||'',subcategory:first.subcategory,name:first.name,categories,kind,productIds:ordered.map(p=>p.id),rentHref:rent?productPageUrl(rent.id,'rent',{bruk:'alle'}):'',buyHref:buy?productPageUrl(buy.id,'buy'):'',rentable:!!rent,purchasable:!!buy,searchText};
  });
 }
 
 export function searchHeaderCatalog(entries,query,limit=8){
  const text=queryText(query);
  if(!text||!Array.isArray(entries))return [];
- const tokens=text.split(' '),max=Number.isInteger(limit)?Math.min(100,Math.max(0,limit)):8;
+ const tokens=text.split(' '),max=Number.isInteger(limit)?Math.min(entries.length,Math.max(0,limit)):8;
  const matches=entries.flatMap(entry=>{
   const aliases=aliasesForProduct(entry);
-  if(!sofaMatch(entry,text)&&!tokens.every(token=>entry.searchText.includes(token)||aliases.includes(token)))return [];
+  if(!furnitureMatch(entry,text)&&!tokens.every(token=>entry.searchText.includes(token)||aliases.includes(token)))return [];
   const words=entry.searchText.split(' ');
   const partial=tokens.filter(token=>!words.includes(token)&&!aliases.includes(token)).length;
   return [{entry,partial,product:{
-  name:normalized(entry.title),category:normalized(entry.category),
+  name:entry.category==='Utemøbler'?entry.name:normalized(entry.title),category:entry.category,subcategory:entry.subcategory,
   moduleSeries:entry.kind==='module'?normalized(entry.title):''
   }}];
  });

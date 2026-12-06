@@ -1,3 +1,4 @@
+import {productSubcategory} from './catalog-subcategories.js?v=fest20261114';
 // Outdoor module families often carry only the series name, e.g. Copacabana.
 export function sofaType(p){
  const name=(p.title||p.name||'').toLocaleLowerCase('nb');
@@ -8,7 +9,12 @@ export function sofaType(p){
  }
  return '';
 }
-export function sofaMatch(p,term){
+const outdoorTypes=new Map([['stol','Utestoler'],['utestol','Utestoler'],['bord','Utebord'],['utebord','Utebord']]);
+function isOutdoorMatch(p,term){
+ return p.category==='Utemøbler'&&outdoorTypes.has(term)&&productSubcategory(p,'Utemøbler')===outdoorTypes.get(term);
+}
+export function furnitureMatch(p,term){
+ if(outdoorTypes.has(term))return isOutdoorMatch(p,term);
  return term==='sofa'?!!sofaType(p):term==='utesofa'&&sofaType(p)==='outdoor';
 }
 export function rankMatches(items,query){
@@ -18,8 +24,14 @@ export function rankMatches(items,query){
   const p=item.product||item;
   const name=(p.name||'').toLocaleLowerCase('nb');
   const category=(p.category||'').toLocaleLowerCase('nb');
-  // Keep poufs in the chair category, after chairs and before incidental mentions.
-  if(term==='stol'&&/(?:puff(?:er|en)?|pouffe?s?)\b/u.test(name))return 3.5;
+  if(outdoorTypes.has(term)){
+   const outdoor=isOutdoorMatch(p,term);
+   if(term.startsWith('ute'))return outdoor?0:4;
+   if(outdoor)return 2;
+   if(term==='stol'&&category==='stoler'&&(p.subcategory==='Puffer'||/puff|pouf|ottoman/.test(name)))return 3;
+   if(category===(term==='stol'?'stoler':'bord'))return name===term?0:1;
+   return 4;
+  }
   if(term==='sofa'||term==='utesofa'){
    const type=sofaType(p);
    if(type&&name===term)return -1;

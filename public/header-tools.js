@@ -1,8 +1,8 @@
 import {favoriteRentalHref} from './favorite-rental-href.js';
 import {readInitialCatalog} from './catalog-card-markup.js?v=kortbilder20261128';
 import {mountCardFavorites} from './card-favorites.js?v=hearts20261105';
-import {buildHeaderCatalog,searchHeaderCatalog,searchHeaderCategories,cleanFavoriteIds} from './header-catalog-model.js?v=product-brand1rankstolute';
-import {parseSharedFavorites,favoriteShareUrl,resolveSharedFavorites,mergeSharedFavorites} from './favorite-sharing.js?v=share20261119rankstolute';
+import {buildHeaderCatalog,searchHeaderCatalog,searchHeaderCategories,cleanFavoriteIds} from './header-catalog-model.js?v=product-brand1rankstolutebord';
+import {parseSharedFavorites,favoriteShareUrl,resolveSharedFavorites,mergeSharedFavorites} from './favorite-sharing.js?v=share20261119rankstolutebord';
 import {configureSiteSettings,imageUrl} from './site-settings.js?v=produktvalg2';
 
 const header=document.querySelector('body>header.has-header-tools'),layer=document.querySelector('.header-tools-layer');
@@ -64,7 +64,7 @@ function mount(){
  function render(){
   if(!entries)return;results.replaceChildren();current.replaceChildren();actions.replaceChildren();actions.hidden=mode==='search';shareBox.replaceChildren();shareBox.hidden=true;
   if(mode==='search'){
-   const query=input.value.trim(),found=searchHeaderCatalog(entries,query,100),categories=searchHeaderCategories(entries,query);
+   const query=input.value.trim(),found=searchHeaderCatalog(entries,query,/^(?:ute)?(?:bord|stol)$/i.test(query)?entries.length:100),categories=searchHeaderCategories(entries,query);
    status.textContent=!query?'Søk etter produkt, merke eller kategori.':found.length?found.length+' produkttreff'+(found.length>visibleResults?' – viser '+visibleResults+'.':'.'):categories.length?'Se hele kategorien nedenfor.':'Ingen treff. Prøv et annet søkeord, eller fortell oss hva du ser etter.';
    if(query&&!found.length&&!categories.length){
     const help=document.createElement('div');help.className='header-search-empty';
