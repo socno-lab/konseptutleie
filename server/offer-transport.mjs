@@ -84,16 +84,6 @@ function transportPanel(snapshot,{addresses,invoice,legs,access,custom,info}){
  const rule='1px solid #bcc7b4';
  const single=legs.length===1;
  const detail=value=>value?`<div style="${muted};padding-top:3px">${escape(value)}</div>`:'';
- // Only the purchase confirmation keeps its original centred layout.
- function purchaseConfirmation(){
-  const address=addresses[0],leg=legs[0];
-  return `<table ${table} bgcolor="#edf1e8"><tr><td bgcolor="#edf1e8" align="center" style="${font};text-align:center;padding:16px 12px">
-   ${icon('pin',20)}<div style="padding-top:4px">${address.label}</div><div style="font-size:16px;font-weight:600;padding-top:2px">${escape(address.value)}</div>
-   <table ${table}><tr><td style="font-size:1px;line-height:14px;height:14px;border-bottom:${rule}">&nbsp;</td></tr>
-   <tr><td style="padding-top:14px"><table ${table}><tr><td align="center" style="${font};text-align:center;padding:0 5px">${icon(leg.icon,19)}&nbsp; ${leg.label}
-   <div style="font-weight:600;padding:6px 0 2px;text-wrap:balance">${escape(leg.time)}</div>${detail(leg.place)}</td></tr></table></td></tr></table>
-  </td></tr></table>`;
- }
  // Keep the stacked mobile layout when a mail client removes the stylesheet.
  function transportRows(){
   const wide=`.transport-rows .transport-label{display:table-cell!important;width:122px!important;padding-right:12px!important;vertical-align:middle!important}
@@ -116,7 +106,7 @@ function transportPanel(snapshot,{addresses,invoice,legs,access,custom,info}){
    <table class="transport-rows" ${table}>${addressRow}${visits}</table>
   </td></tr></table>`;
  }
- const html=`${single&&snapshot.documentType==='confirmation'?purchaseConfirmation():transportRows()}
+ const html=`${transportRows()}
  ${custom?`<p style="${font};margin:14px 0 0">${escape(custom).replace(/\n/g,'<br>')}</p>`:''}
  ${access||info?`<table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%" style="width:100%;border-collapse:collapse"><tr>
  ${access?`<td width="27" valign="top" style="width:27px;padding-top:14px">${icon('key',18)}</td>`:''}

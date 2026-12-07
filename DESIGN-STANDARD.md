@@ -471,7 +471,7 @@ Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med prod
 - Vis nøkkelen og informasjon om tilgang på hvit bakgrunn ved hjemmetransport. Utelat den generelle setningen om hverdager når både levering og henting er oppgitt. Behold lagerets åpningstider. Forhåndsvisning og e-post bruker samme tabellmal og transparente PNG-ikoner. Legg ikonene inn i e-posten som innebygde bilder.
 
 ### Levering i kjøpstilbud og ordrebekreftelse for kjøp
-- Bruk samme grønne felt, kartnål og skillelinje som ved leie. I kjøpstilbudet vises to venstrestilte rader med leveringsadresse og leveringstid eller hentested og hentetid. Behold den midtstilte kolonnen i kjøpsbekreftelsen. Bruk lastebil for levering og pakke for egen henting.
+- Bruk samme grønne felt, kartnål og skillelinje som ved leie. Kjøpstilbud og ordrebekreftelse for kjøp bruker samme to venstrestilte rader på mobil og desktop, både i forhåndsvisning og e-post. Vis leveringsadresse og leveringstid eller hentested og hentetid. Bruk lastebil for levering og pakke for egen henting.
 - Bruk avtalte opplysninger fra saken i både forhåndsvisning og e-post. Behold egne transportbeskjeder. Utelat returkolonne og tilgangstekst for leie.
 
 ### Produktoversikt i leietilbud og ordrebekreftelser

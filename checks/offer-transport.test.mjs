@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import sharp from 'sharp';
 import {workflowEmail} from '../server/enquiry-workflow.mjs';
 import {createSubmissionSender} from '../server/submissions.mjs';
-import {offerTransport} from '../server/offer-transport.mjs';
+import {offerTransport,purchaseTransport} from '../server/offer-transport.mjs';
 import {workflowCopy} from '../public/admin/offer-copy.js';
 const r={id:'example',kind:'rental',email:'test@example.invalid',start:'2026-12-16',end:'2026-12-18',deliveryDate:'2026-12-16',pickupDate:'2026-12-18',deliveryMode:'delivery',deliveryAddress:'Eksempelgata 1, 0001 Oslo',billingAddress:'Eksempelgata 1  0001 Oslo',lines:[{name:'Bord',id:'table',quantity:1,total:740}],discount:0,transport:50};
 const snapshot=(changes={},documentType='offer')=>({workflow:{...r,...changes},lines:r.lines,email:r.email,documentType});
@@ -97,7 +97,7 @@ test('Preview and queued messages share markup and use the same transparent PNGs
  }
 });
 
-test('Transport rows work without media queries and preserve the purchase confirmation',()=>{
+test('Transport rows work without media queries and match across purchase offers and confirmations',()=>{
  for(const type of ['offer','confirmation']){
   for(const deliveryMode of ['delivery','pickup','deliveryOnly','collectionOnly','undecided']){
    const html=section({deliveryMode},type).replace(/<style>[^<]*<\/style>/g,'');
@@ -114,7 +114,12 @@ test('Transport rows work without media queries and preserve the purchase confir
   assert.equal(offer.match(/class="transport-row"/g).length,2);
   assert.doesNotMatch(offer,/class="transport-time"|offer-return/);
   const confirmation=workflowEmail(purchase(choice,'confirmation')).html;
-  assert.doesNotMatch(confirmation,/class="transport-row"/);
-  assert.match(confirmation,/align="center"[^>]*>\s*<img[^>]*offer-pin/);
+  const panel=purchaseTransport(purchase(choice,'offer'));
+  assert.deepEqual(purchaseTransport(purchase(choice,'confirmation')),panel);
+  assert.ok(offer.includes(panel.html));
+  assert.ok(confirmation.includes(panel.html));
+  const fallback=confirmation.replace(/<style>[^<]*<\/style>/g,'');
+  assert.equal(fallback.match(/class="transport-row"/g).length,2);
+  assert.doesNotMatch(fallback,/class="transport-time"|offer-return/);
  }
 });
