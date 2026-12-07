@@ -26,3 +26,11 @@ test('storefront footer has all customer links before JavaScript loads',async()=
   for(const page of ['leiebetingelser','kjopsvilkar','personvern','informasjonskapsler'])assert.ok(footer.includes('href="/kundeinfo.html#'+page+'"'),name+' '+page);
  }
 });
+
+test('homepage social preview uses the branded delivery photo only on the homepage',()=>{
+ const html=renderSeo(source,pageModel('/',new URLSearchParams(),products),products,true);
+ assert.match(html,/og:title" content="Konseptuell – Møbler til anledningen"/);
+ assert.match(html,/og:description" content="Lei eller kjøp møbler/);
+ assert.ok(html.includes('https://konseptuell.no/assets/konseptuell-deling.jpg'));
+ assert.ok(renderSeo(source,pageModel('/leieprodukt.html',new URLSearchParams('produkt=chair'),products),products,true).includes('og:image" content="https://konseptuell.no/assets/chair.jpg"'));
+});

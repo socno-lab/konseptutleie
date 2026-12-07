@@ -430,3 +430,7 @@ Ved frivillig påmelding vises en egen lys grønn takkeboks nederst i kundens e-
 ## Pakker og tjenester i menyen
 
 På mobil og desktop skal «Se alle produkter» beholde valgt formål selv med tom kurv. Ved «Pakker og tjenester» brukes samme formål når det finnes relevante pakker. Ellers åpnes eksisterende formålsvelger med forklaring og relevante alternativer. Formålet endres først ved bekreftelse. Avbryt og lukk beholder kundens valg.
+
+## Deling av forsiden
+
+Bruk eget foto fra en leveranse med diskret «KONSEPTUELL.NO» i 1200 × 630 px. Unngå KI-genererte motiver. Produktsider beholder egne delingsbilder og tekster.
