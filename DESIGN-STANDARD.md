@@ -444,3 +444,7 @@ Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med prod
 ### Oppdrag i administrasjonen
 - Vis møblene én gang. Utvid produktlinjen for QR-etiketter, historikk og avvik per eksemplar. Angrede plukk vises under «Annen historikk» og holdes utenfor både benyttet og returnert antall.
 - Ved avslutning av et tilknyttet leieoppdrag uten registrerte avvik er «Send takke-e-post til kunden» forhåndsvalgt. Knappen viser om e-posten sendes. Ved fravalg avsluttes en fullstendig retur uten e-post. Ufullstendige returer og avvik behandles under Henvendelser.
+
+### Fullførte leiehenvendelser
+- «Levering / retur fullført» viser en skrivebeskyttet oppsummering med adresse, avtalt transport, leieperiode, bekreftet retur, e-poststatus og avtalte varelinjer med bilder, antall og priser. Behold «Aktivitet og dokumenter» og lenk direkte til tilknyttet oppdrag.
+- Vis siste registrerte lagerretur separat fra returbekreftelsen. QR-skanninger skal aldri begrense varelisten eller skape avvik. Vis bare avvik registrert på oppdraget.

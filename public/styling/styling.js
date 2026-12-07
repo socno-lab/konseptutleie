@@ -661,7 +661,7 @@ function openAdminPage(next, record=true){
     if(next==='usage')await loadUsage();
     if(record&&page!==next){
       const url=new URL(location.href);
-      for(const key of ['item','produkt','labelsFor'])url.searchParams.delete(key);
+      for(const key of ['item','produkt','labelsFor','job'])url.searchParams.delete(key);
       if(next==='jobs')url.searchParams.delete('tab');else url.searchParams.set('tab',next);
       window.history.pushState({styling:true,page:next},'',url);
     }
@@ -928,7 +928,7 @@ window.addEventListener('popstate',e=>{
   if(!data)return;
   if(isAdminView()&&(!e.state?.styling||adminPages.includes(e.state.page))){
     const url=new URL(location.href);
-    if(!e.state?.styling&&['item','produkt','labelsFor'].some(key=>url.searchParams.has(key))){location.reload();return;}
+    if(!e.state?.styling&&['item','produkt','labelsFor','job'].some(key=>url.searchParams.has(key))){location.reload();return;}
     openAdminPage(e.state?.page||adminPageFromUrl(),false);return;
   }
   if(!e.state?.styling)return;
@@ -941,6 +941,11 @@ if(invitation)render();else await run(async()=>{await load();const product=new U
   if(rows.some(row=>row.id===productId))go('product');
   else {go('stock');status.textContent='Produktet finnes ikke i lageroversikten.';}
 }else if(isAdminView()){
+  const requestedJob=new URLSearchParams(location.search).get('job');
+  if(requestedJob){
+    if(!data.jobs.some(j=>j.id===requestedJob)){go('archive');status.textContent='Oppdraget finnes ikke lenger.';return;}
+    jobId=requestedJob;await loadJobReturns();go('job');return;
+  }
   const next=adminPageFromUrl();
   if(next==='stock-exceptions')exceptions=await api('stock-exceptions');
     if(next==='usage')await loadUsage();
