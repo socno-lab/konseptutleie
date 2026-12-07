@@ -1,3 +1,4 @@
+import {transportIconNames} from './offer-transport.mjs';
 import {warehouseMessage,warehouseMailText} from './warehouse-documents.mjs';
 import {rentalTermsPdf,rentalTermsFilename} from './rental-terms-pdf.mjs';
 import {workflowEmail,workflowAddonLine} from './enquiry-workflow.mjs';
@@ -66,7 +67,15 @@ export function createSubmissionSender(env,store,sendOverride){
    attachments.push({filename:'transport.png',content:await readFile(path.join(assetsRoot,'transport-truck.png')),contentType:'image/png',cid,contentDisposition:'inline'});
    delivery={...delivery,imageSrc:'cid:'+cid};
   }
-  return {snapshot:{...snapshot,lines:lines.slice(0,snapshot.lines.length),delivery,...(removed.length?{confirmationChanges:{...snapshot.confirmationChanges,removed:lines.slice(snapshot.lines.length)}}:{})},attachments};
+  const transportIcons={};
+  if(['offer','confirmation'].includes(snapshot.documentType)&&snapshot.workflow?.kind!=='purchase'){
+   for(const name of transportIconNames(snapshot.workflow)){
+    const filename='offer-'+name+'.png',cid='offer-'+name+'@konseptuell.no';
+    attachments.push({filename,content:await readFile(path.join(assetsRoot,filename)),contentType:'image/png',cid,contentDisposition:'inline'});
+    transportIcons[name]='cid:'+cid;
+   }
+  }
+  return {snapshot:{...snapshot,transportIcons,lines:lines.slice(0,snapshot.lines.length),delivery,...(removed.length?{confirmationChanges:{...snapshot.confirmationChanges,removed:lines.slice(snapshot.lines.length)}}:{})},attachments};
  }
  async function archivedWarehouseMessage(snapshot){
   const r=snapshot.workflow;

@@ -464,3 +464,8 @@ Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med prod
 - Bruk samme fremdriftslinje som ved leie, med «Kjøp fullført» som siste steg. På smal mobil vises tre steg per rad. Marker utsending først når siste dokument er sendt.
 - Vis e-post, status, «Detaljer om henvendelsen», «Neste steg» og «Aktivitet og dokumenter» som i leiesaker. Behold digital aksept med betalingsplikt. Kjøp har ingen lagerreservasjon, plukking eller leieretur.
 - Fullførte kjøp har en skrivebeskyttet oppsummering av bekreftede varer, priser, frakt, rabatt, levering og vilkår. Vis fullføringstidspunkt og behold dokumenthistorikken. Avsluttede kjøps- og leiesaker ligger under «Avsluttede saker».
+
+### Levering og henting i leietilbud og ordrebekreftelse
+- Behold venstrestilt overskrift. Vis adressen midtstilt i ett lyst grønt felt med 20 px kartnål. Identisk fakturaadresse omtales én gang, annen fakturaadresse vises separat. Vis egen henteadresse når den er forskjellig.
+- Bruk like brede kolonner med tynne skillelinjer, små konturikoner, ukedag, dato, år og tid. Tilpass lageradresse, tidsvalg og tilgangstekst etter transportmåte. Behold egne avtaler uten å love standardtider i tillegg.
+- Vis nøkkelen og informasjon om tilgang på hvit bakgrunn ved hjemmetransport. Behold informasjon om hverdager. Forhåndsvisning og e-post bruker samme tabellmal og transparente PNG-ikoner. Legg ikonene inn i e-posten som innebygde bilder.

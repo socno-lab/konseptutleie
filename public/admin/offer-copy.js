@@ -11,6 +11,11 @@ export function isLegacyGeneratedOfferIntro(r,value=r.intro){
  const normalize=text=>text.trim().replace(/\s+/g,' '),sources=[r,...(r.history||[]).filter(h=>h.type==='offer').map(h=>h.document?.workflow).filter(Boolean)];
  return sources.some(source=>{const alternatives=(source.lines||[]).filter(l=>l.originalId&&l.originalId!==l.id);if(!alternatives.some(l=>l.originalMissing))return false;const candidate=[`Takk for hyggelig forespørsel om leie av møbler i perioden ${offerPeriod(source)}.`,legacyShortageIntro,...alternativeParagraphs(alternatives)].join('\n\n');return normalize(candidate)===normalize(value);});
 }
+export const standardTransportWindow='08.00–12.00';
+export function weekendTransport(r){
+ const day=s=>new Date(s+'T12:00:00Z').getUTCDay(),diff=(a,b)=>(Date.parse(b)-Date.parse(a))/86400000;
+ return day(r.start)===6&&day(r.end)===0&&diff(r.start,r.end)===1&&day(r.deliveryDate)===5&&diff(r.deliveryDate,r.start)===1&&day(r.pickupDate)===1&&diff(r.end,r.pickupDate)===1;
+}
 export function workflowCopy(r,mode='incl'){
  const alternatives=r.lines.filter(l=>l.originalId&&l.originalId!==l.id);
  const alternativeText=alternativeParagraphs(alternatives,mode);
@@ -21,9 +26,8 @@ export function workflowCopy(r,mode='incl'){
 
  const period=offerPeriod(r);
  const intro=!r.intro||r.intro==='Takk for forespørselen. Her er vårt tilbud.'?`Takk for hyggelig forespørsel om leie av møbler i perioden ${period}.`:r.intro;
- const day=s=>new Date(s+'T12:00:00Z').getUTCDay(),diff=(a,b)=>(Date.parse(b)-Date.parse(a))/86400000;
- const weekend=day(r.start)===6&&day(r.end)===0&&diff(r.start,r.end)===1&&day(r.deliveryDate)===5&&diff(r.deliveryDate,r.start)===1&&day(r.pickupDate)===1&&diff(r.end,r.pickupDate)===1;
- const logistics=r.logistics||((r.deliveryMode==='pickup')?`Møblene hentes og returneres av kunden på ${warehouseAddress}. ${r.pickupTime&&r.returnTime?'Avtalte klokkeslett fremgår av oversikten ovenfor.':'Velg ledig hente- og returtid når du aksepterer tilbudet.'} Tidsbestilling er på hverdager mellom 08.00 og 15.45.`:customerVisits(r).length?`Vi utfører ${r.deliveryMode==='deliveryOnly'?'levering':'henting'} på hverdager innenfor tidsrommet 08.00–12.00. ${r.deliveryMode==='deliveryOnly'?'Kunden returnerer':'Kunden henter'} selv på ${warehouseAddress}, til valgt tidspunkt mellom 08.00 og 15.45.`:`Vi utfører levering og henting på hverdager innenfor tidsrommet 08.00–12.00.\n\n${weekend?`Siden du ønsker å leie møblene i helgen ${period}, vil levering derfor skje ${longDate(r.deliveryDate,true)} og henting ${longDate(r.pickupDate,true)}. Dette medfører ingen ekstra kostnader, så du får disponere møblene gjennom hele helgen til samme pris.\n\n`:''}Vi ber om at du sørger for at vi har tilgang til boligen for både levering og henting innenfor det oppgitte tidsrommet.`);
+ const weekend=weekendTransport(r);
+ const logistics=r.logistics||((r.deliveryMode==='pickup')?`Møblene hentes og returneres av kunden på ${warehouseAddress}. ${r.pickupTime&&r.returnTime?'Avtalte klokkeslett fremgår av oversikten ovenfor.':'Velg ledig hente- og returtid når du aksepterer tilbudet.'} Tidsbestilling er på hverdager mellom 08.00 og 15.45.`:customerVisits(r).length?`Vi utfører ${r.deliveryMode==='deliveryOnly'?'levering':'henting'} på hverdager innenfor tidsrommet ${standardTransportWindow}. ${r.deliveryMode==='deliveryOnly'?'Kunden returnerer':'Kunden henter'} selv på ${warehouseAddress}, til valgt tidspunkt mellom 08.00 og 15.45.`:`Vi utfører levering og henting på hverdager innenfor tidsrommet ${standardTransportWindow}.\n\n${weekend?`Siden du ønsker å leie møblene i helgen ${period}, vil levering derfor skje ${longDate(r.deliveryDate,true)} og henting ${longDate(r.pickupDate,true)}. Dette medfører ingen ekstra kostnader, så du får disponere møblene gjennom hele helgen til samme pris.\n\n`:''}Vi ber om at du sørger for at vi har tilgang til boligen for både levering og henting innenfor det oppgitte tidsrommet.`);
  const payment=!r.payment||['Faktura sendes på e-post med 7 dagers betalingsfrist.','Faktura sendes på e-post i forbindelse med levering, med 7 dagers betalingsfrist.'].includes(r.payment)?`Faktura sendes på e-post i forbindelse med ${r.deliveryMode==='pickup'?'uthenting':'levering'}, med 7 dagers betalingsfrist.`:r.payment;
  return {confirmationIntro:r.confirmationIntro||`Takk for bestillingen. Vi bekrefter herved leie av møbler i perioden ${period}, i henhold til avtalt tilbud og oversikten nedenfor.`,intro:!r.intro||r.intro==='Takk for forespørselen. Her er vårt tilbud.'?[intro,availabilityText,...alternativeText].filter(Boolean).join('\n\n'):intro,logistics,payment};
 }

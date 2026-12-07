@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import sharp from 'sharp';
+import {workflowEmail} from '../server/enquiry-workflow.mjs';
+import {createSubmissionSender} from '../server/submissions.mjs';
+import {offerTransport} from '../server/offer-transport.mjs';
+import {workflowCopy} from '../public/admin/offer-copy.js';
+const r={id:'example',kind:'rental',email:'test@example.invalid',start:'2026-12-16',end:'2026-12-18',deliveryDate:'2026-12-16',pickupDate:'2026-12-18',deliveryMode:'delivery',deliveryAddress:'Eksempelgata 1, 0001 Oslo',billingAddress:'Eksempelgata 1  0001 Oslo',lines:[{name:'Bord',id:'table',quantity:1,total:740}],discount:0,transport:50};
+const snapshot=(changes={},documentType='offer')=>({workflow:{...r,...changes},lines:r.lines,email:r.email,documentType});
+const section=(changes,type)=>offerTransport(snapshot(changes,type)).html;
+test('The address, date, time and access notice are shown once per applicable visit',()=>{
+ const html=section();
+ assert.match(html,/Samme adresse brukes til fakturering/);
+ assert.equal(html.match(/Eksempelgata/g).length,1);
+ assert.equal(html.match(/Onsdag 16\. desember 2026/g).length,1);
+ assert.equal(html.match(/Fredag 18\. desember 2026/g).length,1);
+ assert.equal(html.match(/Kl\. 08\.00–12\.00/g).length,2);
+ assert.match(html,/tilgang til boligen begge dager/);
+ assert.match(html,/Vi leverer og henter på hverdager/);
+ assert.doesNotMatch(html,/<svg|<style|box-shadow/);
+ assert.equal(html,section({},'confirmation'));
+ assert.equal(html,section({logistics:workflowCopy(r).logistics}));
+ const adjusted=section({logistics:workflowCopy(r).logistics.replace('08.00–12.00','13.30–16.00')});
+ assert.equal(adjusted.match(/Kl. 13\.30–16\.00/g).length,2);
+ assert.doesNotMatch(adjusted,/08\.00–12\.00/);
+ assert.doesNotMatch(section({billingAddress:''}),/fakturering/);
+ const distinct=section({billingAddress:'Firma <AS>',pickupAddress:'Bakgata 8'});
+ assert.match(distinct,/Henteadresse.*Bakgata 8/);assert.match(distinct,/Fakturaadresse: Firma &lt;AS&gt;/);
+ assert.doesNotMatch(distinct,/Samme adresse|<AS>/);
+});
+test('Warehouse appointments, mixed transport and custom agreements do not promise a conflicting window',()=>{
+ const self=section({deliveryMode:'pickup',pickupTime:'09:15',returnTime:'15:45'});
+ assert.match(self,/Kl\. 09\.15/);assert.match(self,/Kl\. 15\.45/);assert.match(self,/Segelckes vei/);
+ assert.doesNotMatch(self,/tilgang til|offer-key|08\.00–12\.00/);
+ assert.match(section({deliveryMode:'pickup'}),/Velges ved aksept/);
+ assert.doesNotMatch(section({deliveryMode:'pickup'},'confirmation'),/Velges ved aksept/);
+ for(const deliveryMode of ['deliveryOnly','collectionOnly']){
+  const html=section({deliveryMode,pickupTime:'10:00',returnTime:'14:15'});
+  assert.match(html,deliveryMode==='deliveryOnly'?/Kl\. 14\.15/:/Kl\. 10\.00/);
+  assert.equal(html.match(/08\.00–12\.00/g).length,1);
+  assert.match(html,/Segelckes vei/);assert.doesNotMatch(html,/begge dager/);
+ }
+ const custom=section({logistics:'Avtalt mellom 14.00 og 16.00 <port A>'});
+ assert.match(custom,/14\.00 og 16\.00 &lt;port A&gt;/);assert.doesNotMatch(custom,/08\.00–12\.00/);
+ assert.doesNotMatch(section({deliveryMode:'undecided'}),/08\.00–12\.00|tilgang til/);
+ const weekend=section({start:'2026-12-05',end:'2026-12-06',deliveryDate:'2026-12-04',pickupDate:'2026-12-07'});
+ assert.match(weekend,/uten ekstra kostnader/);assert.equal(weekend.match(/4\. desember/g).length,1);
+});
+test('Preview and queued rental messages share markup and use the same transparent PNGs',async()=>{
+ for(const type of ['offer','confirmation']){
+  const data=snapshot({},type),preview=workflowEmail(data);
+  let sent;
+  const job={id:'test',channel:'customer',snapshot:data};
+  const sender=createSubmissionSender({SMTP_PASS:'fake'},{enabled:true,pendingEnquiryMail:async()=>[job],claimEnquiryMail:async()=>true,finishEnquiryMail:async()=>{}},async m=>{sent=m;return {accepted:[r.email]};});
+  try{await sender.flush();}finally{sender.close();}
+  const icons=sent.attachments.filter(a=>a.filename.startsWith('offer-'));
+  assert.equal(icons.length,4);
+  let html=sent.html;
+  for(const a of icons){
+   assert.equal(a.contentDisposition,'inline');assert.equal(a.contentType,'image/png');
+   assert.ok(html.includes('cid:'+a.cid));
+   assert.deepEqual(a.content,await readFile(new URL('../public/assets/'+a.filename,import.meta.url)));
+   assert.equal((await sharp(a.content).metadata()).hasAlpha,true);
+   html=html.replace('cid:'+a.cid,'https://konseptuell.no/assets/'+a.filename);
+  }
+  assert.equal(html.replace('cid:konseptuell-logo','https://konseptuell.no/assets/konseptuell-leie-og-kjop-logo.png'),preview.html);
+  assert.equal(sent.text,preview.text);
+ }
+});
