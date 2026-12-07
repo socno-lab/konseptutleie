@@ -1,4 +1,4 @@
-import {lineTime} from '../public/admin/purchase-delivery.js';
+import {lineTime,selfPickup} from '../public/admin/purchase-delivery.js';
 import {purchaseTransport} from './offer-transport.mjs';
 import {offerFrame,heading,priceRow,productRow,productTable} from './offer-layout.mjs';
 import {productPageUrl} from '../public/product-page-model.js';
@@ -52,7 +52,11 @@ export function purchaseEmail(s){
  const total=subtotal==null||r.transport==null||r.discount==null?null:purchaseTotal(r);
  const panel=offer||confirm?purchaseTransport(s):null;
  const deliveryText=panel?panel.text:['Levering: '+r.logistics+' · '+r.deliveryAddress,'Leveringstid: '+r.deliveryTime].join('\n');
- const itemTime=l=>panel?lineTime(r,l):'';
+ const itemTime=l=>{
+  if(!panel)return '';
+  if(r.deliveryPlan!=='split')return lineTime(r,l);
+  return (selfPickup(r)?'Hentetid: ':'Leveringstid: ')+(l.deliveryTime?.trim()||r.deliveryTime?.trim()||'Avklares');
+ };
  const lines=[r.customer,r.specification,...items.map(l=>[l.name,itemTime(l)].filter(Boolean).join(' · ')+' · '+l.quantity+' stk. × '+kr(l.total==null?null:l.total/l.quantity)+' · '+kr(l.total)),'Varesum: '+kr(subtotal),'Frakt: '+kr(r.transport),r.discount?'Rabatt: −'+kr(r.discount):'','Totalt inkl. mva.: '+kr(total),deliveryText,'Retur ved angrerett: '+r.returnCost,'Betaling: '+r.payment];
  const note=offer?'Du kan be om endringer eller avslå. Når du godkjenner tilbudet, godtar du kjøpsvilkårene og forplikter deg til å betale totalbeløpet.':confirm?'Takk for bestillingen. Du har godkjent kjøpet med betalingsplikt.':s.customerMessage||'';
  const url=offer&&s.acceptUrl;

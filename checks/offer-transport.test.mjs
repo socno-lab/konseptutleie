@@ -141,7 +141,11 @@ test('Purchase documents show exceptions once and distinguish grouped and split 
   data.lines=data.workflow.lines=['','2–3 uker','6 uker <test>'].map((deliveryTime,i)=>({...r.lines[0],name:'Bord '+i,deliveryTime}));
   const {html,text}=workflowEmail(data);
   for(const source of [html,text]){
-   assert.equal(source.match(/2–3 uker/g).length,1);
+   assert.equal(source.match(/2–3 uker/g).length,deliveryPlan==='split'?2:1);
+   if(deliveryPlan==='split'){
+    assert.doesNotMatch(source,/Øvrige varer/);
+    assert.match(source,pickup?/Varene kan hentes fortløpende etter oppgitte hentetider\./:/Varene leveres fortløpende etter oppgitte leveringstider\./);
+   }else assert.match(source,/Øvrige varer: 2–3 uker/);
    assert.equal(source.match(/6 uker/g).length,1);
    assert.match(source,deliveryPlan==='split'?(pickup?/Henting i flere omganger/:/Dellevering/):/når alle varene er klare/);
    assert.match(source,deliveryPlan==='split'?(pickup?/Hentetid: 6 uker/:/Leveringstid: 6 uker/):/Klar for (levering|henting): 6 uker/);
@@ -159,5 +163,22 @@ test('A shared estimate is not promised when every item has its own time',()=>{
   assert.doesNotMatch(body,/2–3 uker/);
   assert.match(body,/Samlet levering når alle varene er klare/);
   assert.match(body,/Klar for levering: 6 uker/);
+ }
+});
+
+test('Split orders show the common time on each product even without overrides',()=>{
+ for(const type of ['offer','confirmation']){
+  const data=purchase('Levering til døren',type);
+  data.workflow.deliveryPlan='split';
+  data.lines=data.workflow.lines=['Bord','Stol'].map(name=>({...r.lines[0],name}));
+  const {html,text}=workflowEmail(data);
+  for(const name of ['Bord','Stol']){
+   assert.match(html,new RegExp(name+'</strong><div[^>]*>Leveringstid: 2–3 uker</div>'));
+   assert.ok(text.includes(name+' · Leveringstid: 2–3 uker'));
+  }
+  for(const source of [html,text]){
+   assert.match(source,/Dellevering/);assert.match(source,/Levering til døren/);
+   assert.equal(source.match(/2–3 uker/g).length,2);
+  }
  }
 });

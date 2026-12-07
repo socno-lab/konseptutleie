@@ -65,9 +65,11 @@ export function purchaseTransport(snapshot){
  const exceptions=items.filter(l=>lineTime(r,l)).length;
  const plan=planLabel(r)+(exceptions&&r.deliveryPlan==='together'?' når alle varene er klare.':'');
  const common=r.deliveryTime?.trim()||'Avklares';
- const schedule=exceptions===items.length?'Se tidspunkt ved hvert produkt.':'Øvrige varer: '+common;
+ const split=r.deliveryPlan==='split';
+ const schedule=split?(pickup?'Varene kan hentes fortløpende etter oppgitte hentetider.':'Varene leveres fortløpende etter oppgitte leveringstider.'):
+  exceptions===items.length?'Se tidspunkt ved hvert produkt.':'Øvrige varer: '+common;
  const legs=[{label:pickup?'Hentetid':'Leveringstid',icon:pickup?'pickup':'truck',
-  time:exceptions?plan:common,place:[exceptions?schedule:plan,detail].filter(Boolean).join(' · ')}];
+  time:split||exceptions?plan:common,place:[split||exceptions?schedule:plan,detail].filter(Boolean).join(' · ')}];
  return {title,...transportPanel(snapshot,{addresses,legs})};
 }
 
