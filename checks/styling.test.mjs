@@ -94,6 +94,7 @@ test('QR takeover counts confirmed physical units once and stays active after ch
   const {stylingSchema}=await import('../server/styling-store.mjs');
   const {promoteConfirmedStock,inventoryCounts}=await import('../server/qr-catalog-stock.mjs');
   const sql=new DatabaseSync(':memory:');
+ sql.function('JSON_UNQUOTE',value=>value);
   try{
     for(const stmt of stylingSchema.filter(s=>/CREATE TABLE IF NOT EXISTS ku_(styling|stock)_/.test(s)))
       sql.exec(stmt.replace('BIGINT AUTO_INCREMENT PRIMARY KEY','INTEGER PRIMARY KEY').replace(/, INDEX\(\w+\)/g,''));
@@ -125,6 +126,7 @@ test('Warehouse preserves label identity across sofa splits and address transfer
   const {DatabaseSync}=await import('node:sqlite');
   const {stylingStore,stylingSchema}=await import('../server/styling-store.mjs');
   const sql=new DatabaseSync(':memory:');
+ sql.function('JSON_UNQUOTE',value=>value);
   try{
     for(const stmt of stylingSchema.filter(s=>/CREATE TABLE IF NOT EXISTS ku_(styling|stock)_/.test(s))){
       sql.exec(stmt.replace('BIGINT AUTO_INCREMENT PRIMARY KEY','INTEGER PRIMARY KEY').replace(/, INDEX\(\w+\)/g,''));

@@ -9,6 +9,7 @@ import {workflowEmail} from '../server/enquiry-workflow.mjs';
 const id='11111111-1111-1111-1111-111111111111';
 function fixture(t,overrides={}){
  const sql=new DatabaseSync(':memory:');
+ sql.function('JSON_UNQUOTE',value=>value);
  t.after(()=>sql.close());
  for(const stmt of stylingSchema.filter(s=>/CREATE TABLE IF NOT EXISTS ku_(styling|stock)_/.test(s)))
    sql.exec(stmt.replace('BIGINT AUTO_INCREMENT PRIMARY KEY','INTEGER PRIMARY KEY').replace(/, INDEX\(\w+\)/g,''));

@@ -191,7 +191,7 @@ export function stylingStore(init,pool,query,lockStockCatalog){
           FROM ku_styling_history c WHERE c.job=? AND c.state='check'
         )) ORDER BY h.created DESC,h.id DESC`,[id,id]);
       if(!admin)return {units,deviations,history};
-      const [matches]=await query("SELECT body FROM ku_workflow WHERE JSON_EXTRACT(body,'$.stylingJobId')=JSON_EXTRACT(?, '$')",[JSON.stringify(id)]);
+      const [matches]=await query("SELECT body FROM ku_workflow WHERE JSON_UNQUOTE(JSON_EXTRACT(body,'$.stylingJobId'))=?",[id]);
       const rentals=matches.map(row=>JSON.parse(row.body)).filter(r=>r.kind!=='purchase'&&r.stylingJobId===id);
       const active=rentals.filter(r=>r.reserved);
       const rental=active.length===1?active[0]:rentals.length===1?rentals[0]:null;
