@@ -12,16 +12,29 @@ const desktopLines=`
  .rent-lines .rent-photo img{width:64px!important}
  .rent-lines .rent-info,.rent-lines .rent-qty{display:table-cell!important;padding:12px!important;line-height:1.65!important;border-bottom:1px solid #e6e3db!important}
  .rent-lines .rent-qty{text-align:right!important;font-weight:400!important}`;
-export function productTable(rows){
- return `<style>@media screen and (min-width:521px){${desktopLines}}</style>
- <!--[if mso]><style>${desktopLines}</style><![endif]-->
- <table class="rent-lines" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;border:1px solid #e6e3db">
- <thead style="display:none"><tr style="background:#f6f4ed;color:#6d7366;font-size:12px;text-align:left"><th style="padding:12px">BILDE</th><th style="padding:12px">PRODUKT</th><th style="padding:12px;text-align:right">ANTALL</th></tr></thead>
+const purchaseDesktop=`
+ .purchase-lines{table-layout:fixed!important}
+ .purchase-lines thead{display:table-header-group!important}
+ .purchase-lines .purchase-photo{width:76px!important;padding:10px 6px!important;vertical-align:middle!important}
+ .purchase-lines .purchase-photo img{width:64px!important}
+ .purchase-lines .purchase-info,.purchase-lines .purchase-sum{display:table-cell!important;padding:10px 4px!important;line-height:1.65!important;border-bottom:1px solid #e6e3db!important}
+ .purchase-lines .purchase-info{word-break:normal!important}
+ .purchase-lines .purchase-details{display:block!important}
+ .purchase-lines .purchase-sum{width:31%!important;padding:10px 6px!important;text-align:right!important;font-weight:bold!important}`;
+export function productTable(rows,{purchase=false}={}){
+ const rules=purchase?purchaseDesktop:desktopLines;
+ const headers=purchase?`<th style="width:76px;padding:10px 6px">BILDE</th><th style="padding:10px 4px">PRODUKT</th><th style="width:31%;padding:10px 6px;text-align:right">SUM</th>`:
+  `<th style="padding:12px">BILDE</th><th style="padding:12px">PRODUKT</th><th style="padding:12px;text-align:right">ANTALL</th>`;
+ return `<style>@media screen and (min-width:521px){${rules}}</style>
+ <!--[if mso]><style>${rules}</style><![endif]-->
+ <table class="${purchase?'purchase':'rent'}-lines" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;border:1px solid #e6e3db">
+ <thead style="display:none"><tr style="background:#f6f4ed;color:#6d7366;font-size:12px;text-align:left">${headers}</tr></thead>
  <tbody>${rows}</tbody></table>`;
 }
-export function productRow(photo,info,quantity,removed=false){
+export function productRow(photo,info,value,{removed=false,purchase=false}={}){
+ const prefix=purchase?'purchase':'rent';
  return `<tr${removed?' style="background:#faf7f5"':''}>
- <td class="rent-photo" valign="top" style="width:54px;padding:12px 10px;border-bottom:1px solid #e6e3db">${photo}</td>
- <td class="rent-info" style="display:block;padding:12px 8px 0 0;line-height:1.45;overflow-wrap:anywhere;word-break:break-word">${info}</td>
- <td class="rent-qty" style="display:block;padding:3px 8px 12px 0;font-weight:600;line-height:1.45;white-space:nowrap;border-bottom:1px solid #e6e3db;${removed?'color:#858078':''}">${quantity}</td></tr>`;
+ <td class="${prefix}-photo" valign="top" style="width:54px;padding:12px 10px;border-bottom:1px solid #e6e3db">${photo}</td>
+ <td class="${prefix}-info" style="display:block;padding:12px 8px 0 0;line-height:1.45;overflow-wrap:anywhere;word-break:break-word">${info}</td>
+ <td class="${purchase?'purchase-sum':'rent-qty'}" style="display:block;padding:3px 8px 12px 0;font-weight:600;line-height:1.45;${purchase?'overflow-wrap:anywhere':'white-space:nowrap'};border-bottom:1px solid #e6e3db;${removed?'color:#858078':''}">${value}</td></tr>`;
 }

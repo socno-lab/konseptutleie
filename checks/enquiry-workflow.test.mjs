@@ -211,3 +211,20 @@ test('Rental email product rows keep quantity below details without media querie
   assert.equal(fallback.match(/4 stk\./g).length,1);
  }
 });
+
+test('Purchase offer and confirmation keep unit price and sum legible when mobile mail strips stylesheets',()=>{
+ const lines=[{id:'chair',name:'Spisestol',quantity:2,total:7898,image:'/assets/chair.jpg'}];
+ const workflow={kind:'purchase',lines,discount:0,transport:490,logistics:'Ønsker levering'};
+ for(const documentType of ['offer','confirmation']){
+  const {html}=workflowEmail({workflow,lines,documentType});
+  const section=html.split('Oversikt over produktene</h2>')[1].split('Prisoversikt</h2>')[0];
+  assert.match(section,/@media screen and \(min-width:521px\)/);
+  assert.match(section,/\.purchase-lines \.purchase-sum\{width:31%!important;padding:10px 6px!important;text-align:right/);
+  const mobile=section.replace(/<style>[\s\S]*?<\/style>/g,'').replace(/\s+/g,' ');
+  assert.match(mobile,/<thead style="display:none">/);
+  assert.match(mobile,/class="purchase-photo" valign="top".*<img width="52"/);
+  assert.match(mobile,/class="purchase-info" style="display:block.*Spisestol.*2 stk. × 3 949 kr/);
+  assert.match(mobile,/class="purchase-sum" style="display:block[^>]*>7 898 kr<\/td>/);
+  assert.equal(mobile.match(/7 898 kr/g).length,1);
+ }
+});

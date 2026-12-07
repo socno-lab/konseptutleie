@@ -1,5 +1,5 @@
 import {purchaseTransport} from './offer-transport.mjs';
-import {offerFrame,heading,priceRow} from './offer-layout.mjs';
+import {offerFrame,heading,priceRow,productRow,productTable} from './offer-layout.mjs';
 import {productPageUrl} from '../public/product-page-model.js';
 import {createHash} from 'node:crypto';
 import {customerInformationPages} from '../public/customer-information-content.js';
@@ -57,23 +57,16 @@ export function purchaseEmail(s){
   const href='https://konseptuell.no'+productPageUrl(l.id,'buy');
   const src=l.imageSrc||(imagePath(l.image)?'https://konseptuell.no'+l.image:'');
   const unit=l.total==null?null:l.total/l.quantity;
-  return `<tr><td style="width:76px;padding:10px 6px;border-bottom:1px solid #e6e3db;vertical-align:middle">${src?`<a href="${esc(href)}"><img width="64" style="display:block;width:64px;max-width:100%;height:auto;border:1px solid #e6e3db;border-radius:8px" src="${esc(src)}" alt="${esc(l.name)}"></a>`:''}</td>
-  <td style="padding:10px 4px;border-bottom:1px solid #e6e3db;overflow-wrap:anywhere"><strong>${esc(l.name)}</strong><br>${l.quantity} stk. × ${kr(unit)}<br><a style="color:#526047" href="${esc(href)}">Se produkt</a></td>
-  <td style="width:31%;padding:10px 6px;text-align:right;border-bottom:1px solid #e6e3db;font-weight:bold;overflow-wrap:anywhere">${kr(l.total)}</td></tr>`;
+  const photo=src?`<a href="${esc(href)}"><img width="52" style="display:block;width:52px;max-width:100%;height:auto;border:1px solid #e6e3db;border-radius:8px" src="${esc(src)}" alt="${esc(l.name)}"></a>`:'';
+  const info=`<strong>${esc(l.name)}</strong><div class="purchase-details" style="display:flex;flex-direction:column"><div style="order:1">${l.quantity} stk. × ${kr(unit)}</div><div><a style="color:#526047" href="${esc(href)}">Se produkt</a></div></div>`;
+  return productRow(photo,info,kr(l.total),{purchase:true});
  }).join('');
  const html=offerFrame(s,r,`${title}</h1>
  ${paragraph(s.version>1?'Versjon '+s.version+' – erstatter tidligere tilbud.':'')}
  ${paragraph(offer?'Hei! Takk for forespørselen. Her er vårt tilbud på nye møbler og interiør.':note)}
  ${paragraph(r.customer||r.email)}
  ${heading('Oversikt over produktene')}
- <style>@media(max-width:520px){
- .purchase-lines thead{display:none}
- .purchase-lines{table-layout:auto!important}
- .purchase-lines td:first-child{vertical-align:top!important}
- .purchase-lines td:nth-child(2),.purchase-lines td:last-child{display:block;width:auto!important;text-align:left!important;padding:10px 4px!important}
- .purchase-lines td:nth-child(2){border:0!important;padding-bottom:0!important}
- .purchase-lines td:last-child{padding-top:4px!important}
- }</style><table class="purchase-lines" style="width:100%;table-layout:fixed;border-collapse:collapse;border:1px solid #e6e3db"><thead><tr style="background:#f6f4ed;color:#6d7366;font-size:12px;text-align:left"><th style="width:76px;padding:10px 6px">BILDE</th><th style="padding:10px 4px">PRODUKT</th><th style="width:31%;padding:10px 6px;text-align:right">SUM</th></tr></thead><tbody>${rows}</tbody></table>
+ ${productTable(rows,{purchase:true})}
  ${paragraph(r.specification)}
  ${heading('Prisoversikt')}
  <table style="width:100%;border-collapse:collapse;background:#f6f4ed;border-radius:14px">${priceRow('Varesum',kr(subtotal))}${r.discount?priceRow('Rabatt','−'+kr(r.discount)):''}${priceRow('Frakt',kr(r.transport))}${priceRow('Totalt inkl. mva.',kr(total),true)}</table>

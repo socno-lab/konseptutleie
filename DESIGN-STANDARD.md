@@ -477,3 +477,7 @@ Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med prod
 ### Produktoversikt i leietilbud og ordrebekreftelser
 - På mobil skal produktbildet være 52 px bredt og stå øverst til venstre. Vis antall under produktteksten i samme kolonne, uten tabelloverskrifter. Behold produktlenke, erstatningsvare, prismerking og eventuelle endringer.
 - Bruk mobiloppsettet også når e-postappen fjerner stilark. På desktop fra 521 px og i klassisk Outlook beholdes tre kolonner med bilde, produkt og antall.
+
+### Produktoversikt i kjøpstilbud og ordrebekreftelser for kjøp
+- Bruk samme mobiloppsett som ved leie, med 52 px bilde øverst til venstre, produktnavn og lenke. Vis antall ganger stykkpris og deretter linjesummen i fet skrift under produktteksten. Behold lesbar visning uten stilark.
+- Fra 521 px og i klassisk Outlook beholdes kjøpstabellen med bilde, produkt og høyrestilt sum. Bevar opprinnelige kolonnebredder, typografi og avstander.
