@@ -466,12 +466,12 @@ Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med prod
 - Fullførte kjøp har en skrivebeskyttet oppsummering av bekreftede varer, priser, frakt, rabatt, levering og vilkår. Vis fullføringstidspunkt og behold dokumenthistorikken. Avsluttede kjøps- og leiesaker ligger under «Avsluttede saker».
 
 ### Levering og henting i leietilbud og ordrebekreftelse
-- Behold venstrestilt overskrift. Vis adressen midtstilt i ett lyst grønt felt med 20 px kartnål. Identisk fakturaadresse omtales én gang, annen fakturaadresse vises separat. Vis egen henteadresse når den er forskjellig.
-- Bruk like brede kolonner med tynne skillelinjer, små konturikoner, ukedag, dato, år og tid. Tilpass lageradresse, tidsvalg og tilgangstekst etter transportmåte. Behold egne avtaler uten å love standardtider i tillegg.
+- Behold venstrestilt overskrift. Vis tre venstrestilte rader i ett lyst grønt felt på mobil og desktop. Først adresse med 20 px kartnål, så levering og henting med hvert sitt ikon. Identisk fakturaadresse omtales én gang, annen fakturaadresse vises separat. Vis egen henteadresse når den er forskjellig.
+- Skill radene med tynne vannrette linjer. Vis klokkeslett til høyre. På mobil står dato under etiketten, på desktop ved siden av. Tilpass lageradresse, tidsvalg og tilgangstekst etter transportmåte. Behold egne avtaler uten å love standardtider i tillegg.
 - Vis nøkkelen og informasjon om tilgang på hvit bakgrunn ved hjemmetransport. Utelat den generelle setningen om hverdager når både levering og henting er oppgitt. Behold lagerets åpningstider. Forhåndsvisning og e-post bruker samme tabellmal og transparente PNG-ikoner. Legg ikonene inn i e-posten som innebygde bilder.
 
 ### Levering i kjøpstilbud og ordrebekreftelse for kjøp
-- Bruk samme grønne felt, kartnål og skillelinje som ved leie. Vis én midtstilt kolonne med leveringsadresse og leveringstid eller hentested og hentetid. Bruk lastebil for levering og pakke for egen henting.
+- Bruk samme grønne felt, kartnål og skillelinje som ved leie. I kjøpstilbudet vises to venstrestilte rader med leveringsadresse og leveringstid eller hentested og hentetid. Behold den midtstilte kolonnen i kjøpsbekreftelsen. Bruk lastebil for levering og pakke for egen henting.
 - Bruk avtalte opplysninger fra saken i både forhåndsvisning og e-post. Behold egne transportbeskjeder. Utelat returkolonne og tilgangstekst for leie.
 
 ### Produktoversikt i leietilbud og ordrebekreftelser

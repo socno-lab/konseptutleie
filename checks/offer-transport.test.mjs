@@ -19,7 +19,7 @@ test('The address, date, time and access notice are shown once per applicable vi
  assert.match(html,/tilgang til boligen begge dager/);
  assert.doesNotMatch(html,/Vi leverer og henter på hverdager/);
  assert.doesNotMatch(offerTransport(snapshot()).text,/Vi leverer og henter på hverdager/);
- assert.doesNotMatch(html,/<svg|<style|box-shadow/);
+ assert.doesNotMatch(html,/<svg|box-shadow/);
  assert.equal(html,section({},'confirmation'));
  assert.equal(html,section({logistics:workflowCopy(r).logistics}));
  const adjusted=section({logistics:workflowCopy(r).logistics.replace('08.00–12.00','13.30–16.00')});
@@ -94,5 +94,27 @@ test('Preview and queued messages share markup and use the same transparent PNGs
   assert.equal(html.replace('cid:konseptuell-logo','https://konseptuell.no/assets/konseptuell-leie-og-kjop-logo.png'),preview.html);
   assert.equal(sent.text,preview.text);
   }
+ }
+});
+
+test('Transport rows work without media queries and preserve the purchase confirmation',()=>{
+ for(const type of ['offer','confirmation']){
+  for(const deliveryMode of ['delivery','pickup','deliveryOnly','collectionOnly','undecided']){
+   const html=section({deliveryMode},type).replace(/<style>[^<]*<\/style>/g,'');
+   const rows=html.split('<tr class="transport-row">').slice(1);
+   assert.equal(rows.length,3);
+   assert.match(rows[0],/offer-pin.png/);
+   assert.match(rows[1],/offer-truck.png[\s\S]*Onsdag 16. desember 2026/);
+   assert.match(rows[2],/offer-return.png[\s\S]*Fredag 18. desember 2026/);
+   assert.doesNotMatch(html,/width="50%"|border-left/);
+  }
+ }
+ for(const choice of ['Henter selv etter avtale','Ønsker levering']){
+  const offer=workflowEmail(purchase(choice,'offer')).html;
+  assert.equal(offer.match(/class="transport-row"/g).length,2);
+  assert.doesNotMatch(offer,/class="transport-time"|offer-return/);
+  const confirmation=workflowEmail(purchase(choice,'confirmation')).html;
+  assert.doesNotMatch(confirmation,/class="transport-row"/);
+  assert.match(confirmation,/align="center"[^>]*>\s*<img[^>]*offer-pin/);
  }
 });

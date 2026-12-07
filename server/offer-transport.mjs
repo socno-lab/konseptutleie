@@ -82,18 +82,41 @@ function transportPanel(snapshot,{addresses,invoice,legs,access,custom,info}){
  const font='font:14px/1.45 Arial,sans-serif;color:#30352b;overflow-wrap:anywhere;word-wrap:break-word';
  const muted='font:13px/1.45 Arial,sans-serif;color:#56634f';
  const rule='1px solid #bcc7b4';
- const addressHtml=addresses.map(({label,value})=>`<div style="padding-top:4px">${label}</div><div style="font-size:16px;font-weight:600;padding-top:2px">${escape(value)}</div>`).join('');
- // Separate rows keep times aligned even if only one date wraps onto a second line.
- const single=legs.length===1,width=single?'100%':'50%';
- const row=content=>`<tr>${legs.map((leg,i)=>`<td width="${width}" valign="top" align="center" style="${font};width:${width};text-align:center;padding:0 5px;${i?'border-left:'+rule:''}">${content(leg,i)}</td>`).join('')}</tr>`;
- const columns=row(({label,icon:name},i)=>`${icon(name||(i?'return':'truck'),19)}&nbsp; ${label}`)+
-  row(({date,time})=>`<div style="font-weight:600;padding:6px 0 2px;text-wrap:balance">${single?escape(time):dateLabel(date)}</div>`)+
-  (single&&!legs[0].place?'':row(({time,place})=>(single?'':escape(time))+(place?`<div style="${muted};padding-top:3px">${escape(place)}</div>`:'')));
- const html=`<table ${table} bgcolor="#edf1e8"><tr><td bgcolor="#edf1e8" align="center" style="${font};text-align:center;padding:16px 12px">
-  ${icon('pin',20)}${addressHtml}${invoice?`<div style="${muted};padding-top:4px">${escape(invoice)}</div>`:''}
-  <table ${table}><tr><td style="font-size:1px;line-height:14px;height:14px;border-bottom:${rule}">&nbsp;</td></tr>
-  <tr><td style="padding-top:14px"><table ${table}>${columns}</table></td></tr></table>
- </td></tr></table>
+ const single=legs.length===1;
+ const detail=value=>value?`<div style="${muted};padding-top:3px">${escape(value)}</div>`:'';
+ // Only the purchase confirmation keeps its original centred layout.
+ function purchaseConfirmation(){
+  const address=addresses[0],leg=legs[0];
+  return `<table ${table} bgcolor="#edf1e8"><tr><td bgcolor="#edf1e8" align="center" style="${font};text-align:center;padding:16px 12px">
+   ${icon('pin',20)}<div style="padding-top:4px">${address.label}</div><div style="font-size:16px;font-weight:600;padding-top:2px">${escape(address.value)}</div>
+   <table ${table}><tr><td style="font-size:1px;line-height:14px;height:14px;border-bottom:${rule}">&nbsp;</td></tr>
+   <tr><td style="padding-top:14px"><table ${table}><tr><td align="center" style="${font};text-align:center;padding:0 5px">${icon(leg.icon,19)}&nbsp; ${leg.label}
+   <div style="font-weight:600;padding:6px 0 2px;text-wrap:balance">${escape(leg.time)}</div>${detail(leg.place)}</td></tr></table></td></tr></table>
+  </td></tr></table>`;
+ }
+ // Keep the stacked mobile layout when a mail client removes the stylesheet.
+ function transportRows(){
+  const wide=`.transport-rows .transport-label{display:table-cell!important;width:122px!important;padding-right:12px!important;vertical-align:middle!important}
+   .transport-rows .transport-value{display:table-cell!important;vertical-align:middle!important;padding-top:0!important}
+   .transport-rows .transport-cell{vertical-align:middle!important;padding-top:14px!important;padding-bottom:14px!important}
+   .transport-rows .transport-time{font-size:14px!important}`;
+  const row=(name,body)=>{
+   const style='padding:10px 0;'+(name==='pin'?'':'border-top:'+rule);
+   return `<tr class="transport-row"><td class="transport-cell" width="32" valign="top" style="width:32px;${style}">${icon(name,name==='pin'?20:19)}</td>
+    <td class="transport-cell" valign="top" align="left" style="${font};text-align:left;${style}">${body}</td></tr>`;
+  };
+  const fields=(label,value,extra,address=false)=>`<div class="transport-label">${escape(label)}</div><div class="transport-value" style="clear:both;padding-top:2px"><div style="font-weight:600;${address?'font-size:15px':''}">${escape(value)}</div>${detail(extra)}</div>`;
+  const addressRow=row('pin',addresses.map(({label,value},i)=>`<div style="padding-top:${i?6:0}px">${fields(label,value,i?'':invoice,true)}</div>`).join(''));
+  const visits=legs.map(({label,date,time,place,icon:name},i)=>{
+   const clock=single?'':`<table role="presentation" align="right" cellpadding="0" cellspacing="0" border="0" style="float:right;border-collapse:collapse"><tr><td class="transport-time" style="${font};font-size:13px;text-align:right;padding-left:6px">${escape(time)}</td></tr></table>`;
+   return row(name||(i?'return':'truck'),clock+fields(label,single?time:dateLabel(date),place));
+  }).join('');
+  return `<style>@media screen and (min-width:591px){${wide}}</style><!--[if mso]><style>${wide}</style><![endif]-->
+  <table ${table} bgcolor="#edf1e8"><tr><td bgcolor="#edf1e8" style="padding:3px 13px">
+   <table class="transport-rows" ${table}>${addressRow}${visits}</table>
+  </td></tr></table>`;
+ }
+ const html=`${single&&snapshot.documentType==='confirmation'?purchaseConfirmation():transportRows()}
  ${custom?`<p style="${font};margin:14px 0 0">${escape(custom).replace(/\n/g,'<br>')}</p>`:''}
  ${access||info?`<table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%" style="width:100%;border-collapse:collapse"><tr>
  ${access?`<td width="27" valign="top" style="width:27px;padding-top:14px">${icon('key',18)}</td>`:''}
