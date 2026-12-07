@@ -246,7 +246,7 @@ test('order confirmation matches the offer in preview, customer email and saved 
 });
 test('purchase offer, revision, payment obligation and frozen confirmation never reserve rental stock',async()=>{
  const f=fixture(),store=f.store;
- const s={id:'buy',kind:'purchase',email:'test@example.invalid',name:'Test',receivedAt:new Date().toISOString(),address:'Oslo',delivery:{label:'Hentes'},lines:[{id:'chair',name:'Stol',quantity:9,total:900}]};
+ const s={id:'buy',kind:'purchase',email:'test@example.invalid',name:'Test',receivedAt:new Date().toISOString(),address:'Oslo',delivery:{label:'Ønsker levering'},lines:[{id:'chair',name:'Stol',quantity:8,total:800},{id:'table',name:'Bord',quantity:1,total:100}]};
  f.state.enquiries.push({id:s.id,snapshot:s});
  const original=structuredClone(f.state.records);
  let r=(await store.workflowRecords()).find(v=>v.id===s.id);
@@ -255,6 +255,10 @@ test('purchase offer, revision, payment obligation and frozen confirmation never
   const preview=await store.workflowPreview(r.id,data,[product],type);
   assert.equal(preview.canSend,true,preview.warning);
   assert.match(preview.rentalTerms.html,/Angrerettskjema/);
+  if(type==='confirmation')for(const body of [preview.html,preview.text]){
+   assert.match(body,/Dellevering/);assert.match(body,/12 dager/);assert.match(body,/4 uker/);
+   assert.doesNotMatch(body,/Samlet levering|1 uke/);
+  }
   assert.doesNotMatch(preview.text,/Leieperiode/);
   r=await store.changeWorkflow(r.id,{...data,previewDigest:preview.previewDigest},type,[product]);
   return f.state.secrets.at(-1).token;
@@ -262,15 +266,18 @@ test('purchase offer, revision, payment obligation and frozen confirmation never
  const first=await send('offer');
  await store.offerAcceptance(first,true,{decision:'change',message:'Senere levering'});
  r=f.state.records.find(v=>v.id==='buy');assert.equal(r.status,'changes_requested');
- const token=await send('offer',{deliveryTime:'12 dager'});
+ const token=await send('offer',{deliveryTime:'12 dager',deliveryPlan:'split',lines:r.lines.map((l,i)=>({...l,deliveryTime:i?'4 uker':''}))});
  await assert.rejects(store.offerAcceptance(first));
  const view=await store.offerAcceptance(token);assert.equal(view.total,1000);assert.equal(view.purchase,true);
+ assert.match(view.html,/Dellevering/);
+ assert.match(view.html,/Bord<\/strong><div[^>]*>Leveringstid: 4 uker/);
  const answer={agreement:true,paymentObligation:true,termsHash:view.rentalTerms.sha256};
  for(const invalid of [{agreement:false},{paymentObligation:false},{termsHash:'bad'}])await assert.rejects(store.offerAcceptance(token,true,{...answer,...invalid}));
  await store.offerAcceptance(token,true,answer);await store.offerAcceptance(token,true,answer);
  r=f.state.records.find(v=>v.id==='buy');assert.equal(r.customerReply.agreement.total,1000);
  assert.equal(r.history.filter(h=>h.type==='acceptance').length,1);
- await send('confirmation',{transport:9000});
+ await send('confirmation',{transport:9000,deliveryPlan:'together',lines:r.lines.map(l=>({...l,deliveryTime:'1 uke'}))});
+ assert.equal(r.deliveryPlan,'split');assert.equal(r.lines[1].deliveryTime,'4 uker');
  assert.equal(r.status,'confirmed');assert.equal(r.transport,100);assert.equal(r.deliveryTime,'12 dager');
  assert.equal(r.reserved,false);assert.deepEqual(r.requirements,[]);assert.equal(f.state.stylingJobs.length,0);
  assert.deepEqual(f.state.records.slice(0,2),original);

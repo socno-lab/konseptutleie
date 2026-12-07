@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import sharp from 'sharp';
+import {editPurchase} from '../server/purchase-workflow.mjs';
 import {workflowEmail} from '../server/enquiry-workflow.mjs';
 import {createSubmissionSender} from '../server/submissions.mjs';
 import {offerTransport,purchaseTransport} from '../server/offer-transport.mjs';
@@ -121,5 +122,42 @@ test('Transport rows work without media queries and match across purchase offers
   const fallback=confirmation.replace(/<style>[^<]*<\/style>/g,'');
   assert.equal(fallback.match(/class="transport-row"/g).length,2);
   assert.doesNotMatch(fallback,/class="transport-time"|offer-return/);
+ }
+});
+
+test('Purchase timing is optional per line, validated and inherited when cleared',()=>{
+ const order={...purchase('Levering','offer').workflow,lines:[{...r.lines[0],key:'0'}]};
+ const draft=editPurchase(order,{lines:[{...order.lines[0],deliveryTime:'  6 uker '}]});
+ assert.equal(draft.deliveryPlan,'together');
+ assert.equal(editPurchase(draft,{lines:order.lines}).lines[0].deliveryTime,'6 uker');
+ assert.equal(editPurchase(draft,{lines:[{...order.lines[0],deliveryTime:''}]}).lines[0].deliveryTime,'');
+ assert.throws(()=>editPurchase(order,{deliveryPlan:'invalid'}),/leveringsvalget/);
+ for(const deliveryTime of [42,'x'.repeat(151)])assert.throws(()=>editPurchase(order,{lines:[{...order.lines[0],deliveryTime}]}),/leveringstid/);
+});
+test('Purchase documents show exceptions once and distinguish grouped and split orders, including pickup',()=>{
+ for(const type of ['offer','confirmation'])for(const pickup of [true,false])for(const deliveryPlan of ['together','split']){
+  const data=purchase(pickup?'Henter selv':'Levering',type);
+  data.workflow.deliveryPlan=deliveryPlan;
+  data.lines=data.workflow.lines=['','2–3 uker','6 uker <test>'].map((deliveryTime,i)=>({...r.lines[0],name:'Bord '+i,deliveryTime}));
+  const {html,text}=workflowEmail(data);
+  for(const source of [html,text]){
+   assert.equal(source.match(/2–3 uker/g).length,1);
+   assert.equal(source.match(/6 uker/g).length,1);
+   assert.match(source,deliveryPlan==='split'?(pickup?/Henting i flere omganger/:/Dellevering/):/når alle varene er klare/);
+   assert.match(source,deliveryPlan==='split'?(pickup?/Hentetid: 6 uker/:/Leveringstid: 6 uker/):/Klar for (levering|henting): 6 uker/);
+  }
+  assert.match(html,/6 uker &lt;test&gt;/);assert.doesNotMatch(html,/<test>/);
+ }
+});
+
+test('A shared estimate is not promised when every item has its own time',()=>{
+ const data=purchase('Levering','offer');
+ data.workflow.deliveryPlan='together';
+ data.lines=data.workflow.lines=[{...r.lines[0],deliveryTime:'6 uker'}];
+ const {html,text}=workflowEmail(data);
+ for(const body of [html,text]){
+  assert.doesNotMatch(body,/2–3 uker/);
+  assert.match(body,/Samlet levering når alle varene er klare/);
+  assert.match(body,/Klar for levering: 6 uker/);
  }
 });

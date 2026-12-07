@@ -1,3 +1,4 @@
+import {selfPickup,planLabel,lineTime} from '../public/admin/purchase-delivery.js';
 import {warehouseAddress,customerVisits} from '../public/admin/transport-model.js';
 import {standardTransportWindow,weekendTransport,workflowCopy} from '../public/admin/offer-copy.js';
 import {pickupSlots} from './pickup-schedule.mjs';
@@ -49,11 +50,6 @@ function transportInfo(r,confirmation){
  return {addresses,invoice,legs,access,custom,info:[weekdays,booking,weekend].filter(Boolean).join(' ')};
 }
 
-// Purchase records use the editable transport description for both modes.
-function selfPickup(r){
- return /^(?:(?:kunden |jeg )?henter(?: selv)?|egen henting|selvhenting|henting|uthenting|hentes|hent selv)\b/i.test(r.logistics?.trim()||'');
-}
-
 export function transportIconNames(r){
  if(r.kind==='purchase')return ['pin',selfPickup(r)?'pickup':'truck'];
  return ['pin','truck','return',...(['pickup','undecided'].includes(r.deliveryMode)?[]:['key'])];
@@ -65,7 +61,13 @@ export function purchaseTransport(snapshot){
  const addresses=[{label:pickup?'Hentested':'Leveringsadresse',value:r.deliveryAddress?.trim()||'Avklares'}];
  const note=r.logistics?.trim()||'';
  const detail=/^(ønsker levering|levering|egen henting|henter selv(?: etter avtale)?|henting)$/i.test(note)?'':note;
- const legs=[{label:pickup?'Hentetid':'Leveringstid',icon:pickup?'pickup':'truck',time:r.deliveryTime?.trim()||'Avklares',place:detail}];
+ const items=snapshot.lines?.length?snapshot.lines:r.lines||[];
+ const exceptions=items.filter(l=>lineTime(r,l)).length;
+ const plan=planLabel(r)+(exceptions&&r.deliveryPlan==='together'?' når alle varene er klare.':'');
+ const common=r.deliveryTime?.trim()||'Avklares';
+ const schedule=exceptions===items.length?'Se tidspunkt ved hvert produkt.':'Øvrige varer: '+common;
+ const legs=[{label:pickup?'Hentetid':'Leveringstid',icon:pickup?'pickup':'truck',
+  time:exceptions?plan:common,place:[exceptions?schedule:plan,detail].filter(Boolean).join(' · ')}];
  return {title,...transportPanel(snapshot,{addresses,legs})};
 }
 

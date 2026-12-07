@@ -1,5 +1,6 @@
-import {effectiveReview,overviewBar,editBlock,deliveryBlock,lineSummary,productHeader,updateOverview,bindOverview} from './enquiry-overview.js?v=case4';
-import {purchaseHeading,purchaseNextStep,purchaseRequirements,completedPurchase,purchaseHelp} from './purchase-flow.js?v=case5';
+import {planLabel} from './purchase-delivery.js';
+import {effectiveReview,overviewBar,editBlock,deliveryBlock,lineSummary,productHeader,updateOverview,bindOverview} from './enquiry-overview.js?v=delivery12';
+import {purchaseHeading,purchaseNextStep,purchaseRequirements,completedPurchase,purchaseHelp} from './purchase-flow.js?v=delivery12';
 import {progressPanel} from './rental-progress.js?v=case5';
 import {completedRental,linkedJob,rentalSummary,jobSummary,thanksStatus} from './completed-rental.js?v=case5';
 import {offerPriceMode,offerAmount,storedOfferAmount,offerTotals} from './offer-prices.js';
@@ -72,12 +73,15 @@ function renderPurchase(r){
  $('editor').innerHTML=`${purchaseHeading(r,mail)}
  ${overviewBar(true)}
  <fieldset class="case-purchase" aria-label="Levering, varer og priser inkl. mva." ${locked?'disabled':''}>
- ${deliveryBlock(`<div class="case-grid">${field('logistics','Leveringsmåte',r.logistics)}${field('deliveryAddress','Leveringsadresse eller hentested',r.deliveryAddress)}${field('deliveryTime','Avtalt leveringstid',r.deliveryTime)}</div>`,true)}
+ ${deliveryBlock(`<div class="case-grid">${field('logistics','Leveringsmåte',r.logistics)}${field('deliveryAddress','Leveringsadresse eller hentested',r.deliveryAddress)}${field('deliveryTime','Felles leveringstid',r.deliveryTime)}
+ <label>Leveringsvalg<select id="deliveryPlan">${['together','split'].map(deliveryPlan=>`<option value="${deliveryPlan}" ${r.deliveryPlan===deliveryPlan?'selected':''}>${planLabel({...r,deliveryPlan})}</option>`).join('')}</select></label></div>
+ <p>Felles tid gjelder med mindre du angir en egen tid på produktet. Ved samlet levering eller henting må alle varene være klare.</p>`,true)}
  ${productHeader}
  <small class="purchase-pricing">Varer og priser inkl. mva.</small>
  ${r.lines.map((l,i)=>`<details class="case-line">
  ${lineSummary(l.image?`<img src="${esc(l.image)}" alt="">`:'<span></span>','<strong class="product-name">'+esc(l.name)+'</strong>')}
- <div class="case-fields"><div class="case-grid">${field('item'+i,'Produkt og variant',l.name)}${field('qty'+i,'Antall',l.quantity,true)}${field('sum'+i,'Linjesum i kr',l.total,true)}</div>
+ <div class="case-fields"><div class="case-grid">${field('item'+i,'Produkt og variant',l.name)}${field('qty'+i,'Antall',l.quantity,true)}${field('sum'+i,'Linjesum i kr',l.total,true)}
+ <label>Egen leveringstid<input id="lineDeliveryTime${i}" maxlength="150" placeholder="Bruk felles tid" value="${esc(l.deliveryTime||'')}"></label></div>
  <p>Endrer du antallet, beregnes linjesummen på nytt fra lagret stykkpris. Kontroller summen før sending.</p>
  <button type="button" class="text-button" data-finish>Ferdig</button></div></details>`).join('')}
  ${editBlock('Frakt og rabatt',`<div class="case-grid">${field('transport','Frakt i kr',r.transport,true)}${field('discount','Rabatt i kr',r.discount,true)}</div>`,'costSummary')}
@@ -93,10 +97,15 @@ function renderPurchase(r){
 }
 function purchaseData(){
  const num=id=>$(id).value===''?null:Number($(id).value);
- return {revision:record.revision,lines:record.lines.map((l,i)=>({key:l.key,name:$('item'+i).value,quantity:num('qty'+i),total:num('sum'+i)})),transport:num('transport'),discount:num('discount'),...Object.fromEntries(['logistics','deliveryAddress','deliveryTime','returnCost','payment','specification'].map(id=>[id,$(id).value]))};
+ return {revision:record.revision,lines:record.lines.map((l,i)=>({key:l.key,name:$('item'+i).value,quantity:num('qty'+i),total:num('sum'+i),deliveryTime:$('lineDeliveryTime'+i).value})),transport:num('transport'),discount:num('discount'),...Object.fromEntries(['logistics','deliveryAddress','deliveryTime','deliveryPlan','returnCost','payment','specification'].map(id=>[id,$(id).value]))};
 }
 function updatePurchase(){
  const d=purchaseData();
+ if(!record.deliveryPlan&&$('deliveryPlan').disabled)d.deliveryPlan='';
+ for(const option of $('deliveryPlan').options){
+  const label=planLabel({...d,deliveryPlan:option.value});
+  if(option.textContent!==label)option.textContent=label;
+ }
  if($('purchaseRequirements'))$('purchaseRequirements').textContent=purchaseRequirements(d);
  updateOverview($('editor'),record,d,mail);$('buyTotal').textContent=[d.transport,d.discount,...d.lines.map(l=>l.total)].includes(null)?'Fyll ut alle beløp':'Totalt inkl. mva. · '+(d.lines.reduce((a,l)=>a+l.total,0)+d.transport-d.discount).toLocaleString('nb-NO',{maximumFractionDigits:2})+' kr';
 }

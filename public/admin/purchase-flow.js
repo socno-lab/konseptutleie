@@ -1,3 +1,4 @@
+import {lineTime,planLabel} from './purchase-delivery.js';
 import {activityDate,activityMarkup,progressMarkup,enquiryProgress} from './enquiry-activity.js?v=case5';
 import {enquiryListStatus} from './enquiry-list.js?v=case5';
 import {offerTotals} from './offer-prices.js';
@@ -57,10 +58,10 @@ export function completedPurchase(r,mail){
  return `<section class="rental-summary purchase-summary">${purchaseHeading(r,mail)}
  <dl class="rental-facts">
  ${field('Leveringsmåte',order.logistics)}${field('Leveringsadresse eller hentested',order.deliveryAddress)}
- ${field('Avtalt leveringstid',order.deliveryTime)}${field('Kjøp fullført',activityDate(r.closedAt))}
+ ${field('Avtalt leveringstid',[order.deliveryTime,planLabel(order)].filter(Boolean).join(' · '))}${field('Kjøp fullført',activityDate(r.closedAt))}
  </dl><h3>Produkter</h3>
  <ul class="rental-lines">${order.lines.map(l=>`<li>${l.image?`<img src="${esc(l.image)}" alt="">`:'<span></span>'}
- <div><strong>${esc(l.name)}</strong><small>${esc(l.quantity)} stk.</small></div><span>${money(l.total)}</span></li>`).join('')}</ul>
+ <div><strong>${esc(l.name)}</strong>${lineTime(order,l)?`<small>${esc(lineTime(order,l))}</small>`:''}<small>${esc(l.quantity)} stk.</small></div><span>${money(l.total)}</span></li>`).join('')}</ul>
  <dl class="rental-sums">${field('Varer inkl. mva.',money(totals.rental))}${field('Frakt',money(totals.transport))}
  ${totals.discount?field('Rabatt',money(-totals.discount)):''}${field(totals.label,money(totals.total))}</dl>
  <details class="enquiry-help"><summary>Spesifikasjon og vilkår</summary><dl class="rental-facts">

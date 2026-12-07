@@ -461,6 +461,8 @@ Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med prod
 - Leie og kjøp har samme bredde og innrykk for leveringsfelt, produktlinjer, pris og vilkår. Bruk en høyrestilt «Endre»-knapp med blyant på alle redigerbare rader. Vis «Kontroller» ved behov, «Vis» for låste felt og «Lukk» på åpne rader.
 
 ### Kjøpshenvendelser i admin
+
+- Felles leveringstid og samlet levering er standard. Angi eventuelt en egen tid under «Endre» på en varelinje. Tomt felt følger den felles tiden. Vis bare avvik under produktnavnet, og behold leveringsvalget i den andre raden i leveringsfeltet. Ved samlet levering venter alle varer til hele ordren er klar. Ved dellevering gjelder oppgitt tid per vare. Tilpass ordlyden til egen henting. Bruk samme oppsett i kjøpstilbud og ordrebekreftelse på mobil og desktop. Bekreftelsen viderefører det kunden har godkjent.
 - Bruk samme fremdriftslinje som ved leie, med «Kjøp fullført» som siste steg. På smal mobil vises tre steg per rad. Marker utsending først når siste dokument er sendt.
 - Vis e-post, status, «Detaljer om henvendelsen», «Neste steg» og «Aktivitet og dokumenter» som i leiesaker. Behold digital aksept med betalingsplikt. Kjøp har ingen lagerreservasjon, plukking eller leieretur.
 - Fullførte kjøp har en skrivebeskyttet oppsummering av bekreftede varer, priser, frakt, rabatt, levering og vilkår. Vis fullføringstidspunkt og behold dokumenthistorikken. Avsluttede kjøps- og leiesaker ligger under «Avsluttede saker».

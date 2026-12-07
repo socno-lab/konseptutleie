@@ -1,3 +1,4 @@
+import {lineTime,planLabel} from './purchase-delivery.js';
 import {offerPriceMode,offerAmount,offerTotals} from './offer-prices.js';
 import {warehouseAddress,customerVisits} from './transport-model.js';
 import {parseDateOnly,rentalDayCount} from '../rental-dates.js?v=launch20261024';
@@ -89,7 +90,7 @@ export function updateOverview(editor,r,d,mail){
   text(get('.case-quantity'),line.quantity?line.quantity+' stk.':'Antall mangler');
   text(get('.case-price'),money(offerAmount(line.total,mode)));
   const replacement=line.originalMissing&&line.review==='alternative';
-  text(get('.case-state'),buy?(check?'Mangler opplysninger':''):replacement?
+  text(get('.case-state'),buy?(check?'Mangler opplysninger':lineTime(d,line)):replacement?
    'Erstatter '+(row.dataset.originalName||'opprinnelig vare'):get('.review').selectedOptions[0].textContent);
   text(get('.case-edit'),check?'Kontroller':'Endre');
   row.classList.toggle('needs-review',check);
@@ -163,7 +164,7 @@ function addressFact(label,address){
 export function purchaseDeliveryFacts(d){
  return [
   ['Leveringsmåte',d.logistics?.trim()||'Må avklares',''],
-  ['Avtalt leveringstid',d.deliveryTime?.trim()||'Tid ikke avtalt',''],
+  ['Avtalt leveringstid',d.deliveryTime?.trim()||'Tid ikke avtalt',planLabel(d)],
   addressFact('Leveringsadresse eller hentested',d.deliveryAddress?.trim()||'')
  ];
 }
