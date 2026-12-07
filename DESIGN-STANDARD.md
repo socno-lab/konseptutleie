@@ -440,3 +440,7 @@ På mobil og desktop skal «Se flere produkter», «+ Legg til flere produkter»
 ## Leieoppdrag og retur
 
 Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med produktbilde, navn og returnert antall. Vis gjenværende enheter separat ved delretur. Returnerte møbler skal ikke fremstå som en ny plukkliste. «Avslutt oppdrag» er den bevisste bekreftelsen før takke-epost. Vis at e-posten er lagt i kø, eller at saken må følges opp manuelt.
+
+### Oppdrag i administrasjonen
+- Vis møblene én gang. Utvid produktlinjen for QR-etiketter, historikk og avvik per eksemplar. Angrede plukk vises under «Annen historikk» og holdes utenfor både benyttet og returnert antall.
+- Ved avslutning av et tilknyttet leieoppdrag uten registrerte avvik er «Send takke-e-post til kunden» forhåndsvalgt. Knappen viser om e-posten sendes. Ved fravalg avsluttes en fullstendig retur uten e-post. Ufullstendige returer og avvik behandles under Henvendelser.

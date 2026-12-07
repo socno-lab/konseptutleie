@@ -84,15 +84,25 @@ export function jobResults(jobs,f,b,items=[]){
   return '<div class="list-heading"><h2>Oppdrag <span class="count">'+hits.length+'</span></h2></div>'+hits.map(j=>'<section class="record job-record"><div><h2>'+esc(j.address)+'</h2><p>'+esc(j.stylist)+'</p><p>Opprettet '+esc(fmt(j.created))+' · '+(j.closed?'Avsluttet':'Åpent')+'</p>'+reservationSummary(j,items)+'</div>'+b('Åpne oppdrag','job',j.id)+'</section>').join('')+(!hits.length?'<p>Ingen oppdrag å vise.</p>':'');
 }
 
-// The last movement belongs to this job, even if the same label has since
-// been checked out elsewhere. Never infer a return from an empty pick list.
-export function usedFurniture(units){
-  const groups=new Map();
-  for(const unit of units){
-    if(unit.movement!=='returned')continue;
-    const key=JSON.stringify([unit.product,unit.side||'']);
-    if(!groups.has(key))groups.set(key,{product:unit.product,name:unit.name,side:unit.side,count:0});
-    groups.get(key).count++;
+// Use the last movement on this job, independent of a later checkout elsewhere.
+export function jobTimelines({units,history=[],deviations=[]},items){
+  const byId=new Map();
+  function timeline(unit){
+    if(!byId.has(unit.id))byId.set(unit.id,{unit,events:[],deviations:[]});
+    return byId.get(unit.id);
   }
-  return [...groups.values()];
+  items.forEach(timeline);
+  units.forEach(timeline);
+  for(const event of history)timeline(event).events.push(event);
+  for(const d of deviations)byId.get(d.item)?.deviations.push(d);
+  const current=new Set(items.map(i=>i.id));
+  const groups=new Map(),other=[];
+  for(const t of byId.values()){
+    if(current.has(t.unit.id))continue;
+    if(t.unit.movement!=='returned'){other.push(t);continue;}
+    const key=JSON.stringify([t.unit.product,t.unit.side||'']);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(t);
+  }
+  return {active:items.map(timeline),used:[...groups.values()],other};
 }

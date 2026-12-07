@@ -1,6 +1,6 @@
 import {dimensionFields} from '../product-dimensions.js?v=optionimages20261108';
-import {reasons,transitionTable,countingReport} from './inventory-control.js?v=returnjob1';
-import {esc as escape,states,stockRows,stockControls,stockResults,jobResults,reservationProgress,usedFurniture,defaults,jobDefaults,photo} from './workspace.js?v=returnjob1';
+import {reasons,transitionTable,countingReport} from './inventory-control.js?v=jobhistory2';
+import {esc as escape,states,stockRows,stockControls,stockResults,jobResults,reservationProgress,jobTimelines,defaults,jobDefaults,photo} from './workspace.js?v=jobhistory2';
 import {foldProductSearch,inferProductBrand} from '../product-brand.js';
 const screen=document.querySelector('#screen'),nav=document.querySelector('#nav'),status=document.querySelector('#status'),stylistMenu=document.querySelector('#stylistMenu');
 const exceptionLabels={scrapped:'Kassert',lost:'Tapt',repair:'Til reparasjon'};
@@ -106,7 +106,7 @@ function productFactCard(p){
 function furnitureRow(image,name,description,actions){
   return '<section class="record"><div class="scan-identity">'+image+'<div><h2>'+escape(name)+'</h2><p>'+description+'</p></div></div><div class="actions">'+actions+'</div></section>';
 }
-function listItem(i,job){
+function listItem(i,job,timeline){
   const manual=data.products.find(p=>p.id===i.product)?.manualJobPick;
   const label=manual?'BEKREFT PLUKK':'SCAN';
   const assigned=i.state==='assigned'&&!job.closed;
@@ -115,46 +115,25 @@ function listItem(i,job){
     ?button(label,manual?'line-manual':'unit-scan',i.id)
     :button('ÅPNE MØBEL','item',i.id);
   if(assigned)actions+=button('Fjern fra oppdraget','unassign',i.id);
-  const identity='<a href="/styling/index.html?item='+encodeURIComponent(i.id)+'">'+escape(i.id)+'</a>';
-  return furnitureRow(itemPhoto(i),productName(i),identity+' · '+states[i.state]+(i.state==='out'?' · Plukket':''),actions);
+  const stateLabel=states[i.state]+(i.state==='out'?' · Plukket':'');
+  return '<section class="record">'+historyRow(i,escape(i.id)+' · '+stateLabel,[timeline])+'<div class="actions">'+actions+'</div></section>';
 }
 let jobReturns={units:[],deviations:[]};
 async function loadJobReturns(){jobReturns=await api('job-returns/'+jobId);}
 const pendingReturns=()=>jobReturns.units.filter(unit=>unit.movement==='check'&&unit.is_latest&&unit.state==='check');
-function jobHistory(){
-  const events=jobReturns.history||[];
-  const reportable=new Set(jobReturns.units.filter(unit=>unit.is_latest&&unit.state==='ready'&&['returned','pick-undone'].includes(unit.movement)).map(unit=>unit.id));
-  const products=new Map();
-  for(const event of events){
-    const key=JSON.stringify([event.product,event.side]);
-    if(!products.has(key))products.set(key,new Map());
-    const units=products.get(key);
-    if(!units.has(event.id))units.set(event.id,[]);
-    units.get(event.id).push(event);
-  }
-  const statusLabel=state=>state==='returned'?states.ready:historyLabels[state]||state;
-  const rows=[];
-  for(const units of products.values()){
-    const first=units.values().next().value[0];
-    const counts=new Map();
-    const details=[];
-    for(const history of units.values()){
-      const latest=history[0];
-      const label=statusLabel(latest.state);
-      counts.set(label,(counts.get(label)||0)+1);
-      details.push('<div><strong>'+escape(latest.id)+'</strong><ul>'+history.map(event=>
-        '<li>'+escape(date(event.created))+' · '+escape(historyLabels[event.state]||event.state)+' · '+escape(event.actor)+'</li>'
-      ).join('')+'</ul>'+(reportable.has(latest.id)?button('Marker som skadet','report-damage',latest.id):'')+'</div>');
-    }
-    const summary=[...counts].map(([label,n])=>n+' × '+escape(label)).join(' · ');
-    rows.push('<details class="history-product"><summary><span class="scan-identity">'+itemPhoto(first)+'<span>'+escape(productName(first))+'<small>'+summary+'</small></span></span></summary>'+details.join('')+'</details>');
-  }
-  return '<details><summary>Møbler benyttet på oppdraget</summary>'
-    +(rows.join('')||'<p>Ingen møbler registrert på oppdraget ennå.</p>')+'</details>';
+function historyRow(first,label,timelines){
+  const details=timelines.map(({unit,events,deviations})=>{
+    const reportable=unit.is_latest&&unit.state==='ready'&&['returned','pick-undone'].includes(unit.movement);
+    const qr='<a href="/styling/index.html?item='+encodeURIComponent(unit.id)+'">QR-etikett '+escape(unit.id)+'</a>';
+    const history=events.map(event=>'<li>'+escape(date(event.created))+' · '+escape(historyLabels[event.state]||event.state)+' · '+escape(event.actor)+'</li>').join('');
+    const notes=deviations.map(d=>'<p><strong>'+(d.kind==='damage'?'Skadet':'Meldt savnet')+'</strong> · '+escape(d.note)+'</p>').join('');
+    return '<div>'+qr+(history?'<ul>'+history+'</ul>':'')+notes+(reportable?button('Marker som skadet','report-damage',unit.id):'')+'</div>';
+  }).join('');
+  return '<details class="history-product"><summary><span class="scan-identity">'+itemPhoto(first)+'<span>'+escape(productName(first))+'<small>'+label+'</small></span></span></summary>'+details+'</details>';
 }
 function returnOverview(job,out,assigned){
   const rental=job.reservation||job.stylist==='Konseptuell';
-  const returned=jobReturns.units.filter(unit=>rental?unit.movement==='returned':['returned','pick-undone','check'].includes(unit.movement));
+  const returned=jobReturns.units.filter(unit=>rental?unit.movement==='returned':['returned','check'].includes(unit.movement));
   const pending=pendingReturns();
   const transferred=jobReturns.units.filter(unit=>unit.movement==='transferred').length;
   const reportedMissing=new Set(jobReturns.deviations.filter(entry=>entry.kind==='missing').map(entry=>entry.item));
@@ -162,7 +141,7 @@ function returnOverview(job,out,assigned){
   const unitLabel=unit=>escape(productName(unit))+' · '+escape(unit.id);
   const undone=jobReturns.units.filter(unit=>unit.movement==='pick-undone').length;
   const totals=[['Skannet ut',jobReturns.units.length],[rental?'Fortsatt ute':'Ute på styling',out.length-missing.length],['Returnert',returned.length]];
-  if(rental&&undone)totals.push(['Plukk angret',undone]);
+  if(undone)totals.push(['Plukk angret',undone]);
   if(missing.length)totals.push(['Mangler',missing.length]);
   const retired=jobReturns.units.filter(unit=>Object.hasOwn(reasons,unit.movement)).length;
   if(retired)totals.push(['Tatt ut av drift',retired]);
@@ -322,7 +301,7 @@ function render(){
           +(!job.closed?button('Registrer møbler','register')
             +(assigned.length||out.length?button('Flytt til annen adresse','transfer-all'):'<button type="button" class="button button-outline" disabled>Flytt til annen adresse</button>')
             +(isAdminView()?button('Velg fra lager','pick'):''):'')
-          +(isAdminView()&&items.length===0?button('Slett oppdrag','delete-job',jobId):'')+'</div>'+jobHistory()+'</details>'
+          +(isAdminView()&&items.length===0?button('Slett oppdrag','delete-job',jobId):'')+'</div></details>'
         +returnOverview(job,out,assigned.length)+'</div>';
     }else if(page==='manual-pick'){
       html=button('← Til oppdraget','job',jobId)+'<h1>Finn produkt uten QR</h1><p>'+escape(jobName(jobId))+'</p>'
@@ -500,17 +479,15 @@ function jobScanActions(job){
   return button('Skann QR','start-job-scan','scan-job')+(!job.closed?button('Finn produkt uten QR','manual-pick'):'');
 }
 function jobFurniture(job,items){
-  const used=job.reservation||job.stylist==='Konseptuell'?usedFurniture(jobReturns.units):[];
-  const history=used.length?'<details open><summary>Møbler brukt på oppdraget · '+used.reduce((n,g)=>n+g.count,0)+'</summary>'
-    +used.map(group=>{
-      const product=data.products.find(p=>p.id===group.product);
-      const side=group.side==='left'?' · venstre':group.side==='right'?' · høyre':'';
-      return furnitureRow(photo(product),(product?.name||group.name)+side,group.count+' stk. returnert','');
-    }).join('')+'</details>':'';
-  const records=items.map(i=>listItem(i,job));
-  if(history&&(job.closed||!items.length))return history;
-  if(history) return '<details open><summary>Fortsatt på oppdraget · '+items.length+'</summary>'+records.join('')+'</details>'+history;
-  if(job.closed&&job.reservation&&jobReturns.units.length)return '';
+  const {active,used,other}=jobTimelines(jobReturns,items);
+  const records=active.map(t=>listItem(t.unit,job,t));
+  const history=used.length?'<details open><summary>Møbler brukt på oppdraget · '+used.reduce((n,g)=>n+g.length,0)+'</summary>'
+    +used.map(group=>historyRow(group[0].unit,group.length+' stk. returnert',group)).join('')+'</details>':'';
+  const extra=other.length?'<details><summary>Annen historikk</summary>'+other.map(t=>{
+    const state=t.unit.movement||t.events[0]?.state;
+    return historyRow(t.unit,escape(historyLabels[state]||state),[t]);
+  }).join('')+'</details>':'';
+  if(history||job.closed)return (records.length?'<details open><summary>Fortsatt på oppdraget · '+records.length+'</summary>'+records.join('')+'</details>':'')+history+extra;
   for(const line of reservationProgress(job,data.items)){
     const product=rows.find(p=>p.id===line.id);
     const units=items.filter(i=>i.product===line.id);
@@ -528,7 +505,7 @@ function jobFurniture(job,items){
     if(!job.closed&&line.manualPicked>0)actions+=button('Angre 1 plukk','bedding-undo',line.id);
     records.push(furnitureRow(photo(product),product?.name||line.id,line.picked+' av '+line.quantity+' plukket',actions));
   }
-  return '<details open><summary>Møbler på oppdraget · '+records.length+'</summary>'+records.join('')+'</details>';
+  return '<details open><summary>Møbler på oppdraget · '+records.length+'</summary>'+records.join('')+'</details>'+extra;
 }
 function rentalPickList(job){
   if(job?.reservation&&job.returnedCount){
@@ -691,22 +668,26 @@ function openAdminPage(next, record=true){
     go(next);
   });
 }
-function stockDialog(title,description,{word='',note=false,action='Bekreft'}={}){
+function stockDialog(title,description,{word='',note=false,action='Bekreft',thanks=false}={}){
   const dialog=document.createElement('dialog');
   dialog.className='stock-confirmation';
   dialog.setAttribute('aria-labelledby','stock-confirm-title');
   dialog.innerHTML='<form method="dialog"><h2 id="stock-confirm-title">'+escape(title)+'</h2><p>'+escape(description)+'</p>'
     +(word?'<label>Skriv '+escape(word)+' for å bekrefte<input autofocus autocomplete="off" autocapitalize="characters"></label>':note?'<label>Skadebeskrivelse<textarea autofocus required maxlength="500"></textarea></label>':'')
+    +(thanks?'<label class="return-thanks"><input type="checkbox" checked> Send takke-e-post til kunden</label>':'')
     +'<div class="actions"><button type="button" class="button button-outline" '+(!word&&!note?'autofocus':'')+'>Avbryt</button>'
     +'<button type="submit" class="button dark">'+escape(action)+'</button></div></form>';
   const input=dialog.querySelector('input,textarea'),ok=dialog.querySelector('[type=submit]');
-  if(input){const validate=()=>{ok.disabled=word?input.value!==word:!input.value.trim();};input.oninput=validate;validate();}
+  if(thanks){
+    input.onchange=()=>{ok.textContent=input.checked?'Avslutt og send e-post':'Avslutt uten e-post';};
+    input.onchange();
+  }else if(input){const validate=()=>{ok.disabled=word?input.value!==word:!input.value.trim();};input.oninput=validate;validate();}
   dialog.querySelector('[type=button]').onclick=()=>dialog.close();
   dialog.querySelector('form').onsubmit=e=>{e.preventDefault();if(!ok.disabled)dialog.close('confirmed');};
   document.body.append(dialog);
   dialog.showModal();
   return new Promise(resolve=>dialog.addEventListener('close',()=>{
-    const result=dialog.returnValue==='confirmed'&&(note?input.value.trim():true);
+    const result=dialog.returnValue==='confirmed'&&(thanks?{sendThanks:input.checked}:note?input.value.trim():true);
     dialog.remove();resolve(result);
   },{once:true}));
 }
@@ -920,13 +901,15 @@ screen.onsubmit=e=>{
         const linked=job?.reservation;
         const message=!linked?'Avslutt dette oppdraget? Det stenges for nye utsjekkinger.':
           jobReturns.deviations.length?'Oppdraget avsluttes med avvik. Behandle returen manuelt under Henvendelser. Ingen e-post sendes.':
-          'Er alle varer og tilvalg returnert? Ved fullstendig retur bekreftes returen, reservasjonen frigjøres og kunden får en takke-epost. Ved avvik må du behandle saken under Henvendelser.';
-        if(!await stockDialog('Avslutt oppdrag',message))return;
-        const result=await api('close-job',{id:jobId,note:fields.note||'',rentalRevision:job?.rentalRevision});
+          'Er alle varer og tilvalg returnert? Ved fullstendig retur bekreftes returen, reservasjonen frigjøres og leiesaken avsluttes. Ved avvik må du behandle saken under Henvendelser.';
+        const decision=await stockDialog('Avslutt oppdrag',message,{thanks:!!linked&&isAdminView()&&!jobReturns.deviations.length});
+        if(!decision)return;
+        const result=await api('close-job',{id:jobId,note:fields.note||'',rentalRevision:job?.rentalRevision,sendThanks:decision.sendThanks});
         await load();
         if(isAdminView()){await loadJobReturns();go('job');}
         else{jobId='';go('jobs');}
         status.textContent=result.rentalReturn==='queued'?'Retur bekreftet. Leiesaken er avsluttet og takke-eposten er lagt i sendekø.':
+          result.rentalReturn==='completed'?'Retur bekreftet. Leiesaken er avsluttet uten takke-e-post.':
           result.rentalReturn==='manual'?'Oppdraget er avsluttet. Retur må behandles manuelt under Henvendelser. Ingen e-post er sendt.':'Oppdraget er avsluttet.';
         break;
       }

@@ -1,4 +1,4 @@
-import {esc,states} from './workspace.js?v=returnjob1';
+import {esc,states} from './workspace.js?v=jobhistory2';
 
 export const reasons={sold:'Solgt',scrapped:'Kassert',lost:'Tapt'};
 export function transitionTable(products,items,baselines){

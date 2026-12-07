@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {stylingStore,stylingSchema} from '../server/styling-store.mjs';
 import {stylingApi} from '../server/styling-api.mjs';
-import {usedFurniture,jobResults,jobDefaults} from '../public/styling/workspace.js';
+import {jobTimelines,jobResults,jobDefaults} from '../public/styling/workspace.js';
 import {workflowEmail} from '../server/enquiry-workflow.mjs';
 
 const id='11111111-1111-1111-1111-111111111111';
@@ -29,7 +29,7 @@ function fixture(t,overrides={}){
    execute(statement,values=[]){const q=sql.prepare(statement.replace(' FOR UPDATE',''));return [/^SELECT/.test(statement)?q.all(...values):q.run(...values)];}};
  const store={...stylingStore(async()=>{},{getConnection:()=>db},db.execute),enabled:true,admin:async()=>({email:'admin@example.invalid'}),stylingSession:async()=> 'stylist'};
  let flushes=0;
- const close=(admin=true,revision=7,enabled=true)=>stylingApi({store,route:'close-job',origin:'local',req:{headers:{origin:'local',cookie:'ku_stylist='+'a'.repeat(43)},method:'POST'},authenticated:async()=>admin,json:async()=>({id,note:'',rentalRevision:revision}),returnMail:{enabled,flush:()=>flushes++},out:(code,data)=>data});
+ const close=(admin=true,revision=7,enabled=true,sendThanks)=>stylingApi({store,route:'close-job',origin:'local',req:{headers:{origin:'local',cookie:'ku_stylist='+'a'.repeat(43)},method:'POST'},authenticated:async()=>admin,json:async()=>({id,note:'',rentalRevision:revision,sendThanks}),returnMail:{enabled,flush:()=>flushes++},out:(code,data)=>data});
  return {sql,store,close,flushes:()=>flushes,record:()=>JSON.parse(sql.prepare('SELECT body FROM ku_workflow').get().body),back:()=>store.stylingReturnAll(id,sql.prepare('SELECT id,revision FROM ku_styling_items WHERE job=?').all(id),'admin')};
 }
 test('four chairs: return-all waits for job closure, one email and one completed case on repeated close',async t=>{
@@ -43,7 +43,7 @@ test('four chairs: return-all waits for job closure, one email and one completed
  const html=jobResults([job],jobDefaults,()=>'',[]);
  assert.match(html,/Returnert: 4/);assert.doesNotMatch(html,/0 av 4 plukket/);
  const units=(await f.store.stylingJobReturns(id,true)).units;
- assert.equal(usedFurniture(units)[0].count,4);
+ assert.equal(jobTimelines({units},[]).used[0].length,4);
  assert.equal((await f.close()).rentalReturn,'queued');
  await f.close();
  const r=f.record();
@@ -84,7 +84,7 @@ test('partial return remains open and shows one returned and three out, with no 
  const {jobs,items}=await f.store.stylingOverview(true);
  const html=jobResults(jobs,jobDefaults,()=>'',items);
  assert.match(html,/Returnert: 1/);assert.match(html,/Fortsatt ute: 3/);
- assert.equal(usedFurniture((await f.store.stylingJobReturns(id,true)).units)[0].count,1);
+ assert.equal(jobTimelines(await f.store.stylingJobReturns(id,true),items.filter(i=>i.job===id)).used[0].length,1);
  await assert.rejects(f.close(),{status:409});
  assert.equal(f.flushes(),0);assert.equal(f.record().reserved,true);
  await f.back();assert.equal((await f.close()).rentalReturn,'queued');
@@ -96,4 +96,26 @@ test('a pair of sofa ends counts once, and two left ends cannot replace a pair',
   await f.back();
   assert.equal((await f.close()).rentalReturn,side==='left'?'manual':'queued');
  }
+});
+test('explicit opt-out completes the rental and cancels reminders without queuing mail, even on retry',async t=>{
+ const f=fixture(t);await f.back();
+ await assert.rejects(f.close(false,7,true,false),{status:403});
+ await assert.rejects(f.close(true,7,true,'false'));
+ assert.equal((await f.close(true,7,false,false)).rentalReturn,'completed');
+ await f.close(true,7,true,true);
+ const r=f.record();
+ assert.equal(r.status,'completed');assert.equal(r.thankYouRequested,false);
+ assert.ok(r.returnedAt);assert.equal(r.reserved,false);assert.equal(r.reservation,null);
+ assert.equal(f.flushes(),0);assert.equal(r.history.some(e=>e.type==='return'),false);
+ assert.equal(f.sql.prepare('SELECT count(*) n FROM ku_enquiries').get().n,0);
+ assert.equal(f.sql.prepare("SELECT status FROM ku_enquiry_mail WHERE submission_id='rem'").get().status,'cancelled');
+});
+test('each QR has its own history and deviations, undone picks never inflate the used total',()=>{
+ const units=['a','b','c','d','e','f'].map((id,i)=>({id,product:'chair',movement:i<4?'returned':i===4?'pick-undone':'out'}));
+ const history=units.flatMap(u=>[{...u,state:u.movement},{...u,state:'assigned'}]);
+ const {used,other,active}=jobTimelines({units,history,deviations:[{item:'b',note:'Test'}]},[units[5]]);
+ assert.equal(used.length,1);assert.equal(used[0].length,4);
+ assert.deepEqual(used[0].map(t=>t.deviations.length),[0,1,0,0]);
+ assert.deepEqual(other.map(t=>t.unit.id),['e']);assert.equal(other[0].events[0].state,'pick-undone');
+ assert.deepEqual(active.map(t=>t.unit.id),['f']);assert.equal(active[0].events.length,2);
 });

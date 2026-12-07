@@ -32,7 +32,7 @@ async function allReturned(db,job,rental){
  });
 }
 
-export async function closeLinkedRental(db,job,note,{admin,revision,mailEnabled}){
+export async function closeLinkedRental(db,job,note,{admin,revision,mailEnabled,sendThanks=true}){
  const [rows]=await db.execute(activeRentalsSQL);
  const linked=rows.filter(row=>{const r=JSON.parse(row.body);return r.stylingJobId===job&&r.reserved&&(!r.kind||r.kind==='rental');});
  if(!linked.length)return;
@@ -42,14 +42,14 @@ export async function closeLinkedRental(db,job,note,{admin,revision,mailEnabled}
     ||rental.returnedAt||rental.history.some(h=>h.type==='return')||!await allReturned(db,job,rental))return 'manual';
  if(!admin)fail('En administrator må avslutte leieoppdraget for å bekrefte retur.',403);
  if(!Number.isInteger(revision)||revision!==rental.revision)fail('Leiesaken er endret. Last inn oppdraget på nytt.');
- if(!mailEnabled)fail('E-postsending er deaktivert. Bekreft returen manuelt under Henvendelser.',503);
+ if(sendThanks&&!mailEnabled)fail('E-postsending er deaktivert. Bekreft returen manuelt under Henvendelser.',503);
  const [[locked]]=await db.execute('SELECT body FROM ku_workflow WHERE id=? FOR UPDATE',[rental.id]);
  if(!locked||locked.body!==linked[0].body)fail('Leiesaken er endret. Last inn oppdraget på nytt.');
  await guardPendingMail(db,rental,'complete');
- const next=returnedRental(rental,true);
+ const next=returnedRental(rental,sendThanks);
  next.updatedAt=next.returnedAt;
  next.revision++;
- await queueReturnThanks(db,next);
+ if(sendThanks)await queueReturnThanks(db,next);
  await db.execute('UPDATE ku_workflow SET body=? WHERE id=?',[JSON.stringify(next),next.id]);
- return 'queued';
+ return sendThanks?'queued':'completed';
 }

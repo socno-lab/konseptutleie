@@ -120,13 +120,12 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
     if(typeof data.id!=='string'||!jobId.test(data.id)||typeof data.note!=='string'||data.note.length>500){
       throw stylingError('Velg et gyldig oppdrag og bruk inntil 500 tegn i merknaden.');
     }
+    if(data.sendThanks!==undefined&&typeof data.sendThanks!=='boolean')throw stylingError('Ugyldig valg for takke-e-post.');
     const result=await store.stylingCloseJob(data.id,data.note.trim(),actor,{
-      admin,revision:data.rentalRevision,mailEnabled:!!returnMail?.enabled
+      admin,revision:data.rentalRevision,sendThanks:data.sendThanks,mailEnabled:!!returnMail?.enabled
     });
-    if(result==='queued'){
-      invalidatePublic();
-      void returnMail.flush();
-    }
+    if(result==='queued'||result==='completed')invalidatePublic();
+    if(result==='queued')void returnMail.flush();
     return out(200,{ok:true,rentalReturn:result});
   }
   if(post&&route==='link-rental'){
