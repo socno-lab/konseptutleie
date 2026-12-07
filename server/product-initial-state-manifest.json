@@ -60,7 +60,7 @@
     "public/rental-period-slots.js": "5838e4eaec16d3eda7d456311c5d7fc427024fdcbed246e3cac83093594acd12",
     "public/rental-pricing-model.js": "dbccf96ec77c5bb18eacb45a29221119a72965a7f148aec4e4b6839a71bc6e44",
     "public/rental-product-options.js": "c8f0ba5b3a2a7f3876fecf17b2cfb54e25e65d96f93c9192555af8e11b382703",
-    "public/rental-purpose-memory.js": "9e4fcb4f1deb290c7188e3b5750de1fca382867a3616a06ae2cf544fbab10ff0",
+    "public/rental-purpose-memory.js": "031bdd863d920e8f18b97c92a1959bf447820870b17d4476fe187149cf653fa9",
     "public/rental-purpose-model.js": "91bb7340289484855755cecabc5baac97a3b25559cdbd2dcbe5a12939bd30aa5",
     "public/rental-scope-markup.js": "9fc00f25851279ca6e8ed5dc01d261f9e649a1e6faccd4bd597f1e917166872d",
     "public/rental-selection-summary.js": "673069b04f8df1a2202060484148540dda72bf51ad7e4288582ddff4aeb25294",
@@ -78,5 +78,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "server/product-initial-state-script.mjs": "814a4cc97c3bbb7e7428ed9560a8a390aadf119816448e6604d850ee92e93e74"
   },
-  "bundleSha256": "83218cb8847a4973a28bb8a595615379765098391efeb710a8c9a8bc02e575f6"
+  "bundleSha256": "8435638e75684974e6519764866c7a295b1b100f7f2126a0b64d5460fbcbc2d4"
 }

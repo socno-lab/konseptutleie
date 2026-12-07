@@ -45,3 +45,19 @@ test('desktop rental categories preserve the selected purpose after the basket i
   }
  }
 });
+test('mobile and desktop all and package menu links inherit purpose with an empty cart',async()=>{
+ const {renderPrimaryNavigation}=await import('../server/primary-navigation.mjs');
+ const {readFile}=await import('node:fs/promises');
+ const desktop=renderPrimaryNavigation('<nav aria-label="Hovedmeny"></nav>');
+ const mobile=await readFile(new URL('../public/mobile-navigation.js',import.meta.url),'utf8');
+ for(const menu of [mobile,desktop])for(const category of ['Pakker','Alle']){
+  const href='/utvalg.html?kategori='+category+'#utvalg';
+  assert.ok(menu.includes(href));
+  const host={sessionStorage:storage(),localStorage:storage()};
+  for(const purpose of ['alle','messe','boligsalg','fest','produksjon','jul','bedrift']){
+   rememberRentalPurpose(purpose,host);
+   const state=rememberedPurposeState('https://konseptuell.no'+href,host,{hasItems:false});
+   assert.equal(state.purpose,purpose);assert.equal(state.category,category);
+  }
+ }
+});

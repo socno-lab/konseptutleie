@@ -8,7 +8,7 @@ import {pageModel,renderSeo} from '../server/seo.mjs';
 const headerOf=html=>html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0]||'';
 const countClass=(html,name)=>(html.match(new RegExp('class="[^"]*\\b'+name+'\\b[^"]*"','g'))||[]).length;
 const linksOf=html=>[...html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map(([,href,label])=>[href,label]);
-const fixture=(sale=false)=>'<!doctype html><html><head><title>Eksempel</title></head><body><header class="original-header" data-keep="yes"><a class="brand" href="/" aria-label="Hjem"><img src="/logo.png" alt="Konseptuell" width="2172" height="724"></a><nav aria-label="Hovedmeny"><a href="/">Leie</a><a href="/kjop.html" aria-current="page">Kjøpe</a><a class="packages-nav" href="/utvalg.html?bruk=alle&amp;kategori=Pakker#utvalg">Pakker &amp; tjenester</a></nav><button class="bag" id="'+(sale?'openSaleCart':'openCart')+'">'+(sale?'Handlekurv':'Din forespørsel')+' <span id="'+(sale?'saleCount':'count')+'">3</span> ↗</button></header><main>Innhold</main><footer>Konseptuell</footer></body></html>';
+const fixture=(sale=false)=>'<!doctype html><html><head><title>Eksempel</title></head><body><header class="original-header" data-keep="yes"><a class="brand" href="/" aria-label="Hjem"><img src="/logo.png" alt="Konseptuell" width="2172" height="724"></a><nav aria-label="Hovedmeny"><a href="/">Leie</a><a href="/kjop.html" aria-current="page">Kjøpe</a><a class="packages-nav" href="/utvalg.html?kategori=Pakker#utvalg">Pakker &amp; tjenester</a></nav><button class="bag" id="'+(sale?'openSaleCart':'openCart')+'">'+(sale?'Handlekurv':'Din forespørsel')+' <span id="'+(sale?'saleCount':'count')+'">3</span> ↗</button></header><main>Innhold</main><footer>Konseptuell</footer></body></html>';
 
 function assertClosedShell(html,context){
  const header=headerOf(html);
@@ -54,7 +54,7 @@ test('every public HTML response includes its closed shell while preserving bask
   const html=await readHtmlTemplate(name),header=headerOf(html);
   assertClosedShell(html,name);
   assert.match(header,/<a class="brand" href="\/"/);
-  assert.ok(linksOf(header).some(([href,label])=>href==='/utvalg.html?bruk=alle#utvalg'&&label==='Se alle produkter'),name+' keeps the rental link');
+  assert.ok(linksOf(header).some(([href,label])=>href==='/utvalg.html?kategori=Alle#utvalg'&&label==='Se alle produkter'),name+' keeps the rental link');
   assert.ok(linksOf(header).some(([href,label])=>href==='/kjop.html'&&label==='Kjøpe'),name+' keeps the purchase link');
   if(name!=='kundeinfo.html'){
    const sale=['kjop.html','kjopsprodukt.html'].includes(name),id=sale?'openSaleCart':'openCart',countId=sale?'saleCount':'count';

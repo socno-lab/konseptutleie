@@ -14,6 +14,9 @@ export function rememberRentalPurpose(purpose,host=globalThis){
 }
 export function rememberedPurposeState(href,host=globalThis,{hasItems=false,fallback='alle'}={}){
  const saved=rememberedRentalPurpose(host),state=readPurposeState(href,saved!=='alle'?saved:fallback);
- if(hasItems&&new URL(href).searchParams.get('bruk')==='alle'&&saved!=='alle')state.purpose=saved;
+ const url=new URL(href);
+ // Older home and menu links used bruk=alle even when no change of purpose was intended.
+ const overview=url.pathname==='/utvalg.html'&&url.hash==='#utvalg'&&['Alle','Pakker'].includes(state.category);
+ if((hasItems||overview)&&url.searchParams.get('bruk')==='alle'&&saved!=='alle')state.purpose=saved;
  return state;
 }
