@@ -195,3 +195,19 @@ test('Unchanged rent belongs to the replacement row even with a custom offer int
   assert.doesNotMatch(doc.html+doc.text,/Uendret leiepris/);
  }
 });
+
+test('Rental email product rows keep quantity below details without media queries and restore desktop columns',()=>{
+ const r=record(),lines=[{...r.lines[0],image:'/assets/example.jpg',name:'Sofabord i natur eik',quantity:4}];
+ for(const documentType of ['offer','confirmation']){
+  const {html}=workflowEmail({workflow:{...r,lines},lines,documentType});
+  const section=html.split('Oversikt over produktene</h2>')[1].split('Prisoversikt</h2>')[0];
+  assert.match(section,/@media screen and \(min-width:521px\)/);
+  assert.match(section,/\.rent-lines \.rent-qty\{display:table-cell!important/);
+  const fallback=section.replace(/<style>[\s\S]*?<\/style>/g,'');
+  assert.match(fallback,/<thead style="display:none">/);
+  assert.match(fallback,/class="rent-photo" valign="top"[^>]*><img width="52"/);
+  assert.match(fallback,/class="rent-info" style="display:block[^>]*><strong>Sofabord i natur eik<\/strong>/);
+  assert.match(fallback,/class="rent-qty" style="display:block[^>]*>4 stk\.<\/td>/);
+  assert.equal(fallback.match(/4 stk\./g).length,1);
+ }
+});

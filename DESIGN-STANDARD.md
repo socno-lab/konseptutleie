@@ -473,3 +473,7 @@ Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med prod
 ### Levering i kjøpstilbud og ordrebekreftelse for kjøp
 - Bruk samme grønne felt, kartnål og skillelinje som ved leie. Vis én midtstilt kolonne med leveringsadresse og leveringstid eller hentested og hentetid. Bruk lastebil for levering og pakke for egen henting.
 - Bruk avtalte opplysninger fra saken i både forhåndsvisning og e-post. Behold egne transportbeskjeder. Utelat returkolonne og tilgangstekst for leie.
+
+### Produktoversikt i leietilbud og ordrebekreftelser
+- På mobil skal produktbildet være 52 px bredt og stå øverst til venstre. Vis antall under produktteksten i samme kolonne, uten tabelloverskrifter. Behold produktlenke, erstatningsvare, prismerking og eventuelle endringer.
+- Bruk mobiloppsettet også når e-postappen fjerner stilark. På desktop fra 521 px og i klassisk Outlook beholdes tre kolonner med bilde, produkt og antall.
