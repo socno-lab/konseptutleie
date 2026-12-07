@@ -131,7 +131,7 @@ test('mount preserves the SSR picker and layout classes, and supplies the same p
  const originalDocument=globalThis.document;
  try{
   const dialogs=[];
-  globalThis.document={createElement:()=>({setAttribute(){},addEventListener(){}}),body:{append:dialog=>dialogs.push(dialog)}};
+  globalThis.document={createElement:()=>({setAttribute(){},addEventListener(){},querySelector:()=>({textContent:"Velg bruksområde"})}),body:{append:dialog=>dialogs.push(dialog)}};
   for(const firstPaint of [true,false]){
    const current={currentPurpose:'bedrift',currentScope:'messe',confirmed:true};
    const label={textContent:''},button={querySelector:()=>label},vatButton={querySelector:()=>({textContent:''})};

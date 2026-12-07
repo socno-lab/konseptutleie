@@ -426,3 +426,7 @@ Forhåndsvisning, e-post og kundens tilbudsside bruker samme dokumentramme som l
 ## Nyhetsbrev i mottaksbekreftelsen
 
 Ved frivillig påmelding vises en egen lys grønn takkeboks nederst i kundens e-post for leie, kjøp og tilpasset forespørsel. Ingen ekstra bekreftelsesknapp. Uten avkrysning og i intern e-post utelates boksen.
+
+## Pakker og tjenester i menyen
+
+På mobil og desktop skal «Se alle produkter» beholde valgt formål selv med tom kurv. Ved «Pakker og tjenester» brukes samme formål når det finnes relevante pakker. Ellers åpnes eksisterende formålsvelger med forklaring og relevante alternativer. Formålet endres først ved bekreftelse. Avbryt og lukk beholder kundens valg.

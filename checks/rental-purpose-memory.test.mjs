@@ -61,3 +61,13 @@ test('mobile and desktop all and package menu links inherit purpose with an empt
   }
  }
 });
+test('package navigation prompts only for a saved purpose without matching packages',async()=>{
+ const {packagePurposeChoice}=await import('../public/package-purpose-choice.js');
+ const cards=[{id:'pack',category:'Pakker',isPackage:true,purposeOverrides:{messe:true,produksjon:false,fest:false,bedrift:false,jul:false}},{id:'off',active:false,purposeOverrides:{produksjon:true}}];
+ const choice=(id,category='Pakker')=>packagePurposeChoice(category,id,cards,()=>true);
+ assert.deepEqual(choice('boligsalg').available,['messe']);
+ assert.match(choice('boligsalg').hint,/boligfoto og visning/);
+ assert.deepEqual(choice('produksjon').available,['messe']);
+ assert.equal(choice('boligsalg','Alle'),null);
+ assert.equal(choice('messe'),null);assert.equal(choice('alle'),null);
+});
