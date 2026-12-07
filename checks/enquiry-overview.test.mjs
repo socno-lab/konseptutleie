@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {agreementBaseline,agreementChanges} from '../public/admin/enquiry-overview.js';
+const a={key:'a',id:'x',name:'Stol',quantity:2,total:300};
+const b={key:'b',id:'x',name:'Stol',quantity:4,total:600};
+const offer={type:'offer',id:'offer',document:{workflow:{lines:[a]}}};
+const sent={type:'confirmation',id:'sent',document:{workflow:{lines:[a,b]}}};
+const queued={type:'confirmation',id:'new',document:{workflow:{lines:[b]}}};
+const r={kind:'rental',status:'confirmed',acceptedOfferId:'offer',history:[offer,sent,queued]};
+test('Compare with accepted offer until the customer actually receives a confirmation',()=>{
+ assert.equal(agreementBaseline({...r,status:'accepted'},[]).data,offer.document.workflow);
+ assert.equal(agreementBaseline(r,[{reference:'sent',channel:'internal',status:'sent'}]).data,offer.document.workflow);
+ assert.equal(agreementBaseline(r,[{reference:'sent',channel:'customer',status:'sent'}]).data,sent.document.workflow);
+ assert.equal(agreementBaseline({...r,kind:'purchase'},[]),null);
+ assert.equal(agreementBaseline({...r,status:'completed'},[]),null);
+});
+test('Keep separate lines for one product and show the original quantity and amount',()=>{
+ const previous=sent.document.workflow;
+ assert.deepEqual(agreementChanges(previous,{lines:[b,a],discount:0},'incl'),[]);
+ assert.deepEqual(agreementChanges(previous,{lines:[{...b,quantity:5,total:750},a]},'excl'),['Stol · 4 → 5 stk.','Stol · 480 kr → 600 kr']);
+ assert.deepEqual(agreementChanges(previous,{lines:[a]},'incl'),['Fjernet 4 × Stol']);
+ assert.deepEqual(agreementChanges({lines:[a]},{lines:[a,b]},'incl'),['Lagt til 4 × Stol']);
+});
+test('Compare dates, transport, supplied text and changes of product',()=>{
+ const before={lines:[a],transport:0,start:'2027-01-11'};
+ const after={lines:[{...a,id:'y',name:'Krakk'}],transport:500,start:'2027-01-12',payment:'Faktura'};
+ assert.deepEqual(agreementChanges(before,after,'incl'),['Stol → Krakk','Leie fra · 11.01.2027 → 12.01.2027','Transport · 0 kr → 500 kr','Betalingsvilkår endret']);
+});

@@ -83,3 +83,70 @@
 .rental-progress{display:block;font-size:14px;font-weight:600;line-height:1.45}
 .rental-progress.needs-attention{color:#823b12}
 #list .enquiry-list-state:has(.rental-progress){display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+
+/* Henvendelser – same fields and controls in collapsed and expanded views. */
+#backToList + .case-help{font-size:13px;margin:-10px 0 18px;color:var(--muted)}
+#editor :is(.case-line,.case-block,.case-purchase,.case-fields,.case-grid,.case-product,.case-bar){min-width:0;overflow-wrap:anywhere}
+#editor .case-purchase{padding:0;border:0;margin:0;min-inline-size:0}
+#editor .case-purchase legend{font-size:13px;color:var(--muted)}
+#editor .case-bar,#editor .case-heading,#editor .case-tools,#editor .case-block>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#editor .case-bar{position:sticky;top:0;z-index:5;background:#e8ede2;color:#30382b;padding:13px 16px;border-bottom:1px solid #c5cdbb;font-size:14px;margin:14px 0 0;font-variant-numeric:tabular-nums}
+#editor .case-bar strong{font-size:16px;letter-spacing:normal}
+#editor .case-heading{margin:18px 0 0}
+#editor .case-heading h3{margin:0;font-weight:600;letter-spacing:normal}
+#editor .case-line,#editor .case-block{display:block;padding:0;margin:0;border:0;border-bottom:1px solid var(--line);font-size:14px}
+#editor :is(.case-line,.case-block)>summary{list-style:none;cursor:pointer;min-height:48px;padding:12px 0;scroll-margin-top:90px}
+#editor :is(.case-line,.case-block)>summary::-webkit-details-marker{display:none}
+#editor .case-block>summary>span:first-child{min-width:0;flex:1}
+#editor .case-line>summary{display:grid;align-items:center;gap:14px;grid-template-columns:58px minmax(0,1fr) 78px 114px 92px}
+#editor .case-line>summary img{width:58px;height:58px;object-fit:contain;background:white}
+#editor .case-product{grid-column:2}
+#editor .case-line .product-name{font-weight:600;letter-spacing:normal;display:block}
+#editor :is(.case-line,.case-block) small{display:block;color:var(--muted);font-size:13px;line-height:1.45;white-space:pre-line;margin-top:3px}
+#editor .case-product .case-state:empty{display:none}
+#editor .case-price,#editor .case-quantity,#editor .case-edit{text-align:right;font-variant-numeric:tabular-nums}
+#editor .case-edit,#editor #reviewNext{text-decoration:underline;text-underline-offset:3px;font-size:13px}
+#editor .case-edit{color:var(--olive)}
+#editor .needs-review :is(.case-state,.case-edit),#editor .case-shortage .availability,#editor #reviewNext,#editor .case-changes{color:#854913;font-weight:600}
+#editor .case-changes{padding:12px;background:#faf0df;font-size:13px}
+#editor .case-changes ul{font-weight:400;padding-left:20px}
+#editor .case-fields{padding:14px 16px;background:#fff;border:1px solid var(--line);margin:0 0 12px;font-size:13px}
+#editor .case-fields :is(input,select,textarea){width:100%;scroll-margin-top:100px}
+#editor .case-fields .admin-date-picker{width:44px}
+#editor .case-grid,#editor .case-fields .dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:4px 14px}
+#editor .case-fields label{margin:8px 0}
+#editor .case-grid .line-label{display:block;margin-bottom:4px}
+#editor .case-tools{justify-content:flex-start;gap:12px 20px;margin-top:8px}
+#editor .case-tools [data-finish]{margin-left:auto}
+#editor [data-finish],#editor #reviewNext,#editor .case-tools button{min-height:44px}
+#editor #addLine{margin:16px 0}
+#editor .case-block:has(#deliverySummary){background:#f1f3ed;padding-inline:16px}
+#editor :is(.case-line,.case-block)[open]>summary .case-edit{font-size:0}
+#editor :is(.case-line,.case-block)[open]>summary .case-edit:after{content:'Lukk ↑';font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#editor .case-fields details summary,#editor .case-changes summary,.case-help summary{cursor:pointer}
+#editor [hidden]{display:none!important}
+@media(max-width:760px){
+ #editor .case-line>summary{grid-template-columns:48px minmax(0,1fr) auto;gap:6px 10px}
+ #editor .case-line>summary img{width:48px;height:48px;grid-row:1}
+ #editor .case-product{grid-column:2/-1}
+ #editor .case-quantity{grid-column:1;text-align:left}
+ #editor .case-price{text-align:left}
+ #editor .case-fields{padding:10px}
+ #editor .case-block:has(#deliverySummary){padding-inline:10px}
+ #editor .case-bar{padding:10px;gap:4px 12px;font-size:13px}
+ #editor .case-bar strong{font-size:14px}
+ #editor .case-tools{gap:6px 12px}
+ #editor .next-step .button{white-space:normal;max-width:100%;padding-inline:10px}
+ #editor .next-step .actions{grid-template-columns:minmax(0,1fr)}
+}
+#editor .case-shortage [data-approve]{display:none}
+#editor .case-dirty{color:#804712;font-size:13px}
+#editor .case-bar strong{margin-left:auto}
+#editor .case-line .case-tools [data-approve]{height:auto;white-space:normal;padding:10px 14px}
+@media(max-width:510px){
+ #editor:has(.case-bar) .enquiry-progress ol{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
+ #editor:has(.case-bar) .enquiry-progress li{font-size:12px;hyphens:auto}
+ #editor:has(.case-bar) .enquiry-progress li:nth-child(4)::before{display:none}
+ #editor .case-tools [data-approve]{width:100%}
+ #editor .case-bar:has(.case-dirty:not([hidden])) #lineCount{display:none}
+}
