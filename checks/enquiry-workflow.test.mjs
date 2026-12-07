@@ -176,3 +176,22 @@ test('purchase previews recover missing catalogue images and show freight, price
   assert.match(purchaseEmail({documentType,workflow,lines:[{...workflow.lines[0],imageSrc:'cid:product-0'}]}).html,/src="cid:product-0"/);
  }
 });
+
+test('Unchanged rent belongs to the replacement row even with a custom offer introduction',()=>{
+ const r=record(),alt={...p,id:'alt',name:'Alternativ stol',price:150};
+ const saved=editWorkflow(r,{...r,lines:[{...r.lines[0],id:'alt',review:'alternative',originalMissing:true}]},[p,alt]);
+ const render=(intro,changes={},documentType='offer')=>{
+  const lines=[{...saved.lines[0],...changes},r.lines[0]];
+  return workflowEmail({workflow:{...saved,lines,intro},lines,documentType});
+ };
+ for(const intro of ['','Takk for praten.']){
+  const doc=render(intro);
+  assert.ok(doc.html.includes(intro));
+  assert.match(doc.html,/Erstatter Stol\.<\/span><br><strong[^>]*>Uendret leiepris<\/strong>/);
+  assert.match(doc.text,/Alternativ stol · 4 stk\. · Erstatter Stol · Uendret leiepris/);
+  assert.equal(doc.html.split('Uendret leiepris').length,2);
+ }
+ for(const doc of [render('',{},'confirmation'),...[{total:700},{total:900},{quantity:3},{originalTotal:null},{id:'chair'}].map(c=>render('',c))]){
+  assert.doesNotMatch(doc.html+doc.text,/Uendret leiepris/);
+ }
+});

@@ -150,3 +150,33 @@
  #editor .case-tools [data-approve]{width:100%}
  #editor .case-bar:has(.case-dirty:not([hidden])) #lineCount{display:none}
 }
+
+#editor .rental-delivery{container-type:inline-size}
+#editor .rental-delivery>summary{padding:17px 0;flex-wrap:nowrap;gap:16px}
+#editor .rental-delivery #deliverySummary{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;line-height:1.4}
+#editor .delivery-fact{display:flex;gap:10px;min-width:0;padding-right:14px;font-size:13px}
+#editor .delivery-fact+.delivery-fact{border-left:1px solid var(--line);padding-left:clamp(12px,2cqi,26px)}
+#editor .delivery-fact svg{flex:none}
+#editor .delivery-fact strong{display:block;font-size:15px;letter-spacing:normal;margin-top:4px}
+#editor .delivery-edit{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;min-height:38px;border:1px solid var(--olive);border-radius:5px;background:#ffffff80;color:var(--olive)}
+#editor .delivery-edit svg{width:17px;height:17px}
+#editor .delivery-edit .case-edit,#editor .rental-delivery[open]>summary .case-edit:after{text-decoration:none;font-weight:600}
+#editor .rental-delivery[open] .delivery-edit svg{display:none}
+@container (min-width: 921px) and (max-width: 1060px){
+ #editor .delivery-fact{gap:6px;padding-right:6px}
+ #editor .delivery-fact+.delivery-fact{padding-left:10px}
+ #editor .delivery-edit{padding-inline:10px}
+}
+@container (max-width: 920px){
+ #editor .rental-delivery #deliverySummary{grid-template-columns:1fr 1fr;row-gap:16px}
+ #editor .delivery-fact:nth-child(odd){border:0;padding-left:0}
+}
+@container (max-width: 620px){
+ #editor .rental-delivery>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 0}
+ #editor .rental-delivery #deliverySummary{display:contents}
+ #editor .delivery-edit{grid-area:1/2;padding:6px 10px;min-height:40px}
+ #editor .delivery-fact:nth-child(n){border:0;padding:0;gap:8px}
+ #editor .delivery-fact:nth-child(n+2){grid-column:1/-1;padding-top:10px;border-top:1px solid var(--line)}
+ #editor .delivery-fact strong{font-size:14px;margin-top:1px}
+ #editor .delivery-fact small{margin-top:1px}
+}

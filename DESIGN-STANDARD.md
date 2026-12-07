@@ -453,3 +453,7 @@ Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med prod
 - Administratorer kan gå direkte mellom henvendelse og oppdrag. Vis plukk og retur i listen og på henvendelsen. Fremhev registrerte avvik og åpne leiesaker med avsluttet oppdrag.
 - Ved manglende skanninger må administrator bekrefte alle varer og tilvalg før leiesaken kan avsluttes fra oppdraget. Uten avkrysning avsluttes kun oppdraget. Vis e-postvalget først etter bekreftelse. Registrerte avvik følges opp under Henvendelser.
 - En returbekreftelse i Henvendelser avslutter også tilknyttet oppdrag når lageret er avklart. Ingen QR-bevegelser opprettes ved manuell bekreftelse.
+
+### Leieperiode og erstatningsvarer
+- Vis leieperiode med antall kalenderdager, levering, henting og adresse med ikoner under totalsummen i leiesaken. På desktop står feltene på én rad med skillelinjer og «Endre» til høyre. På mobil står feltene under hverandre. Tilpass teksten til avtalt transport og vis begge adresser når de er ulike.
+- I leietilbudet står «Uendret leiepris» under «Erstatter …» på varelinjen når antall og leiepris er uendret. Dette gjelder også med egen innledning.

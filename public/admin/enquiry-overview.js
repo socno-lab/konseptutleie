@@ -1,5 +1,6 @@
 import {offerPriceMode,offerAmount,offerTotals} from './offer-prices.js';
-import {workflowTransport} from './transport-model.js';
+import {warehouseAddress,customerVisits} from './transport-model.js';
+import {parseDateOnly,rentalDayCount} from '../rental-dates.js?v=launch20261024';
 
 const money=n=>Number.isFinite(n)?n.toLocaleString('nb-NO',{maximumFractionDigits:2})+' kr':'Avklares';
 const date=s=>s?s.split('-').reverse().join('.'):'Ikke valgt';
@@ -62,8 +63,13 @@ export function updateOverview(editor,r,d,mail){
  if(buy){
   text(value('deliverySummary'),[d.logistics,d.deliveryAddress,d.deliveryTime].filter(Boolean).join(' · ')||'Levering må avklares');
  }else{
-  const info=workflowTransport(d);
-  text(value('deliverySummary'),['Leie '+date(d.start)+' – '+date(d.end),info.dateLine,info.addressLine].join('\n'));
+  const facts=rentalDeliveryFacts(d);
+  value('deliverySummary').querySelectorAll('.delivery-fact').forEach((el,i)=>{
+   const [label,main,note]=facts[i];
+   text(el.querySelector('.fact-label'),label);
+   text(el.querySelector('strong'),main);
+   text(el.querySelector('small'),note);
+  });
  }
  const rows=editor.querySelectorAll('.case-line');
  let count=0;
@@ -129,3 +135,47 @@ export function bindOverview(editor){
   if(section)section.open=true;
  },true);
 }
+
+const dayFormat=new Intl.DateTimeFormat('nb-NO',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'});
+const monthFormat=new Intl.DateTimeFormat('nb-NO',{timeZone:'UTC',day:'numeric',month:'long'});
+function weekday(value){
+ const time=parseDateOnly(value);
+ if(time===null)return 'Dato ikke avtalt';
+ const day=dayFormat.format(time);
+ return day[0].toUpperCase()+day.slice(1);
+}
+function periodFact(start,end){
+ const days=rentalDayCount(start,end);
+ if(!days)return ['Leieperiode',start||end?date(start)+' – '+date(end):'Ikke valgt',''];
+ const last=monthFormat.format(parseDateOnly(end))+' '+end.slice(0,4);
+ const first=start.slice(0,7)===end.slice(0,7)?Number(start.slice(8))+'.':
+  monthFormat.format(parseDateOnly(start))+(start.slice(0,4)===end.slice(0,4)?'':' '+start.slice(0,4));
+ return ['Leieperiode',days===1?last:first+'–'+last,days===1?'1 kalenderdag':days+' kalenderdager'];
+}
+export function rentalDeliveryFacts(d){
+ const mode=d.deliveryMode||'delivery',visits=customerVisits(d);
+ const selfPickup=visits.some(v=>v.field==='pickupTime'),selfReturn=visits.some(v=>v.field==='returnTime');
+ const timing=(self,time)=>mode==='undecided'?'Transport avklares':(self&&time?'Kl. '+time:'Tid ikke avtalt')+(self&&mode!=='pickup'?' · '+warehouseAddress:'');
+ const address=(mode==='pickup'?warehouseAddress:d.deliveryAddress||'').trim();
+ const other=mode==='delivery'&&d.pickupAddress?.trim()!==address&&d.pickupAddress?.trim();
+ const parts=address.match(/^(.+?)[,\s]+(\d{4}\s+.+)$/);
+ const label={pickup:'Hente- og returadresse',deliveryOnly:'Leveringsadresse',collectionOnly:'Henteadresse',undecided:'Adresse'}[mode]||'Leverings- og henteadresse';
+ return [
+  periodFact(d.start,d.end),
+  [selfPickup?'Uthenting':mode==='undecided'?'Levering / uthenting':'Levering',weekday(d.deliveryDate),timing(selfPickup,d.pickupTime)],
+  [selfReturn?'Retur':mode==='undecided'?'Henting / retur':'Henting',weekday(d.pickupDate),timing(selfReturn,d.returnTime)],
+  other?['Leveringsadresse',address||'Må avtales','Henteadresse: '+other]:[label,parts?.[1]||address||'Må avtales',parts?.[2]||'']
+ ];
+}
+
+const icon=path=>`<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+const factIcons=[
+ 'M3 5h18v16H3z M7 3v4m10-4v4M3 10h18',
+ 'M3 17H1V4h14v13H8m7-10h5l3 5v5h-2m-4 0h-2m4-10v5h4M8 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m13 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ 'M8 3 3 8l5 5M3 8h12a6 6 0 0 1 0 12H5',
+ 'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0'
+];
+export const rentalDeliveryBlock=content=>`<details class="case-block rental-delivery">
+ <summary><span id="deliverySummary">${factIcons.map(path=>`<span class="delivery-fact">${icon(path)}<span><span class="fact-label"></span><strong></strong><small></small></span></span>`).join('')}</span>
+ <span class="delivery-edit">${icon('M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4M4 16l4 4')}<span class="case-edit">Endre</span></span></summary>
+ <div class="case-fields">${content}<button type="button" class="text-button" data-finish>Ferdig</button></div></details>`;

@@ -41,3 +41,25 @@ test('A replaced shortage is resolved without losing price protection or hiding 
   assert.match(nextStepRequirements({...record,lines:[replacement,{...a,review}]}),/kontroller 1 varelinje/);
  }
 });
+
+import {rentalDeliveryFacts} from '../public/admin/enquiry-overview.js';
+test('Rental overview shows inclusive dates, actual transport dates and postal address',()=>{
+ const d={start:'2026-12-16',end:'2026-12-18',deliveryDate:'2026-12-16',pickupDate:'2026-12-18',deliveryAddress:'TEST – Eksempelveien 12, 0001 Oslo'};
+ assert.deepEqual(rentalDeliveryFacts(d),[
+  ['Leieperiode','16.–18. desember 2026','3 kalenderdager'],
+  ['Levering','Onsdag 16. desember','Tid ikke avtalt'],
+  ['Henting','Fredag 18. desember','Tid ikke avtalt'],
+  ['Leverings- og henteadresse','TEST – Eksempelveien 12','0001 Oslo']
+ ]);
+ assert.deepEqual(rentalDeliveryFacts({...d,end:d.start})[0],['Leieperiode','16. desember 2026','1 kalenderdag']);
+ assert.equal(rentalDeliveryFacts({...d,end:'2027-01-02'})[0][1],'16. desember 2026–2. januar 2027');
+ assert.equal(rentalDeliveryFacts({})[0][1],'Ikke valgt');
+ assert.match(rentalDeliveryFacts({...d,pickupAddress:'Gate 3'})[3][2],/Henteadresse: Gate 3/);
+ const self=rentalDeliveryFacts({...d,deliveryMode:'pickup',pickupTime:'10:15',returnTime:'14:00'});
+ assert.deepEqual(self[1],['Uthenting','Onsdag 16. desember','Kl. 10:15']);
+ assert.deepEqual(self[2],['Retur','Fredag 18. desember','Kl. 14:00']);
+ assert.equal(self[3][2],'2010 Strømmen');
+ assert.match(rentalDeliveryFacts({...d,deliveryMode:'deliveryOnly'})[2][2],/Strømmen/);
+ assert.equal(rentalDeliveryFacts({...d,deliveryMode:'collectionOnly'})[3][0],'Henteadresse');
+ assert.equal(rentalDeliveryFacts({...d,deliveryMode:'undecided'})[1][2],'Transport avklares');
+});
