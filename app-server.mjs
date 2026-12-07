@@ -340,7 +340,7 @@ export function createServer(options={}){
     if(pathname==='/api/admin/catalog'){
      if(req.method==='GET')return out(200,await readCatalog());
      if(req.method==='PUT'){
-      const data=await json(req);
+      const data=await json(req,3000000);
       if(!Number.isInteger(data.revision)||data.revision<0)throw error('Ugyldig katalogversjon.');
       const current=await readCatalog();
       const products=catalogUpdate(data.products,current.products);

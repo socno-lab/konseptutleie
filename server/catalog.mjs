@@ -105,7 +105,7 @@ function normalizeProduct(raw, previous) { if (!raw || typeof raw !== 'object')
 }
 
 export function validateCatalog(input,previousProducts=[]) {
- if (!Array.isArray(input) || input.length > 500) throw Error('Katalogen må ha 0–500 objekter.');
+ if (!Array.isArray(input) || input.length > 1000) throw Error('Katalogen må ha 0–1000 objekter.');
  const previousById=new Map(previousProducts.map(p=>[p.id,p]));
  const output=input.map(raw=>normalizeProduct(raw,previousById.get(raw?.id)));
  if(new Set(output.map(p=>p.id)).size!==output.length) throw Error('Objekt-ID må være unik.');

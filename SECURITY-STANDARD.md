@@ -34,3 +34,7 @@ Valget er frivillig og tomt som standard. Avkrysning og innsending gir direkte p
 2. Kjør node --test checks/*.test.mjs og node build.mjs. Kjør MySQL-testen mot isolert testdatabase ved databaseendringer. Oppgi hvilke tester som eventuelt er utelatt. Kontroller høye og kritiske avhengighetsvarsler i byggejobben.
 3. Verifiser den publiserte versjonen med ufarlige kontroller av katalog, tilgang og statiske filer. Ikke send ekte e-post, godkjenn tilbud eller endre kundesaker som test.
 4. Gjennomgå tilganger, sikkerhetskopier, gjenoppretting og nøkkelrotasjon jevnlig. Dokumenter uavklarte driftsforhold og hold utestående tiltak synlige.
+
+## Katalogkapasitet
+
+Administrator kan lagre opptil 1 000 oppføringer. Bare PUT til /api/admin/catalog har økt grense på 3 000 000 byte for hele katalogen.
