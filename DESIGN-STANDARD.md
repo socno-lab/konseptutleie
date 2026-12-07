@@ -422,3 +422,7 @@ Bruk den felles hovedmenyen på desktop og hamburgermenyen på mobil. De tidlige
 
 ### Kjøpstilbud og ordrebekreftelse
 Forhåndsvisning, e-post og kundens tilbudsside bruker samme dokumentramme som leie. Vis produktbilde, lenke til kjøpsproduktet, antall, stykkpris og linjesum. Prisoversikten viser varesum, eventuell rabatt, egen fraktlinje også ved 0 kr og total inkl. mva. Vis leveringstid, leveringsmåte og adresse under Levering. På smale skjermer står linjesummen under produktinformasjonen.
+
+## Nyhetsbrev i mottaksbekreftelsen
+
+Ved frivillig påmelding vises en egen lys grønn takkeboks nederst i kundens e-post for leie, kjøp og tilpasset forespørsel. Ingen ekstra bekreftelsesknapp. Uten avkrysning og i intern e-post utelates boksen.

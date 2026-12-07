@@ -181,6 +181,11 @@ export function createMysqlStore(env,seed){
     }
     await connection.execute('INSERT INTO ku_enquiries(id,fingerprint,body,created_at) VALUES (?,?,?,?)',[id,fingerprint,JSON.stringify(snapshot),now]);
     if(rentalWorkflowSource(snapshot)||purchaseSource(snapshot))await connection.execute('INSERT IGNORE INTO ku_workflow(id,body) VALUES (?,?)',[id,JSON.stringify(workflowRecord(snapshot))]);
+    if(snapshot.newsletterConsent?.method==='form'){
+     const consent=snapshot.newsletterConsent;
+     await connection.execute('INSERT INTO ku_newsletter_proof (submission_id,email_hash,consent_text,requested_at,confirmed_at) VALUES (?,?,?,?,?)',[id,security.emailHash(snapshot.email),consent.text,Date.parse(consent.at),now]);
+     await connection.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,'newsletter',?)",[id,now]);
+    }
     for(const channel of ['internal','customer'])await connection.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,?,?)",[id,channel,now]);
     await connection.commit();return {snapshot};
    }catch(error){await connection.rollback();throw error;}finally{connection.release();}
@@ -191,7 +196,7 @@ export function createMysqlStore(env,seed){
     await c.beginTransaction();
     const [[row]]=await c.execute('SELECT body FROM ku_enquiries WHERE id=? FOR UPDATE',[id]);
     const s=row&&JSON.parse(row.body);
-    if(!s?.newsletterConsent||!security.valid(id,s,token,now)){await c.rollback();return false;}
+    if(!s?.newsletterConsent||s.newsletterConsent.method==='form'||!security.valid(id,s,token,now)){await c.rollback();return false;}
     const [proof]=await c.execute('INSERT IGNORE INTO ku_newsletter_proof VALUES (?,?,?,?,?)',[id,security.emailHash(s.email),s.newsletterConsent.text,Date.parse(s.newsletterConsent.at),now]);
     if(proof.affectedRows)await c.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,'newsletter',?)",[id,now]);
     await c.commit();return true;
@@ -208,7 +213,7 @@ export function createMysqlStore(env,seed){
      try{snapshot.acceptUrl=offerLink(security.open(row.id,row.ciphertext,row.expires,now));}
      catch{await query("UPDATE ku_enquiry_mail SET status='failed' WHERE submission_id=? AND channel='customer' AND status='pending'",[row.id]);continue;}
     }
-    if(row.channel==='customer'&&snapshot.newsletterConsent&&newsletterEnabled&&!snapshot.documentType&&Date.parse(snapshot.newsletterConsent.at)+172800000>now)
+    if(row.channel==='customer'&&snapshot.newsletterConsent&&snapshot.newsletterConsent.method!=='form'&&newsletterEnabled&&!snapshot.documentType&&Date.parse(snapshot.newsletterConsent.at)+172800000>now)
      snapshot.confirmNewsletterUrl='https://konseptuell.no/bekreft-nyhetsbrev.html#'+row.id+'.'+security.consentToken(row.id,snapshot);
     jobs.push({id:row.id,channel:row.channel,snapshot});
    }

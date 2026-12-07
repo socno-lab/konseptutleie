@@ -133,7 +133,7 @@ test('purchase requests and mixed requests defer consent to the separate confirm
  }
 });
 
-test('newsletter proof link appears in customer receipt only, GET cannot enrol and POST checks origin',async t=>{
+test('direct opt-in thanks only the customer, legacy endpoint still checks origin',async t=>{
  const store=memory(),messages=[],origin='https://konseptuell.no';
  const settings={...env,REACH_PROFILE_UUID:'a'.repeat(36),REACH_API_TOKEN:'fixture'};
  const send=async message=>{messages.push(message);return {accepted:[message.to]};};
@@ -142,7 +142,11 @@ test('newsletter proof link appears in customer receipt only, GET cannot enrol a
  const sender=createSubmissionSender(settings,store,send);
  await sender.submit({...sample(),newsletterConsent:true},products,'client');await settle(store);
  assert.equal(messages.length,2);
- for(const m of messages)for(const part of [m.html,m.text])assert.equal(part.includes('/bekreft-nyhetsbrev.html#test'),m.to===sample().email);
+ for(const m of messages)for(const part of [m.html,m.text]){
+  assert.equal(part.includes('Takk for at du har meldt deg på'),m.to===sample().email);
+  assert.ok(!part.includes('/bekreft-nyhetsbrev.html'));
+ }
+ assert.equal(store.rows.get(sample().id).snapshot.newsletterConsent.method,'form');
  let calls=0;store.confirmNewsletter=async()=>{calls++;return true;};
  const server=createServer({store,origin,env:settings,sendMail:send});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>server.close());

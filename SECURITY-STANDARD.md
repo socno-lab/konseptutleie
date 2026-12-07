@@ -26,7 +26,7 @@ Vedtatt 7. desember 2026. Gjelder leie, kjøp, administrasjon, styling, API, e-p
 
 ## Nyhetsbrev
 
-Valget er frivillig og tomt som standard. Bare kunden får bekreftelseslenken. Åpning alene gir ingen påmelding. Krev aktiv bekreftelse innen 48 timer og maksimalt én køregistrering per forespørsel. Send kun e-postadressen til Reach. Bevar nøkkelbeskyttet fingeravtrykk, samtykketekst og begge tidspunkter separat. Kontroller avmelding og behov for videre lagring hos både Konseptuell og Reach. Hold personvernteksten oppdatert.
+Valget er frivillig og tomt som standard. Avkrysning og innsending gir direkte påmelding med én køregistrering per forespørsel. Eldre lenker gjelder kun tidligere forespørsler i 48 timer. Send kun e-postadressen til Reach. Bevar nøkkelbeskyttet fingeravtrykk, samtykketekst og begge tidspunkter separat. Kontroller avmelding og behov for videre lagring hos både Konseptuell og Reach. Hold personvernteksten oppdatert.
 
 ## Kontroll ved publisering
 

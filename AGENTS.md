@@ -51,4 +51,4 @@ Behold den horisontale administrasjonsmenyen på skjermer over 660 px. La Oppdra
 
 ## Fast sikkerhetsstandard
 
-Les og følg [SECURITY-STANDARD.md](SECURITY-STANDARD.md) ved alle endringer. Bevar rollegrenser, oppbevaringsfrister, beskyttelse av nøkler og aktiv bekreftelse av samtykke. Ved endring bestilt av eier skal standarden og berørte sikkerhetstester oppdateres samtidig. Stylinginnloggingen beholdes som i dag.
+Les og følg [SECURITY-STANDARD.md](SECURITY-STANDARD.md) ved alle endringer. Bevar rollegrenser, oppbevaringsfrister, beskyttelse av nøkler og aktivt, frivillig samtykke i skjemaet. Ved endring bestilt av eier skal standarden og berørte sikkerhetstester oppdateres samtidig. Stylinginnloggingen beholdes som i dag.
