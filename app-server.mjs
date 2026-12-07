@@ -128,7 +128,7 @@ export function createServer(options={}){
     if(pathname==='/')for(const [name,value] of Object.entries(discovery))res.setHeader(name,value);
     if(pathname==='/index.md'||(pathname==='/'&&wantsMarkdown(req.headers.accept)))return send(200,siteGuide(),'text/markdown; charset=utf-8',{...discovery,'X-Robots-Tag':indexing?'index, follow':'noindex, nofollow'});
    }
-   if(pathname.startsWith('/api/styling/'))return await stylingApi({req,route:pathname.slice('/api/styling/'.length),store,origin,secure,authenticated,json,out,invalidatePublic,sendInvitation:adminCodes.sendStylistInvitation});
+   if(pathname.startsWith('/api/styling/'))return await stylingApi({req,route:pathname.slice('/api/styling/'.length),store,origin,secure,authenticated,json,out,invalidatePublic,returnMail:submissions,sendInvitation:adminCodes.sendStylistInvitation});
    if(pathname==='/styling/index.html' && ['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(root,'server/templates/styling.html')),'text/html; charset=utf-8',{'Permissions-Policy':'camera=(self), microphone=(), geolocation=()'});
    if(pathname==='/api/submissions'){
     if(req.method==='GET')return out(200,{enabled:submissions.enabled,...(submissions.newsletterEnabled?{newsletterEnabled:true}:{})},{'Cache-Control':'no-store'});

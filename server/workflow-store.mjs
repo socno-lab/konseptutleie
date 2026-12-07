@@ -1,3 +1,4 @@
+import {guardPendingMail,returnedRental,queueReturnThanks} from './return-completion.mjs';
 import {queueSecret} from './security-controls.mjs';
 import {purchaseSource,purchaseTerms,purchaseTotal} from './purchase-workflow.mjs';
 import {offerPriceMode} from '../public/admin/offer-prices.js';
@@ -80,12 +81,7 @@ export function workflowStore(init,pool,{today=osloToday,security}={}){
  if(prior?.submittedPrice)current.submittedPrice=prior.submittedPrice;
  if(!current.purpose&&prior?.purpose)current.purpose=prior.purpose;
  current.customerType=current.customerType||prior?.customerType||'consumer';
- if(['confirmation','cancel','complete'].includes(action))for(const h of current.history.filter(h=>['reminder','invoice_reminder'].includes(h.type))){const [[job]]=await c.execute("SELECT status FROM ku_enquiry_mail WHERE submission_id=? AND channel=? FOR UPDATE",[h.id,h.type==='invoice_reminder'?'internal':'customer']);if(job?.status==='sending')fail('En påminnelse sendes nå. Vent til sendingen er ferdig før du endrer avtalen.');if(action==='complete')await c.execute("UPDATE ku_enquiry_mail SET status='cancelled' WHERE submission_id=? AND status IN ('pending','failed','uncertain')",[h.id]);}
- if(['confirmation','complete','cancel'].includes(action))for(const h of current.history.filter(h=>h.type==='confirmation')){
-  const [[job]]=await c.execute("SELECT status FROM ku_enquiry_mail WHERE submission_id=? AND channel='internal' FOR UPDATE",[h.id]);
-  if(job?.status==='sending')fail('Lagerdokumentene sendes nå. Prøv igjen om et øyeblikk.');
-  await c.execute("UPDATE ku_enquiry_mail SET status='superseded' WHERE submission_id=? AND channel='internal' AND status IN ('pending','failed','uncertain')",[h.id]);
- }
+ if(['confirmation','cancel','complete'].includes(action))await guardPendingMail(c,current,action);
  if(action==='complete'&&current.status==='completed'){await c.commit();return current;}
  const sale=current.kind==='purchase';
  if(sale){
@@ -110,7 +106,7 @@ export function workflowStore(init,pool,{today=osloToday,security}={}){
  if(action==='complete'&&current.status!=='confirmed')fail('Kun et ordrebekreftet leieforhold kan bekreftes returnert.');
  if(action==='complete'&&!canConfirmReturn(current,today()))fail('Retur kan ikke bekreftes før den bekreftede leieperioden har startet.');
  if(action==='complete'&&input.sendThanks===true&&input.previewDigest!==documentDigest(current))fail('Leieforholdet er endret. Åpne forhåndsvisningen på nytt.');
- let next=action==='complete'?{...current,status:'completed',returnedAt:new Date().toISOString(),closedAt:new Date().toISOString(),reserved:false,requirements:[],reservation:null,appointments:[],thankYouRequested:input.sendThanks===true}:action==='cancel'?{...current,status:'cancelled',appointments:[],closedAt:current.closedAt||new Date().toISOString(),reserved:false,requirements:[]}:action==='accept'?{...current}:editWorkflow(current,input,products);
+ let next=action==='complete'?returnedRental(current,input.sendThanks===true):action==='cancel'?{...current,status:'cancelled',appointments:[],closedAt:current.closedAt||new Date().toISOString(),reserved:false,requirements:[]}:action==='accept'?{...current}:editWorkflow(current,input,products);
  if(action==='cancel'&&['new','waiting'].includes(current.status))next.closureReason='declined';
  if(action==='defer'){
   if(current.status!=='new'||!next.start)fail('Bare nye forespørsler med leiestart kan settes på vent.');
@@ -152,12 +148,7 @@ export function workflowStore(init,pool,{today=osloToday,security}={}){
  await c.execute('INSERT INTO ku_enquiries(id,fingerprint,body,created_at) VALUES (?,?,?,?)',[messageId,'workflow',JSON.stringify(snapshot),Date.now()]);await c.execute('INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,\'customer\',?)',[messageId,Date.now()]);
  if(mailToken)await queueSecret(c,security,messageId,mailToken,next.offerAcceptance.expiresAt);
  }
- if(action==='complete'&&input.sendThanks===true){
- const messageId=randomUUID(),snapshot={id:messageId,email:next.email,kind:'rental',receivedAt:next.updatedAt,documentType:'return',workflow:{...next,history:[]},lines:[]};
- next.history=[...current.history,{id:messageId,type:'return',at:next.updatedAt,document:snapshot}];
- await c.execute('INSERT INTO ku_enquiries(id,fingerprint,body,created_at) VALUES (?,?,?,?)',[messageId,'workflow',JSON.stringify(snapshot),Date.now()]);
- await c.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,'customer',?)",[messageId,Date.now()]);
- }
+ if(action==='complete'&&input.sendThanks===true)await queueReturnThanks(c,next);
  if(action==='cancel')for(const h of current.history){const [[job]]=await c.execute('SELECT status FROM ku_enquiry_mail WHERE submission_id=? AND channel=\'customer\' FOR UPDATE',[h.id]);if(job?.status==='sending')fail('E-posten sendes nå. Vent til sendestatus er avklart før avbestilling.');await c.execute("UPDATE ku_enquiry_mail SET status='cancelled' WHERE submission_id=? AND status IN ('pending','failed','uncertain')",[h.id]);}
  await c.execute('UPDATE ku_workflow SET body=? WHERE id=?',[JSON.stringify(next),id]);await c.commit();return next;
  }catch(e){await c.rollback();throw e;}finally{c.release();}},

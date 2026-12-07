@@ -66,6 +66,10 @@ export function reservationProgress(job,items){
   });
 }
 function reservationSummary(job,items){
+  if(job.returnedCount){
+    const out=items.filter(i=>i.job===job.id&&i.state==='out').length;
+    return '<p><strong>Returnert: '+job.returnedCount+'</strong> · Fortsatt ute: '+out+'</p>';
+  }
   if(!job.reservation?.length)return '';
   const lines=reservationProgress(job,items);
   const total=lines.reduce((n,line)=>n+line.quantity,0);
@@ -78,4 +82,17 @@ export function jobResults(jobs,f,b,items=[]){
     return text(j.address).includes(text(f.term))&&(!f.stylist||j.stylist===f.stylist)&&(!f.from||day>=f.from)&&(!f.to||day<=f.to);
   }).sort((a,b)=>f.sort==='address'?compare(a.address,b.address):f.sort==='old'?a.created-b.created:b.created-a.created);
   return '<div class="list-heading"><h2>Oppdrag <span class="count">'+hits.length+'</span></h2></div>'+hits.map(j=>'<section class="record job-record"><div><h2>'+esc(j.address)+'</h2><p>'+esc(j.stylist)+'</p><p>Opprettet '+esc(fmt(j.created))+' · '+(j.closed?'Avsluttet':'Åpent')+'</p>'+reservationSummary(j,items)+'</div>'+b('Åpne oppdrag','job',j.id)+'</section>').join('')+(!hits.length?'<p>Ingen oppdrag å vise.</p>':'');
+}
+
+// The last movement belongs to this job, even if the same label has since
+// been checked out elsewhere. Never infer a return from an empty pick list.
+export function usedFurniture(units){
+  const groups=new Map();
+  for(const unit of units){
+    if(unit.movement!=='returned')continue;
+    const key=JSON.stringify([unit.product,unit.side||'']);
+    if(!groups.has(key))groups.set(key,{product:unit.product,name:unit.name,side:unit.side,count:0});
+    groups.get(key).count++;
+  }
+  return [...groups.values()];
 }

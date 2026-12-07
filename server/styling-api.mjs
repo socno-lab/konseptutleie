@@ -11,7 +11,7 @@ const cookie='ku_stylist';
 const jobId=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const itemId=/^K-[A-F0-9]{16}$/;
 const physical=p=>!p.deletedAt&&!p.isService&&!p.isPackage&&!p.isExample;
-export async function stylingApi({req,route,store,origin,secure,authenticated,json,out,invalidatePublic=()=>{},sendInvitation=async()=>false}){
+export async function stylingApi({req,route,store,origin,secure,authenticated,json,out,invalidatePublic=()=>{},returnMail,sendInvitation=async()=>false}){
   if(!store.enabled)throw stylingError('Lagerdatabasen er utilgjengelig.',503);
   const post=req.method==='POST';
   if(!post && req.method!=='GET')throw stylingError('Metoden støttes ikke.',405);
@@ -120,8 +120,14 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
     if(typeof data.id!=='string'||!jobId.test(data.id)||typeof data.note!=='string'||data.note.length>500){
       throw stylingError('Velg et gyldig oppdrag og bruk inntil 500 tegn i merknaden.');
     }
-    await store.stylingCloseJob(data.id,data.note.trim(),actor);
-    return out(200,{ok:true});
+    const result=await store.stylingCloseJob(data.id,data.note.trim(),actor,{
+      admin,revision:data.rentalRevision,mailEnabled:!!returnMail?.enabled
+    });
+    if(result==='queued'){
+      invalidatePublic();
+      void returnMail.flush();
+    }
+    return out(200,{ok:true,rentalReturn:result});
   }
   if(post&&route==='link-rental'){
     if(!admin)throw stylingError('Dette krever administratortilgang.',403);

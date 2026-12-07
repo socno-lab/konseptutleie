@@ -1,3 +1,4 @@
+import {closeLinkedRental} from './job-rental-return.mjs';
 import {pickedReservations,activeRentalsSQL} from './rental-picking.mjs';
 import {controlSchema,inventoryControl} from './inventory-control.mjs';
 import {reservedQuantity} from './enquiry-workflow.mjs';
@@ -79,6 +80,11 @@ export function stylingStore(init,pool,query,lockStockCatalog){
       const [orders]=await query(activeRentalsSQL);
       const rentals=orders.map(row=>JSON.parse(row.body)).filter(r=>r.reserved);
       const [picks]=rentals.length?await query('SELECT job,rental,product,quantity FROM ku_styling_bedding_picks'):[[]];
+      const linkedJobs=rentals.map(r=>r.stylingJobId).filter(Boolean);
+      const [returned]=linkedJobs.length?await query(`SELECT h.job,COUNT(*) AS total FROM ku_styling_history h
+        WHERE h.state='returned' AND h.id IN (SELECT MAX(id) FROM ku_styling_history
+          WHERE job IN (${linkedJobs.map(()=>'?').join(',')}) GROUP BY job,item) GROUP BY h.job`,linkedJobs):[[]];
+      const totals=new Map(returned.map(row=>[row.job,Number(row.total)]));
       return {jobs:jobs[0].map(job=>{
         const r=rentals.find(order=>order.stylingJobId===job.id);
         if(!r)return job;
@@ -87,7 +93,7 @@ export function stylingStore(init,pool,query,lockStockCatalog){
           const pick=picks.find(p=>p.job===job.id&&p.rental===r.id&&p.product===line.id);
           return {...line,manualPicked:pick?.quantity||0};
         });
-        return {...job,reservation};
+        return {...job,reservation,returnedCount:totals.get(job.id)||0,...(admin?{rentalRevision:r.revision}:{})};
       }),items:items[0],...(admin?{unlinkedRentals:rentals.filter(r=>!r.stylingJobId).map(r=>({id:r.id,address:r.deliveryAddress,start:r.deliveryDate}))}:{})};
     },
     async stylingPickBedding({job,product,expected,delta}){
@@ -200,14 +206,16 @@ export function stylingStore(init,pool,query,lockStockCatalog){
         }
       });
     },
-    async stylingCloseJob(id,missingNote,actor){
+    async stylingCloseJob(id,missingNote,actor,options={}){
       return transaction(async db=>{
         await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');
         if(await lockJob(db,id))return;
         const [items]=await db.execute('SELECT id,state FROM ku_styling_items WHERE job=?',[id]);
         if(items.some(item=>item.state==='assigned'))throw stylingError('Sjekk ut eller fjern møblene som er lagt til før du avslutter oppdraget.',409);
         if(items.length)throw stylingError('Registrer avvik eller sjekk møblene ut fra oppdraget før avslutning.',409);
+        const result=await closeLinkedRental(db,id,missingNote,options);
         await db.execute('INSERT INTO ku_styling_job_closures(job,closed,actor) VALUES(?,?,?)',[id,Date.now(),actor]);
+        return result;
       });
     },
     async stylingCorrectUnused(product,count,expected,restore,actor){

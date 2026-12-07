@@ -38,3 +38,7 @@ Valget er frivillig og tomt som standard. Avkrysning og innsending gir direkte p
 ## Katalogkapasitet
 
 Administrator kan lagre opptil 1 000 oppføringer. Bare PUT til /api/admin/catalog har økt grense på 3 000 000 byte for hele katalogen.
+
+## Avslutning av leieoppdrag
+
+Automatisk returbekreftelse og takke-epost krever administrator, oppdatert versjon av den tilknyttede bekreftede leiesaken, påbegynt leieperiode og fullstendig retur uten avvik. Kontroller lagerhistorikk og reservasjon på serveren. Avslutning, frigivelse og e-postkø lagres i samme transaksjon. Gjentatt avslutning skal ikke sende på nytt. Ingen etterutsending for tidligere avsluttede oppdrag.

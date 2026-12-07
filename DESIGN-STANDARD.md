@@ -436,3 +436,7 @@ På mobil og desktop skal «Se alle produkter» beholde valgt formål selv med t
 Bruk eget foto fra en leveranse med diskret «KONSEPTUELL.NO» i 1200 × 630 px. Unngå KI-genererte motiver. Produktsider beholder egne delingsbilder og tekster.
 
 På mobil og desktop skal «Se flere produkter», «+ Legg til flere produkter» og «Fortsett å se produkter» gjenoppta siste produktoversikt i samme fane med kategori, søk og rulleposisjon. Leie og kjøp huskes hver for seg. Ved endret leieformål skal det nye formålet beholdes.
+
+## Leieoppdrag og retur
+
+Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med produktbilde, navn og returnert antall. Vis gjenværende enheter separat ved delretur. Returnerte møbler skal ikke fremstå som en ny plukkliste. «Avslutt oppdrag» er den bevisste bekreftelsen før takke-epost. Vis at e-posten er lagt i kø, eller at saken må følges opp manuelt.
