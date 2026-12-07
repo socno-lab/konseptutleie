@@ -435,4 +435,4 @@ På mobil og desktop skal «Se alle produkter» beholde valgt formål selv med t
 
 Bruk eget foto fra en leveranse med diskret «KONSEPTUELL.NO» i 1200 × 630 px. Unngå KI-genererte motiver. Produktsider beholder egne delingsbilder og tekster.
 
-På mobil skal «Se flere produkter» og «+ Legg til flere produkter» i leieforespørselen gjenoppta siste leieoversikt i samme fane med kategori, søk og rulleposisjon når formålet er uendret.
+På mobil og desktop skal «Se flere produkter», «+ Legg til flere produkter» og «Fortsett å se produkter» gjenoppta siste produktoversikt i samme fane med kategori, søk og rulleposisjon. Leie og kjøp huskes hver for seg. Ved endret leieformål skal det nye formålet beholdes.

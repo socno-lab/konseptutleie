@@ -19,26 +19,29 @@ let reloadPosition=null,reloadInterrupted=false;
 try{if(refreshing)reloadPosition=sessionStorage.getItem(reloadKey());}catch{}
 addEventListener('pagehide',()=>{try{if(!document.querySelector('dialog[open]'))sessionStorage.setItem(reloadKey(),String(scrollY));}catch{}});
 for(const type of ['wheel','touchstart','pointerdown','keydown'])addEventListener(type,()=>{reloadInterrupted=true;},{passive:true});
-// Only explicit mobile enquiry links resume the last rental list in this tab.
-const listKey='konsept-mobile-rental-list';
+// Keep rental and purchase lists separate, even when both carts are used in one tab.
+const enquiryPage=location.pathname==='/foresporsel.html';
+const purchaseList=location.pathname==='/kjop.html'||(enquiryPage&&new URLSearchParams(location.search).get('type')==='kjop');
+const listPath=purchaseList?'/kjop.html':'/utvalg.html';
+const listKey='konsept-last-list:'+listPath;
 const resumeKey=listKey+'-resume';
-if(location.pathname==='/utvalg.html')addEventListener('pagehide',()=>{
+if(location.pathname===listPath)addEventListener('pagehide',()=>{
  try{
-  if(matchMedia('(max-width:640px)').matches&&!document.querySelector('dialog[open]'))
+  if(!document.querySelector('dialog[open]'))
    sessionStorage.setItem(listKey,JSON.stringify({search:location.search,y:scrollY}));
   else sessionStorage.removeItem(listKey);
  }catch{}
 });
-if(location.pathname==='/foresporsel.html')document.addEventListener('click',event=>{
+if(enquiryPage)document.addEventListener('click',event=>{
  const link=event.target.closest('a.enquiry-back,a.cart-more-products');
- if(!link||event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!matchMedia('(max-width:640px)').matches)return;
+ if(!link||event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  try{
   const saved=JSON.parse(sessionStorage.getItem(listKey));
   if(!saved||!Number.isFinite(saved.y))return;
   const params=new URLSearchParams(saved.search);
   const purpose=sessionStorage.getItem('konsept-purpose-v1');
-  if(purpose&&params.get('bruk')!==purpose)return;
-  const url=new URL('/utvalg.html',location.origin);
+  if(!purchaseList&&purpose&&params.get('bruk')!==purpose)return;
+  const url=new URL(listPath,location.origin);
   url.search=params.toString();
   sessionStorage.setItem(resumeKey,JSON.stringify(saved));
   link.href=url.href;
@@ -137,12 +140,12 @@ export function restoreCatalogPosition(){
  if(pageAnchor.restore())return;
  if(refreshing){restoreSavedPosition(reloadPosition);return;}
  try{
-  if(location.pathname==='/utvalg.html'){
+  if(location.pathname===listPath){
    const resume=sessionStorage.getItem(resumeKey);
    sessionStorage.removeItem(resumeKey);
-   if(resume&&navigationType==='navigate'&&matchMedia('(max-width:640px)').matches){
+   if(resume&&navigationType==='navigate'){
     const saved=JSON.parse(resume);
-    if(catalogPositionKey('/utvalg.html'+saved.search)===catalogPositionKey(location.href)){
+    if(catalogPositionKey(listPath+saved.search)===catalogPositionKey(location.href)){
      restoreSavedPosition(saved.y);return;
     }
    }
