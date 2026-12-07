@@ -468,4 +468,8 @@ Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med prod
 ### Levering og henting i leietilbud og ordrebekreftelse
 - Behold venstrestilt overskrift. Vis adressen midtstilt i ett lyst grønt felt med 20 px kartnål. Identisk fakturaadresse omtales én gang, annen fakturaadresse vises separat. Vis egen henteadresse når den er forskjellig.
 - Bruk like brede kolonner med tynne skillelinjer, små konturikoner, ukedag, dato, år og tid. Tilpass lageradresse, tidsvalg og tilgangstekst etter transportmåte. Behold egne avtaler uten å love standardtider i tillegg.
-- Vis nøkkelen og informasjon om tilgang på hvit bakgrunn ved hjemmetransport. Behold informasjon om hverdager. Forhåndsvisning og e-post bruker samme tabellmal og transparente PNG-ikoner. Legg ikonene inn i e-posten som innebygde bilder.
+- Vis nøkkelen og informasjon om tilgang på hvit bakgrunn ved hjemmetransport. Utelat den generelle setningen om hverdager når både levering og henting er oppgitt. Behold lagerets åpningstider. Forhåndsvisning og e-post bruker samme tabellmal og transparente PNG-ikoner. Legg ikonene inn i e-posten som innebygde bilder.
+
+### Levering i kjøpstilbud og ordrebekreftelse for kjøp
+- Bruk samme grønne felt, kartnål og skillelinje som ved leie. Vis én midtstilt kolonne med leveringsadresse og leveringstid eller hentested og hentetid. Bruk lastebil for levering og pakke for egen henting.
+- Bruk avtalte opplysninger fra saken i både forhåndsvisning og e-post. Behold egne transportbeskjeder. Utelat returkolonne og tilgangstekst for leie.

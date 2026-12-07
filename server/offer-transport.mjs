@@ -41,7 +41,7 @@ function transportInfo(r,confirmation){
   separate?'Vi ber deg sørge for tilgang til begge adressene innenfor oppgitte tidsrom.':
   r.deliveryDate===r.pickupDate?'Vi ber deg sørge for at vi har tilgang til boligen ved både levering og henting.':
   'Vi ber deg sørge for at vi har tilgang til boligen begge dager innenfor oppgitte tidsrom.';
- const weekdays=({delivery:'Vi leverer og henter på hverdager.',deliveryOnly:'Vi leverer på hverdager.',collectionOnly:'Vi henter på hverdager.',
+ const weekdays=({deliveryOnly:'Vi leverer på hverdager.',collectionOnly:'Vi henter på hverdager.',
   undecided:'Transport avtales nærmere og utføres på hverdager.'})[mode];
  const hours=[pickupSlots[0],pickupSlots.at(-1)].map(t=>t.replace(':','.')).join(' og ');
  const booking=visits.length?(mode==='pickup'?'Uthenting og retur på lageret skjer på hverdager mellom ':'Lageret er åpent for '+(mode==='deliveryOnly'?'retur':'uthenting')+' mellom ')+hours+'.':'';
@@ -49,12 +49,31 @@ function transportInfo(r,confirmation){
  return {addresses,invoice,legs,access,custom,info:[weekdays,booking,weekend].filter(Boolean).join(' ')};
 }
 
+// Purchase records use the editable transport description for both modes.
+function selfPickup(r){
+ return /^(?:(?:kunden |jeg )?henter(?: selv)?|egen henting|selvhenting|henting|uthenting|hentes|hent selv)\b/i.test(r.logistics?.trim()||'');
+}
+
 export function transportIconNames(r){
+ if(r.kind==='purchase')return ['pin',selfPickup(r)?'pickup':'truck'];
  return ['pin','truck','return',...(['pickup','undecided'].includes(r.deliveryMode)?[]:['key'])];
 }
 
+export function purchaseTransport(snapshot){
+ const r=snapshot.workflow,pickup=selfPickup(r);
+ const title=pickup?'Egen henting':'Levering';
+ const addresses=[{label:pickup?'Hentested':'Leveringsadresse',value:r.deliveryAddress?.trim()||'Avklares'}];
+ const note=r.logistics?.trim()||'';
+ const detail=/^(ønsker levering|levering|egen henting|henter selv(?: etter avtale)?|henting)$/i.test(note)?'':note;
+ const legs=[{label:pickup?'Hentetid':'Leveringstid',icon:pickup?'pickup':'truck',time:r.deliveryTime?.trim()||'Avklares',place:detail}];
+ return {title,...transportPanel(snapshot,{addresses,legs})};
+}
+
 export function offerTransport(snapshot){
- const {addresses,invoice,legs,access,custom,info}=transportInfo(snapshot.workflow,snapshot.documentType==='confirmation');
+ return transportPanel(snapshot,transportInfo(snapshot.workflow,snapshot.documentType==='confirmation'));
+}
+
+function transportPanel(snapshot,{addresses,invoice,legs,access,custom,info}){
  const icon=(name,size)=>{
   const src=snapshot.transportIcons?.[name]||'https://konseptuell.no/assets/offer-'+name+'.png';
   return `<img src="${escape(src)}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px;vertical-align:middle;border:0">`;
@@ -65,10 +84,11 @@ export function offerTransport(snapshot){
  const rule='1px solid #bcc7b4';
  const addressHtml=addresses.map(({label,value})=>`<div style="padding-top:4px">${label}</div><div style="font-size:16px;font-weight:600;padding-top:2px">${escape(value)}</div>`).join('');
  // Separate rows keep times aligned even if only one date wraps onto a second line.
- const row=content=>`<tr>${legs.map((leg,i)=>`<td width="50%" valign="top" align="center" style="${font};width:50%;text-align:center;padding:0 5px;${i?'border-left:'+rule:''}">${content(leg,i)}</td>`).join('')}</tr>`;
- const columns=row(({label},i)=>`${icon(i?'return':'truck',19)}&nbsp; ${label}`)+
-  row(({date})=>`<div style="font-weight:600;padding:6px 0 2px;text-wrap:balance">${dateLabel(date)}</div>`)+
-  row(({time,place})=>escape(time)+(place?`<div style="${muted};padding-top:3px">${escape(place)}</div>`:''));
+ const single=legs.length===1,width=single?'100%':'50%';
+ const row=content=>`<tr>${legs.map((leg,i)=>`<td width="${width}" valign="top" align="center" style="${font};width:${width};text-align:center;padding:0 5px;${i?'border-left:'+rule:''}">${content(leg,i)}</td>`).join('')}</tr>`;
+ const columns=row(({label,icon:name},i)=>`${icon(name||(i?'return':'truck'),19)}&nbsp; ${label}`)+
+  row(({date,time})=>`<div style="font-weight:600;padding:6px 0 2px;text-wrap:balance">${single?escape(time):dateLabel(date)}</div>`)+
+  (single&&!legs[0].place?'':row(({time,place})=>(single?'':escape(time))+(place?`<div style="${muted};padding-top:3px">${escape(place)}</div>`:'')));
  const html=`<table ${table} bgcolor="#edf1e8"><tr><td bgcolor="#edf1e8" align="center" style="${font};text-align:center;padding:16px 12px">
   ${icon('pin',20)}${addressHtml}${invoice?`<div style="${muted};padding-top:4px">${escape(invoice)}</div>`:''}
   <table ${table}><tr><td style="font-size:1px;line-height:14px;height:14px;border-bottom:${rule}">&nbsp;</td></tr>
@@ -78,6 +98,6 @@ export function offerTransport(snapshot){
  ${access||info?`<table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%" style="width:100%;border-collapse:collapse"><tr>
  ${access?`<td width="27" valign="top" style="width:27px;padding-top:14px">${icon('key',18)}</td>`:''}
  <td valign="top" style="${font};padding-top:14px">${access}${info?`<div style="${muted};padding-top:3px">${info}</div>`:''}</td></tr></table>`:''}`;
- const text=[...addresses.map(a=>a.label+': '+a.value),invoice,...legs.map(l=>[l.label+': '+(parseDateOnly(l.date)===null?'Dato avtales':l.date.split('-').reverse().join('.')),l.time,l.place].filter(Boolean).join(' · ')),custom,access,info].filter(Boolean).join('\n');
+ const text=[...addresses.map(a=>a.label+': '+a.value),invoice,...legs.map(l=>[l.label+': '+(single?l.time:parseDateOnly(l.date)===null?'Dato avtales':l.date.split('-').reverse().join('.')),single?'':l.time,l.place].filter(Boolean).join(' · ')),custom,access,info].filter(Boolean).join('\n');
  return {html,text};
 }

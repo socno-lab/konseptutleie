@@ -68,7 +68,7 @@ export function createSubmissionSender(env,store,sendOverride){
    delivery={...delivery,imageSrc:'cid:'+cid};
   }
   const transportIcons={};
-  if(['offer','confirmation'].includes(snapshot.documentType)&&snapshot.workflow?.kind!=='purchase'){
+  if(['offer','confirmation'].includes(snapshot.documentType)&&snapshot.workflow){
    for(const name of transportIconNames(snapshot.workflow)){
     const filename='offer-'+name+'.png',cid='offer-'+name+'@konseptuell.no';
     attachments.push({filename,content:await readFile(path.join(assetsRoot,filename)),contentType:'image/png',cid,contentDisposition:'inline'});

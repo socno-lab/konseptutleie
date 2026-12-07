@@ -17,7 +17,8 @@ test('The address, date, time and access notice are shown once per applicable vi
  assert.equal(html.match(/Fredag 18\. desember 2026/g).length,1);
  assert.equal(html.match(/Kl\. 08\.00–12\.00/g).length,2);
  assert.match(html,/tilgang til boligen begge dager/);
- assert.match(html,/Vi leverer og henter på hverdager/);
+ assert.doesNotMatch(html,/Vi leverer og henter på hverdager/);
+ assert.doesNotMatch(offerTransport(snapshot()).text,/Vi leverer og henter på hverdager/);
  assert.doesNotMatch(html,/<svg|<style|box-shadow/);
  assert.equal(html,section({},'confirmation'));
  assert.equal(html,section({logistics:workflowCopy(r).logistics}));
@@ -47,15 +48,41 @@ test('Warehouse appointments, mixed transport and custom agreements do not promi
  const weekend=section({start:'2026-12-05',end:'2026-12-06',deliveryDate:'2026-12-04',pickupDate:'2026-12-07'});
  assert.match(weekend,/uten ekstra kostnader/);assert.equal(weekend.match(/4\. desember/g).length,1);
 });
-test('Preview and queued rental messages share markup and use the same transparent PNGs',async()=>{
+const purchase=(logistics,type)=>snapshot({kind:'purchase',deliveryMode:'sale',logistics,deliveryTime:'2–3 uker',returnCost:'300 kr',billingAddress:''},type);
+test('Purchase documents show one shipping or pickup arrangement, retaining custom instructions',()=>{
  for(const type of ['offer','confirmation']){
-  const data=snapshot({},type),preview=workflowEmail(data);
+  for(const pickup of [false,true]){
+   const data=purchase(pickup?'Henter selv etter avtale':'Ønsker levering',type);
+   const {html,text}=workflowEmail(data);
+   for(const source of [html,text]){
+    assert.match(source,pickup?/Hentested/:/Leveringsadresse/);
+    assert.match(source,pickup?/Hentetid/:/Leveringstid/);
+    assert.equal(source.match(/2–3 uker/g).length,1);
+    assert.equal(source.match(/Eksempelgata/g).length,1);
+    assert.match(source,/Retur ved angrerett: 300 kr/);
+    assert.doesNotMatch(source,/offer-return|offer-key|tilgang til boligen|Dato avtales|hverdager|08.00–12.00/);
+   }
+   assert.match(html,pickup?/Egen henting/:/Levering/);
+   assert.match(html,pickup?/offer-pickup.png/:/offer-truck.png/);
+   assert.doesNotMatch(html,pickup?/Leveringsadresse|Leveringstid|offer-truck/:/Hentested|Hentetid|offer-pickup/);
+  }
+ }
+ const data=purchase('Egen henting ved <port 3>','offer');
+ data.workflow.deliveryTime='Torsdag kl. 13.15';
+ const {html}=workflowEmail(data);
+ assert.match(html,/Hentetid/);assert.match(html,/Torsdag kl. 13.15/);assert.match(html,/ved &lt;port 3&gt;/);
+ assert.doesNotMatch(html,/<port 3>/);
+});
+test('Preview and queued messages share markup and use the same transparent PNGs',async()=>{
+ for(const type of ['offer','confirmation']){
+  for(const data of [snapshot({},type),purchase('Ønsker levering',type),purchase('Henter selv etter avtale',type)]){
+  const preview=workflowEmail(data);
   let sent;
   const job={id:'test',channel:'customer',snapshot:data};
   const sender=createSubmissionSender({SMTP_PASS:'fake'},{enabled:true,pendingEnquiryMail:async()=>[job],claimEnquiryMail:async()=>true,finishEnquiryMail:async()=>{}},async m=>{sent=m;return {accepted:[r.email]};});
   try{await sender.flush();}finally{sender.close();}
   const icons=sent.attachments.filter(a=>a.filename.startsWith('offer-'));
-  assert.equal(icons.length,4);
+  assert.equal(icons.length,data.workflow.kind==='purchase'?2:4);
   let html=sent.html;
   for(const a of icons){
    assert.equal(a.contentDisposition,'inline');assert.equal(a.contentType,'image/png');
@@ -66,5 +93,6 @@ test('Preview and queued rental messages share markup and use the same transpare
   }
   assert.equal(html.replace('cid:konseptuell-logo','https://konseptuell.no/assets/konseptuell-leie-og-kjop-logo.png'),preview.html);
   assert.equal(sent.text,preview.text);
+  }
  }
 });

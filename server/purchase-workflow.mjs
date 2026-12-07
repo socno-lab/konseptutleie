@@ -1,3 +1,4 @@
+import {purchaseTransport} from './offer-transport.mjs';
 import {offerFrame,heading,priceRow} from './offer-layout.mjs';
 import {productPageUrl} from '../public/product-page-model.js';
 import {createHash} from 'node:crypto';
@@ -44,7 +45,9 @@ export function purchaseEmail(s){
  const items=s.lines?.length?s.lines:r.lines;
  const subtotal=items.some(l=>l.total==null)?null:items.reduce((n,l)=>n+l.total,0);
  const total=subtotal==null||r.transport==null||r.discount==null?null:purchaseTotal(r);
- const lines=[r.customer,r.specification,...items.map(l=>l.name+' · '+l.quantity+' stk. × '+kr(l.total==null?null:l.total/l.quantity)+' · '+kr(l.total)),'Varesum: '+kr(subtotal),'Frakt: '+kr(r.transport),r.discount?'Rabatt: −'+kr(r.discount):'','Totalt inkl. mva.: '+kr(total),'Levering: '+r.logistics+' · '+r.deliveryAddress,'Leveringstid: '+r.deliveryTime,'Retur ved angrerett: '+r.returnCost,'Betaling: '+r.payment];
+ const panel=offer||confirm?purchaseTransport(s):null;
+ const deliveryText=panel?panel.text:['Levering: '+r.logistics+' · '+r.deliveryAddress,'Leveringstid: '+r.deliveryTime].join('\n');
+ const lines=[r.customer,r.specification,...items.map(l=>l.name+' · '+l.quantity+' stk. × '+kr(l.total==null?null:l.total/l.quantity)+' · '+kr(l.total)),'Varesum: '+kr(subtotal),'Frakt: '+kr(r.transport),r.discount?'Rabatt: −'+kr(r.discount):'','Totalt inkl. mva.: '+kr(total),deliveryText,'Retur ved angrerett: '+r.returnCost,'Betaling: '+r.payment];
  const note=offer?'Du kan be om endringer eller avslå. Når du godkjenner tilbudet, godtar du kjøpsvilkårene og forplikter deg til å betale totalbeløpet.':confirm?'Takk for bestillingen. Du har godkjent kjøpet med betalingsplikt.':s.customerMessage||'';
  const url=offer&&s.acceptUrl;
  const terms=s.rentalTerms?'Kjøpsvilkår og angrerettskjema · versjon '+s.rentalTerms.version:'';
@@ -74,7 +77,7 @@ export function purchaseEmail(s){
  ${paragraph(r.specification)}
  ${heading('Prisoversikt')}
  <table style="width:100%;border-collapse:collapse;background:#f6f4ed;border-radius:14px">${priceRow('Varesum',kr(subtotal))}${r.discount?priceRow('Rabatt','−'+kr(r.discount)):''}${priceRow('Frakt',kr(r.transport))}${priceRow('Totalt inkl. mva.',kr(total),true)}</table>
- ${heading('Levering')}<p><strong>Leveringstid</strong><br>${esc(r.deliveryTime||'Avklares')}</p>${paragraph([r.logistics,r.deliveryAddress].filter(Boolean).join(' · '))}
+ ${panel?heading(panel.title)+panel.html:`${heading('Levering')}<p><strong>Leveringstid</strong><br>${esc(r.deliveryTime||'Avklares')}</p>${paragraph([r.logistics,r.deliveryAddress].filter(Boolean).join(' · '))}`}
  ${heading('Betaling og vilkår')}${paragraph(r.payment)}${paragraph(r.returnCost?'Retur ved angrerett: '+r.returnCost:'')}${offer?paragraph(note):''}${paragraph(terms)}
  ${url?`<p style="margin:24px 0"><a href="${esc(url)}" style="display:inline-block;padding:14px 24px;background:#414b38;color:#fff;text-decoration:none">Svar på tilbudet</a></p><p>Lenken gjelder denne tilbudsversjonen i 14 dager.</p>`:''}`);
  return {subject:title+' · Konseptuell · '+r.id,text,html};
