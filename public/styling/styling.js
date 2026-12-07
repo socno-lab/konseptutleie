@@ -131,6 +131,12 @@ function historyRow(first,label,timelines){
   }).join('');
   return '<details class="history-product"><summary><span class="scan-identity">'+itemPhoto(first)+'<span>'+escape(productName(first))+'<small>'+label+'</small></span></span></summary>'+details+'</details>';
 }
+function enquiryLink(){
+  const enquiry=jobReturns.enquiry;
+  if(!isAdminView()||!enquiry)return '';
+  const alert=enquiry.progress?.attention?'<strong role="status">Oppdraget er avsluttet. Leiesaken må fortsatt følges opp.</strong>':'';
+  return '<div class="job-enquiry">'+alert+'<a class="text-button" href="/admin/enquiries.html?id='+encodeURIComponent(enquiry.id)+'">Åpne henvendelse →</a></div>';
+}
 function returnOverview(job,out,assigned){
   const rental=job.reservation||job.stylist==='Konseptuell';
   const returned=jobReturns.units.filter(unit=>rental?unit.movement==='returned':['returned','check'].includes(unit.movement));
@@ -293,7 +299,7 @@ function render(){
       if(!job){screen.innerHTML='<h1>Oppdraget finnes ikke lenger</h1>';return;}
       const assigned=items.filter(i=>i.state==='assigned');
       const out=items.filter(i=>i.state==='out');
-      html='<div class="job-detail"><h1>'+escape(job.address)+'</h1>'
+      html='<div class="job-detail"><h1>'+escape(job.address)+'</h1>'+enquiryLink()
         +'<div class="actions job-scan-primary">'+jobScanActions(job)+(!job.closed&&(items.length||pendingReturns().length)?button('Sjekk ut alle fra oppdraget','return-all'):'')+'</div>'
         +(isAdminView()&&!job.closed&&!job.reservation&&data.unlinkedRentals?.length?'<form data-form="link-rental"><label>Koble til eksisterende leiereservasjon<select name="rental" required><option value="">Velg reservasjon</option>'+data.unlinkedRentals.map(r=>'<option value="'+escape(r.id)+'">'+escape([r.address,r.start,r.id.slice(0,8)].filter(Boolean).join(' · '))+'</option>').join('')+'</select></label>'+submit('Koble reservasjonen til oppdraget')+'</form>':'')
         +jobFurniture(job,items)
@@ -668,26 +674,34 @@ function openAdminPage(next, record=true){
     go(next);
   });
 }
-function stockDialog(title,description,{word='',note=false,action='Bekreft',thanks=false}={}){
+function stockDialog(title,description,{word='',note=false,action='Bekreft',thanks=false,manual=false}={}){
   const dialog=document.createElement('dialog');
   dialog.className='stock-confirmation';
   dialog.setAttribute('aria-labelledby','stock-confirm-title');
   dialog.innerHTML='<form method="dialog"><h2 id="stock-confirm-title">'+escape(title)+'</h2><p>'+escape(description)+'</p>'
     +(word?'<label>Skriv '+escape(word)+' for å bekrefte<input autofocus autocomplete="off" autocapitalize="characters"></label>':note?'<label>Skadebeskrivelse<textarea autofocus required maxlength="500"></textarea></label>':'')
-    +(thanks?'<label class="return-thanks"><input type="checkbox" checked> Send takke-e-post til kunden</label>':'')
+    +(manual?'<label class="return-thanks"><input type="checkbox" name="manualReturn"> Jeg bekrefter at alle varer og tilvalg er returnert, også de uten QR-skanning.</label>':'')
+    +(thanks?'<label class="return-thanks"><input type="checkbox" name="thanks" checked> Send takke-e-post til kunden</label>':'')
     +'<div class="actions"><button type="button" class="button button-outline" '+(!word&&!note?'autofocus':'')+'>Avbryt</button>'
     +'<button type="submit" class="button dark">'+escape(action)+'</button></div></form>';
   const input=dialog.querySelector('input,textarea'),ok=dialog.querySelector('[type=submit]');
   if(thanks){
-    input.onchange=()=>{ok.textContent=input.checked?'Avslutt og send e-post':'Avslutt uten e-post';};
-    input.onchange();
+    const boxes=dialog.querySelector('form').elements;
+    const update=()=>{
+      const onlyJob=manual&&!boxes.manualReturn.checked;
+      boxes.thanks.disabled=onlyJob;
+      boxes.thanks.parentElement.hidden=onlyJob;
+      ok.textContent=onlyJob?'Avslutt kun oppdraget':boxes.thanks.checked?'Avslutt og send e-post':'Avslutt uten e-post';
+    };
+    dialog.onchange=update;
+    update();
   }else if(input){const validate=()=>{ok.disabled=word?input.value!==word:!input.value.trim();};input.oninput=validate;validate();}
   dialog.querySelector('[type=button]').onclick=()=>dialog.close();
   dialog.querySelector('form').onsubmit=e=>{e.preventDefault();if(!ok.disabled)dialog.close('confirmed');};
   document.body.append(dialog);
   dialog.showModal();
   return new Promise(resolve=>dialog.addEventListener('close',()=>{
-    const result=dialog.returnValue==='confirmed'&&(thanks?{sendThanks:input.checked}:note?input.value.trim():true);
+    const result=dialog.returnValue==='confirmed'&&(thanks?{sendThanks:dialog.querySelector('[name=thanks]:checked:enabled')!==null,manualReturn:manual&&input.checked}:note?input.value.trim():true);
     dialog.remove();resolve(result);
   },{once:true}));
 }
@@ -899,12 +913,16 @@ screen.onsubmit=e=>{
       case 'close-job':{
         const job=data.jobs.find(j=>j.id===jobId);
         const linked=job?.reservation;
+        const progress=jobReturns.enquiry?.progress;
+        const thanks=!!linked&&isAdminView()&&!!progress?.canConfirm;
+        const manual=thanks&&progress.needsManual;
         const message=!linked?'Avslutt dette oppdraget? Det stenges for nye utsjekkinger.':
-          jobReturns.deviations.length?'Oppdraget avsluttes med avvik. Behandle returen manuelt under Henvendelser. Ingen e-post sendes.':
-          'Er alle varer og tilvalg returnert? Ved fullstendig retur bekreftes returen, reservasjonen frigjøres og leiesaken avsluttes. Ved avvik må du behandle saken under Henvendelser.';
-        const decision=await stockDialog('Avslutt oppdrag',message,{thanks:!!linked&&isAdminView()&&!jobReturns.deviations.length});
+          !thanks?'Leiesaken må behandles under Henvendelser. Ingen e-post sendes når oppdraget avsluttes.':
+          manual?'Det mangler skanninger. Bekreft hele returen hvis alt er tilbake. Uten bekreftelse avsluttes bare oppdraget, og leiesaken forblir åpen uten e-post.':
+          'Er alle varer og tilvalg returnert? Returen bekreftes, reservasjonen frigjøres og leiesaken avsluttes.';
+        const decision=await stockDialog('Avslutt oppdrag',message,{thanks,manual});
         if(!decision)return;
-        const result=await api('close-job',{id:jobId,note:fields.note||'',rentalRevision:job?.rentalRevision,sendThanks:decision.sendThanks});
+        const result=await api('close-job',{id:jobId,note:fields.note||'',rentalRevision:job?.rentalRevision,sendThanks:decision.sendThanks===true,manualReturn:decision.manualReturn===true});
         await load();
         if(isAdminView()){await loadJobReturns();go('job');}
         else{jobId='';go('jobs');}

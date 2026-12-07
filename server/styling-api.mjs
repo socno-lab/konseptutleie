@@ -121,8 +121,10 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
       throw stylingError('Velg et gyldig oppdrag og bruk inntil 500 tegn i merknaden.');
     }
     if(data.sendThanks!==undefined&&typeof data.sendThanks!=='boolean')throw stylingError('Ugyldig valg for takke-e-post.');
+    if(data.manualReturn!==undefined&&typeof data.manualReturn!=='boolean')throw stylingError('Ugyldig returbekreftelse.');
+    if(data.manualReturn&&!admin)throw stylingError('Kun administrator kan bekrefte varer uten QR-kode.',403);
     const result=await store.stylingCloseJob(data.id,data.note.trim(),actor,{
-      admin,revision:data.rentalRevision,sendThanks:data.sendThanks,mailEnabled:!!returnMail?.enabled
+      admin,manualReturn:data.manualReturn,revision:data.rentalRevision,sendThanks:data.sendThanks,mailEnabled:!!returnMail?.enabled
     });
     if(result==='queued'||result==='completed')invalidatePublic();
     if(result==='queued')void returnMail.flush();

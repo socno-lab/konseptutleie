@@ -29,7 +29,7 @@ function fixture(t,overrides={}){
    execute(statement,values=[]){const q=sql.prepare(statement.replace(' FOR UPDATE',''));return [/^SELECT/.test(statement)?q.all(...values):q.run(...values)];}};
  const store={...stylingStore(async()=>{},{getConnection:()=>db},db.execute),enabled:true,admin:async()=>({email:'admin@example.invalid'}),stylingSession:async()=> 'stylist'};
  let flushes=0;
- const close=(admin=true,revision=7,enabled=true,sendThanks)=>stylingApi({store,route:'close-job',origin:'local',req:{headers:{origin:'local',cookie:'ku_stylist='+'a'.repeat(43)},method:'POST'},authenticated:async()=>admin,json:async()=>({id,note:'',rentalRevision:revision,sendThanks}),returnMail:{enabled,flush:()=>flushes++},out:(code,data)=>data});
+ const close=(admin=true,revision=7,enabled=true,sendThanks,manualReturn)=>stylingApi({store,route:'close-job',origin:'local',req:{headers:{origin:'local',cookie:'ku_stylist='+'a'.repeat(43)},method:'POST'},authenticated:async()=>admin,json:async()=>({id,note:'',rentalRevision:revision,sendThanks,manualReturn}),returnMail:{enabled,flush:()=>flushes++},out:(code,data)=>data});
  return {sql,store,close,flushes:()=>flushes,record:()=>JSON.parse(sql.prepare('SELECT body FROM ku_workflow').get().body),back:()=>store.stylingReturnAll(id,sql.prepare('SELECT id,revision FROM ku_styling_items WHERE job=?').all(id),'admin')};
 }
 test('four chairs: return-all waits for job closure, one email and one completed case on repeated close',async t=>{
@@ -118,4 +118,57 @@ test('each QR has its own history and deviations, undone picks never inflate the
  assert.deepEqual(used[0].map(t=>t.deviations.length),[0,1,0,0]);
  assert.deepEqual(other.map(t=>t.unit.id),['e']);assert.equal(other[0].events[0].state,'pick-undone');
  assert.deepEqual(active.map(t=>t.unit.id),['f']);assert.equal(active[0].events.length,2);
+});
+test('admin job links work before and after completion, and never leak to stylists',async t=>{
+ const f=fixture(t);
+ assert.equal((await f.store.stylingJobReturns(id,false)).enquiry,undefined);
+ const view=async()=> (await f.store.stylingJobReturns(id,true)).enquiry;
+ assert.equal((await view()).id,'r');
+ assert.equal((await view()).progress.picked,4);
+ await f.back();
+ assert.equal((await view()).progress.complete,true);
+ await f.close();
+ assert.equal((await view()).status,'completed');
+});
+test('manual return covers unscanned items without fabricating inventory movements or extra mail',async t=>{
+ const f=fixture(t,{requirements:[{id:'chair',quantity:4},{id:'lamp',quantity:2}]});
+ await assert.rejects(f.close(true,7,true,false,true),{status:409});
+ await f.back();
+ const progress=(await f.store.stylingJobReturns(id,true)).enquiry.progress;
+ assert.equal(progress.needsManual,true);assert.equal(progress.total,6);assert.equal(progress.returned,4);
+ await assert.rejects(f.close(false,7,true,true,true),{status:403});
+ await assert.rejects(f.close(true,7,true,true,'true'));
+ await assert.rejects(f.close(true,6,true,true,true),{status:409});
+ assert.equal((await f.close(true,7,true,true,true)).rentalReturn,'queued');
+ await f.close(true,7,true,true,true);
+ assert.equal(f.flushes(),1);assert.equal(f.record().manualReturnConfirmed,true);
+ assert.equal((await f.store.stylingJobReturns(id,true)).units.length,4);
+ assert.equal(f.record().reserved,false);
+});
+test('unscanned rental can be confirmed without mail but deviations require follow-up',async t=>{
+ const f=fixture(t);
+ f.sql.exec('DELETE FROM ku_styling_history; DELETE FROM ku_styling_items');
+ assert.equal((await f.close(true,7,true,false,true)).rentalReturn,'completed');
+ assert.equal(f.flushes(),0);
+ const g=fixture(t);
+ await g.store.stylingItemDeviation({job:id,id:'k1',revision:1,kind:'damage',note:'test'},'a');
+ await g.back();
+ assert.equal((await g.close(true,7,true,true,true)).rentalReturn,'manual');
+ const p=(await g.store.stylingJobReturns(id,true)).enquiry.progress;
+ assert.equal(p.attention,true);assert.equal(p.issues,1);
+ assert.equal(g.record().status,'confirmed');assert.equal(g.flushes(),0);
+});
+test('admin progress follows individual picks, partial and complete returns without counting undone picks',async t=>{
+ const {progressText,progressPanel}=await import('../public/admin/rental-progress.js');
+ const f=fixture(t);
+ const info=async()=> (await f.store.rentalJobProgress([f.record()])).get('r');
+ assert.equal(progressText(await info()),'Ferdig plukket');
+ f.sql.exec("UPDATE ku_styling_items SET job=NULL,state='ready' WHERE id='k1'; UPDATE ku_styling_history SET state='pick-undone' WHERE item='k1'");
+ assert.match(progressText(await info()),/3 av 4 plukket/);
+ f.sql.exec("UPDATE ku_styling_history SET state='returned' WHERE item='k1'");
+ assert.match(progressText(await info()),/Delvis returnert · 3/);
+ await f.back();
+ assert.match(progressText(await info()),/Alt registrert/);
+ assert.match(progressPanel({...f.record(),jobProgress:await info()}),new RegExp('job='+id));
+ assert.equal(progressPanel({...f.record(),kind:'purchase'}),'');
 });

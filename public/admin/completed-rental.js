@@ -46,7 +46,7 @@ export function rentalSummary(r,mail){
     ${field(dropoff?'Avtalt retur':'Avtalt henting',when(order.pickupDate,order.returnTime))}
     ${order.deliveryMode==='delivery'&&order.pickupAddress?field('Henteadresse',order.pickupAddress):''}
     ${pickup!==dropoff?field(pickup?'Uthentingssted':'Retursted',warehouseAddress):''}
-    ${field('Retur bekreftet',activityDate(r.returnedAt))}
+    ${field(r.manualReturnConfirmed?'Retur bekreftet manuelt':'Retur bekreftet',activityDate(r.returnedAt))}
     <div><dt>Takke-e-post</dt><dd id="thanksStatus">${esc(thanksStatus(r,mail))}</dd></div>
    </dl>
    ${job?'<dl class="rental-facts" id="jobSummary"></dl>':''}

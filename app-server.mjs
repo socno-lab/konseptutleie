@@ -242,6 +242,8 @@ export function createServer(options={}){
     }
     if(pathname==='/api/admin/enquiries'&&req.method==='GET'){
      const [records,mail,archives,catalog]=await Promise.all([store.workflowRecords(),store.enquiryMailStatus(),store.warehouseArchiveIndex(),readCatalog()]);
+     const progress=await store.rentalJobProgress?.(records);
+     for(const r of records)if(progress?.has(r.id))r.jobProgress=progress.get(r.id);
      const index=new Map(archives.map(a=>[a.id,a]));
      for(const r of records)for(const h of r.history||[]){
       if(r.kind==='purchase'||h.type!=='confirmation'||!h.document?.workflow)continue;
@@ -287,7 +289,9 @@ export function createServer(options={}){
      if(action==='document'){const r=(await store.workflowRecords()).find(r=>r.id===workflow[1]),doc=r?.history.find(h=>h.id===input.historyId);if(!doc)throw error('Dokumentet finnes ikke.',404);return out(200,workflowEmail(doc.document));}
      if(action==='preview')return out(200,await store.workflowPreview(workflow[1],input,catalog.products,input.documentType==='return'?'return':input.documentType==='confirmation'?'confirmation':'offer'));
      if((['offer','confirmation'].includes(action)||(action==='complete'&&input.sendThanks===true))&&!submissions.enabled)throw error('E-postsending er ikke aktivert.',503);
-     const record=await store.changeWorkflow(workflow[1],input,action,catalog.products);void submissions.flush();return out(200,{record});
+     const record=await store.changeWorkflow(workflow[1],input,action,catalog.products);
+     void submissions.flush();
+     return out(200,{record});
     }
     if(pathname==='/api/admin/enquiry-mail-health'&&req.method==='GET')return out(200,enquiryHealth(await store.enquiryMailHealth(Date.now()),submissions.enabled));
     if(pathname==='/api/admin/enquiry-mail'&&req.method==='GET')return out(200,{messages:await store.enquiryMailStatus()});

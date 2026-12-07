@@ -8,9 +8,14 @@ import {workflowExpired,workflowRecord,workflowEmail,documentDigest} from '../se
 const product={id:'chair',name:'Stol',active:true,stock:2,unavailable:0,price:100,weekPrice:300,monthPrice:700,rentalPricingMode:'manual'};
 function fixture(catalog=[product]){
  const make=id=>({...workflowRecord({id,company:'Testbedrift',email:'test@example.invalid',kind:'rental',address:'Testveien 1, 2010 Strømmen',receivedAt:'2026-11-20',facts:[['Ønsket leieperiode','2026-12-05 til 2026-12-06']],lines:[{id:'chair',name:'Stol',quantity:2,total:400}],delivery:{total:0}}),status:'accepted',lines:[{key:'0',id:'chair',name:'Stol',originalId:'chair',originalName:'Stol',quantity:2,total:400,review:'ok',image:''}],changeReason:'',history:[{id:'offer-'+id,type:'offer'}]});
- let state={records:[make('a'),make('b')],access:[],secrets:[],stylingJobs:[],settings:structuredClone(defaultSettings),jobs:[],enquiries:[]},failQueue=false,tail=Promise.resolve();
+ let state={records:[make('a'),make('b')],access:[],secrets:[],stylingJobs:[],closures:[],settings:structuredClone(defaultSettings),jobs:[],enquiries:[]},failQueue=false,tail=Promise.resolve();
  const execute=async(db,sql,args=[])=>{
   if(sql.startsWith('SELECT i.job,i.product'))return [[]];
+  if(sql.startsWith('SELECT id FROM ku_styling_jobs WHERE'))return [db.stylingJobs.filter(j=>j[0]===args[0]).map(j=>({id:j[0]}))];
+  if(sql.startsWith('SELECT closed FROM ku_styling_job_closures'))return [db.closures.filter(j=>j[0]===args[0])];
+  if(sql.startsWith('SELECT id FROM ku_styling_items WHERE job='))return [db.outstanding?[{id:'unit'}]:[]];
+  if(sql.startsWith('SELECT i.id FROM ku_styling_items i JOIN ku_styling_history'))return [[]];
+  if(sql.startsWith('INSERT INTO ku_styling_job_closures')){db.closures.push(args);return [{}];}
   if(sql.startsWith('INSERT INTO ku_styling_jobs')){db.stylingJobs.push(args);return [{}];}
   if(sql==='SELECT body FROM ku_enquiries WHERE id=?')return [db.enquiries.filter(e=>e.id===args[0]).map(e=>({body:JSON.stringify(e.snapshot)}))];
   if(sql==='SELECT body FROM ku_enquiries')return [db.enquiries.map(e=>({body:JSON.stringify(e.snapshot)}))];
@@ -277,4 +282,16 @@ test('purchase offer, revision, payment obligation and frozen confirmation never
  assert.equal(workflowExpired(completed,Date.parse(completed.closedAt)+30*86400000-1),false);
  assert.equal(workflowExpired(completed,Date.parse(completed.closedAt)+30*86400000),true);
  assert.deepEqual(f.state.records.slice(0,2),original);
+});
+test('return from enquiries closes the linked job atomically and refuses outstanding units',async()=>{
+ const f=fixture();
+ const r=await f.store.changeWorkflow('a',await input(f,'a',{reserve:true}),'confirmation',[product]);
+ assert.ok(r.stylingJobId);
+ f.state.outstanding=true;
+ await assert.rejects(f.store.changeWorkflow('a',{revision:r.revision,sendThanks:false},'complete',[product]),/utestående/);
+ assert.equal(f.state.closures.length,0);
+ f.state.outstanding=false;
+ await f.store.changeWorkflow('a',{revision:r.revision,sendThanks:false},'complete',[product]);
+ assert.equal(f.state.closures.length,1);
+ assert.equal(f.state.closures[0][0],r.stylingJobId);
 });

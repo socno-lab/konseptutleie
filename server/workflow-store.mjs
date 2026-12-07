@@ -1,4 +1,4 @@
-import {guardPendingMail,returnedRental,queueReturnThanks} from './return-completion.mjs';
+import {closeReturnedJob,guardPendingMail,returnedRental,queueReturnThanks} from './return-completion.mjs';
 import {queueSecret} from './security-controls.mjs';
 import {purchaseSource,purchaseTerms,purchaseTotal} from './purchase-workflow.mjs';
 import {offerPriceMode} from '../public/admin/offer-prices.js';
@@ -148,7 +148,10 @@ export function workflowStore(init,pool,{today=osloToday,security}={}){
  await c.execute('INSERT INTO ku_enquiries(id,fingerprint,body,created_at) VALUES (?,?,?,?)',[messageId,'workflow',JSON.stringify(snapshot),Date.now()]);await c.execute('INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,\'customer\',?)',[messageId,Date.now()]);
  if(mailToken)await queueSecret(c,security,messageId,mailToken,next.offerAcceptance.expiresAt);
  }
- if(action==='complete'&&input.sendThanks===true)await queueReturnThanks(c,next);
+ if(action==='complete'){
+  await closeReturnedJob(c,current.stylingJobId);
+  if(input.sendThanks===true)await queueReturnThanks(c,next);
+ }
  if(action==='cancel')for(const h of current.history){const [[job]]=await c.execute('SELECT status FROM ku_enquiry_mail WHERE submission_id=? AND channel=\'customer\' FOR UPDATE',[h.id]);if(job?.status==='sending')fail('E-posten sendes nå. Vent til sendestatus er avklart før avbestilling.');await c.execute("UPDATE ku_enquiry_mail SET status='cancelled' WHERE submission_id=? AND status IN ('pending','failed','uncertain')",[h.id]);}
  await c.execute('UPDATE ku_workflow SET body=? WHERE id=?',[JSON.stringify(next),id]);await c.commit();return next;
  }catch(e){await c.rollback();throw e;}finally{c.release();}},

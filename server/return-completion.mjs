@@ -22,3 +22,18 @@ export async function queueReturnThanks(c,next){
  await c.execute('INSERT INTO ku_enquiries(id,fingerprint,body,created_at) VALUES (?,?,?,?)',[messageId,'workflow',JSON.stringify(snapshot),Date.now()]);
  await c.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,'customer',?)",[messageId,Date.now()]);
  }
+
+// The admin has confirmed the actual return in Henvendelser. Close the linked
+// warehouse job in the same transaction, without changing any physical labels.
+export async function closeReturnedJob(db,job){
+ if(!job)return;
+ const [[found]]=await db.execute('SELECT id FROM ku_styling_jobs WHERE id=? FOR UPDATE',[job]);
+ if(!found)return;
+ const [[closed]]=await db.execute('SELECT closed FROM ku_styling_job_closures WHERE job=?',[job]);
+ if(closed)return;
+ const [[item]]=await db.execute('SELECT id FROM ku_styling_items WHERE job=? LIMIT 1',[job]);
+ const [[pending]]=await db.execute(`SELECT i.id FROM ku_styling_items i JOIN ku_styling_history h ON h.item=i.id
+  WHERE h.job=? AND i.state='check' AND h.state='check' AND h.id=(SELECT MAX(id) FROM ku_styling_history WHERE item=i.id) LIMIT 1`,[job]);
+ if(item||pending)throw Object.assign(Error('Åpne oppdraget og behandle utestående møbler eller ventende returer først.'),{status:409});
+ await db.execute('INSERT INTO ku_styling_job_closures(job,closed,actor) VALUES(?,?,?)',[job,Date.now(),'Administrasjon · Henvendelser']);
+}

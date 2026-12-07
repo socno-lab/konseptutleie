@@ -1,3 +1,4 @@
+import {rentalJobProgress} from './rental-job-progress.mjs';
 import {closeLinkedRental} from './job-rental-return.mjs';
 import {pickedReservations,activeRentalsSQL} from './rental-picking.mjs';
 import {controlSchema,inventoryControl} from './inventory-control.mjs';
@@ -68,6 +69,7 @@ export function stylingStore(init,pool,query,lockStockCatalog){
   }
   return {
     ...inventoryControl(transaction,query,recordMove),
+    async rentalJobProgress(records){return rentalJobProgress(query,records);},
     async stylingOverview(admin=false){
       const [jobs,items]=await Promise.all([
         query('SELECT j.*,c.closed FROM ku_styling_jobs j LEFT JOIN ku_styling_job_closures c ON c.job=j.id '+(admin?'':'WHERE c.closed IS NULL ')+'ORDER BY j.created DESC'),
@@ -188,7 +190,15 @@ export function stylingStore(init,pool,query,lockStockCatalog){
           SELECT (SELECT MIN(n.id) FROM ku_styling_history n WHERE n.item=c.item AND n.id>c.id)
           FROM ku_styling_history c WHERE c.job=? AND c.state='check'
         )) ORDER BY h.created DESC,h.id DESC`,[id,id]);
-      return {units,deviations,history};
+      if(!admin)return {units,deviations,history};
+      const [matches]=await query("SELECT body FROM ku_workflow WHERE JSON_EXTRACT(body,'$.stylingJobId')=JSON_EXTRACT(?, '$')",[JSON.stringify(id)]);
+      const rentals=matches.map(row=>JSON.parse(row.body)).filter(r=>r.kind!=='purchase'&&r.stylingJobId===id);
+      const active=rentals.filter(r=>r.reserved);
+      const rental=active.length===1?active[0]:rentals.length===1?rentals[0]:null;
+      if(!rental)return {units,deviations,history};
+      const progress=(await rentalJobProgress(query,[rental])).get(rental.id);
+      return {units,deviations,history,enquiry:{id:rental.id,status:rental.status,progress}};
+
     },
     async stylingReviewReturns(id,units,actor){
       return transaction(async db=>{

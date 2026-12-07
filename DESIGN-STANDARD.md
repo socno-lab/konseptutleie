@@ -448,3 +448,8 @@ Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med prod
 ### Fullførte leiehenvendelser
 - «Levering / retur fullført» viser en skrivebeskyttet oppsummering med adresse, avtalt transport, leieperiode, bekreftet retur, e-poststatus og avtalte varelinjer med bilder, antall og priser. Behold «Aktivitet og dokumenter» og lenk direkte til tilknyttet oppdrag.
 - Vis siste registrerte lagerretur separat fra returbekreftelsen. QR-skanninger skal aldri begrense varelisten eller skape avvik. Vis bare avvik registrert på oppdraget.
+
+### Kobling mellom leiesak og lageroppdrag
+- Administratorer kan gå direkte mellom henvendelse og oppdrag. Vis plukk og retur i listen og på henvendelsen. Fremhev registrerte avvik og åpne leiesaker med avsluttet oppdrag.
+- Ved manglende skanninger må administrator bekrefte alle varer og tilvalg før leiesaken kan avsluttes fra oppdraget. Uten avkrysning avsluttes kun oppdraget. Vis e-postvalget først etter bekreftelse. Registrerte avvik følges opp under Henvendelser.
+- En returbekreftelse i Henvendelser avslutter også tilknyttet oppdrag når lageret er avklart. Ingen QR-bevegelser opprettes ved manuell bekreftelse.

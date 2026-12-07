@@ -256,3 +256,7 @@
 #screen .job-detail .history-product ul {padding-left:18px}
 .stock-confirmation .return-thanks {display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 .stock-confirmation .return-thanks input {width:20px;height:20px;min-height:0;margin:0;accent-color:var(--ink)}
+.stock-confirmation .return-thanks[hidden]{display:none}
+.stock-confirmation .return-thanks input{flex:none}
+.job-enquiry{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.job-enquiry strong{color:#823b12}
