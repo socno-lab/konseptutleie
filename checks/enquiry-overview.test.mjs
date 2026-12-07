@@ -63,3 +63,20 @@ test('Rental overview shows inclusive dates, actual transport dates and postal a
  assert.equal(rentalDeliveryFacts({...d,deliveryMode:'collectionOnly'})[3][0],'Henteadresse');
  assert.equal(rentalDeliveryFacts({...d,deliveryMode:'undecided'})[1][2],'Transport avklares');
 });
+
+import {purchaseDeliveryFacts,deliveryBlock,editBlock,lineSummary} from '../public/admin/enquiry-overview.js';
+test('Purchase delivery separates method, promised time and address without inventing dates',()=>{
+ assert.deepEqual(purchaseDeliveryFacts({logistics:'Henter selv',deliveryTime:'Mandag kl. 12',deliveryAddress:'Testgata 1, 0123 Oslo'}),[
+  ['Leveringsmåte','Henter selv',''],['Avtalt leveringstid','Mandag kl. 12',''],['Leveringsadresse eller hentested','Testgata 1','0123 Oslo']
+ ]);
+ assert.deepEqual(purchaseDeliveryFacts({}).map(f=>f[1]),['Må avklares','Tid ikke avtalt','Må avtales']);
+ assert.equal(purchaseDeliveryFacts({deliveryAddress:'Lageret på Strømmen'})[2][1],'Lageret på Strømmen');
+});
+test('Purchase and rental details share the same edit, view and close controls',()=>{
+ for(const markup of [deliveryBlock('',true),deliveryBlock(''),editBlock('Frakt og rabatt',''),lineSummary('','Stol')]){
+  assert.equal(markup.match(/class="case-action"/g)?.length,1);
+  for(const label of ['Endre','Vis','Lukk'])assert.ok(markup.includes(label));
+ }
+ assert.equal(deliveryBlock('',true).match(/class="delivery-fact"/g).length,3);
+ assert.equal(deliveryBlock('').match(/class="delivery-fact"/g).length,4);
+});

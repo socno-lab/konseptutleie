@@ -457,3 +457,5 @@ Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med prod
 ### Leieperiode og erstatningsvarer
 - Vis leieperiode med antall kalenderdager, levering, henting og adresse med ikoner under totalsummen i leiesaken. På desktop står feltene på én rad med skillelinjer og «Endre» til høyre. På mobil står feltene under hverandre. Tilpass teksten til avtalt transport og vis begge adresser når de er ulike.
 - I leietilbudet står «Uendret leiepris» under «Erstatter …» på varelinjen når antall og leiepris er uendret. Dette gjelder også med egen innledning.
+- I kjøpshenvendelser står leveringsmåte, avtalt leveringstid og leveringsadresse eller hentested samlet med ikoner rett under totalsummen og før produktene.
+- Leie og kjøp har samme bredde og innrykk for leveringsfelt, produktlinjer, pris og vilkår. Bruk en høyrestilt «Endre»-knapp med blyant på alle redigerbare rader. Vis «Kontroller» ved behov, «Vis» for låste felt og «Lukk» på åpne rader.

@@ -45,14 +45,22 @@ export const overviewBar=buy=>`<div class="case-bar">
  <span id="lineCount"></span><span class="case-dirty" hidden>Ikke lagret</span><strong id="${buy?'buyTotal':'offerTotal'}" aria-live="polite"></strong>
  </div><details id="caseChanges" class="case-changes" hidden><summary></summary><ul></ul></details>`;
 
-export const editBlock=(title,content,id='',action='Endre')=>`<details class="case-block">
- <summary><span><strong>${title}</strong>${id?'<small id="'+id+'"></small>':''}</span><span class="case-edit">${action}</span></summary>
+const icon=path=>`<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+
+const caseAction=`<span class="case-action">
+ <span class="action-change">${icon('M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4M4 16l4 4')}<span class="case-edit">Endre</span></span>
+ <span class="action-view">${icon('M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0')}Vis</span>
+ <span class="action-close">${icon('M6 6l12 12M18 6 6 18')}Lukk</span>
+</span>`;
+
+export const editBlock=(title,content,id='')=>`<details class="case-block">
+ <summary><span><strong>${title}</strong>${id?'<small id="'+id+'"></small>':''}</span>${caseAction}</summary>
  <div class="case-fields">${content}<button type="button" class="text-button" data-finish>Ferdig</button></div></details>`;
 
 export const productHeader=`<div class="case-heading"><h3>Produkter</h3><button type="button" class="text-button" id="reviewNext" hidden></button></div>`;
 export function lineSummary(image,name){
  return `<summary>${image}<span class="case-product">${name}<small class="case-state"></small></span>
- <span class="case-quantity"></span><strong class="case-price"></strong><span class="case-edit">Endre</span></summary>`;
+ <span class="case-quantity"></span><strong class="case-price"></strong>${caseAction}</summary>`;
 }
 
 export function updateOverview(editor,r,d,mail){
@@ -60,17 +68,13 @@ export function updateOverview(editor,r,d,mail){
  const value=id=>editor.querySelector('#'+id);
  const totals=offerTotals(d,mode);
  text(value('costSummary'),(buy?'Frakt ':'Transport ')+money(totals.transport)+' · Rabatt '+money(totals.discount));
- if(buy){
-  text(value('deliverySummary'),[d.logistics,d.deliveryAddress,d.deliveryTime].filter(Boolean).join(' · ')||'Levering må avklares');
- }else{
-  const facts=rentalDeliveryFacts(d);
-  value('deliverySummary').querySelectorAll('.delivery-fact').forEach((el,i)=>{
-   const [label,main,note]=facts[i];
-   text(el.querySelector('.fact-label'),label);
-   text(el.querySelector('strong'),main);
-   text(el.querySelector('small'),note);
-  });
- }
+ const facts=buy?purchaseDeliveryFacts(d):rentalDeliveryFacts(d);
+ value('deliverySummary').querySelectorAll('.delivery-fact').forEach((el,i)=>{
+  const [label,main,note]=facts[i];
+  text(el.querySelector('.fact-label'),label);
+  text(el.querySelector('strong'),main);
+  text(el.querySelector('small'),note);
+ });
  const rows=editor.querySelectorAll('.case-line');
  let count=0;
  rows.forEach((row,i)=>{
@@ -152,30 +156,39 @@ function periodFact(start,end){
   monthFormat.format(parseDateOnly(start))+(start.slice(0,4)===end.slice(0,4)?'':' '+start.slice(0,4));
  return ['Leieperiode',days===1?last:first+'–'+last,days===1?'1 kalenderdag':days+' kalenderdager'];
 }
+function addressFact(label,address){
+ const parts=address.match(/^(.+?)[,\s]+(\d{4}\s+.+)$/);
+ return [label,parts?.[1]||address||'Må avtales',parts?.[2]||''];
+}
+export function purchaseDeliveryFacts(d){
+ return [
+  ['Leveringsmåte',d.logistics?.trim()||'Må avklares',''],
+  ['Avtalt leveringstid',d.deliveryTime?.trim()||'Tid ikke avtalt',''],
+  addressFact('Leveringsadresse eller hentested',d.deliveryAddress?.trim()||'')
+ ];
+}
 export function rentalDeliveryFacts(d){
  const mode=d.deliveryMode||'delivery',visits=customerVisits(d);
  const selfPickup=visits.some(v=>v.field==='pickupTime'),selfReturn=visits.some(v=>v.field==='returnTime');
  const timing=(self,time)=>mode==='undecided'?'Transport avklares':(self&&time?'Kl. '+time:'Tid ikke avtalt')+(self&&mode!=='pickup'?' · '+warehouseAddress:'');
  const address=(mode==='pickup'?warehouseAddress:d.deliveryAddress||'').trim();
  const other=mode==='delivery'&&d.pickupAddress?.trim()!==address&&d.pickupAddress?.trim();
- const parts=address.match(/^(.+?)[,\s]+(\d{4}\s+.+)$/);
  const label={pickup:'Hente- og returadresse',deliveryOnly:'Leveringsadresse',collectionOnly:'Henteadresse',undecided:'Adresse'}[mode]||'Leverings- og henteadresse';
  return [
   periodFact(d.start,d.end),
   [selfPickup?'Uthenting':mode==='undecided'?'Levering / uthenting':'Levering',weekday(d.deliveryDate),timing(selfPickup,d.pickupTime)],
   [selfReturn?'Retur':mode==='undecided'?'Henting / retur':'Henting',weekday(d.pickupDate),timing(selfReturn,d.returnTime)],
-  other?['Leveringsadresse',address||'Må avtales','Henteadresse: '+other]:[label,parts?.[1]||address||'Må avtales',parts?.[2]||'']
+  other?['Leveringsadresse',address||'Må avtales','Henteadresse: '+other]:addressFact(label,address)
  ];
 }
 
-const icon=path=>`<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
-const factIcons=[
+const [calendar,truck,returnArrow,pin]=[
  'M3 5h18v16H3z M7 3v4m10-4v4M3 10h18',
  'M3 17H1V4h14v13H8m7-10h5l3 5v5h-2m-4 0h-2m4-10v5h4M8 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0m13 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  'M8 3 3 8l5 5M3 8h12a6 6 0 0 1 0 12H5',
  'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0'
 ];
-export const rentalDeliveryBlock=content=>`<details class="case-block rental-delivery">
- <summary><span id="deliverySummary">${factIcons.map(path=>`<span class="delivery-fact">${icon(path)}<span><span class="fact-label"></span><strong></strong><small></small></span></span>`).join('')}</span>
- <span class="delivery-edit">${icon('M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4M4 16l4 4')}<span class="case-edit">Endre</span></span></summary>
+export const deliveryBlock=(content,buy=false)=>`<details class="case-block case-delivery ${buy?'purchase-delivery':'rental-delivery'}">
+ <summary><span id="deliverySummary">${(buy?[truck,calendar,pin]:[calendar,truck,returnArrow,pin]).map(path=>`<span class="delivery-fact">${icon(path)}<span><span class="fact-label"></span><strong></strong><small></small></span></span>`).join('')}</span>
+ ${caseAction}</summary>
  <div class="case-fields">${content}<button type="button" class="text-button" data-finish>Ferdig</button></div></details>`;

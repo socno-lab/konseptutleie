@@ -1,4 +1,4 @@
-import {effectiveReview,overviewBar,editBlock,rentalDeliveryBlock,lineSummary,productHeader,updateOverview,bindOverview} from './enquiry-overview.js?v=case3';
+import {effectiveReview,overviewBar,editBlock,deliveryBlock,lineSummary,productHeader,updateOverview,bindOverview} from './enquiry-overview.js?v=case4';
 import {progressPanel} from './rental-progress.js?v=joblink1';
 import {completedRental,linkedJob,rentalSummary,jobSummary,thanksStatus} from './completed-rental.js?v=joblink1';
 import {offerPriceMode,offerAmount,storedOfferAmount,offerTotals} from './offer-prices.js';
@@ -64,14 +64,15 @@ function renderPurchase(r){
  const field=(id,title,value,number=false)=>`<label>${title}<input id="${id}" ${number?'type="number" min="0" step="0.01"':''} value="${esc(value)}"></label>`;
  $('editor').innerHTML=`<h2>Kjøp · ${esc(r.email)}</h2><p>${esc(r.customer)}</p><p>${esc(r.comment)}</p><p><strong>${esc(r.status==='completed'?'Kjøp fullført':labels[r.status]||r.status)}</strong></p>
  ${overviewBar(true)}
- <fieldset class="case-purchase" ${locked?'disabled':''}><legend>Varer og priser inkl. mva.</legend>
+ <fieldset class="case-purchase" aria-label="Levering, varer og priser inkl. mva." ${locked?'disabled':''}>
+ ${deliveryBlock(`<div class="case-grid">${field('logistics','Leveringsmåte',r.logistics)}${field('deliveryAddress','Leveringsadresse eller hentested',r.deliveryAddress)}${field('deliveryTime','Avtalt leveringstid',r.deliveryTime)}</div>`,true)}
  ${productHeader}
+ <small class="purchase-pricing">Varer og priser inkl. mva.</small>
  ${r.lines.map((l,i)=>`<details class="case-line">
  ${lineSummary(l.image?`<img src="${esc(l.image)}" alt="">`:'<span></span>','<strong class="product-name">'+esc(l.name)+'</strong>')}
  <div class="case-fields"><div class="case-grid">${field('item'+i,'Produkt og variant',l.name)}${field('qty'+i,'Antall',l.quantity,true)}${field('sum'+i,'Linjesum i kr',l.total,true)}</div>
  <p>Endrer du antallet, beregnes linjesummen på nytt fra lagret stykkpris. Kontroller summen før sending.</p>
  <button type="button" class="text-button" data-finish>Ferdig</button></div></details>`).join('')}
- ${editBlock('Levering',`<div class="case-grid">${field('logistics','Leveringsmåte',r.logistics)}${field('deliveryAddress','Leveringsadresse eller hentested',r.deliveryAddress)}${field('deliveryTime','Avtalt leveringstid',r.deliveryTime)}</div>`,'deliverySummary')}
  ${editBlock('Frakt og rabatt',`<div class="case-grid">${field('transport','Frakt i kr',r.transport,true)}${field('discount','Rabatt i kr',r.discount,true)}</div>`,'costSummary')}
  ${editBlock('Spesifikasjon og vilkår',field('specification','Sofaoppsett og spesifikasjon',r.specification)+field('returnCost','Anslått returkostnad ved angrerett',r.returnCost)+field('payment','Betalingsvilkår',r.payment))}
  </fieldset>
@@ -81,7 +82,7 @@ function renderPurchase(r){
  </div></section><h3>Historikk</h3>${r.history.map((h,i)=>`<p><button type="button" data-history="${i}">${esc(({offer:'Kjøpstilbud',confirmation:'Ordrebekreftelse',acceptance:'Godkjent med betalingsplikt',offer_response:'Kundesvar'})[h.type])} · ${esc(new Date(h.at).toLocaleString('nb-NO'))}</button> ${esc(labels[mail.find(m=>m.reference===h.id)?.status]||'')}</p>`).join('')}`;
  updatePurchase();
  if(locked){
-  for(const tag of $('editor').querySelectorAll('.case-edit'))tag.textContent='Vis';
+  $('editor').querySelectorAll('.case-action').forEach(action=>action.classList.add('read-only'));
   $('reviewNext').hidden=true;
   for(const b of $('editor').querySelectorAll('[data-finish]'))b.hidden=true;
  }
@@ -110,7 +111,7 @@ function documentFields(r){
  const secondary=order?'intro':'confirmationIntro';
  return editBlock(order?'Ordrebekreftelse og vilkår':'Tilbudstekst og vilkår',
   field(order?'confirmationIntro':'intro')+field('logistics')+field('payment')+field('changeReason')+
-  `<details><summary>${titles[secondary]}</summary>${field(secondary)}</details>`,'','Rediger');
+  `<details><summary>${titles[secondary]}</summary>${field(secondary)}</details>`);
 }
 
 function render(){
@@ -126,7 +127,7 @@ function render(){
  document.querySelector('h1').textContent='Henvendelse';document.title='Henvendelse · Konseptuell';$('overview').hidden=true;$('backToList').hidden=false;$('backToList').href='/admin/enquiries.html?tab='+activeTab;$('editor').hidden=false;if(r.kind==='purchase'){document.querySelector('h1').textContent='Kjøpshenvendelse';return renderPurchase(r);}if(completedRental(r))return renderCompletedRental(r);const input=(key,title,type='text')=>type==='date'?adminDateFieldMarkup(key,title,r[key]):`<label>${title}<input id="${key}" type="${type}" ${type==='number'?priceAttributes(r[key]):'value="'+esc(r[key])+'"'}></label>`;
  $('editor').innerHTML=`<h2>${esc(r.email)}</h2>${r.submittedPrice?`<p><strong>Sum ved innsending: ${esc(r.submittedPrice)}</strong></p>`: ''}${progressMarkup(r,mail)}${progressPanel(r)}${r.status==='offered'&&r.history?.findLast(h=>h.type==='offer')?.followUpEnabled&&r.offerFollowUpStoppedFor!==r.offerAcceptance?.offerId?'<p><button id="stopOfferFollowUp" type="button" class="button">Stopp automatisk oppfølging</button></p>':''}<div class="enquiry-status-row"><span class="enquiry-status-tag">${esc(r.status==='cancelled'&&r.closureReason==='declined'?'Avslått av administrator':labels[r.status]||r.status)}</span><span>${r.reserved?'Produkter reservert':r.returnedAt?'Reservasjon frigitt':'Ingen lagerreservasjon'}</span>${followUpMarkup(r,osloToday(),confirmationLeadDays)}</div><details class="enquiry-help"><summary>Detaljer om henvendelsen</summary><p class="enquiry-reference">Referanse: ${esc(r.id)}</p>${r.requestType==='proposal'?'<p>Få et forslag: Les beskrivelsen, ønsket sted, periode og budsjett i den mottatte e-posten. Legg til produkter og avklar datoer, leveringsmåte og eventuell adresse før du sender tilbud.</p>':''}${r.appointments?.length?`<p>Reserverte tidspunkter: ${r.appointments.map(a=>`${a.kind==='pickupTime'?'Uthenting':'Retur'} ${dateLabel(a.date)} kl. ${esc(a.time)}`).join(' · ')}</p>`:''}</details>
  ${overviewBar(false)}
- ${rentalDeliveryBlock(`<div class="dates">${input('start','Leie fra','date')}${input('end','Leie til','date')}${input('deliveryDate','Levering / uthenting','date')}${input('pickupDate','Henting / retur','date')}</div><label>Leveringsmåte<select id="deliveryMode">${transportModes.map(([v,t])=>`<option value="${v}" ${v===(r.deliveryMode||'delivery')?'selected':''}>${t}</option>`).join('')}</select></label><div id="addressFields">${input('deliveryAddress','Leverings-/henteadresse')}${input('pickupAddress','Annen henteadresse ved leieslutt (valgfritt)')}</div><div id="pickupSchedule" class="dates"><label id="pickupTimeLabel">Uthenting på Strømmen<select id="pickupTime"><option value="">Kunden velger ved aksept / avklares</option>${r.pickupTime?`<option selected>${esc(r.pickupTime)}</option>`:''}</select></label><label id="returnTimeLabel">Retur på Strømmen<select id="returnTime"><option value="">Kunden velger ved aksept / avklares</option>${r.returnTime?`<option selected>${esc(r.returnTime)}</option>`:''}</select></label></div><p>Selvhenting og retur: Segelckes vei 15, 2010 Strømmen. Én kunde per tidspunkt, hverdager 08.00–15.45.</p><label>Prisgrunnlag<select id="scope"><option value="standard">Boligfoto og visning</option><option value="messe">Arrangementer og annen bruk</option></select></label><p>Pris beregnes når du velger produkt, antall og leieperiode. Lagre endringene for å bekrefte beregningen. Øvrige priser beholdes fra forespørselen. Beløpene i tilbudsfeltene nedenfor er ${offerPriceMode(r)==='excl'?'ekskl.':'inkl.'} mva.</p>`)}
+ ${deliveryBlock(`<div class="dates">${input('start','Leie fra','date')}${input('end','Leie til','date')}${input('deliveryDate','Levering / uthenting','date')}${input('pickupDate','Henting / retur','date')}</div><label>Leveringsmåte<select id="deliveryMode">${transportModes.map(([v,t])=>`<option value="${v}" ${v===(r.deliveryMode||'delivery')?'selected':''}>${t}</option>`).join('')}</select></label><div id="addressFields">${input('deliveryAddress','Leverings-/henteadresse')}${input('pickupAddress','Annen henteadresse ved leieslutt (valgfritt)')}</div><div id="pickupSchedule" class="dates"><label id="pickupTimeLabel">Uthenting på Strømmen<select id="pickupTime"><option value="">Kunden velger ved aksept / avklares</option>${r.pickupTime?`<option selected>${esc(r.pickupTime)}</option>`:''}</select></label><label id="returnTimeLabel">Retur på Strømmen<select id="returnTime"><option value="">Kunden velger ved aksept / avklares</option>${r.returnTime?`<option selected>${esc(r.returnTime)}</option>`:''}</select></label></div><p>Selvhenting og retur: Segelckes vei 15, 2010 Strømmen. Én kunde per tidspunkt, hverdager 08.00–15.45.</p><label>Prisgrunnlag<select id="scope"><option value="standard">Boligfoto og visning</option><option value="messe">Arrangementer og annen bruk</option></select></label><p>Pris beregnes når du velger produkt, antall og leieperiode. Lagre endringene for å bekrefte beregningen. Øvrige priser beholdes fra forespørselen. Beløpene i tilbudsfeltene nedenfor er ${offerPriceMode(r)==='excl'?'ekskl.':'inkl.'} mva.</p>`)}
  ${productHeader}
  <p id="linePricingHint" class="hint" hidden>Velg «Leie fra» og «Leie til» for å beregne automatisk leiepris.</p><div id="lines">${r.lines.map(l=>`<details class="enquiry-line case-line" data-original-id="${esc(l.originalId)}" data-original-name="${esc(l.originalName)}" data-key="${esc(l.key)}" data-original-missing="${l.originalMissing===true}">
  ${lineSummary(l.image?`<img src="${esc(l.image)}" alt="">`:'<img alt="" hidden>',`<strong class="product-name">${esc(l.name)}</strong><small class="availability"></small>`)}
@@ -144,7 +145,7 @@ function render(){
  ${documentFields(r)}
  <label><input type="checkbox" id="reserve" ${r.stylingJobId?'checked disabled':''} ${(r.reserve??(r.status==='confirmed'?r.reserved:true))?'checked':''}> Reserver produktene og trekk antallet fra ledig beholdning mellom levering og retur ved ordrebekreftelse</label>${nextStepMarkup(r)}${activityMarkup(r,mail)}${r.offerAcceptance&&r.status!=='cancelled'?'<button type="button" id="renewReadLink">Lag ny leselenke</button><label hidden id="readLinkLabel">Personlig leselenke (gyldig i 14 dager)<input id="readLinkValue" readonly></label>':''}`;bindAdminDateFields($('editor'));$('scope').value=r.scope;transportPeriod={start:r.start,end:r.end};updateTransportFields();updateLinePrices(null,true);refreshCopy();void loadPickupSlots();void availability();if(['cancelled','completed'].includes(r.status)){
   for(const b of $('editor').querySelectorAll('input,select,textarea,[data-action],.replaceLine,.removeLine,#addLine,#resetOfferIntro'))b.disabled=true;
-  for(const tag of $('editor').querySelectorAll('.case-edit'))tag.textContent='Vis';
+  $('editor').querySelectorAll('.case-action').forEach(action=>action.classList.add('read-only'));
   $('reviewNext').hidden=true;
  }
 }

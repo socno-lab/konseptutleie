@@ -88,26 +88,33 @@
 #backToList + .case-help{font-size:13px;margin:-10px 0 18px;color:var(--muted)}
 #editor :is(.case-line,.case-block,.case-purchase,.case-fields,.case-grid,.case-product,.case-bar){min-width:0;overflow-wrap:anywhere}
 #editor .case-purchase{padding:0;border:0;margin:0;min-inline-size:0}
-#editor .case-purchase legend{font-size:13px;color:var(--muted)}
+#editor{--case-inset:16px;--case-action-width:104px}
+#editor .purchase-pricing{display:block;padding-inline:var(--case-inset);font-size:13px;color:var(--muted)}
 #editor .case-bar,#editor .case-heading,#editor .case-tools,#editor .case-block>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #editor .case-bar{position:sticky;top:0;z-index:5;background:#e8ede2;color:#30382b;padding:13px 16px;border-bottom:1px solid #c5cdbb;font-size:14px;margin:14px 0 0;font-variant-numeric:tabular-nums}
 #editor .case-bar strong{font-size:16px;letter-spacing:normal}
-#editor .case-heading{margin:18px 0 0}
+#editor .case-heading{margin:18px 0 0;padding-inline:var(--case-inset)}
 #editor .case-heading h3{margin:0;font-weight:600;letter-spacing:normal}
-#editor .case-line,#editor .case-block{display:block;padding:0;margin:0;border:0;border-bottom:1px solid var(--line);font-size:14px}
-#editor :is(.case-line,.case-block)>summary{list-style:none;cursor:pointer;min-height:48px;padding:12px 0;scroll-margin-top:90px}
+#editor .case-line,#editor .case-block{display:block;box-sizing:border-box;width:100%;padding:0;margin:0;border:0;border-bottom:1px solid var(--line);font-size:14px}
+#editor :is(.case-line,.case-block)>summary{list-style:none;cursor:pointer;min-height:48px;padding:12px var(--case-inset);scroll-margin-top:90px}
 #editor :is(.case-line,.case-block)>summary::-webkit-details-marker{display:none}
 #editor .case-block>summary>span:first-child{min-width:0;flex:1}
-#editor .case-line>summary{display:grid;align-items:center;gap:14px;grid-template-columns:58px minmax(0,1fr) 78px 114px 92px}
+#editor .case-line>summary{display:grid;align-items:center;gap:14px;grid-template-columns:58px minmax(0,1fr) 78px 114px var(--case-action-width)}
 #editor .case-line>summary img{width:58px;height:58px;object-fit:contain;background:white}
 #editor .case-product{grid-column:2}
 #editor .case-line .product-name{font-weight:600;letter-spacing:normal;display:block}
 #editor :is(.case-line,.case-block) small{display:block;color:var(--muted);font-size:13px;line-height:1.45;white-space:pre-line;margin-top:3px}
 #editor .case-product .case-state:empty{display:none}
 #editor .case-price,#editor .case-quantity,#editor .case-edit{text-align:right;font-variant-numeric:tabular-nums}
-#editor .case-edit,#editor #reviewNext{text-decoration:underline;text-underline-offset:3px;font-size:13px}
-#editor .case-edit{color:var(--olive)}
-#editor .needs-review :is(.case-state,.case-edit),#editor .case-shortage .availability,#editor #reviewNext,#editor .case-changes{color:#854913;font-weight:600}
+#editor #reviewNext{text-decoration:underline;text-underline-offset:3px;font-size:13px}
+#editor .case-action{display:grid;place-items:center;box-sizing:border-box;width:var(--case-action-width);min-height:38px;border:1px solid currentColor;border-radius:5px;background:#ffffff80;color:var(--olive);font-size:13px;font-weight:600;white-space:nowrap}
+#editor .case-action svg{width:17px;height:17px;flex:none}
+#editor .case-action>span{display:none;align-items:center;gap:7px}
+#editor :is(.case-block,.case-line):not([open])>summary .case-action:not(.read-only) .action-change,
+#editor :is(.case-block,.case-line):not([open])>summary .read-only .action-view,
+#editor :is(.case-block,.case-line)[open]>summary .action-close{display:flex}
+#editor summary:is(:hover,:focus-visible) .case-action{background:#e8ede2}
+#editor .needs-review :is(.case-state,.case-action:not(.read-only)),#editor .case-shortage .availability,#editor #reviewNext,#editor .case-changes{color:#854913;font-weight:600}
 #editor .case-changes{padding:12px;background:#faf0df;font-size:13px}
 #editor .case-changes ul{font-weight:400;padding-left:20px}
 #editor .case-fields{padding:14px 16px;background:#fff;border:1px solid var(--line);margin:0 0 12px;font-size:13px}
@@ -119,10 +126,8 @@
 #editor .case-tools{justify-content:flex-start;gap:12px 20px;margin-top:8px}
 #editor .case-tools [data-finish]{margin-left:auto}
 #editor [data-finish],#editor #reviewNext,#editor .case-tools button{min-height:44px}
-#editor #addLine{margin:16px 0}
-#editor .case-block:has(#deliverySummary){background:#f1f3ed;padding-inline:16px}
-#editor :is(.case-line,.case-block)[open]>summary .case-edit{font-size:0}
-#editor :is(.case-line,.case-block)[open]>summary .case-edit:after{content:'Lukk ↑';font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#editor #addLine{margin:16px var(--case-inset)}
+#editor .case-delivery{background:#f1f3ed;container-type:inline-size}
 #editor .case-fields details summary,#editor .case-changes summary,.case-help summary{cursor:pointer}
 #editor [hidden]{display:none!important}
 @media(max-width:760px){
@@ -132,7 +137,9 @@
  #editor .case-quantity{grid-column:1;text-align:left}
  #editor .case-price{text-align:left}
  #editor .case-fields{padding:10px}
- #editor .case-block:has(#deliverySummary){padding-inline:10px}
+ #editor{--case-inset:10px;--case-action-width:96px}
+ #editor .case-action{min-height:40px}
+ #editor .case-action>span{gap:4px}
  #editor .case-bar{padding:10px;gap:4px 12px;font-size:13px}
  #editor .case-bar strong{font-size:14px}
  #editor .case-tools{gap:6px 12px}
@@ -151,30 +158,26 @@
  #editor .case-bar:has(.case-dirty:not([hidden])) #lineCount{display:none}
 }
 
-#editor .rental-delivery{container-type:inline-size}
-#editor .rental-delivery>summary{padding:17px 0;flex-wrap:nowrap;gap:16px}
-#editor .rental-delivery #deliverySummary{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;line-height:1.4}
+#editor .case-delivery>summary{padding:17px var(--case-inset);flex-wrap:nowrap;gap:16px}
+#editor .case-delivery #deliverySummary{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;line-height:1.4}
+#editor .purchase-delivery #deliverySummary{grid-template-columns:1fr 1fr 1.3fr}
+#editor .delivery-fact small:empty{display:none}
 #editor .delivery-fact{display:flex;gap:10px;min-width:0;padding-right:14px;font-size:13px}
 #editor .delivery-fact+.delivery-fact{border-left:1px solid var(--line);padding-left:clamp(12px,2cqi,26px)}
 #editor .delivery-fact svg{flex:none}
 #editor .delivery-fact strong{display:block;font-size:15px;letter-spacing:normal;margin-top:4px}
-#editor .delivery-edit{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;min-height:38px;border:1px solid var(--olive);border-radius:5px;background:#ffffff80;color:var(--olive)}
-#editor .delivery-edit svg{width:17px;height:17px}
-#editor .delivery-edit .case-edit,#editor .rental-delivery[open]>summary .case-edit:after{text-decoration:none;font-weight:600}
-#editor .rental-delivery[open] .delivery-edit svg{display:none}
-@container (min-width: 921px) and (max-width: 1060px){
+@container (min-width: 953px) and (max-width: 1092px){
  #editor .delivery-fact{gap:6px;padding-right:6px}
  #editor .delivery-fact+.delivery-fact{padding-left:10px}
- #editor .delivery-edit{padding-inline:10px}
 }
-@container (max-width: 920px){
+@container (max-width: 952px){
  #editor .rental-delivery #deliverySummary{grid-template-columns:1fr 1fr;row-gap:16px}
- #editor .delivery-fact:nth-child(odd){border:0;padding-left:0}
+ #editor .rental-delivery .delivery-fact:nth-child(odd){border:0;padding-left:0}
 }
-@container (max-width: 620px){
- #editor .rental-delivery>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 0}
- #editor .rental-delivery #deliverySummary{display:contents}
- #editor .delivery-edit{grid-area:1/2;padding:6px 10px;min-height:40px}
+@container (max-width: 652px){
+ #editor .case-delivery>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px var(--case-inset)}
+ #editor .case-delivery .case-action{grid-area:1/2}
+ #editor .case-delivery #deliverySummary{display:contents}
  #editor .delivery-fact:nth-child(n){border:0;padding:0;gap:8px}
  #editor .delivery-fact:nth-child(n+2){grid-column:1/-1;padding-top:10px;border-top:1px solid var(--line)}
  #editor .delivery-fact strong{font-size:14px;margin-top:1px}
