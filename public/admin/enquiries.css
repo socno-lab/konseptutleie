@@ -151,9 +151,9 @@
 #editor .case-bar strong{margin-left:auto}
 #editor .case-line .case-tools [data-approve]{height:auto;white-space:normal;padding:10px 14px}
 @media(max-width:510px){
- #editor:has(.case-bar) .enquiry-progress ol{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
- #editor:has(.case-bar) .enquiry-progress li{font-size:12px;hyphens:auto}
- #editor:has(.case-bar) .enquiry-progress li:nth-child(4)::before{display:none}
+ #editor:has(.case-bar,.purchase-summary) .enquiry-progress ol{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
+ #editor:has(.case-bar,.purchase-summary) .enquiry-progress li{font-size:12px;hyphens:auto}
+ #editor:has(.case-bar,.purchase-summary) .enquiry-progress li:nth-child(4)::before{display:none}
  #editor .case-tools [data-approve]{width:100%}
  #editor .case-bar:has(.case-dirty:not([hidden])) #lineCount{display:none}
 }
@@ -183,3 +183,5 @@
  #editor .delivery-fact strong{font-size:14px;margin-top:1px}
  #editor .delivery-fact small{margin-top:1px}
 }
+
+#editor .purchase-details p,#editor .purchase-summary dd{overflow-wrap:anywhere;white-space:pre-line}

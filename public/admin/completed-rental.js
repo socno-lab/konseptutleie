@@ -1,4 +1,4 @@
-import {activityDate,activityMarkup,enquiryActivity} from './enquiry-activity.js?v=lagerark20261124';
+import {activityDate,activityMarkup,enquiryActivity} from './enquiry-activity.js?v=case5';
 import {offerAmount,offerPriceMode,offerTotals,offerVatLabel} from './offer-prices.js';
 import {warehouseAddress,workflowTransport} from './transport-model.js';
 

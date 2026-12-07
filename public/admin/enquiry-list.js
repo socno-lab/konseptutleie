@@ -1,5 +1,5 @@
-import {progressBadge} from './rental-progress.js?v=joblink1';
-import {activityDate} from './enquiry-activity.js?v=lagerark20261124';
+import {progressBadge} from './rental-progress.js?v=case5';
+import {activityDate} from './enquiry-activity.js?v=case5';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v.split('-').reverse().join('.'):'';
 import {rentalFollowUp} from '../rental-follow-up.js';

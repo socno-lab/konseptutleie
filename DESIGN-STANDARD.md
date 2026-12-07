@@ -459,3 +459,8 @@ Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med prod
 - I leietilbudet står «Uendret leiepris» under «Erstatter …» på varelinjen når antall og leiepris er uendret. Dette gjelder også med egen innledning.
 - I kjøpshenvendelser står leveringsmåte, avtalt leveringstid og leveringsadresse eller hentested samlet med ikoner rett under totalsummen og før produktene.
 - Leie og kjøp har samme bredde og innrykk for leveringsfelt, produktlinjer, pris og vilkår. Bruk en høyrestilt «Endre»-knapp med blyant på alle redigerbare rader. Vis «Kontroller» ved behov, «Vis» for låste felt og «Lukk» på åpne rader.
+
+### Kjøpshenvendelser i admin
+- Bruk samme fremdriftslinje som ved leie, med «Kjøp fullført» som siste steg. På smal mobil vises tre steg per rad. Marker utsending først når siste dokument er sendt.
+- Vis e-post, status, «Detaljer om henvendelsen», «Neste steg» og «Aktivitet og dokumenter» som i leiesaker. Behold digital aksept med betalingsplikt. Kjøp har ingen lagerreservasjon, plukking eller leieretur.
+- Fullførte kjøp har en skrivebeskyttet oppsummering av bekreftede varer, priser, frakt, rabatt, levering og vilkår. Vis fullføringstidspunkt og behold dokumenthistorikken. Avsluttede kjøps- og leiesaker ligger under «Avsluttede saker».

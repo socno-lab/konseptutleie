@@ -1,4 +1,4 @@
-import {linkedJob} from './completed-rental.js?v=joblink1';
+import {linkedJob} from './completed-rental.js?v=case5';
 
 export function progressText(p){
  if(!p)return '';

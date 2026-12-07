@@ -1,19 +1,20 @@
 import {effectiveReview,overviewBar,editBlock,deliveryBlock,lineSummary,productHeader,updateOverview,bindOverview} from './enquiry-overview.js?v=case4';
-import {progressPanel} from './rental-progress.js?v=joblink1';
-import {completedRental,linkedJob,rentalSummary,jobSummary,thanksStatus} from './completed-rental.js?v=joblink1';
+import {purchaseHeading,purchaseNextStep,purchaseRequirements,completedPurchase,purchaseHelp} from './purchase-flow.js?v=case5';
+import {progressPanel} from './rental-progress.js?v=case5';
+import {completedRental,linkedJob,rentalSummary,jobSummary,thanksStatus} from './completed-rental.js?v=case5';
 import {offerPriceMode,offerAmount,storedOfferAmount,offerTotals} from './offer-prices.js';
 import {shortageReplacementPrice} from './replacement-price.js?v=replacement20261122';
-import {canConfirmReturn} from './return-eligibility.js?v=buy20261206';
-import {nextStepMarkup,nextStepRequirements,nextStep,hasConfirmationChanges} from './enquiry-next-step.js?v=buy20261206';
-import {enquiryListRow,followUpMarkup,openFollowUp} from './enquiry-list.js?v=joblink1';
-import {activityMarkup,progressMarkup,activityDate} from './enquiry-activity.js?v=lagerark20261124';
+import {canConfirmReturn} from './return-eligibility.js?v=case5';
+import {nextStepMarkup,nextStepRequirements,nextStep,hasConfirmationChanges} from './enquiry-next-step.js?v=case5';
+import {enquiryListRow,enquiryListStatus,followUpMarkup,openFollowUp} from './enquiry-list.js?v=case5';
+import {activityMarkup,progressMarkup,activityDate} from './enquiry-activity.js?v=case5';
 import {adminDateKeys,adminDateFieldMarkup,bindAdminDateFields,collectAdminDates,readAdminDateField,setAdminDateField} from './date-fields.js?v=datevalues20261121';
 import {enquiryLineTotal} from './enquiry-line-pricing.js?v=purposemodal20261122';
 import {configureSiteSettings} from '../site-settings.js?v=produktvalg2';
 import {transportModes,customerVisits} from './transport-model.js';
 import {workflowCopy,isLegacyGeneratedOfferIntro} from './offer-copy.js?v=tilbudpris1';
 import {defaultTransportDates,transportDatesAfterPeriodChange} from './transport-dates.js?v=adminprices20261121';
-import {enquiryTabs,enquiryGroup,closedLabel,osloToday} from './enquiries-model.js?v=buy20261206';
+import {enquiryTabs,enquiryGroup,closedLabel,osloToday} from './enquiries-model.js?v=case5';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateValue=id=>readAdminDateField($(id)),setDate=(id,value)=>setAdminDateField($(id),value);
 bindOverview($('editor'));
@@ -60,9 +61,15 @@ function updateOfferTotal(draft){
  output.textContent=label+' · '+(total===null?'Avklares':total.toLocaleString('nb-NO',{maximumFractionDigits:2})+' kr');
 }
 function renderPurchase(r){
- const locked=['completed','confirmed','cancelled','accepted'].includes(r.status);
+ if(r.status==='completed'){
+  document.querySelector('h1').textContent='Kjøp fullført';
+  document.title='Kjøp fullført · Konseptuell';
+  $('editor').innerHTML=completedPurchase(r,mail);
+  return;
+ }
+ const locked=['confirmed','cancelled','accepted'].includes(r.status);
  const field=(id,title,value,number=false)=>`<label>${title}<input id="${id}" ${number?'type="number" min="0" step="0.01"':''} value="${esc(value)}"></label>`;
- $('editor').innerHTML=`<h2>Kjøp · ${esc(r.email)}</h2><p>${esc(r.customer)}</p><p>${esc(r.comment)}</p><p><strong>${esc(r.status==='completed'?'Kjøp fullført':labels[r.status]||r.status)}</strong></p>
+ $('editor').innerHTML=`${purchaseHeading(r,mail)}
  ${overviewBar(true)}
  <fieldset class="case-purchase" aria-label="Levering, varer og priser inkl. mva." ${locked?'disabled':''}>
  ${deliveryBlock(`<div class="case-grid">${field('logistics','Leveringsmåte',r.logistics)}${field('deliveryAddress','Leveringsadresse eller hentested',r.deliveryAddress)}${field('deliveryTime','Avtalt leveringstid',r.deliveryTime)}</div>`,true)}
@@ -76,10 +83,7 @@ function renderPurchase(r){
  ${editBlock('Frakt og rabatt',`<div class="case-grid">${field('transport','Frakt i kr',r.transport,true)}${field('discount','Rabatt i kr',r.discount,true)}</div>`,'costSummary')}
  ${editBlock('Spesifikasjon og vilkår',field('specification','Sofaoppsett og spesifikasjon',r.specification)+field('returnCost','Anslått returkostnad ved angrerett',r.returnCost)+field('payment','Betalingsvilkår',r.payment))}
  </fieldset>
- <section class="next-step"><h3>${['completed','cancelled'].includes(r.status)?'Avsluttet':'Neste steg'}</h3><div class="actions">
- ${locked?r.status==='accepted'?'<button class="button dark" data-action="confirmation">Forhåndsvis ordrebekreftelse</button>':'':`${r.status==='offered'?'':'<button class="button" data-action="save">Lagre utkast</button>'} <button class="button dark" data-action="offer">Forhåndsvis kjøpstilbud</button> <button class="button" data-action="cancel">Avslutt</button>`}
- ${r.status==='confirmed'?'<button class="button dark" id="finishPurchase">Fullfør kjøp</button>':''}
- </div></section><h3>Historikk</h3>${r.history.map((h,i)=>`<p><button type="button" data-history="${i}">${esc(({offer:'Kjøpstilbud',confirmation:'Ordrebekreftelse',acceptance:'Godkjent med betalingsplikt',offer_response:'Kundesvar'})[h.type])} · ${esc(new Date(h.at).toLocaleString('nb-NO'))}</button> ${esc(labels[mail.find(m=>m.reference===h.id)?.status]||'')}</p>`).join('')}`;
+ ${purchaseNextStep(r,mail)}${activityMarkup(r,mail)}`;
  updatePurchase();
  if(locked){
   $('editor').querySelectorAll('.case-action').forEach(action=>action.classList.add('read-only'));
@@ -92,7 +96,9 @@ function purchaseData(){
  return {revision:record.revision,lines:record.lines.map((l,i)=>({key:l.key,name:$('item'+i).value,quantity:num('qty'+i),total:num('sum'+i)})),transport:num('transport'),discount:num('discount'),...Object.fromEntries(['logistics','deliveryAddress','deliveryTime','returnCost','payment','specification'].map(id=>[id,$(id).value]))};
 }
 function updatePurchase(){
- const d=purchaseData();updateOverview($('editor'),record,d,mail);$('buyTotal').textContent=[d.transport,d.discount,...d.lines.map(l=>l.total)].includes(null)?'Fyll ut alle beløp':'Totalt inkl. mva. · '+(d.lines.reduce((a,l)=>a+l.total,0)+d.transport-d.discount).toLocaleString('nb-NO',{maximumFractionDigits:2})+' kr';
+ const d=purchaseData();
+ if($('purchaseRequirements'))$('purchaseRequirements').textContent=purchaseRequirements(d);
+ updateOverview($('editor'),record,d,mail);$('buyTotal').textContent=[d.transport,d.discount,...d.lines.map(l=>l.total)].includes(null)?'Fyll ut alle beløp':'Totalt inkl. mva. · '+(d.lines.reduce((a,l)=>a+l.total,0)+d.transport-d.discount).toLocaleString('nb-NO',{maximumFractionDigits:2})+' kr';
 }
 function renderCompletedRental(r){
  document.querySelector('h1').textContent='Avsluttet leieforhold';
@@ -123,7 +129,7 @@ function render(){
   info.innerHTML='<summary>Om kundedata og oppbevaring</summary>';
   $('backToList').after(info);info.append(help);
  }
- help.closest('details').hidden=completedRental(r);
+ help.closest('details').hidden=r.status==='completed';
  document.querySelector('h1').textContent='Henvendelse';document.title='Henvendelse · Konseptuell';$('overview').hidden=true;$('backToList').hidden=false;$('backToList').href='/admin/enquiries.html?tab='+activeTab;$('editor').hidden=false;if(r.kind==='purchase'){document.querySelector('h1').textContent='Kjøpshenvendelse';return renderPurchase(r);}if(completedRental(r))return renderCompletedRental(r);const input=(key,title,type='text')=>type==='date'?adminDateFieldMarkup(key,title,r[key]):`<label>${title}<input id="${key}" type="${type}" ${type==='number'?priceAttributes(r[key]):'value="'+esc(r[key])+'"'}></label>`;
  $('editor').innerHTML=`<h2>${esc(r.email)}</h2>${r.submittedPrice?`<p><strong>Sum ved innsending: ${esc(r.submittedPrice)}</strong></p>`: ''}${progressMarkup(r,mail)}${progressPanel(r)}${r.status==='offered'&&r.history?.findLast(h=>h.type==='offer')?.followUpEnabled&&r.offerFollowUpStoppedFor!==r.offerAcceptance?.offerId?'<p><button id="stopOfferFollowUp" type="button" class="button">Stopp automatisk oppfølging</button></p>':''}<div class="enquiry-status-row"><span class="enquiry-status-tag">${esc(r.status==='cancelled'&&r.closureReason==='declined'?'Avslått av administrator':labels[r.status]||r.status)}</span><span>${r.reserved?'Produkter reservert':r.returnedAt?'Reservasjon frigitt':'Ingen lagerreservasjon'}</span>${followUpMarkup(r,osloToday(),confirmationLeadDays)}</div><details class="enquiry-help"><summary>Detaljer om henvendelsen</summary><p class="enquiry-reference">Referanse: ${esc(r.id)}</p>${r.requestType==='proposal'?'<p>Få et forslag: Les beskrivelsen, ønsket sted, periode og budsjett i den mottatte e-posten. Legg til produkter og avklar datoer, leveringsmåte og eventuell adresse før du sender tilbud.</p>':''}${r.appointments?.length?`<p>Reserverte tidspunkter: ${r.appointments.map(a=>`${a.kind==='pickupTime'?'Uthenting':'Retur'} ${dateLabel(a.date)} kl. ${esc(a.time)}`).join(' · ')}</p>`:''}</details>
  ${overviewBar(false)}
@@ -238,7 +244,17 @@ async function refreshActivity(){
   const latest=result.records.find(r=>r.id===id);
   if(!latest)return;
   mail=result.mail;
-  if(completedRental(latest)&&!completedRental(record)){record=latest;render();return;}
+  if(latest.kind==='purchase'){
+   if(latest.status!==record.status){
+    if($('editor').querySelector('.case-dirty:not([hidden])')){
+     $('status').textContent='Kjøpssaken har fått ny status. Ta vare på endringene og last siden på nytt.';
+     return;
+    }
+    record=latest;activeTab=enquiryGroup(record);render();return;
+   }
+   if($('purchaseStatus'))$('purchaseStatus').textContent=enquiryListStatus(latest,mail);
+   if($('purchaseHelp'))$('purchaseHelp').textContent=purchaseHelp(latest,mail);
+  }else if(completedRental(latest)&&!completedRental(record)){record=latest;render();return;}
   record.history=latest.history;
   record.jobProgress=latest.jobProgress;
   const panel=$('editor').querySelector('.rental-job-panel');

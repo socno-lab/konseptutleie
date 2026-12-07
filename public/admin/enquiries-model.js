@@ -1,4 +1,4 @@
-export const enquiryTabs=[['new','Nye henvendelser'],['waiting','Avventer tilgjengelighetsbekreftelse'],['accepted','Godkjente tilbud'],['active','Aktive leieforhold'],['expired','Leieperiode utløpt'],['closed','Avsluttet leieforhold'],['purchases','Bekreftede kjøp']];
+export const enquiryTabs=[['new','Nye henvendelser'],['waiting','Avventer tilgjengelighetsbekreftelse'],['accepted','Godkjente tilbud'],['active','Aktive leieforhold'],['expired','Leieperiode utløpt'],['closed','Avsluttede saker'],['purchases','Bekreftede kjøp']];
 export const osloToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Oslo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export function enquiryGroup(record,today=osloToday()){
  if(['cancelled','completed'].includes(record.status))return 'closed';
