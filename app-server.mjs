@@ -95,9 +95,12 @@ export function createServer(options={}){
   let pathname='';
   const missing=async()=>send(404,await readFile(path.join(publicRoot,'404.html')),'text/html; charset=utf-8',{'X-Robots-Tag':'noindex, nofollow','Cache-Control':'no-store'});
   try{
-   // Keep the custom domain unpublished during the temporary-domain preview.
+   // The styling domains share this host. Never forward form data or private links.
    const hosts=[req.headers.host,req.headers['x-forwarded-host']].flatMap(value=>String(value||'').split(',')).map(value=>value.trim().toLowerCase().replace(/:\d+$/,'').replace(/\.$/,''));
-   if(hosts.some(host=>['konseptboligstyling.com','www.konseptboligstyling.com'].includes(host)))return send(404,'<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ikke publisert</title></head><body><main><h1>Nettsiden er ikke publisert.</h1></main></body></html>','text/html; charset=utf-8');
+   if(hosts.some(host=>['konseptboligstyling.com','www.konseptboligstyling.com'].includes(host))){
+    if(!['GET','HEAD'].includes(req.method))return send(405,'','text/plain',{Allow:'GET, HEAD'});
+    return send(301,'','text/plain',{Location:'https://konseptboligstyling.no/'});
+   }
    const url=new URL(req.url,'http://localhost');try{pathname=decodeURIComponent(url.pathname);}catch{return send(400,'Ugyldig URL.');}
    if(['GET','HEAD'].includes(req.method)&&new URL(origin).hostname==='konseptuell.no'&&hosts.includes('www.konseptuell.no'))return send(308,'','text/plain',{Location:'https://konseptuell.no'+url.pathname+url.search});
    const indexing=store.enabled&&indexableEnvironment(origin,env,hosts);
