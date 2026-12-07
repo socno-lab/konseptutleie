@@ -5,6 +5,12 @@ const money=n=>Number.isFinite(n)?n.toLocaleString('nb-NO',{maximumFractionDigit
 const date=s=>s?s.split('-').reverse().join('.'):'Ikke valgt';
 const text=(el,s)=>{if(el.textContent!==s)el.textContent=s;};
 const fieldNames={confirmationIntro:'Innledning i ordrebekreftelse',start:'Leie fra',end:'Leie til',deliveryDate:'Levering / uthenting',pickupDate:'Henting / retur',deliveryMode:'Leveringsmåte',deliveryAddress:'Leveringsadresse',pickupAddress:'Henteadresse',pickupTime:'Uthenting',returnTime:'Returtid',scope:'Prisgrunnlag',transport:'Transport',discount:'Rabatt',payment:'Betalingsvilkår',logistics:'Praktiske avtaler'};
+// Match the saved workflow. A missing original and a selected replacement
+// are distinct facts. Keep the reason for the price cap and customer copy.
+export function effectiveReview(review,originalMissing,id,originalId){
+ return review==='missing'&&originalMissing&&originalId&&id!==originalId?'alternative':review;
+}
+
 export function agreementBaseline(r,mail){
  if(!['accepted','confirmed'].includes(r.status)||r.kind==='purchase')return null;
  const sent=r.history.findLast(h=>h.type==='confirmation'&&h.document?.workflow&&(h.sentAt||mail.some(m=>m.reference===h.id&&m.channel==='customer'&&m.status==='sent')));
@@ -72,7 +78,9 @@ export function updateOverview(editor,r,d,mail){
   if(buy)text(get('.product-name'),line.name||'Produktnavn mangler');
   text(get('.case-quantity'),line.quantity?line.quantity+' stk.':'Antall mangler');
   text(get('.case-price'),money(offerAmount(line.total,mode)));
-  text(get('.case-state'),buy?(check?'Mangler opplysninger':''):get('.review').selectedOptions[0].textContent);
+  const replacement=line.originalMissing&&line.review==='alternative';
+  text(get('.case-state'),buy?(check?'Mangler opplysninger':''):replacement?
+   'Erstatter '+(row.dataset.originalName||'opprinnelig vare'):get('.review').selectedOptions[0].textContent);
   text(get('.case-edit'),check?'Kontroller':'Endre');
   row.classList.toggle('needs-review',check);
   if(check)count++;

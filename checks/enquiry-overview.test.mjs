@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {agreementBaseline,agreementChanges} from '../public/admin/enquiry-overview.js';
+import {effectiveReview,agreementBaseline,agreementChanges} from '../public/admin/enquiry-overview.js';
 const a={key:'a',id:'x',name:'Stol',quantity:2,total:300};
 const b={key:'b',id:'x',name:'Stol',quantity:4,total:600};
 const offer={type:'offer',id:'offer',document:{workflow:{lines:[a]}}};
@@ -25,4 +25,19 @@ test('Compare dates, transport, supplied text and changes of product',()=>{
  const before={lines:[a],transport:0,start:'2027-01-11'};
  const after={lines:[{...a,id:'y',name:'Krakk'}],transport:500,start:'2027-01-12',payment:'Faktura'};
  assert.deepEqual(agreementChanges(before,after,'incl'),['Stol → Krakk','Leie fra · 11.01.2027 → 12.01.2027','Transport · 0 kr → 500 kr','Betalingsvilkår endret']);
+});
+
+import {nextStepRequirements} from '../public/admin/enquiry-next-step.js';
+import {shortageReplacementPrice} from '../public/admin/replacement-price.js';
+test('A replaced shortage is resolved without losing price protection or hiding real shortages',()=>{
+ const record={start:'2026-12-16',end:'2026-12-18',deliveryDate:'2026-12-16',pickupDate:'2026-12-18',transport:0,deliveryMode:'pickup',lines:[{key:'table',id:'original',originalId:'original',total:740,quantity:1}]};
+ const replacement={key:'table',id:'replacement',quantity:1,originalMissing:true,review:effectiveReview('missing',true,'replacement','original')};
+ assert.equal(replacement.review,'alternative');
+ replacement.total=shortageReplacementPrice(record,replacement,870);
+ assert.equal(replacement.total,740);
+ assert.equal(shortageReplacementPrice(record,replacement,600),600);
+ assert.match(nextStepRequirements({...record,lines:[replacement]}),/Klar for gjennomgang/);
+ for(const review of [effectiveReview('missing',true,'original','original'),effectiveReview('missing',false,'replacement','original'),effectiveReview('pending',true,'replacement','original')]){
+  assert.match(nextStepRequirements({...record,lines:[replacement,{...a,review}]}),/kontroller 1 varelinje/);
+ }
 });
