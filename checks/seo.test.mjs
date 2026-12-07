@@ -34,3 +34,15 @@ test('homepage social preview uses the branded delivery photo only on the homepa
  assert.ok(html.includes('https://konseptuell.no/assets/konseptuell-deling.jpg'));
  assert.ok(renderSeo(source,pageModel('/leieprodukt.html',new URLSearchParams('produkt=chair'),products),products,true).includes('og:image" content="https://konseptuell.no/assets/chair.jpg"'));
 });
+
+test('only rental sharing gets a short description, keeping title, photo and search metadata',()=>{
+ for(const buy of [false,true]){
+  const m=pageModel(buy?'/kjopsprodukt.html':'/leieprodukt.html',new URLSearchParams('produkt=chair'),products);
+  const html=renderSeo(source,m,products,true);
+  const meta=key=>html.match(new RegExp('<meta (?:name|property)="'+key+'" content="([^"]*)"'))[1];
+  assert.equal(meta('og:title'),html.match(/<title>(.*?)<\/title>/)[1]);
+  assert.equal(meta('og:image'),'https://konseptuell.no/assets/chair.jpg');
+  assert.equal(meta('og:description'),buy?meta('description'):'Eik. Velg datoer og se leieprisen.');
+  if(!buy)assert.match(meta('description'),/oppgitte fastpriser/);
+ }
+});
