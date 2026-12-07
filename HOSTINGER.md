@@ -10,6 +10,7 @@ I Hostinger → Environment variables, aktiver med Apply changes:
 
 | Variabel | Innhold |
 | --- | --- |
+| SECURITY_MASTER_KEY | Separat tilfeldig hemmelighet på minst 32 byte anbefales. Uten denne brukes nøkkelavledning fra DB_PASSWORD. Se SECURITY-STANDARD.md før bytte. |
 | DB_HOST | Databasevert, normalt localhost på dette webhotellet |
 | DB_NAME | Fullt databasenavn |
 | DB_USER | Fullt brukernavn, med korrekt store/små bokstaver |
@@ -17,7 +18,7 @@ I Hostinger → Environment variables, aktiver med Apply changes:
 | ADMIN_SETUP_KEY | Tilfeldig engangsnøkkel, minst 24 tegn |
 | APP_ORIGIN | Valgfri eksakt HTTPS-adresse uten avsluttende skråstrek. Standard https://blueviolet-ant-597153.hostingersite.com |
 | DB_PORT | Valgfri, standard 3306 |
-| DB_SSL | true hvis databasen krever TLS med gyldig sertifikat |
+| DB_SSL | Ekstern database krever alltid TLS med gyldig sertifikat og korrekt vertsnavn. true aktiverer også TLS ved lokal tilkobling |
 
 Ved domenebytte oppdateres APP_ORIGIN. Hostinger setter PORT. Hemmeligheter skal aldri i GitHub, nettadresser eller chat.
 
@@ -51,4 +52,4 @@ Tilbud/ordrebekreftelse, gjeldende vilkår, angreskjema og Vipps-betalingslenke 
 
 - Nye tilbud sendt fra Konseptuell følges opp én gang etter to virkedager i Oslo-tid. Lørdag, søndag og norske helligdager telles ikke. Tilbudet må fortsatt være åpent og gyldig, og leien må ikke ha startet.
 - Før utsending sjekker appen meldingsreferansene i innboksen og arkivet hos Hostinger Mail med eksisterende postkasseinnlogging over IMAP. Hvis IMAP er utilgjengelig, venter oppfølgingen. Bruk «Stopp automatisk oppfølging» i saken når kunden svarer utenfor tilbudstråden, for eksempel per telefon.
-- Sett `REACH_API_TOKEN` (hemmelig) og `REACH_PROFILE_UUID` (Konseptuells avsenderprofil) som miljøvariabler i Hostinger og bruk Apply changes. Skjemaet viser det frivillige, uavkryssede nyhetsbrevvalget når begge er konfigurert. Reach mottar bare e-postadressen og samtykkedokumentasjon for de som krysser av. Bruk bekreftet påmelding (double opt-in) i profilen.
+- Sett `REACH_API_TOKEN` (hemmelig) og `REACH_PROFILE_UUID` (Konseptuells avsenderprofil) som miljøvariabler i Hostinger og bruk Apply changes. Skjemaet viser det frivillige, uavkryssede nyhetsbrevvalget når begge er konfigurert. Konseptuell ber om bekreftelse via mottaks-e-posten. Reach får kun e-postadressen etter aktiv bekreftelse innen 48 timer. Kontroller separat om profilen sender en ekstra bekreftelse.

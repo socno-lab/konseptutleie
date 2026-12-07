@@ -287,7 +287,7 @@ function render(){
       const inJob=['job','scan-job','in','out'].includes(page)&&data.jobs.some(job=>job.id===jobId);
       stylistMenu.innerHTML='<details><summary aria-label="Meny"><span aria-hidden="true">☰</span> Meny</summary><div class="stylist-menu-options">'
         +button('Startside','stylist-home')+(inJob?button('Returkontroll og oppdrag','job',jobId):'')
-        +button('Lager','stock')+button('Avsluttede oppdrag','archive')+(isPreview()?'<a class="button" href="/admin/">Til administrasjon</a>':button('Logg ut','logout'))+'</div></details>';
+        +button('Lager','stock')+(isPreview()?'<a class="button" href="/admin/">Til administrasjon</a>':button('Logg ut','logout'))+'</div></details>';
     }else{
       nav.innerHTML=button('Oppdrag','jobs')+button('Lager','stock')+button('Avsluttede oppdrag','archive')
         +button('Bruksstatistikk','usage')+button('Stylister','staff')+'<a href="/styling/index.html?visning=stylist" target="_blank" rel="noopener">Forhåndsvis stylistvisning</a>';
@@ -399,7 +399,8 @@ function render(){
       if(i?.state==='check')html+=holdButton;
       const retired=data.retired?.find(unit=>unit.id===itemId);
       if(retired)html='<h1>'+escape(productName(retired))+'</h1><p>'+escape(itemId)+' · Tatt ut av drift · '+escape(reasons[retired.retiredReason])+'</p>';
-      if(i)html+='<details><summary>Skade, tap og uttak av drift</summary>'+deviationForm+'<form data-form="retire"><label>Ta ut av drift<select name="reason" required><option value="">Velg årsak</option>'+Object.entries(reasons).filter(([key])=>isAdminView()||['scrapped','lost'].includes(key)).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label>'+submit('Ta dette eksemplaret ut av drift')+'</form></details>';
+      if(i&&!isAdminView())html+=deviationForm;
+      if(i&&isAdminView())html+='<details><summary>Skade, tap og uttak av drift</summary>'+deviationForm+'<form data-form="retire"><label>Ta ut av drift<select name="reason" required><option value="">Velg årsak</option>'+Object.entries(reasons).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label>'+submit('Ta dette eksemplaret ut av drift')+'</form></details>';
       const product=rows.find(p=>p.id===(i||retired)?.product);
       if(product)html+=productFactCard(product);
       if(itemOrigin==='stock-exceptions')html=button('← Til oversikten','stock-exceptions')+html;
@@ -897,7 +898,9 @@ screen.onsubmit=e=>{
       case 'close-job':
         if(!await stockDialog('Avslutt oppdrag','Avslutt dette oppdraget? Det stenges for nye utsjekkinger.'))return;
         await api('close-job',{id:jobId,note:fields.note||''});
-        await load();await loadJobReturns();go('job');
+        await load();
+        if(isAdminView()){await loadJobReturns();go('job');}
+        else{jobId='';go('jobs');}
         status.textContent='Oppdraget er avsluttet.';
         break;
       case 'checkout':await move(item(),source==='pick'&&itemOrigin==='product'?'assign':!itemOrigin&&paramsFromQr()?'qr-out':'out',fields.job);await showItem(itemId);break;

@@ -48,3 +48,7 @@ Registrer leverandørens artikkelnummer for den konkrete varianten fra produktle
 ## Styling og lager på desktop
 
 Behold den horisontale administrasjonsmenyen på skjermer over 660 px. La Oppdrag være startvisningen, med direkte tilgang til Lager og, for administratorer, Bruksstatistikk, Stylister og Administrasjon. Administratorer har samme direkte menyvalg på mobil, der toppmenyen kan gå over flere linjer. Stylistvisningen har en egen startmeny med store trykkflater.
+
+## Fast sikkerhetsstandard
+
+Les og følg [SECURITY-STANDARD.md](SECURITY-STANDARD.md) ved alle endringer. Bevar rollegrenser, oppbevaringsfrister, beskyttelse av nøkler og aktiv bekreftelse av samtykke. Ved endring bestilt av eier skal standarden og berørte sikkerhetstester oppdateres samtidig. Stylinginnloggingen beholdes som i dag.

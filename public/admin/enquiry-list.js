@@ -15,7 +15,7 @@ export function followUpMarkup(r,today,leadDays){
 }
 export function enquiryListStatus(r,mail=[],now=Date.now()){
  if(r.status==='waiting')return 'Avventer tilgjengelighetsbekreftelse';
- if(r.status==='completed')return 'Returnert / hentet';
+ if(r.status==='completed')return r.kind==='purchase'?'Kjøp fullført':'Returnert / hentet';
  if(r.status==='cancelled'&&r.closureReason==='declined')return 'Avslått av administrator';
  if(r.status==='cancelled')return r.customerReply?.action==='decline'?'Tilbud avslått':r.history?.some(h=>h.type==='confirmation')?'Avbestilt':'Avsluttet';
  if(r.status==='changes_requested')return 'Endring ønsket';

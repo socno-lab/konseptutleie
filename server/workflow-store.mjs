@@ -1,3 +1,4 @@
+import {queueSecret} from './security-controls.mjs';
 import {purchaseSource,purchaseTerms,purchaseTotal} from './purchase-workflow.mjs';
 import {offerPriceMode} from '../public/admin/offer-prices.js';
 import {reserveRental,pickedReservations} from './rental-picking.mjs';
@@ -18,7 +19,7 @@ import {documentDigest,workflowRecord,rentalWorkflowSource,editWorkflow,validate
 import {issueOfferAccess,offerLink,tokenHash,day} from './offer-access.mjs';
 function validateConfirmationTransport(r,all){if(r.deliveryMode&&r.deliveryMode!=='pickup'&&!r.deliveryAddress)fail('Fyll inn leverings-/henteadresse før ordrebekreftelse.',400);if(r.deliveryMode==='undecided')fail('Velg leveringsmåte før ordrebekreftelse.',400);return scheduleAppointments(r,all);}
 const fail=(message,status=409)=>{throw Object.assign(Error(message),{status});};
-export function workflowStore(init,pool,{today=osloToday}={}){
+export function workflowStore(init,pool,{today=osloToday,security}={}){
  async function sync(){await init();const source=new Map();const [rows]=await pool.execute('SELECT body FROM ku_enquiries');for(const row of rows){const s=JSON.parse(row.body);if(!rentalWorkflowSource(s)&&!purchaseSource(s))continue;const r=workflowRecord(s);source.set(r.id,r);await pool.execute('INSERT IGNORE INTO ku_workflow(id,body) VALUES (?,?)',[r.id,JSON.stringify(r)]);}return source;}
  async function records(){const source=await sync();const [rows]=await pool.execute('SELECT body FROM ku_workflow');return rows.map(row=>{const r=JSON.parse(row.body),original=source.get(r.id);if(original?.submittedPrice)r.submittedPrice=original.submittedPrice;if(!r.purpose&&original?.purpose)r.purpose=original.purpose;r.customerType=r.customerType||original?.customerType||'consumer';r.lines=r.lines.map(l=>{const old=original?.lines.find(x=>x.id===l.originalId&&x.key===l.key);return {...l,...(l.originalTotal==null&&old?.total!=null?{originalTotal:old.total,originalQuantity:old.quantity}:{})};});return r.deliveryMode?r:{...r,deliveryMode:original?.deliveryMode||'undecided',deliveryAddress:original?.deliveryAddress||'',pickupTime:r.pickupTime||'',returnTime:r.returnTime||''};});}
  return {
@@ -88,6 +89,13 @@ export function workflowStore(init,pool,{today=osloToday}={}){
  if(action==='complete'&&current.status==='completed'){await c.commit();return current;}
  const sale=current.kind==='purchase';
  if(sale){
+  if(action==='complete'){
+   if(current.status!=='confirmed'||input.sendThanks)fail('Bare bekreftede kjøp kan fullføres.');
+   const closedAt=new Date().toISOString();
+   const next={...current,status:'completed',closedAt,updatedAt:closedAt,revision:current.revision+1};
+   await c.execute('UPDATE ku_workflow SET body=? WHERE id=?',[JSON.stringify(next),id]);
+   await c.commit();return next;
+  }
   if(!['offer','confirmation','save','cancel'].includes(action)||input.reserve)fail('Dette valget gjelder ikke kjøp.');
   if(['confirmed','completed','cancelled'].includes(current.status)||current.status==='accepted'&&action!=='confirmation')fail('Godkjente kjøp kan ikke endres her.');
   if(current.status==='offered'&&action==='save')fail('Send et oppdatert tilbud i stedet.');
@@ -142,7 +150,7 @@ export function workflowStore(init,pool,{today=osloToday}={}){
   next.history.at(-1).document.hasLabels=snapshot.warehouse.items.some(i=>i.physical);
  }
  await c.execute('INSERT INTO ku_enquiries(id,fingerprint,body,created_at) VALUES (?,?,?,?)',[messageId,'workflow',JSON.stringify(snapshot),Date.now()]);await c.execute('INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,\'customer\',?)',[messageId,Date.now()]);
- if(mailToken)await c.execute('INSERT INTO ku_offer_mail_secret(message_id,token) VALUES (?,?)',[messageId,mailToken]);
+ if(mailToken)await queueSecret(c,security,messageId,mailToken,next.offerAcceptance.expiresAt);
  }
  if(action==='complete'&&input.sendThanks===true){
  const messageId=randomUUID(),snapshot={id:messageId,email:next.email,kind:'rental',receivedAt:next.updatedAt,documentType:'return',workflow:{...next,history:[]},lines:[]};

@@ -47,7 +47,7 @@ import {migrateProducts} from './server/walls.mjs';
 import {digest,secretEqual,hashPassword,verifyPassword,sessionToken,issueSession,expiredCookie} from './server/auth.mjs';
 import {staticImages,imageMime,mediaUsage} from './server/images.mjs';
 
-function offerRequestToken(req,url){return req.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1]??url.searchParams.get('token');}
+function offerRequestToken(req,url){return req.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];}
 const root=path.dirname(fileURLToPath(import.meta.url)),publicRoot=path.join(root,'public');
 const seed=JSON.parse(await readFile(path.join(root,'data/catalog-export-2026-10-17.json'),'utf8'));
 seed.products=migrateProducts(removeRetiredCosts(seed.products));
@@ -59,7 +59,12 @@ function publicPurposeMembership(product){
  return overrides&&Object.keys(overrides).some(purpose=>purpose!=='produksjon')
   ?{purposesExplicit:true,purposes:resolvedProductPurposes(product)}:{};
 }
-export function publicCatalog(data){configureSiteSettings(data.settings);configureWorkflowPricing(data.settings);data={...data,products:withPackageAddons(data.products)};const projected={...data,products:sortProducts(data.products.filter(p=>p.active&&!p.deletedAt)).map(p=>{const {purchaseUnitPrice,acquisitionCost,dimensionsLegacy,articleNumber,updatedAt,...visible}=p;const rentalRates=rentalRateSets(p,data.products);return {...visible,...publicPurposeMembership(p),...(physicalRentalProduct(p)&&(p.qrStock||p.stock-p.unavailable<=0)?{rentalRentedOut:p.stock-p.unavailable<=0}:{}),buyoutUnitPrice:addonBuyoutPrice(p),rentalEnabled:p.rentalEnabled!==false,saleEnabled:salesEnabled(p),salePrice:saleUnitPrice(p),...rentalRates.standard,rentalRates,purchasePrice:resolvedPackagePurchasePrice(p,data.products),maxQuantity:remaining(p.id,{},data.products),includes:p.isPackage?(p.components||[]).map(c=>`${c.quantity} × ${data.products.find(x=>x.id===c.id)?.name||'Ukjent objekt'}`):undefined};})};
+const publicProductFields=new Set(('active addonOnly brand builderCrop builderImage builderMirror businessPurchase buyoutUnitPrice category color components deliveryIncluded deliveryNote description dimensions gallery id image imageBounds imageDescriptions includes isExample isPackage isProposal isService material maxQuantity maximumQuantity minimumQuantity moduleRequired moduleRole moduleSeries moduleWidth monthPrice name offeringType packageCustomPricing packageEditable placeholderIcon price priceOnRequest purchasePrice purchasePriceMode purposeOrder purposeOverrides purposes purposesExplicit recommendedProducts relatedAddOns relatedPackages rentalAlternatives rentalEnabled rentalModuleMinimum rentalPricingMode rentalRates rentalRentedOut rentalRequiredQuantity rentalStartQuantity requiredProductId requiredProductQuantity saleEnabled salePrice serviceContents serviceGroup serviceOptionLabel serviceOrder servicePeriod serviceVariant sortOrder stock stylingContinuation subcategory suggestedAddOns swatchColor type unavailable variantDisplay variantGroup variantLabel variantOrder wallCover wallFrames wallGroup wallOrder weekPrice').split(' '));
+const publicSettingFields=new Set('confirmationLeadDays catalogOrder landingContent collections categories pricing delivery home imageLabels imageNames contentPages'.split(' '));
+const selectPublic=(obj,fields)=>Object.fromEntries(Object.entries(obj||{}).filter(([key])=>fields.has(key)));
+export function publicCatalog(data){configureSiteSettings(data.settings);configureWorkflowPricing(data.settings);data={...data,products:withPackageAddons(data.products)};const projected={revision:data.revision,updatedAt:data.updatedAt,settings:selectPublic(data.settings,publicSettingFields),products:sortProducts(data.products.filter(p=>p.active&&!p.deletedAt)).map(p=>{const visible=selectPublic(p,publicProductFields);const rentalRates=rentalRateSets(p,data.products);return {...visible,...publicPurposeMembership(p),...(physicalRentalProduct(p)&&(p.qrStock||p.stock-p.unavailable<=0)?{rentalRentedOut:p.stock-p.unavailable<=0}:{}),buyoutUnitPrice:addonBuyoutPrice(p),rentalEnabled:p.rentalEnabled!==false,saleEnabled:salesEnabled(p),salePrice:saleUnitPrice(p),...rentalRates.standard,rentalRates,purchasePrice:resolvedPackagePurchasePrice(p,data.products),maxQuantity:remaining(p.id,{},data.products),includes:p.isPackage?(p.components||[]).map(c=>`${c.quantity} × ${data.products.find(x=>x.id===c.id)?.name||'Ukjent objekt'}`):undefined};})};
+ // QR flags are required for outstanding reservations but must never enter the response.
+ Object.defineProperty(projected,'inventoryFlags',{value:data.products.filter(p=>p.active&&!p.deletedAt&&p.qrStock).map(p=>({id:p.id,qrStock:true}))});
  Object.defineProperty(projected,'productDates',{value:new Map(data.products.map(p=>[p.id,p.updatedAt]))});
  return projected;
 }
@@ -133,6 +138,14 @@ export function createServer(options={}){
     return out(200,await submissions.submit(input,catalog.products,digest(String(req.socket.remoteAddress||'shared')),{confirmationLeadDays:catalog.settings?.confirmationLeadDays,verifyDelivery:(...args)=>delivery.verifyQuote(...args,catalog.products)}));
    }
    if(pathname==='/aksepter-tilbud.html'&&['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(root,'server/templates/offer.html')),'text/html; charset=utf-8',{'Referrer-Policy':'no-referrer'});
+   if(pathname==='/api/newsletter-confirm'&&req.method==='POST'){
+    if(req.headers.origin!==origin)return out(403,{error:'Ugyldig opprinnelse.'});
+    if(!submissions.newsletterEnabled||!store.confirmNewsletter)return out(503,{ok:false});
+    const {id,token}=await json(req,1024);
+    if(typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id)||!await store.confirmNewsletter(id,token,Date.now()))return out(400,{ok:false});
+    void submissions.flush();return out(200,{ok:true},{'Cache-Control':'no-store'});
+   }
+   if(['/api/offer-terms','/api/offer-acceptance'].includes(pathname)&&url.searchParams.has('token'))return out(404,{error:'Ugyldig lenke.'});
    if(pathname==='/api/offer-terms'&&req.method==='GET'){
     if(!store.enabled||!store.offerAcceptance)return out(503,{error:'Tilbudet er midlertidig utilgjengelig.'});
     const result=await store.offerAcceptance(offerRequestToken(req,url),false,{},true),terms=result.rentalTerms;if(!terms)throw error('Dette tilbudet har ikke lagrede leiebetingelser.',404);
@@ -148,7 +161,7 @@ export function createServer(options={}){
    }
    if(pathname==='/api/rental-availability'&&req.method==='GET'){
     const start=url.searchParams.get('start'),end=url.searchParams.get('end');if(!/^\d{4}-\d{2}-\d{2}$/.test(start||'')||!/^\d{4}-\d{2}-\d{2}$/.test(end||'')||start>end)throw error('Velg gyldige datoer.');
-    const catalog=await readPublicCatalog(),records=store.enabled&&store.outstandingReservations?await store.outstandingReservations(catalog.products):store.enabled&&store.workflowRecords?await store.workflowRecords():[];return out(200,{reserved:Object.fromEntries(catalog.products.map(p=>[p.id,reservedQuantity(records,p.id,start,end)]))});
+    const catalog=await readPublicCatalog(),records=store.enabled&&store.outstandingReservations?await store.outstandingReservations(catalog.inventoryFlags):store.enabled&&store.workflowRecords?await store.workflowRecords():[];return out(200,{reserved:Object.fromEntries(catalog.products.map(p=>[p.id,reservedQuantity(records,p.id,start,end)]))});
    }
    if(pathname==='/api/delivery-estimate'){
     if(req.method==='GET'){if(store.enabled)await readCatalog();return out(200,{enabled:delivery.enabled,rates:deliveryRates,warehouse});}

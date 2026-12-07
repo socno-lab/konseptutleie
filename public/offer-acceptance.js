@@ -1,7 +1,7 @@
 let purchase=null;
-const legacyToken=new URLSearchParams(location.search).get('token');
+const legacyToken=Date.now()<Date.UTC(2027,0,7)?new URLSearchParams(location.search).get('token'):null;
 const token=new URLSearchParams((location.hash||'').slice(1)).get('token')||legacyToken;
-if(legacyToken&&globalThis.history)history.replaceState(null,'',location.pathname+'#token='+encodeURIComponent(token));
+if(location.search&&globalThis.history)history.replaceState(null,'',location.pathname+'#token='+encodeURIComponent(token||''));
 const offerHeaders={Authorization:'Bearer '+(token||'')};
 const status=document.getElementById('acceptanceStatus'),form=document.getElementById('acceptanceForm'),host=document.getElementById('offerDocument');
 async function request(accept=false){const response=await fetch('/api/offer-acceptance',{method:accept?'POST':'GET',headers:accept?{'Content-Type':'application/json'}:offerHeaders,body:accept?JSON.stringify({token,...(purchase?{paymentObligation:document.getElementById('agree').checked,termsHash:purchase.rentalTerms.sha256}:{}),agreement:document.getElementById('agree').checked===true,decision:document.getElementById('replyDecision').value,message:document.getElementById('replyMessage').value,pickupTime:document.getElementById('pickupTime')?.value||'',returnTime:document.getElementById('returnTime')?.value||'',earlyStartConsent:document.getElementById('earlyStartConsent').checked===true}):undefined,cache:'no-store'});const value=await response.json();if(!response.ok)throw Error(value.error||'Kunne ikke åpne tilbudet.');return value;}

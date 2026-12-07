@@ -121,7 +121,7 @@ export function createSubmissionSender(env,store,sendOverride){
       status=result.accepted?.some(address=>String(address).toLowerCase()===mailbox)?'sent':'pending';
      }else{
      const terms=job.snapshot.rentalTerms,termsAttachment=terms&&['offer','confirmation'].includes(job.snapshot.documentType)?[{filename:rentalTermsFilename(terms),content:await rentalTermsPdf(terms),contentType:'application/pdf',contentDisposition:'attachment'}]:[];
-     const snapshot=['acceptance','offer_response','return','reminder','invoice_reminder','offer_follow_up'].includes(job.snapshot.documentType)?{...job.snapshot,lines:[]}:job.snapshot.documentType?{...job.snapshot,lines:job.snapshot.lines.map(l=>workflowAddonLine(l))}:job.snapshot;const pictures=await illustrated(snapshot),message=job.snapshot.documentType?workflowEmail({...pictures.snapshot,channel:job.channel,logoSrc:'cid:konseptuell-logo'}):job.snapshot.acquisition==='proposal'?proposalEmail(pictures.snapshot,job.channel):enquiryEmail(pictures.snapshot,job.channel),result=await send({...message,from:{name:'Konseptuell',address:mailbox},to,replyTo:internal&&job.snapshot.documentType!=='invoice_reminder'?{name:job.snapshot.name,address:job.snapshot.email}:{name:'Konseptuell',address:mailbox},messageId:`<${job.id}.${job.channel}@konseptuell.no>`,attachments:[{filename:'konseptuell-logo.png',content:await logoBytes(),cid:'konseptuell-logo',contentType:'image/png',contentDisposition:'inline'},...pictures.attachments,...termsAttachment],disableFileAccess:true,disableUrlAccess:true});
+     const snapshot=['acceptance','offer_response','return','reminder','invoice_reminder','offer_follow_up'].includes(job.snapshot.documentType)?{...job.snapshot,lines:[]}:job.snapshot.documentType?{...job.snapshot,lines:job.snapshot.lines.map(l=>workflowAddonLine(l))}:job.snapshot;const pictures=await illustrated(snapshot),message=job.snapshot.documentType?workflowEmail({...pictures.snapshot,channel:job.channel,logoSrc:'cid:konseptuell-logo'}):job.snapshot.acquisition==='proposal'?proposalEmail(pictures.snapshot,job.channel):enquiryEmail(pictures.snapshot,job.channel),result=await send({...message,...confirmationFooter(message,job.snapshot.confirmNewsletterUrl),from:{name:'Konseptuell',address:mailbox},to,replyTo:internal&&job.snapshot.documentType!=='invoice_reminder'?{name:job.snapshot.name,address:job.snapshot.email}:{name:'Konseptuell',address:mailbox},messageId:`<${job.id}.${job.channel}@konseptuell.no>`,attachments:[{filename:'konseptuell-logo.png',content:await logoBytes(),cid:'konseptuell-logo',contentType:'image/png',contentDisposition:'inline'},...pictures.attachments,...termsAttachment],disableFileAccess:true,disableUrlAccess:true});
      status=result.accepted?.some(address=>String(address).toLowerCase()===to.toLowerCase())?'sent':'pending';
      }
     }catch(error){status=status==='pending'||retryableMailError(error)?'pending':'uncertain';console.error('E-post '+job.channel+' '+job.id+': '+String(error.code||'SMTP').replace(/[^A-Z0-9_]/gi,''));}
@@ -154,4 +154,12 @@ export function createSubmissionSender(env,store,sendOverride){
    void flush();return {ok:true,reference:value.id,receipt:customerReceipt(claim.snapshot||snapshot)};
   }finally{active--;}
  },close(){transport?.close();}};
+}
+
+function confirmationFooter(message,url){
+ if(!url)return {};
+ const html=message.html||'';
+ const link='<p><a href="'+url+'">Bekreft påmelding til nyhetsbrev</a> innen 48 timer. Dette er frivillig og påvirker ikke forespørselen.</p>';
+ return {text:(message.text||'')+'\n\nBekreft påmelding til nyhetsbrev innen 48 timer: '+url,
+ html:/<\/body>/i.test(html)?html.replace(/<\/body>/i,link+'</body>'):html+link};
 }

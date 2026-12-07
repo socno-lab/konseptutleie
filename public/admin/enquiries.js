@@ -55,15 +55,16 @@ function updateOfferTotal(draft){
  output.textContent=label+': '+(total===null?'Avklares':new Intl.NumberFormat('nb-NO',{style:'currency',currency:'NOK'}).format(total));
 }
 function renderPurchase(r){
- const locked=['confirmed','cancelled','accepted'].includes(r.status);
+ const locked=['completed','confirmed','cancelled','accepted'].includes(r.status);
  const field=(id,title,value,number=false)=>`<label>${title}<input id="${id}" ${number?'type="number" min="0" step="0.01"':''} value="${esc(value)}"></label>`;
- $('editor').innerHTML=`<h2>Kjøp · ${esc(r.email)}</h2><p>${esc(r.customer)}</p><p>${esc(r.comment)}</p><p><strong>${esc(labels[r.status]||r.status)}</strong></p>
+ $('editor').innerHTML=`<h2>Kjøp · ${esc(r.email)}</h2><p>${esc(r.customer)}</p><p>${esc(r.comment)}</p><p><strong>${esc(r.status==='completed'?'Kjøp fullført':labels[r.status]||r.status)}</strong></p>
  <fieldset ${locked?'disabled':''}><legend>Varer og priser inkl. mva.</legend>
  ${r.lines.map((l,i)=>`<div class="form-grid">${field('item'+i,'Produkt og variant',l.name)}${field('qty'+i,'Antall',l.quantity,true)}${field('sum'+i,'Linjesum i kr',l.total,true)}</div>`).join('')}
  <p>Endrer du antallet, beregnes linjesummen på nytt fra lagret stykkpris. Kontroller summen før sending.</p>
  <div class="form-grid">${field('specification','Sofaoppsett og spesifikasjon',r.specification)}${field('transport','Frakt i kr',r.transport,true)}${field('discount','Rabatt i kr',r.discount,true)}${field('logistics','Leveringsmåte',r.logistics)}${field('deliveryAddress','Leveringsadresse eller hentested',r.deliveryAddress)}${field('deliveryTime','Avtalt leveringstid',r.deliveryTime)}${field('returnCost','Anslått returkostnad ved angrerett',r.returnCost)}${field('payment','Betalingsvilkår',r.payment)}</div></fieldset>
  <p id="buyTotal"></p>
  ${locked?r.status==='accepted'?'<button class="button dark" data-action="confirmation">Forhåndsvis ordrebekreftelse</button>':'':`${r.status==='offered'?'':'<button class="button" data-action="save">Lagre utkast</button>'} <button class="button dark" data-action="offer">Forhåndsvis kjøpstilbud</button> <button class="button" data-action="cancel">Avslutt</button>`}
+ ${r.status==='confirmed'?'<button class="button dark" id="finishPurchase">Fullfør kjøp</button>':''}
  <h3>Historikk</h3>${r.history.map((h,i)=>`<p><button type="button" data-history="${i}">${esc(({offer:'Kjøpstilbud',confirmation:'Ordrebekreftelse',acceptance:'Godkjent med betalingsplikt',offer_response:'Kundesvar'})[h.type])} · ${esc(new Date(h.at).toLocaleString('nb-NO'))}</button> ${esc(labels[mail.find(m=>m.reference===h.id)?.status]||'')}</p>`).join('')}`;
  updatePurchase();
 }
@@ -83,6 +84,10 @@ async function saveAction(action,data,id=record.id){const result=await api(`/api
 $('enquiryTabs').onclick=async e=>{if(busy)return;const b=e.target.closest('[data-tab]');if(!b)return;activeTab=b.dataset.tab;$('editor').hidden=true;record=null;list();try{const result=await api('/api/admin/enquiries');records=result.records;mail=result.mail;list();}catch(error){reportError(error.message);}};
 $('search').oninput=list;
 $('editor').onclick=async e=>{if(busy)return;
+ if(e.target.id==='finishPurchase'){
+  if(!confirm('Er kjøpet levert og nødvendig dokumentasjon arkivert? Saken slettes etter 30 dager.'))return;
+  busy=true;try{await saveAction('complete',{revision:record.revision});$('status').textContent='Kjøpet er fullført.';}catch(error){reportError(error.message);}finally{busy=false;}return;
+ }
  if(e.target.id==='stopOfferFollowUp'){busy=true;try{await saveAction('stop-follow-up',{revision:record.revision});$('status').textContent='Automatisk tilbudsoppfølging stoppet.';}catch(error){reportError(error.message);}finally{busy=false;}return;}
  if(e.target.id==='renewReadLink'){
   const button=e.target,order=record;button.disabled=true;

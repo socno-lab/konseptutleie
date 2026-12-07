@@ -132,3 +132,25 @@ test('purchase requests and mixed requests defer consent to the separate confirm
   }
  }
 });
+
+test('newsletter proof link appears in customer receipt only, GET cannot enrol and POST checks origin',async t=>{
+ const store=memory(),messages=[],origin='https://konseptuell.no';
+ const settings={...env,REACH_PROFILE_UUID:'a'.repeat(36),REACH_API_TOKEN:'fixture'};
+ const send=async message=>{messages.push(message);return {accepted:[message.to]};};
+ const pending=store.pendingEnquiryMail.bind(store);
+ store.pendingEnquiryMail=async now=>(await pending(now)).map(j=>j.channel==='customer'?{...j,snapshot:{...j.snapshot,confirmNewsletterUrl:origin+'/bekreft-nyhetsbrev.html#test'}}:j);
+ const sender=createSubmissionSender(settings,store,send);
+ await sender.submit({...sample(),newsletterConsent:true},products,'client');await settle(store);
+ assert.equal(messages.length,2);
+ for(const m of messages)for(const part of [m.html,m.text])assert.equal(part.includes('/bekreft-nyhetsbrev.html#test'),m.to===sample().email);
+ let calls=0;store.confirmNewsletter=async()=>{calls++;return true;};
+ const server=createServer({store,origin,env:settings,sendMail:send});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>server.close());
+ const base='http://127.0.0.1:'+server.address().port,url=base+'/api/newsletter-confirm';
+ assert.equal((await fetch(base+'/bekreft-nyhetsbrev.html')).status,200);
+ assert.equal((await fetch(url)).status,404);
+ const request={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:sample().id,token:'test'})};
+ assert.equal((await fetch(url,request)).status,403);assert.equal(calls,0);
+ request.headers.origin=origin;
+ assert.equal((await fetch(url,request)).status,200);assert.equal(calls,1);
+});

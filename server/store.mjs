@@ -1,3 +1,4 @@
+import {controls,databaseTls,protectLegacy} from './security-controls.mjs';
 import {purchaseSource} from './purchase-workflow.mjs';
 import {approveMissingPhotos} from '../public/product-image-descriptions.js';
 import {migrateOfferAccess,offerLink} from './offer-access.mjs';
@@ -22,13 +23,15 @@ import {removeRetiredCosts} from './catalog.mjs';
 
 export function createMysqlStore(env,seed){
  const enabled=!!(env.DB_HOST&&env.DB_USER&&env.DB_NAME&&env.DB_PASSWORD);
- const pool=enabled?mysql.createPool({host:env.DB_HOST,port:Number(env.DB_PORT||3306),user:env.DB_USER,password:env.DB_PASSWORD,database:env.DB_NAME,connectionLimit:5,queueLimit:30,connectTimeout:8000,charset:'utf8mb4',timezone:'Z',ssl:env.DB_SSL==='true'?{rejectUnauthorized:true}:undefined}):null;
+ const security=enabled?controls(env):null;
+ const pool=enabled?mysql.createPool({host:env.DB_HOST,port:Number(env.DB_PORT||3306),user:env.DB_USER,password:env.DB_PASSWORD,database:env.DB_NAME,connectionLimit:5,queueLimit:30,connectTimeout:8000,charset:'utf8mb4',timezone:'Z',ssl:databaseTls(env)}):null;
  let ready;
  async function init(){
   if(!enabled)throw Error('Database er ikke konfigurert.');
   if(!ready)ready=(async()=>{
    for(const sql of [
     ...stylingSchema,
+    'CREATE TABLE IF NOT EXISTS ku_newsletter_proof (submission_id CHAR(36) PRIMARY KEY,email_hash CHAR(43) NOT NULL,consent_text TEXT NOT NULL,requested_at BIGINT NOT NULL,confirmed_at BIGINT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS ku_catalog_migrations (name VARCHAR(100) PRIMARY KEY)',
     'CREATE TABLE IF NOT EXISTS ku_workflow (id CHAR(36) PRIMARY KEY, body LONGTEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS ku_warehouse_documents (confirmation_id CHAR(36) PRIMARY KEY,order_id CHAR(36) NOT NULL,picklist LONGBLOB NOT NULL,labels LONGBLOB,sent_at BIGINT,FOREIGN KEY(order_id) REFERENCES ku_workflow(id) ON DELETE CASCADE)',
@@ -43,6 +46,7 @@ export function createMysqlStore(env,seed){
     'CREATE TABLE IF NOT EXISTS ku_enquiries (id CHAR(36) PRIMARY KEY, fingerprint CHAR(64) NOT NULL, body LONGTEXT NOT NULL, created_at BIGINT NOT NULL, INDEX(created_at))',
     "CREATE TABLE IF NOT EXISTS ku_offer_access (order_id CHAR(36) NOT NULL,offer_id CHAR(36) NOT NULL,kind VARCHAR(8) NOT NULL,expires BIGINT NOT NULL,token_hash CHAR(64) NOT NULL UNIQUE,PRIMARY KEY(order_id,kind),FOREIGN KEY(order_id) REFERENCES ku_workflow(id) ON DELETE CASCADE)",
     "CREATE TABLE IF NOT EXISTS ku_offer_mail_secret (message_id CHAR(36) PRIMARY KEY,token CHAR(43) NOT NULL,FOREIGN KEY(message_id) REFERENCES ku_enquiries(id) ON DELETE CASCADE)",
+    'CREATE TABLE IF NOT EXISTS ku_offer_mail_secret_v2 (message_id CHAR(36) PRIMARY KEY,ciphertext VARCHAR(128) NOT NULL,expires BIGINT NOT NULL,FOREIGN KEY(message_id) REFERENCES ku_enquiries(id) ON DELETE CASCADE)',
     "CREATE TABLE IF NOT EXISTS ku_enquiry_mail (submission_id CHAR(36) NOT NULL, channel VARCHAR(12) NOT NULL, status VARCHAR(16) NOT NULL DEFAULT 'pending', attempts INT NOT NULL DEFAULT 0, next_at BIGINT NOT NULL, lease_until BIGINT NOT NULL DEFAULT 0, PRIMARY KEY(submission_id,channel), INDEX(status,next_at))",
     'CREATE TABLE IF NOT EXISTS ku_submissions (id CHAR(36) PRIMARY KEY, fingerprint CHAR(64) NOT NULL, status VARCHAR(16) NOT NULL, created_at BIGINT NOT NULL, INDEX(created_at))',
     'CREATE TABLE IF NOT EXISTS ku_submission_limits (bucket VARCHAR(90) PRIMARY KEY, attempts INT NOT NULL, reset_at BIGINT NOT NULL)',
@@ -69,6 +73,7 @@ export function createMysqlStore(env,seed){
     if(tableCopy.affectedRows)cleaned=updateSideTableCopy(cleaned);
     if(JSON.stringify(nextSettings)!==JSON.stringify(currentSettings))await connection.execute('UPDATE ku_site_settings SET revision=revision+1,body=? WHERE id=1',[JSON.stringify(nextSettings)]);
     await migrateOfferAccess(connection);
+    await protectLegacy(connection,security);
     const [addition]=await connection.execute('INSERT IGNORE INTO ku_catalog_migrations (name) VALUES (?)',['rental-furniture-20261123']);
     if(addition.affectedRows){
      const ids=new Set(['obj_ikea_skansnas_brun','obj_ikea_skansnas_lys','obj_hm_nattbord_1108352003','obj_ikea_vihals_gronn']);
@@ -136,7 +141,7 @@ export function createMysqlStore(env,seed){
    await connection.execute('UPDATE ku_catalog SET revision=revision+1,body=?,updated_at=? WHERE id=1',[JSON.stringify(products),updatedAt]);await connection.commit();return {revision:revision+1,products,updatedAt,...(registration?{ids}:{})};
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
  }
- const workflow=workflowStore(init,pool);
+ const workflow=workflowStore(init,pool,{security});
  return {...workflow,...stylingStore(init,pool,query,async db=>{
    const [[catalog]]=await db.execute('SELECT body FROM ku_catalog WHERE id=1 FOR UPDATE');
    return product=>promoteConfirmedStock(db,JSON.parse(catalog.body),product);
@@ -176,15 +181,38 @@ export function createMysqlStore(env,seed){
     }
     await connection.execute('INSERT INTO ku_enquiries(id,fingerprint,body,created_at) VALUES (?,?,?,?)',[id,fingerprint,JSON.stringify(snapshot),now]);
     if(rentalWorkflowSource(snapshot)||purchaseSource(snapshot))await connection.execute('INSERT IGNORE INTO ku_workflow(id,body) VALUES (?,?)',[id,JSON.stringify(workflowRecord(snapshot))]);
-    for(const channel of ['internal','customer',...(snapshot.newsletterConsent?['newsletter']:[])])await connection.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,?,?)",[id,channel,now]);
+    for(const channel of ['internal','customer'])await connection.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,?,?)",[id,channel,now]);
     await connection.commit();return {snapshot};
    }catch(error){await connection.rollback();throw error;}finally{connection.release();}
+  },
+  async confirmNewsletter(id,token,now){
+   await init();const c=await pool.getConnection();
+   try{
+    await c.beginTransaction();
+    const [[row]]=await c.execute('SELECT body FROM ku_enquiries WHERE id=? FOR UPDATE',[id]);
+    const s=row&&JSON.parse(row.body);
+    if(!s?.newsletterConsent||!security.valid(id,s,token,now)){await c.rollback();return false;}
+    const [proof]=await c.execute('INSERT IGNORE INTO ku_newsletter_proof VALUES (?,?,?,?,?)',[id,security.emailHash(s.email),s.newsletterConsent.text,Date.parse(s.newsletterConsent.at),now]);
+    if(proof.affectedRows)await c.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,'newsletter',?)",[id,now]);
+    await c.commit();return true;
+   }catch(e){await c.rollback();throw e;}finally{c.release();}
   },
   async pendingEnquiryMail(now,newsletterEnabled=false){
    // A process may have stopped after SMTP accepted DATA. Never blindly resend an expired lease.
    await query("UPDATE ku_enquiry_mail SET status='uncertain' WHERE status='sending' AND lease_until<?",[now]);
-   const [rows]=await query("SELECT m.submission_id AS id,m.channel,e.body,k.token FROM ku_enquiry_mail m JOIN ku_enquiries e ON e.id=m.submission_id LEFT JOIN ku_offer_mail_secret k ON k.message_id=e.id AND m.channel='customer' WHERE m.status='pending' AND m.attempts<5 AND m.next_at<=? AND (m.channel<>'newsletter' OR ?=1) ORDER BY m.next_at LIMIT 10",[now,newsletterEnabled?1:0]);
-   return rows.map(row=>({id:row.id,channel:row.channel,snapshot:{...JSON.parse(row.body),...(row.token?{acceptUrl:offerLink(row.token)}:{})}}));
+   const [rows]=await query("SELECT m.submission_id AS id,m.channel,e.body,k.ciphertext,k.expires FROM ku_enquiry_mail m JOIN ku_enquiries e ON e.id=m.submission_id LEFT JOIN ku_offer_mail_secret_v2 k ON k.message_id=e.id AND m.channel='customer' WHERE m.status='pending' AND m.attempts<5 AND m.next_at<=? AND (m.channel<>'newsletter' OR (?=1 AND EXISTS (SELECT 1 FROM ku_newsletter_proof p WHERE p.submission_id=e.id))) ORDER BY m.next_at LIMIT 10",[now,newsletterEnabled?1:0]);
+   const jobs=[];
+   for(const row of rows){
+    const snapshot=JSON.parse(row.body);
+    if(row.channel==='customer'&&snapshot.documentType==='offer'){
+     try{snapshot.acceptUrl=offerLink(security.open(row.id,row.ciphertext,row.expires,now));}
+     catch{await query("UPDATE ku_enquiry_mail SET status='failed' WHERE submission_id=? AND channel='customer' AND status='pending'",[row.id]);continue;}
+    }
+    if(row.channel==='customer'&&snapshot.newsletterConsent&&newsletterEnabled&&!snapshot.documentType&&Date.parse(snapshot.newsletterConsent.at)+172800000>now)
+     snapshot.confirmNewsletterUrl='https://konseptuell.no/bekreft-nyhetsbrev.html#'+row.id+'.'+security.consentToken(row.id,snapshot);
+    jobs.push({id:row.id,channel:row.channel,snapshot});
+   }
+   return jobs;
   },
   async claimEnquiryMail(id,channel,now){const [result]=await query("UPDATE ku_enquiry_mail SET status='sending',attempts=attempts+1,lease_until=? WHERE submission_id=? AND channel=? AND status='pending' AND attempts<5 AND next_at<=?",[now+120000,id,channel,now]);return result.affectedRows===1;},
   async finishEnquiryMail(id,channel,status,now,warehouseOrderId){
@@ -210,7 +238,7 @@ export function createMysqlStore(env,seed){
    }
    // Keep bound status values out of MySQL IF expressions: connection/table collations can differ.
    await query("UPDATE ku_enquiry_mail SET status=?,next_at=?,lease_until=0 WHERE submission_id=? AND channel=? AND status='sending'",[status,now+300000,id,channel]);
-   if(status==='sent'&&channel==='customer')await query('DELETE FROM ku_offer_mail_secret WHERE message_id=?',[id]);
+   if(status==='sent'&&channel==='customer')await query('DELETE FROM ku_offer_mail_secret_v2 WHERE message_id=?',[id]);
    if(status==='sent'&&channel!=='newsletter')await workflow.recordWorkflowMailSent(id,now);
    if(status==='pending')await query("UPDATE ku_enquiry_mail SET status='failed' WHERE submission_id=? AND channel=? AND status='pending' AND attempts>=5",[id,channel]);
   },
@@ -222,7 +250,10 @@ export function createMysqlStore(env,seed){
   async retryEnquiryMail(id,channel,acknowledgeUncertain){const [result]=await query("UPDATE ku_enquiry_mail SET status='pending',attempts=0,next_at=0 WHERE submission_id=? AND channel=? AND (status='failed' OR (status='uncertain' AND ?=1))",[id,channel,acknowledgeUncertain?1:0]);return result.affectedRows===1;},
   async pruneEnquiries(now){
    await workflow.pruneWorkflow(now);
-   await query("DELETE k FROM ku_offer_mail_secret k LEFT JOIN ku_enquiry_mail m ON m.submission_id=k.message_id AND m.channel='customer' WHERE m.status IS NULL OR m.status IN ('sent','superseded','cancelled')");
+   // Give old jobs the same 30-day transition before their address is overwritten.
+   if(now>=Date.UTC(2027,0,6))await query("UPDATE ku_styling_jobs j JOIN ku_styling_job_closures c ON c.job=j.id SET j.address='Avsluttet oppdrag' WHERE c.closed<? AND j.address<>'Avsluttet oppdrag'",[now-30*86400000]);
+   await query("DELETE FROM ku_offer_mail_secret_v2 WHERE expires<=?",[now]);
+   await query("DELETE k FROM ku_offer_mail_secret_v2 k LEFT JOIN ku_enquiry_mail m ON m.submission_id=k.message_id AND m.channel='customer' WHERE m.status IS NULL OR m.status IN ('sent','superseded','cancelled')");
    await query('DELETE m FROM ku_enquiry_mail m JOIN ku_enquiries e ON e.id=m.submission_id WHERE e.created_at<?',[now-30*86400000]);
    await query('DELETE FROM ku_enquiries WHERE created_at<?',[now-30*86400000]);
    await query('DELETE FROM ku_submissions WHERE created_at<? LIMIT 100',[now-30*86400000]);

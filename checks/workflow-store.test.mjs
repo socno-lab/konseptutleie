@@ -1,8 +1,10 @@
+import {controls} from '../server/security-controls.mjs';
+const security=controls({DB_PASSWORD:'fixture-only'});
 import {defaultSettings} from '../public/site-settings.js?v=produktvalg2';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {workflowStore} from '../server/workflow-store.mjs';
-import {workflowRecord,workflowEmail,documentDigest} from '../server/enquiry-workflow.mjs';
+import {workflowExpired,workflowRecord,workflowEmail,documentDigest} from '../server/enquiry-workflow.mjs';
 const product={id:'chair',name:'Stol',active:true,stock:2,unavailable:0,price:100,weekPrice:300,monthPrice:700,rentalPricingMode:'manual'};
 function fixture(catalog=[product]){
  const make=id=>({...workflowRecord({id,company:'Testbedrift',email:'test@example.invalid',kind:'rental',address:'Testveien 1, 2010 Strømmen',receivedAt:'2026-11-20',facts:[['Ønsket leieperiode','2026-12-05 til 2026-12-06']],lines:[{id:'chair',name:'Stol',quantity:2,total:400}],delivery:{total:0}}),status:'accepted',lines:[{key:'0',id:'chair',name:'Stol',originalId:'chair',originalName:'Stol',quantity:2,total:400,review:'ok',image:''}],changeReason:'',history:[{id:'offer-'+id,type:'offer'}]});
@@ -19,7 +21,7 @@ function fixture(catalog=[product]){
   if(sql.startsWith('REPLACE INTO ku_offer_access')){
    const [id,offer_id,kind,expires,hash]=args;db.access=db.access.filter(a=>a.id!==id||a.kind!==kind);db.access.push({id,offer_id,kind,expires,hash});return [{}];
   }
-  if(sql.startsWith('INSERT INTO ku_offer_mail_secret')){db.secrets.push({id:args[0],token:args[1]});return [{}];}
+  if(sql.startsWith('INSERT INTO ku_offer_mail_secret')){db.secrets.push({id:args[0],token:security.open(args[0],args[1],args[2],Date.now())});return [{}];}
   if(sql.startsWith('SELECT order_id FROM ku_offer_access'))return [db.access.filter(a=>a.hash===args[0]&&a.kind==='reply'&&a.expires>args[1])];
   if(sql.startsWith('SELECT w.body,a.kind'))return [db.access.filter(a=>a.hash===args[0]).map(a=>({...a,body:JSON.stringify(db.records.find(r=>r.id===a.id))}))];
   if(sql.startsWith('SELECT id FROM ku_catalog'))return [[{id:1}]];
@@ -40,7 +42,7 @@ function fixture(catalog=[product]){
   throw Error('Unexpected SQL: '+sql);
  };
  const pool={execute:(...args)=>execute(state,...args),async getConnection(){let local,release;return {async beginTransaction(){const before=tail;tail=new Promise(r=>{release=r;});await before;local=structuredClone(state);},execute:(...args)=>execute(local,...args),async commit(){state=local;},async rollback(){},release(){release();}};}};
- return {store:workflowStore(async()=>{},pool,{today:()=>'2026-12-05'}),get state(){return state;},set failQueue(v){failQueue=v;}};
+ return {store:workflowStore(async()=>{},pool,{security,today:()=>'2026-12-05'}),get state(){return state;},set failQueue(v){failQueue=v;}};
 }
 async function input(f,id='a',extra={}){const r=(await f.store.workflowRecords()).find(r=>r.id===id),data={...r,...extra};const preview=await f.store.workflowPreview(id,data,[product],'confirmation');return {...data,previewDigest:preview.previewDigest,reserve:true};}
 test('confirmation reserves and queues one immutable document atomically, stale retry cannot double-send',async()=>{const f=fixture(),data=await input(f);const saved=await f.store.changeWorkflow('a',data,'confirmation',[product]);assert.equal(saved.reserved,true);assert.equal(saved.requirements[0].quantity,2);assert.equal(f.state.jobs.length,1);assert.equal(f.state.enquiries[0].snapshot.documentType,'confirmation');await assert.rejects(f.store.changeWorkflow('a',data,'confirmation',[product]),/endret/);assert.equal(f.state.jobs.length,1);});
@@ -269,4 +271,10 @@ test('purchase offer, revision, payment obligation and frozen confirmation never
  assert.deepEqual(f.state.records.slice(0,2),original);
  assert.equal(f.state.enquiries.at(-1).snapshot.warehouse,undefined);
  assert.equal(r.history.at(-1).document.rentalTerms.sha256,answer.termsHash);
+ await assert.rejects(store.changeWorkflow('buy',{revision:r.revision,sendThanks:true},'complete',[product]));
+ const completed=await store.changeWorkflow('buy',{revision:r.revision},'complete',[product]);
+ assert.equal(completed.status,'completed');assert.equal(completed.returnedAt,undefined);
+ assert.equal(workflowExpired(completed,Date.parse(completed.closedAt)+30*86400000-1),false);
+ assert.equal(workflowExpired(completed,Date.parse(completed.closedAt)+30*86400000),true);
+ assert.deepEqual(f.state.records.slice(0,2),original);
 });

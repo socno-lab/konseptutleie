@@ -10,7 +10,7 @@ export function checkEnvironment(env){
  checks.push(result('origin',originValid?'pass':'fail',originValid?'Eksakt HTTPS-opprinnelse er konfigurert.':'APP_ORIGIN må være en eksakt HTTPS-opprinnelse uten sti, legitimasjon eller avsluttende skråstrek.'));
  const databaseReady=['DB_HOST','DB_NAME','DB_USER','DB_PASSWORD'].every(key=>present(env[key]));
  checks.push(result('database',databaseReady?'pass':'fail',databaseReady?'Alle databasefelter er satt; tilkobling er ikke testet.':'Databasekonfigurasjonen er mangelfull; tilkobling er ikke testet.'));
- if(databaseReady&&!['localhost','127.0.0.1','::1'].includes(env.DB_HOST)&&env.DB_SSL!=='true')checks.push(result('database-tls','warn','Ekstern database uten eksplisitt TLS-validering; avklar transportbeskyttelsen med drift.'));
+ if(databaseReady&&!['localhost','127.0.0.1','::1'].includes(env.DB_HOST)&&env.DB_SSL!=='true')checks.push(result('database-tls','warn','Eksterne databaser krever TLS. Kontroller gyldig sertifikat og vertsnavn før publisering.'));
  const port=Number(env.SMTP_PORT||465),smtpReady=present(env.SMTP_PASS)&&(env.SMTP_USER||'post@konseptuell.no')==='post@konseptuell.no'&&[465,587].includes(port);
  checks.push(result('smtp',smtpReady?'pass':'fail',smtpReady?'SMTP-konfigurasjonen oppfyller lokale krav; ingen e-post er sendt.':'SMTP-passord, avsender eller port må kontrolleres. Ingen e-post er sendt.'));
  checks.push(result('setup-key',!present(env.ADMIN_SETUP_KEY)||env.ADMIN_SETUP_KEY.length>=24?'pass':'fail',present(env.ADMIN_SETUP_KEY)?'En satt oppsettnøkkel må ha minst 24 tegn.':'Oppsettnøkkel er ikke satt; dette er normalt etter at administrator er opprettet.'));

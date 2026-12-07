@@ -69,7 +69,7 @@ export function stylingStore(init,pool,query,lockStockCatalog){
     ...inventoryControl(transaction,query,recordMove),
     async stylingOverview(admin=false){
       const [jobs,items]=await Promise.all([
-        query('SELECT j.*,c.closed FROM ku_styling_jobs j LEFT JOIN ku_styling_job_closures c ON c.job=j.id ORDER BY j.created DESC'),
+        query('SELECT j.*,c.closed FROM ku_styling_jobs j LEFT JOIN ku_styling_job_closures c ON c.job=j.id '+(admin?'':'WHERE c.closed IS NULL ')+'ORDER BY j.created DESC'),
         query(`SELECT i.*,s.side,rp.item IS NOT NULL AS reprintRequested,p.printed AS labelPrinted,r.reason AS retiredReason,
           ${confirmedCheckInSQL} AS checkedIn,i.state='held' AND (q.item IS NOT NULL OR NOT ${confirmedCheckInSQL}) AND NOT EXISTS (
           SELECT 1 FROM ku_styling_history used WHERE used.item=i.id AND used.job IS NOT NULL AND used.state IN ('assigned','out','check')
@@ -166,7 +166,8 @@ export function stylingStore(init,pool,query,lockStockCatalog){
         throw error;
       }
     },
-    async stylingJobReturns(id){
+    async stylingJobReturns(id,admin=false){
+      if(!admin&&(await query('SELECT job FROM ku_styling_job_closures WHERE job=?',[id]))[0].length)throw stylingError('Oppdraget er avsluttet.',403);
       const [units]=await query(`SELECT i.id,i.product,i.name,i.state,i.revision,i.job,s.side,
         h.state AS movement,h.id=(SELECT MAX(latest.id) FROM ku_styling_history latest WHERE latest.item=i.id) AS is_latest
         FROM (SELECT item,MAX(id) AS history_id FROM ku_styling_history WHERE job=? AND state IN ('out','check','returned','pick-undone','transferred','transferred-in','damaged','missing','sold','scrapped','lost') GROUP BY item) movements

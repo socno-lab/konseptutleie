@@ -1,0 +1,36 @@
+# Sikkerhetsstandard for Konseptuell
+
+Vedtatt 7. desember 2026. Gjelder leie, kjøp, administrasjon, styling, API, e-post og driftsendringer. Les standarden før endringer. Endringer av tilgang, oppbevaring, samtykke og sikkerhetsnivå skal bestilles av eier og dokumenteres sammen med kode og tester.
+
+## Tilgang og lager
+
+- Kontroller rolle og tilgang på serveren ved hver lesing og endring. Nettleseren er ikke en tillitsgrense. Avvis ukjent opprinnelse for endringer fra nettleseren. Bruk beskyttede informasjonskapsler, utløp og begrensning av innloggingsforsøk.
+- Administrator bruker passord og engangskode. Styling beholder passordinnlogging etter eiers beslutning. Deaktiver ansatte som slutter og sperr øktene deres.
+- Stylistene deler aktive oppdrag. Arkiv, historiske oppdragsrapporter og endelig uttak av møbler fra drift er for administrator. Stylist kan melde skade eller savnet vare og holde varen tilbake.
+- Skjul oppdrag ved avslutning. Erstatt adressen etter 30 dager ved neste opprydding, tidligst 6. januar 2027 for eksisterende oppdrag. Bevar sporbarhet for QR-enheter. Unngå persondata i fritekst og avvik.
+- Offentlige produkter, katalog og innstillinger følger eksplisitte feltlister. Test nye underfelter for lekkasje. Hold QR-status på serveren. Kontroller reservasjoner med allerede plukkede varer.
+
+## Kjøp, leie og oppbevaring
+
+- Fullfør bare ordrebekreftede kjøp når levering og separat arkivering av nødvendig dokumentasjon er kontrollert. Fullføring skal aldri registrere leieretur, sende takke-e-post eller endre utleielageret.
+- Oppbevar aktive saker for oppfølging. Gå jevnlig gjennom ubesvarte og leverte saker. Fjern fullførte og avsluttede saker etter 30 dager. Midlertidige meldinger har egen frist fra opprettelsen. Kontroller også lagring i e-post, sikkerhetskopier og regnskap separat.
+- Test feil rolle, utløpt tilgang, dobbeltklikk, utdatert revisjon, parallelle svar og utløpsgrense. Digital aksept krever gjeldende dokument og eksplisitt samtykke til vilkår og betalingsplikt ved kjøp.
+
+## Nøkler og transport
+
+- Hemmeligheter hører hjemme i serverens miljø. Bruk minst mulig tilgang. Ingen nøkler, kundedata eller komplette lenker i Git, klientkode, logger, testdata eller rapporter. Ved mistanke om eksponering skal tilgangen sperres og nøkkelen erstattes, hendelsen undersøkes og eier varsles.
+- Ekstern MySQL krever TLS med sertifikat- og vertsnavnkontroll. Ingen usikret reserveforbindelse. Lokal tilkobling begrenses til localhost, 127.0.0.1 eller ::1.
+- Bruk tilfeldige tilbudsnøkler, hash i tilgangstabellen og AES-256-GCM i sendekøen. Bind kryptering til melding og frist. Fjern køhemmeligheten ved vellykket sending eller utløp. Svarfrist er 14 dager. Lesetilgang kan vare i 30 dager. Bruk URL-fragment og Authorization ved lesing. API-et avviser token i spørringsstrengen. Eldre kundelenker konverteres i nettleseren frem til 7. januar 2027.
+- Bruk helst en egen tilfeldig SECURITY_MASTER_KEY i Hostinger. Uten denne avledes separate nøkler med HKDF fra DB_PASSWORD. Før nøkkelbytte må ventende tilbud være sendt eller migrert og bekreftelseslenker være utløpt. Bevar nøkkelversjonen for kontroll av samtykkebevis. Ved kompromittering skal ugyldiggjøring prioriteres. Send nye lenker ved behov.
+- Ved tilbakeføring må versjonen kunne lese kryptert kø og håndheve samtykkekravet. Stans utsending ved tvil. Ikke gjenopprett klartekst.
+
+## Nyhetsbrev
+
+Valget er frivillig og tomt som standard. Bare kunden får bekreftelseslenken. Åpning alene gir ingen påmelding. Krev aktiv bekreftelse innen 48 timer og maksimalt én køregistrering per forespørsel. Send kun e-postadressen til Reach. Bevar nøkkelbeskyttet fingeravtrykk, samtykketekst og begge tidspunkter separat. Kontroller avmelding og behov for videre lagring hos både Konseptuell og Reach. Hold personvernteksten oppdatert.
+
+## Kontroll ved publisering
+
+1. Se gjennom endrede filer, hemmeligheter, offentlig respons, roller, dataminimering og opprydding. Test med syntetiske data.
+2. Kjør node --test checks/*.test.mjs og node build.mjs. Kjør MySQL-testen mot isolert testdatabase ved databaseendringer. Oppgi hvilke tester som eventuelt er utelatt. Kontroller høye og kritiske avhengighetsvarsler i byggejobben.
+3. Verifiser den publiserte versjonen med ufarlige kontroller av katalog, tilgang og statiske filer. Ikke send ekte e-post, godkjenn tilbud eller endre kundesaker som test.
+4. Gjennomgå tilganger, sikkerhetskopier, gjenoppretting og nøkkelrotasjon jevnlig. Dokumenter uavklarte driftsforhold og hold utestående tiltak synlige.

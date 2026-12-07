@@ -41,8 +41,11 @@ test('Stylist API separates public numbers, personnel administration and movemen
   const retired=[];
   store.retireUnit=async(unit,actor)=>retired.push([unit.reason,actor]);
   const retire=reason=>stylingApi({...base,route:'retire',json:async()=>({id:'K-0123456789ABCDEF',revision:1,reason})});
-  await retire('scrapped');await retire('lost');await assert.rejects(retire('sold'),{status:403});
-  assert.deepEqual(retired,[['scrapped','stylist@example.invalid'],['lost','stylist@example.invalid']]);
+  for(const reason of ['scrapped','lost','sold'])await assert.rejects(retire(reason),{status:403});
+  assert.deepEqual(retired,[]);
+  store.admin=async()=>({email:'admin@example.invalid'});
+  await stylingApi({...base,authenticated:async()=>true,route:'retire',json:async()=>({id:'K-0123456789ABCDEF',revision:1,reason:'lost'})});
+  assert.deepEqual(retired,[['lost','admin@example.invalid']]);
   req.headers.origin='https://other.invalid';await assert.rejects(stylingApi({...base,route:'jobs'}),{status:403});
   req.method='GET';req.headers.cookie='';await assert.rejects(stylingApi({...base,route:'overview'}),{status:401});
 });
@@ -304,6 +307,9 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     assert.deepEqual(await store.stylingReturnAll(job.id,remaining,'stylist'),{count:remaining.length});
     assert.equal((await store.stylingOverview()).items.find(unit=>unit.id===pair[1]).state,'held');
     await store.stylingCloseJob(job.id,'','stylist');
-    assert.ok((await store.stylingOverview()).jobs.find(j=>j.id===job.id).closed);
+    assert.ok((await store.stylingOverview(true)).jobs.find(j=>j.id===job.id).closed);
+    assert.ok(!(await store.stylingOverview()).jobs.some(j=>j.id===job.id));
+    await assert.rejects(store.stylingJobReturns(job.id,false),{status:403});
+    assert.ok(await store.stylingJobReturns(job.id,true));
   }finally{sql.close();}
 });

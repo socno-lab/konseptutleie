@@ -39,7 +39,7 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
   const actor=admin?(await store.admin()).email:token.length===43&&await store.stylingSession(digest(token));
   if(!actor)throw stylingError('Logg inn for å fortsette.',401);
   if(post&&route==='retire'){
-    if(!admin&&!['scrapped','lost'].includes(data.reason))throw stylingError('Dette krever administratortilgang.',403);
+    if(!admin)throw stylingError('Dette krever administratortilgang.',403);
     if(!itemId.test(data.id)||!Number.isInteger(data.revision)||typeof data.reason!=='string')throw stylingError('Ugyldig lagerhandling.');
     const result=await store.retireUnit(data,actor);invalidatePublic();return out(200,result);
   }
@@ -103,7 +103,7 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
     return out(201,await store.stylingJob(data.address.trim(),actor));
   }
   if(!post&&route.startsWith('job-returns/')&&jobId.test(route.slice(12))){
-    return out(200,await store.stylingJobReturns(route.slice(12)));
+    return out(200,await store.stylingJobReturns(route.slice(12),admin));
   }
   if(post&&route==='review-returns'){
     if(typeof data.id!=='string'||!jobId.test(data.id)||!Array.isArray(data.units)||data.units.length<1||data.units.length>50||
