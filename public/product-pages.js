@@ -19,6 +19,31 @@ let reloadPosition=null,reloadInterrupted=false;
 try{if(refreshing)reloadPosition=sessionStorage.getItem(reloadKey());}catch{}
 addEventListener('pagehide',()=>{try{if(!document.querySelector('dialog[open]'))sessionStorage.setItem(reloadKey(),String(scrollY));}catch{}});
 for(const type of ['wheel','touchstart','pointerdown','keydown'])addEventListener(type,()=>{reloadInterrupted=true;},{passive:true});
+// Only explicit mobile enquiry links resume the last rental list in this tab.
+const listKey='konsept-mobile-rental-list';
+const resumeKey=listKey+'-resume';
+if(location.pathname==='/utvalg.html')addEventListener('pagehide',()=>{
+ try{
+  if(matchMedia('(max-width:640px)').matches&&!document.querySelector('dialog[open]'))
+   sessionStorage.setItem(listKey,JSON.stringify({search:location.search,y:scrollY}));
+  else sessionStorage.removeItem(listKey);
+ }catch{}
+});
+if(location.pathname==='/foresporsel.html')document.addEventListener('click',event=>{
+ const link=event.target.closest('a.enquiry-back,a.cart-more-products');
+ if(!link||event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!matchMedia('(max-width:640px)').matches)return;
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(listKey));
+  if(!saved||!Number.isFinite(saved.y))return;
+  const params=new URLSearchParams(saved.search);
+  const purpose=sessionStorage.getItem('konsept-purpose-v1');
+  if(purpose&&params.get('bruk')!==purpose)return;
+  const url=new URL('/utvalg.html',location.origin);
+  url.search=params.toString();
+  sessionStorage.setItem(resumeKey,JSON.stringify(saved));
+  link.href=url.href;
+ }catch{}
+});
 function restoreSavedPosition(position){
  if(position===null||reloadInterrupted)return;
  const y=Number(position)||0;let observer,frame,timer;
@@ -112,6 +137,16 @@ export function restoreCatalogPosition(){
  if(pageAnchor.restore())return;
  if(refreshing){restoreSavedPosition(reloadPosition);return;}
  try{
+  if(location.pathname==='/utvalg.html'){
+   const resume=sessionStorage.getItem(resumeKey);
+   sessionStorage.removeItem(resumeKey);
+   if(resume&&navigationType==='navigate'&&matchMedia('(max-width:640px)').matches){
+    const saved=JSON.parse(resume);
+    if(catalogPositionKey('/utvalg.html'+saved.search)===catalogPositionKey(location.href)){
+     restoreSavedPosition(saved.y);return;
+    }
+   }
+  }
   const referrer=document.referrer?new URL(document.referrer):null;
   const fromProduct=referrer?.origin===location.origin&&Object.values(productPagePaths).includes(referrer.pathname);
   if(navigationType!=='back_forward'&&!fromProduct)return;
