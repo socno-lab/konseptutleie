@@ -30,3 +30,18 @@ test('favorite rental links remember purpose even with an empty cart, but a tari
  rememberRentalPurpose('boligsalg',host);host.sessionStorage=storage();assert.equal(target().searchParams.get('bruk'),'boligsalg');assert.equal(target().searchParams.get('prisbruk'),'standard');
  rememberRentalPurpose('fest',host);assert.equal(target().searchParams.get('bruk'),'fest');assert.equal(target().searchParams.get('prisbruk'),'messe');assert.equal(target().searchParams.get('produkt'),'chair');assert.equal(target().hash,'#bilde');
 });
+test('desktop rental categories preserve the selected purpose after the basket is emptied',async()=>{
+ const {renderPrimaryNavigation}=await import('../server/primary-navigation.mjs');
+ const html=renderPrimaryNavigation('<nav aria-label="Hovedmeny"></nav>');
+ for(const category of ['Bord','Stoler','Sofaer','Belysning','Utemøbler','Dekor']){
+  const href=[...html.matchAll(/href="([^"]+)">([^<]+)<\/a>/g)].find(m=>m[2]===category)[1];
+  const url=new URL(href.replaceAll('&amp;','&'),'https://konseptuell.no');
+  const host={localStorage:storage(),sessionStorage:storage()};
+  assert.equal(rememberedPurposeState(url.href,host).purpose,'alle');
+  for(const purpose of ['boligsalg','messe','fest']){
+   rememberRentalPurpose(purpose,host);
+   const state=rememberedPurposeState(url.href,host,{hasItems:false});
+   assert.equal(state.purpose,purpose);assert.equal(state.category,category);
+  }
+ }
+});
