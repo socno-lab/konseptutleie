@@ -1,3 +1,4 @@
+import {recommendationLinks} from './rental-product-links.js';
 import {schemaPhotos} from './product-image-descriptions.js';
 import {catalogProductContext} from './catalog-product-context.js';
 import {catalogLinkTarget} from './catalog-link-target.js';
@@ -132,7 +133,13 @@ export function showSurface(node,label=''){
  refreshPageRecommendations();
  return section;
 }
-export function refreshPageRecommendations(){if(!isProductPage||!host||!selectedRecommendation||!recommendationSource)return;const {mode,getProducts,getContext}=recommendationSource;const context=getContext();renderRecommendations(host,selectedRecommendation,getProducts(),mode,context,id=>productLink(id,mode,{...context,oppsett:''}));}
+export function refreshPageRecommendations(){
+ if(!isProductPage||!host||!selectedRecommendation||!recommendationSource)return;
+ const {mode,getProducts,getContext}=recommendationSource,items=getProducts(),context=getContext();
+ const source=catalogProductContext(window,document.referrer).searchParams.get('retur');
+ const link=recommendationLinks(items,mode,{...context,oppsett:'',origin:location.origin},source&&catalogReturn(),productPageUrl);
+ renderRecommendations(host,selectedRecommendation,items,mode,context,link);
+}
 export function closeSurface(node){if(node?.tagName==='DIALOG')node.close();}
 export function productPageError(message){if(!isProductPage)return;const target=pageHost();const status=target.querySelector('#productPageStatus');status.hidden=false;status.textContent=message;}
 export function restoreCatalogPosition(){

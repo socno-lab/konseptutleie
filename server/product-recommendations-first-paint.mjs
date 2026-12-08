@@ -1,3 +1,4 @@
+import {recommendationLinks} from '../public/rental-product-links.js';
 import {recommendationSection} from '../public/product-recommendations.js?v=reading20261206';
 import {applyRentalScope} from '../public/rental-pricing-model.js?v=fest20261114';
 import {getSiteSettings,configureSiteSettings} from '../public/site-settings.js?v=produktvalg2';
@@ -11,6 +12,7 @@ export function productRecommendationsFirstPaint(model,products,settings){
   const items=model.buy?products.filter(p=>p.active&&!p.deletedAt&&salesEnabled(p)):applyRentalScope(products.filter(p=>p.rentalEnabled!==false),usage.scope);
   const current=items.find(p=>!model.buy&&model.product.moduleSeries?p.moduleSeries===model.product.moduleSeries:p.id===model.product.id)||model.product;
   const context={...(!model.buy?{bruk:model.productPurpose||'alle',prisbruk:usage.confirmed?usage.scope:'',basket:{}}:{}),returnTo:safeCatalogReturn(model.productReturn,mode,'https://konseptuell.no')};
-  return recommendationSection(current,items,mode,context,id=>productPageUrl(id,mode,context));
+  const link=recommendationLinks(items,mode,context,model.productReturn&&context.returnTo,productPageUrl);
+  return recommendationSection(current,items,mode,context,link);
  }finally{configureSiteSettings(previous);}
 }
