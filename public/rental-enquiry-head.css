@@ -1625,12 +1625,27 @@ span[data-price-gross]{display:inline;font:inherit;color:inherit;letter-spacing:
  /* Only category badges over catalogue photos. Status and stock keep their own scale. */
  .catalog-page #products .product-art>span:first-child:not([class]),
  .buy-page #saleProducts .sale-photo>.sale-kind{
-  font-size:11px;line-height:1.25;padding:2px 6px;
+  left:clamp(3px,calc(5vw - 13px),5px);
+  max-width:calc(100% - 33px);
+  padding:2px clamp(2px,calc(5vw - 14px),4px);
+  font-size:clamp(11px,3vw,12px);
+  line-height:1.25;
+  letter-spacing:normal;
  }
  :is(#products,#saleProducts) .catalog-product-card h3,
  body .package-product-card strong,
  body .recommendation-card h3 {font-size:15px;line-height:1.35;overflow-wrap:anywhere}
  body .recommendation-card .recommendation-price {font-size:13px}
+}
+
+/* The rental grid gains a third column immediately above the mobile breakpoint. */
+@media screen and (min-width:641px) and (max-width:767px) {
+ .catalog-page #products .product-art>span:first-child:not([class]) {
+  left:8px;
+  max-width:calc(100% - 42px);
+  padding-inline:5px;
+  letter-spacing:normal;
+ }
 }
 
 /* Anchor the pricing rows from the bottom of the shared grid. Allow room
