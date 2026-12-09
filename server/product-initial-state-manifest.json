@@ -1,7 +1,7 @@
 {
   "sources": {
-    "package-lock.json": "30b4776a8b58472c3bf674b86e0e66d6a3e89c94d5b4aecf8516fcc4a6ba9d37",
-    "package.json": "fa6c361c97cb644d821c2b2529f96bef22c3df755fcee2fc9473416d5d121e3d",
+    "package-lock.json": "cf4eee64cf2237e1559ccaf68d9c63c07baa2d1d92d3fd5058288351b30293a8",
+    "package.json": "fa90fe37125384e4d7b670a6854cae3ac442a729f47af8d51eb5e2cff874ea68",
     "public/addon-model.js": "d72b3e4e1df21673714a74f0a0255572d3552a3ffed292eff1a4d0554e922495",
     "public/addon-purchase-model.js": "2ad057c7debeb6fe820a8af2d2801b4b9ed17f6fc0b326e4d862f75ab60b6423",
     "public/business-purchase-model.js": "6cb224c04230df8ec682dd7f2b2b1005c313326cbbef9f19f28e7637833fb071",
