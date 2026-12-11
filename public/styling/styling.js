@@ -206,6 +206,23 @@ function saveQueue(){
 function restoreQueue(){
   try{queue=new Set(pendingQueueItems(JSON.parse(sessionStorage.getItem(queueKey())||'[]')));}catch{queue=new Set();}
 }
+function productLabelPicker(product){
+  const choices=product.items.map(unit=>{
+    const waiting=pendingLabel(unit)&&!unit.checkedIn;
+    const status=waiting?'Venter på første innskanning':states[unit.state];
+    const label=[unit.id,sideNames[unit.side],status].filter(Boolean).join(' · ');
+    return '<label class="queue-choice"><input type="checkbox" data-product-label value="'+escape(unit.id)+'"'
+      +(waiting?' data-waiting checked':'')+'>'+escape(label)+'</label>';
+  });
+  return '<details data-product-label-picker><summary>Velg etiketter til utskrift</summary>'
+    +'<div class="actions">'+button('Velg ikke innskannede','label-selection','waiting')+button('Velg alle','label-selection','all')+button('Fjern valg','label-selection','none')+'</div>'
+    +choices.join('')+'<div class="actions"><strong data-label-count role="status"></strong>'+button('Legg valgte i utskriftskøen','queue-product',product.id,true)+'</div></details>';
+}
+function updateProductLabelCount(){
+  const count=screen.querySelectorAll('[data-product-label]:checked').length;
+  screen.querySelector('[data-label-count]').textContent=count+' valgt';
+  screen.querySelector('[data-action="queue-product"]').disabled=!count;
+}
 function queueView(){
   const groups=orderedLabelGroups().map(p=>({...p,items:p.items.filter(queueEligible)})).filter(p=>p.items.length);
   return '<h1>Samle etiketter</h1><p>Velg etiketter til nye eksemplarer eller ny utskrift. Hvert ark har 24 plasser.</p>'
@@ -360,9 +377,9 @@ function render(){
         html+='<div class="product-head">'+photo(p)+'<div><p>'+escape([p.category,p.subcategory].filter(Boolean).join(' · '))+'</p><h1>'+escape(p.name)+'</h1>'+(p.articleNumber?'<p>Artikkelnummer · '+escape(p.articleNumber)+'</p>':'')+'</div></div>'
           +'<div class="job-meta"><span>Ledige på lager<strong>'+p.available+' av '+p.items.length+' registrerte</strong></span><span>'+(p.qrStock?'Beholdning på Konseptuell.no (QR-lager)':'Manuelt antall på Konseptuell.no')+'<strong>'+escape(p.stock??'–')+'</strong></span></div>'
           +(source==='stock'&&data.products.some(entry=>entry.id===p.id)?batchForm(p)+(isAdminView()?unusedCorrection(p):''):'')
-          +'<div class="list-heading"><h2>Eksemplarer</h2>'
-          +(source==='stock'&&p.items.length?button('Samle '+(p.items.length===1?'1 etikett':'alle '+p.items.length+' etiketter')+' til utskrift','queue-product',p.id):'')
-          +'</div>'+p.items.map(i=>'<section class="record"><div><h2>'+escape(sideNames[i.side]||i.id)+'</h2><p>'+(i.side?escape(i.id)+' · ':'')+states[i.state]+' '+escape(jobName(i.job))+'</p></div><div class="actions">'+button(source==='pick'&&i.state==='ready'?'Velg eksemplar':'Åpne møbel','item',i.id)+(source==='stock'?button('Skriv ut etikett på nytt','label',i.id):'')+(p.pairedEnds&&!i.side&&i.state==='ready'?button('Del i to endemoduler','split',i.id):'')+'</div></section>').join('')
+          +'<div class="list-heading"><h2>Eksemplarer</h2></div>'
+          +(source==='stock'&&p.items.length?productLabelPicker(p):'')
+          +p.items.map(i=>'<section class="record"><div><h2>'+escape(sideNames[i.side]||i.id)+'</h2><p>'+(i.side?escape(i.id)+' · ':'')+states[i.state]+' '+escape(jobName(i.job))+'</p></div><div class="actions">'+button(source==='pick'&&i.state==='ready'?'Velg eksemplar':'Åpne møbel','item',i.id)+(source==='stock'?button('Skriv ut etikett på nytt','label',i.id):'')+(p.pairedEnds&&!i.side&&i.state==='ready'?button('Del i to endemoduler','split',i.id):'')+'</div></section>').join('')
           +(!p.items.length?'<p>Ingen aktive QR-eksemplarer.</p>':'');
         const retired=data.retired.filter(i=>i.product===p.id);
         if(isAdminView()&&retired.length)html+='<details><summary>Tatt ut av drift · '+retired.length+'</summary>'+retired.map(i=>'<p>'+button(i.id+' · '+reasons[i.retiredReason],'item',i.id)+'</p>').join('')+'</details>';
@@ -406,7 +423,9 @@ function render(){
         +(s.active?button('Deaktiver','disable',s.email):'')+'</div></section>').join('');
     }
   }
-  screen.innerHTML=(isPreview()?'<p class="stylist-preview">Forhåndsvisning som stylist. Registreringer lagres i det aktive lageret.</p>':'')+html;refreshResults();refreshScannerItems();if(data&&page==='queue'){updateQueue();filterQueue();}
+  screen.innerHTML=(isPreview()?'<p class="stylist-preview">Forhåndsvisning som stylist. Registreringer lagres i det aktive lageret.</p>':'')+html;refreshResults();refreshScannerItems();
+  if(screen.querySelector('[data-product-label-picker]'))updateProductLabelCount();
+  if(data&&page==='queue'){updateQueue();filterQueue();}
 }
 function refreshManualResults(){
   const results=screen.querySelector('#manualResults');
@@ -465,6 +484,7 @@ screen.oninput=e=>{
     });
     return;
   }
+  if(e.target.matches('[data-product-label]')){updateProductLabelCount();return;}
   if(e.target.matches('[data-group],[data-unit]')){
     const ids=e.target.dataset.group?rows.find(p=>p.id===e.target.dataset.group).items.filter(queueEligible).map(i=>i.id):[e.target.dataset.unit];
     for(const id of ids){if(e.target.checked)queue.add(id);else queue.delete(id);}
@@ -817,13 +837,21 @@ document.addEventListener('click',e=>{
     if(action==='queue-mode'){
       printedView=value==='printed';restoreQueue();return go('queue');
     }
+    if(action==='label-selection'){
+      for(const box of screen.querySelectorAll('[data-product-label]')){
+        box.checked=value==='all'||(value==='waiting'&&box.hasAttribute('data-waiting'));
+      }
+      updateProductLabelCount();return;
+    }
     if(action==='queue-product'){
-      const ids=rows.find(product=>product.id===value).items.map(unit=>unit.id);
+      const ids=[...screen.querySelectorAll('[data-product-label]:checked')].map(box=>box.value);
+      if(!ids.length)return;
       await api('label-reprint',{ids});
       await load();
       printedView=false;
       queueSearch='';
       restoreQueue();
+      for(const unit of data.items)if(unit.product===value)queue.delete(unit.id);
       for(const id of pendingQueueItems(ids))queue.add(id);
       saveQueue();
       return go('queue');
