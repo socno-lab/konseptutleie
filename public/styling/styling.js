@@ -56,6 +56,7 @@ async function api(route,body){
 async function load(){
   data=await api('overview');
   rows=stockRows(data);
+  restoreQueue();
   if(isAdminView()&&!document.querySelector('.admin-shell nav')){
     const {mountAdminNavigation}=await import('/admin/navigation.js?v=mobilmeny2');
     const shell=document.querySelector('.admin-shell');
@@ -187,9 +188,15 @@ function unusedCorrection(p){
 const sheetCapacity=24;
 let queue=new Set();
 let queueSearch='';
-let printedView=false;
+let queueMode='waiting';
 let reprintId='';
-const queueEligible=i=>i.reprintRequested?!printedView:pendingLabel(i)&&Boolean(i.labelPrinted)===printedView;
+const waitingForScan=i=>pendingLabel(i)&&!i.checkedIn;
+function queueEligible(i){
+  if(queueMode==='waiting')return waitingForScan(i);
+  if(queueMode==='requested')return Boolean(i.reprintRequested)||(pendingLabel(i)&&i.checkedIn);
+  if(queueMode==='selected')return queue.has(i.id);
+  return true;
+}
 const labelBrand=p=>(p.brand||inferProductBrand(p)||'').trim();
 const labelOrder=new Intl.Collator('nb',{sensitivity:'base',numeric:true});
 function orderedLabelGroups(){
@@ -198,25 +205,34 @@ function orderedLabelGroups(){
     return Number(!left)-Number(!right)||labelOrder.compare(left,right)||labelOrder.compare(a.name,b.name)||a.id.localeCompare(b.id);
   });
 }
-const queueKey=()=>'ku-label-selection-v2:'+data.actor+':'+printedView;
+const queueKey=()=>'ku-label-selection-v3:'+data.actor;
 const pendingLabel=i=>i.state==='held'&&Boolean(i.labelPending);
-function pendingQueueItems(ids){
-  const eligible=new Set(data.items.filter(queueEligible).map(i=>i.id));
+function activeLabelIds(ids){
+  const eligible=new Set(data.items.map(i=>i.id));
   return [...ids].filter(id=>eligible.has(id));
 }
 function saveQueue(){
-  try{sessionStorage.setItem(queueKey(),JSON.stringify([...queue]));}catch{}
+  try{localStorage.setItem(queueKey(),JSON.stringify([...queue]));}catch{}
 }
 function restoreQueue(){
-  try{queue=new Set(pendingQueueItems(JSON.parse(sessionStorage.getItem(queueKey())||'[]')));}catch{queue=new Set();}
+  try{
+    const saved=localStorage.getItem(queueKey());
+    const legacy=flag=>JSON.parse(sessionStorage.getItem('ku-label-selection-v2:'+data.actor+':'+flag)||'[]');
+    queue=new Set(activeLabelIds(saved===null?[...legacy(false),...legacy(true)]:JSON.parse(saved)));
+  }catch{queue=new Set(activeLabelIds(queue));}
 }
+window.addEventListener('storage',event=>{
+  if(!data||event.key!==queueKey())return;
+  restoreQueue();
+  if(page==='queue'){if(queueMode==='selected')render();else updateQueue();}
+});
 function productLabelPicker(product){
   const choices=product.items.map(unit=>{
-    const waiting=pendingLabel(unit)&&!unit.checkedIn;
+    const waiting=waitingForScan(unit);
     const status=waiting?'Venter på første innskanning':states[unit.state];
     const label=[unit.id,sideNames[unit.side],status].filter(Boolean).join(' · ');
     return '<label class="queue-choice"><input type="checkbox" data-product-label value="'+escape(unit.id)+'"'
-      +(waiting?' data-waiting checked':'')+'>'+escape(label)+'</label>';
+      +(waiting?' data-waiting checked':'')+'>'+escape(label)+' · '+(unit.labelPrinted?'Tidligere utskrevet':'Ikke utskrevet')+'</label>';
   });
   return '<details data-product-label-picker><summary>Velg etiketter til utskrift</summary>'
     +'<div class="actions">'+button('Velg ikke innskannede','label-selection','waiting')+button('Velg alle','label-selection','all')+button('Fjern valg','label-selection','none')+'</div>'
@@ -229,13 +245,16 @@ function updateProductLabelCount(){
 }
 function queueView(){
   const groups=orderedLabelGroups().map(p=>({...p,items:p.items.filter(queueEligible)})).filter(p=>p.items.length);
-  return '<h1>Samle etiketter</h1><p>Velg etiketter til nye eksemplarer eller ny utskrift. Hvert ark har 24 plasser.</p>'
-    +'<div class="actions">'+button('Ikke utskrevet','queue-mode','new',!printedView)+button('Utskrevet – venter på festing','queue-mode','printed',printedView)+'</div>'
+  const modes=[['waiting','Venter på første innskanning'],['all','Alle eksemplarer'],['selected','Valgte etiketter']];
+  if(queueMode==='requested'||data.items.some(i=>i.reprintRequested||(pendingLabel(i)&&i.checkedIn)))modes.push(['requested','Til ny utskrift']);
+  return button('← Til lageret','stock')+'<h1>Utskriftskø for etiketter</h1>'
+    +'<p>Registrerte eksemplarer vises her frem til første innskanning, også etter utskrift. Velg på tvers av produkter og skriv ut samlet.</p>'
+    +'<div class="actions">'+modes.map(([key,name])=>button(name,'queue-mode',key,queueMode===key)).join('')+'</div>'
     +'<label class="queue-search">Søk etter produkt eller etikett-ID<input type="search" data-queue-search value="'+escape(queueSearch)+'"></label>'
     +'<div class="actions"><strong id="queue-count" role="status"></strong>'+button('Velg alle viste','queue-select-all')+button('Nullstill valg','queue-clear')+button('Vis utskrift','queue-preview','',true)+'</div>'
     +groups.map((p,index)=>(index===0||labelBrand(groups[index-1])!==labelBrand(p)?'<h2 data-label-brand>'+escape(labelBrand(p)||'Uten merke')+'</h2>':'')+'<section data-queue-product="'+escape(foldProductSearch([p.name,p.brand].join(' ')))+'"><label class="queue-choice scan-identity"><input type="checkbox" data-group="'+escape(p.id)+'">'+photo(p)+'<strong>'+escape(p.name)+' · '+p.items.length+'</strong></label><details><summary>Velg enkelte eksemplarer</summary>'
-      +p.items.map(i=>'<label class="queue-choice"><input type="checkbox" data-unit="'+escape(i.id)+'">'+escape(i.id)+' · '+escape(sideNames[i.side]||states[i.state])+'</label>').join('')+'</details></section>').join('')
-    +(groups.length?'<p data-queue-empty hidden>Ingen produkter eller etiketter passer søket.</p>':(printedView?'<p>Ingen bekreftede utskrifter venter på festing.</p>':'<p>Ingen nye etiketter å skrive ut.</p>'));
+      +p.items.map(i=>'<label class="queue-choice"><input type="checkbox" data-unit="'+escape(i.id)+'">'+escape(i.id)+' · '+escape([sideNames[i.side],states[i.state],i.labelPrinted?'Tidligere utskrevet':'Ikke utskrevet'].filter(Boolean).join(' · '))+'</label>').join('')+'</details></section>').join('')
+    +(groups.length?'<p data-queue-empty hidden>Ingen produkter eller etiketter passer søket.</p>':'<p>'+({waiting:'Ingen eksemplarer venter på første innskanning.',selected:'Ingen etiketter er valgt.',requested:'Ingen etiketter er lagt til for ny utskrift.',all:'Ingen registrerte eksemplarer.'}[queueMode])+'</p>');
 }
 function filterQueue(){
   const term=foldProductSearch(queueSearch);
@@ -353,7 +372,7 @@ function render(){
       const picking=page==='pick';
       const toolsMenu=isAdminView()?'<details class="stock-tools"><summary class="button button-outline">Lagerverktøy</summary><div class="stock-tools-options">'
         +button('Varetelling','counts')+button('Status for QR-lager','transition')+button('Ta eksemplar ut av drift','retire-scan')+'</div></details>':'';
-      html=(picking?button('← Til oppdraget','job',jobId):'')+'<div class="page-heading"><h1>'+(picking?'Velg fra lager':'Lagerbeholdning')+'</h1>'+(!picking?'<div class="actions stock-actions">'+(isAdminView()?button('Lageravvik','stock-exceptions'):'')+toolsMenu+button('Samle etiketter','queue')+(isAdminView()?'<a class="button button-outline" href="/admin/?new=warehouse">Nytt produkt</a>':'')+button('Registrer møbler','register','',true)+'</div>':'')+'</div>'
+      html=(picking?button('← Til oppdraget','job',jobId):'')+'<div class="page-heading"><h1>'+(picking?'Velg fra lager':'Lagerbeholdning')+'</h1>'+(!picking?'<div class="actions stock-actions">'+(isAdminView()?button('Lageravvik','stock-exceptions'):'')+toolsMenu+button('Utskriftskø for etiketter','queue')+(isAdminView()?'<a class="button button-outline" href="/admin/?new=warehouse">Nytt produkt</a>':'')+button('Registrer møbler','register','',true)+'</div>':'')+'</div>'
          +(picking?'<p>'+escape(jobName(jobId))+'</p>':'')+stockControls(rows,activeFilter(),button)+'<div id="results"></div>';
     }else if(isAdminView()&&page==='stock-exceptions'){
       const entries=exceptions.filter(r=>!exceptionFilter||r.reason===exceptionFilter);
@@ -405,7 +424,7 @@ function render(){
           : '<div class="actions">'+button('Nytt stylingoppdrag','new')+holdButton+'</div>';
       }
       const deviationForm=i?.job&&['assigned','out'].includes(i.state)?'<form data-form="item-deviation"><label>Avvik<select name="kind"><option value="damage">Skadet</option><option value="missing">Savnet</option></select></label><label>Merknad<input name="note" required maxlength="500"></label>'+submit('Registrer avvik og hold tilbake')+'</form>':'';
-      if(data.admin&&i?.state==='held'&&(!pendingLabel(i)||i.labelPrinted))html+=button('Legg i Ikke utskrevet','label-requeue',i.id);
+      if(data.admin&&i?.state==='held'&&(!pendingLabel(i)||i.labelPrinted))html+=button('Legg i utskriftskøen','label-requeue',i.id);
       if(i&&['check','held'].includes(i.state))html+=button('Godkjenn for lager','ready');
       if(i?.state==='check')html+=holdButton;
       const retired=data.retired?.find(unit=>unit.id===itemId);
@@ -493,7 +512,7 @@ screen.oninput=e=>{
     const ids=e.target.dataset.group?rows.find(p=>p.id===e.target.dataset.group).items.filter(queueEligible).map(i=>i.id):[e.target.dataset.unit];
     for(const id of ids){if(e.target.checked)queue.add(id);else queue.delete(id);}
     saveQueue();
-    updateQueue();return;
+    if(queueMode==='selected')render();else updateQueue();return;
   }
   if(e.target.name==='product'&&e.target.form?.dataset.form==='register'){
     e.target.form.querySelector('[data-count-label]').textContent=countLabel(data.products.find(p=>p.id===e.target.value));
@@ -679,7 +698,7 @@ async function camera(){
   }
   frame();
 }
-const adminPages=['jobs','stock','stock-exceptions','archive','usage','staff'];
+const adminPages=['jobs','stock','queue','stock-exceptions','archive','usage','staff'];
 function adminPageFromUrl(){
  const next=new URL(location.href).searchParams.get('tab');
  return adminPages.includes(next)?next:'jobs';
@@ -688,6 +707,7 @@ let pendingAdminPage=null;
 function openAdminPage(next, record=true){
   if(working){pendingAdminPage={next,record};return;}
   return run(async()=>{
+    if(next==='queue'){queueMode='waiting';queueSearch='';await load();}
     if(next==='stock-exceptions')exceptions=await api('stock-exceptions');
     if(next==='usage')await loadUsage();
     if(record&&page!==next){
@@ -746,7 +766,7 @@ async function run(fn){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-action]');if(!b)return;
-  if(isAdminView()&&(nav.contains(b)||b.dataset.action==='stock-exceptions')){openAdminPage(b.dataset.action);return;}
+  if(isAdminView()&&(nav.contains(b)||b.dataset.action==='stock-exceptions'||b.dataset.action==='queue')){openAdminPage(b.dataset.action);return;}
   run(async()=>{
     const action=b.dataset.action,value=b.dataset.value;
     if(action==='bedding-pick'||action==='bedding-undo'){
@@ -835,10 +855,10 @@ document.addEventListener('click',e=>{
     if(action==='queue-select-all'||action==='queue-clear'){
       if(action==='queue-clear')queue.clear();
       else for(const box of screen.querySelectorAll('[data-queue-product]:not([hidden]) [data-unit]'))queue.add(box.dataset.unit);
-      saveQueue();updateQueue();return;
+      saveQueue();if(queueMode==='selected')render();else updateQueue();return;
     }
     if(action==='queue-mode'){
-      printedView=value==='printed';restoreQueue();return go('queue');
+      queueMode=value;queueSearch='';return go('queue');
     }
     if(action==='label-selection'){
       for(const box of screen.querySelectorAll('[data-product-label]')){
@@ -851,24 +871,22 @@ document.addEventListener('click',e=>{
       if(!ids.length)return;
       await api('label-reprint',{ids});
       await load();
-      printedView=false;
-      queueSearch='';
-      restoreQueue();
-      for(const unit of data.items)if(unit.product===value)queue.delete(unit.id);
-      for(const id of pendingQueueItems(ids))queue.add(id);
+      queueMode='selected';queueSearch='';
+      for(const id of activeLabelIds(ids))queue.add(id);
       saveQueue();
       return go('queue');
     }
     if(action==='label-requeue'){
       const unit=data.items.find(i=>i.id===value);
-      await api('label-requeue',{id:value,revision:unit.revision});
-      await load();render();
-      status.textContent='Etiketten ligger under Samle etiketter → Ikke utskrevet.';return;
+      await api('label-reprint',{id:unit.id});
+      await load();queue.add(value);saveQueue();render();
+      status.textContent='Etiketten er lagt i utskriftskøen.';return;
     }
     if(action==='confirm-printed'){
       if(!await stockDialog('Bekreft utskrift','Er alle '+labels.length+' etikettene i denne utskriften skrevet ut?'))return;
       await api('labels-printed',{ids:labels});await load();
-      printedView=false;restoreQueue();saveQueue();go('queue');
+      for(const id of labels)queue.delete(id);
+      queueMode='waiting';queueSearch='';saveQueue();go('queue');
       status.textContent=labels.length+' etiketter bekreftet utskrevet.';return;
     }
     if(action==='queue'||action==='extend-queue'){
@@ -876,17 +894,15 @@ document.addEventListener('click',e=>{
         if(reprintId)await api('label-reprint',{id:reprintId});
         queueSearch='';
       }
-      printedView=false;
+      queueMode='waiting';
       await load();
-      restoreQueue();
-      if(action==='extend-queue'){for(const id of pendingQueueItems(labels))queue.add(id);}
+      if(action==='extend-queue'){for(const id of activeLabelIds(labels))queue.add(id);}
       saveQueue();
       return go('queue');
     }
     if(action==='queue-preview'){
       await load();
-      queue=new Set(pendingQueueItems(queue));
-      saveQueue();
+      if(!queue.size){go('queue');return;}
       labels=orderedLabelGroups().flatMap(p=>p.items.filter(i=>queue.has(i.id)).map(i=>i.id));
       return go(labels.length?'labels':'queue');
     }
