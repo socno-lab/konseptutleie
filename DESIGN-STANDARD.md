@@ -485,3 +485,7 @@ Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med prod
 - Fra 521 px og i klassisk Outlook beholdes kjøpstabellen med bilde, produkt og høyrestilt sum. Bevar opprinnelige kolonnebredder, typografi og avstander.
 
 Ved «Eksemplarer» på produktet i lageroversikten åpner «Velg etiketter til utskrift» et valg per QR-ID. Bare eksemplarer som venter på første innskanning er forhåndsvalgt, også når etiketten er skrevet ut før. Brukeren kan velge inn og ut enkelte eksemplarer, velge alle eller fjerne valgene før de legges i utskriftskøen. Valg for andre produkter beholdes.
+
+### QR-etiketter for faste Tao-sofaoppsett
+
+Tao i mint leies ut med to endemoduler. Tao i brun leies ut med to endemoduler og én midtmodul. Hver fysisk modul har egen QR-kode med modulens plassering på etiketten. I lageroversikten teller et komplett oppsett som én sofa.

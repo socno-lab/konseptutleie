@@ -1,3 +1,4 @@
+import {completeSofas} from '../public/styling/sofa-sets.js';
 import {physicalRentalProduct} from '../public/new-rental-purposes.js';
 export {physicalRentalProduct};
 
@@ -10,7 +11,10 @@ export function inventoryCounts(rows,side){
  }
  const result=new Map();
  for(const [product,parts] of byProduct){
-  const count=field=>Number(parts.whole?.[field]||0)+(side?Number(parts[side]?.[field]||0):Math.min(Number(parts.left?.[field]||0),Number(parts.right?.[field]||0)));
+  const count=field=>{
+   const quantity=role=>Number(parts[role]?.[field]||0);
+   return side?quantity('whole')+quantity(side):completeSofas(product,quantity);
+  };
   result.set(product,{total:count('total'),ready:count('ready'),confirmed:count('confirmed')});
  }
  return result;

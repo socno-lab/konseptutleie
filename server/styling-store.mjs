@@ -1,3 +1,4 @@
+import {fixedSofaParts} from '../public/styling/sofa-sets.js';
 import {rentalJobProgress} from './rental-job-progress.mjs';
 import {closeLinkedRental} from './job-rental-return.mjs';
 import {pickedReservations,activeRentalsSQL} from './rental-picking.mjs';
@@ -22,6 +23,7 @@ export const stylingSchema = [
   'CREATE TABLE IF NOT EXISTS ku_styling_job_deviations (job CHAR(36) NOT NULL, item VARCHAR(18) NOT NULL, kind VARCHAR(10) NOT NULL, note VARCHAR(500) NOT NULL, PRIMARY KEY(job,item,kind), FOREIGN KEY(job) REFERENCES ku_styling_jobs(id) ON DELETE CASCADE)',
   'CREATE TABLE IF NOT EXISTS ku_styling_history (id BIGINT AUTO_INCREMENT PRIMARY KEY, item VARCHAR(18) NOT NULL, actor VARCHAR(254) NOT NULL, state VARCHAR(20) NOT NULL, job CHAR(36), created BIGINT NOT NULL, INDEX(item))',
   'CREATE TABLE IF NOT EXISTS ku_styling_bedding_picks (job CHAR(36) NOT NULL, rental VARCHAR(120) NOT NULL, product VARCHAR(120) NOT NULL, quantity INT NOT NULL, PRIMARY KEY(job,rental,product), FOREIGN KEY(job) REFERENCES ku_styling_jobs(id) ON DELETE CASCADE)',
+  'CREATE TABLE IF NOT EXISTS ku_styling_set_splits (item VARCHAR(18) PRIMARY KEY,last_whole_event BIGINT NOT NULL, FOREIGN KEY(item) REFERENCES ku_styling_items(id))',
   ...controlSchema
 ];
 
@@ -181,16 +183,16 @@ export function stylingStore(init,pool,query,lockStockCatalog){
     },
     async stylingJobReturns(id,admin=false){
       if(!admin&&(await query('SELECT job FROM ku_styling_job_closures WHERE job=?',[id]))[0].length)throw stylingError('Oppdraget er avsluttet.',403);
-      const [units]=await query(`SELECT i.id,i.product,i.name,i.state,i.revision,i.job,s.side,
+      const [units]=await query(`SELECT i.id,i.product,i.name,i.state,i.revision,i.job,CASE WHEN h.id<=cut.last_whole_event THEN NULL ELSE s.side END AS side,
         h.state AS movement,h.id=(SELECT MAX(latest.id) FROM ku_styling_history latest WHERE latest.item=i.id) AS is_latest
         FROM (SELECT item,MAX(id) AS history_id FROM ku_styling_history WHERE job=? AND state IN ('out','check','returned','pick-undone','transferred','transferred-in','damaged','missing','sold','scrapped','lost') GROUP BY item) movements
         JOIN ku_styling_history h ON h.id=movements.history_id
         JOIN ku_styling_items i ON i.id=h.item
-        LEFT JOIN ku_styling_item_sides s ON s.item=i.id ORDER BY i.name,i.id`,[id]);
+        LEFT JOIN ku_styling_set_splits cut ON cut.item=i.id LEFT JOIN ku_styling_item_sides s ON s.item=i.id ORDER BY i.name,i.id`,[id]);
       const [deviations]=await query('SELECT item,kind,note FROM ku_styling_job_deviations WHERE job=? ORDER BY item,kind',[id]);
-      const [history]=await query(`SELECT h.item AS id,i.name,i.product,s.side,h.state,h.created,h.actor
+      const [history]=await query(`SELECT h.item AS id,i.name,i.product,CASE WHEN h.id<=cut.last_whole_event THEN NULL ELSE s.side END AS side,h.state,h.created,h.actor
         FROM ku_styling_history h JOIN ku_styling_items i ON i.id=h.item
-        LEFT JOIN ku_styling_item_sides s ON s.item=i.id
+        LEFT JOIN ku_styling_set_splits cut ON cut.item=i.id LEFT JOIN ku_styling_item_sides s ON s.item=i.id
         WHERE h.job=? OR (h.job IS NULL AND h.state IN ('ready','held') AND h.id IN (
           SELECT (SELECT MIN(n.id) FROM ku_styling_history n WHERE n.item=c.item AND n.id>c.id)
           FROM ku_styling_history c WHERE c.job=? AND c.state='check'
@@ -254,7 +256,7 @@ export function stylingStore(init,pool,query,lockStockCatalog){
       return transaction(async db=>{
         const ids=[];
         for(let n=0;n<count;n++){
-          for(const side of product.moduleRole==='base'&&!product.qrStock?['left','right']:[null])ids.push(await createStylingItem(db,product,actor,side));
+          for(const side of fixedSofaParts(product.id)||(product.moduleRole==='base'&&!product.qrStock?['left','right']:[null]))ids.push(await createStylingItem(db,product,actor,side));
         }
         return {ids};
       });
@@ -263,12 +265,22 @@ export function stylingStore(init,pool,query,lockStockCatalog){
       return transaction(async db=>{
         const [[item]]=await db.execute('SELECT * FROM ku_styling_items WHERE id=? FOR UPDATE',[id]);
         const product=products.find(p=>p.id===item?.product);
-        if(!item||product?.moduleRole!=='base'||product.qrStock||item.state!=='ready'||item.revision!==revision)throw stylingError('Kontroller at grunnsofaen kan deles og står på lager.',409);
+        const fixed=fixedSofaParts(product?.id);
+        const allowed=fixed?['held','ready'].includes(item?.state)&&!item.job:product?.moduleRole==='base'&&!product.qrStock&&item?.state==='ready';
+        if(!item||!allowed||item.revision!==revision)throw stylingError('Kontroller at sofaen kan deles og ikke er på oppdrag.',409);
         const [[side]]=await db.execute('SELECT side FROM ku_styling_item_sides WHERE item=? FOR UPDATE',[id]);
         if(side)throw stylingError('Modulene er allerede registrert.',409);
         await db.execute("INSERT INTO ku_styling_item_sides(item,side) VALUES(?,'left')",[id]);
         await db.execute('UPDATE ku_styling_items SET revision=revision+1 WHERE id=?',[id]);
-        return {ids:[id,await createStylingItem(db,product,actor,'right',item.state)]};
+        const ids=[id];
+        for(const role of (fixed||['left','right']).slice(1)){
+          ids.push(await createStylingItem(db,product,actor,role,item.state));
+        }
+        if(fixed){
+          await db.execute('INSERT INTO ku_styling_set_splits(item,last_whole_event) SELECT ?,COALESCE(MAX(id),0) FROM ku_styling_history WHERE item=?',[id,id]);
+          for(const unit of ids)await db.execute('REPLACE INTO ku_styling_reprint_requests(item) VALUES(?)',[unit]);
+        }
+        return {ids};
       });
     },
     async stylingReturnAll(job,expected,actor){

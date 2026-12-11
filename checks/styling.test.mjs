@@ -321,5 +321,31 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     assert.ok(!(await store.stylingOverview()).jobs.some(j=>j.id===job.id));
     await assert.rejects(store.stylingJobReturns(job.id,false),{status:403});
     assert.ok(await store.stylingJobReturns(job.id,true));
+    const {createStylingItem}=await import('../server/styling-store.mjs');
+    const {stockRows}=await import('../public/styling/workspace.js');
+    const {inventoryCounts}=await import('../server/qr-catalog-stock.mjs');
+    for(const [product,roles,state] of [
+      ['obj_ad924a25666544b685fc595b19264d85',['left','right'],'held'],
+      ['obj_c117be97954541c994dee4b8c841dcce',['left','mid','right'],'ready']
+    ]){
+      const sofa={id:product,name:'Tao',stock:1};
+      const original=await createStylingItem(db,sofa,'stylist',null,state);
+      const split=await store.stylingSplit(original,1,[sofa],'stylist');
+      assert.equal(split.ids[0],original);
+      assert.equal(new Set(split.ids).size,roles.length);
+      const items=split.ids.map(id=>sql.prepare('SELECT i.id,i.product,i.state,s.side FROM ku_styling_items i JOIN ku_styling_item_sides s ON s.item=i.id JOIN ku_styling_reprint_requests r ON r.item=i.id WHERE i.id=?').get(id));
+      assert.deepEqual(items.map(i=>i.side),roles);
+      assert.ok(items.every(i=>i.state===state));
+      await assert.rejects(store.stylingSplit(original,2,[sofa],'stylist'),{status:409});
+      const ready=items.map(i=>({...i,state:'ready',total:1,ready:1}));
+      assert.equal(stockRows({products:[sofa],items:ready})[0].available,1);
+      assert.equal(inventoryCounts(ready).get(product).ready,1);
+      for(const missing of roles){
+        const partial=ready.filter(i=>i.side!==missing);
+        assert.equal(stockRows({products:[sofa],items:partial})[0].available,0);
+        assert.equal(inventoryCounts(partial).get(product).ready,0);
+      }
+      assert.equal((await store.stylingRegister(sofa,1,'stylist')).ids.length,roles.length);
+    }
   }finally{sql.close();}
 });

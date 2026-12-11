@@ -1,3 +1,4 @@
+import {completeUnits} from '../public/styling/sofa-sets.js';
 import {randomUUID} from 'node:crypto';
 import {physicalRentalProduct,promoteConfirmedStock} from './qr-catalog-stock.mjs';
 
@@ -68,7 +69,7 @@ export function inventoryControl(transaction,query,recordMove){
     let decrease=1;
     if(product&&!managed){
      const [sides]=await db.execute("SELECT i.id,s.side FROM ku_styling_items i LEFT JOIN ku_styling_item_sides s ON s.item=i.id WHERE i.product=? AND i.state<>'withdrawn'",[item.product]);
-     const total=rows=>rows.filter(i=>!i.side).length+Math.min(...['left','right'].map(side=>rows.filter(i=>i.side===side).length));
+     const total=rows=>completeUnits(item.product,rows);
      decrease=total(sides)-total(sides.filter(i=>i.id!==id));
     }
     await db.execute('INSERT INTO ku_stock_retirements(item,reason) VALUES(?,?)',[id,reason]);

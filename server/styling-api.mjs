@@ -174,7 +174,8 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
   }
   if(post && route==='split'){
     if(!itemId.test(data.id)||!Number.isInteger(data.revision))throw stylingError('Velg grunnsofa.');
-    return out(201,await store.stylingSplit(data.id,data.revision,(await store.readCatalog()).products.filter(physical),actor));
+    const result=await store.stylingSplit(data.id,data.revision,(await store.readCatalog()).products.filter(physical),actor);
+    invalidatePublic();return out(201,result);
   }
   if(post&&route==='pick-available'){
     if(!jobId.test(data.job)||typeof data.product!=='string'||!Number.isSafeInteger(data.expected)||data.expected<0)

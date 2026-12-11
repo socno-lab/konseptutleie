@@ -1,6 +1,7 @@
+import {completeUnits,fixedSofaParts,moduleNames as sideNames} from './sofa-sets.js';
 import {dimensionFields} from '../product-dimensions.js?v=optionimages20261108';
-import {reasons,transitionTable,countingReport} from './inventory-control.js?v=jobhistory2';
-import {esc as escape,states,stockRows,stockControls,stockResults,jobResults,reservationProgress,jobTimelines,defaults,jobDefaults,photo} from './workspace.js?v=jobhistory2';
+import {reasons,transitionTable,countingReport} from './inventory-control.js?v=taomoduler1';
+import {esc as escape,states,stockRows,sofaAvailability,stockControls,stockResults,jobResults,reservationProgress,jobTimelines,defaults,jobDefaults,photo} from './workspace.js?v=taomoduler1';
 import {foldProductSearch,inferProductBrand} from '../product-brand.js';
 const screen=document.querySelector('#screen'),nav=document.querySelector('#nav'),status=document.querySelector('#status'),stylistMenu=document.querySelector('#stylistMenu');
 const exceptionLabels={scrapped:'Kassert',lost:'Tapt',repair:'Til reparasjon'};
@@ -20,9 +21,9 @@ let data,jobId='',labels=[],selectedProduct='',history=[],inviteUrl='',stream,sc
 const item=()=>data.items.find(i=>i.id===itemId);
 const itemPhoto=i=>photo(data.products.find(p=>p.id===i.product));
 const jobName=id=>data.jobs.find(j=>j.id===id)?.address||'';
-const sideNames={left:'Venstre endemodul',right:'Høyre endemodul'};
 function productName(i){
   const name=data.products.find(p=>p.id===i.product)?.name||i.name;
+  if(i.side&&fixedSofaParts(i.product))return sideNames[i.side]+' · '+name.replace(/\s*[–-]\s*\d+ moduler$/i,'');
   return i.side?name.replace(/grunnsofa med begge ender/i,'').replace(/–\s*,/g,',').replace(/\s+,/g,',')+' · '+sideNames[i.side]:name;
 }
 const date=t=>new Date(Number(t)).toLocaleString('nb-NO');
@@ -95,7 +96,7 @@ function productFactCard(p){
   if(main.length)add('Mål ('+main.map(([key])=>axis[key]).join(' × ')+')',main.map(([key])=>cm(dims[key])).join(' × ')+' cm');
   for(const [key,label] of measured.filter(([key])=>!axis[key]))add(label,cm(dims[key])+' cm');
   add('Øvrige mål',dims.other);
-  add('Beholdning',p.items.length+' registrerte · '+p.available+' ledige på lager');
+  add('Beholdning',p.completeSets!==undefined?sofaAvailability(p):p.items.length+' registrerte · '+p.available+' ledige på lager');
   if(p.stock!=null&&p.stock!==p.items.length)add('Antall i katalogen',String(p.stock));
   const held=p.items.filter(unit=>unit.state==='held').length;
   if(held)add('Holdt tilbake',String(held));
@@ -162,7 +163,10 @@ function returnOverview(job,out,assigned){
     +'</section>'+(pending.length?'<details open><summary>Tidligere registrerte returer · '+pending.length+'</summary>'+pending.map(i=>'<p>'+unitLabel(i)+' '+button('Åpne møbel','item',i.id)+'</p>').join('')+'</details>':'')
     +(job.closed?'<p>Avsluttet '+escape(date(job.closed))+'</p>':out.length||assigned||pending.length?'<p>Registrer eventuelle avvik og sjekk ut resten før du avslutter oppdraget.</p>':'<form class="job-review" data-form="close-job">'+submit('Avslutt oppdrag')+'</form>');
 }
-function countLabel(p){return p?.pairedEnds?'Antall grunnsofaer (to etiketter per sofa)':'Antall nye eksemplarer';}
+function countLabel(p){
+  const parts=fixedSofaParts(p?.id);
+  if(parts)return 'Antall nye sofasett ('+parts.length+' etiketter per sofa)';
+  return p?.pairedEnds?'Antall grunnsofaer (to etiketter per sofa)':'Antall nye eksemplarer';}
 function countField(p){
   return '<label><span data-count-label>'+countLabel(p)+'</span><input name="count" type="number" inputmode="numeric" value="1" min="1" max="50" required></label>';
 }
@@ -375,11 +379,11 @@ function render(){
       html=button(source==='pick'?'← Til produktvalget':'← Til lageret',source);
       if(p){
         html+='<div class="product-head">'+photo(p)+'<div><p>'+escape([p.category,p.subcategory].filter(Boolean).join(' · '))+'</p><h1>'+escape(p.name)+'</h1>'+(p.articleNumber?'<p>Artikkelnummer · '+escape(p.articleNumber)+'</p>':'')+'</div></div>'
-          +'<div class="job-meta"><span>Ledige på lager<strong>'+p.available+' av '+p.items.length+' registrerte</strong></span><span>'+(p.qrStock?'Beholdning på Konseptuell.no (QR-lager)':'Manuelt antall på Konseptuell.no')+'<strong>'+escape(p.stock??'–')+'</strong></span></div>'
+          +'<div class="job-meta"><span>Ledige på lager<strong>'+(p.completeSets===undefined?p.available+' av '+p.items.length+' registrerte':sofaAvailability(p))+'</strong></span><span>'+(p.qrStock?'Beholdning på Konseptuell.no (QR-lager)':'Manuelt antall på Konseptuell.no')+'<strong>'+escape(p.stock??'–')+'</strong></span></div>'
           +(source==='stock'&&data.products.some(entry=>entry.id===p.id)?batchForm(p)+(isAdminView()?unusedCorrection(p):''):'')
           +'<div class="list-heading"><h2>Eksemplarer</h2></div>'
           +(source==='stock'&&p.items.length?productLabelPicker(p):'')
-          +p.items.map(i=>'<section class="record"><div><h2>'+escape(sideNames[i.side]||i.id)+'</h2><p>'+(i.side?escape(i.id)+' · ':'')+states[i.state]+' '+escape(jobName(i.job))+'</p></div><div class="actions">'+button(source==='pick'&&i.state==='ready'?'Velg eksemplar':'Åpne møbel','item',i.id)+(source==='stock'?button('Skriv ut etikett på nytt','label',i.id):'')+(p.pairedEnds&&!i.side&&i.state==='ready'?button('Del i to endemoduler','split',i.id):'')+'</div></section>').join('')
+          +p.items.map(i=>'<section class="record"><div><h2>'+escape(sideNames[i.side]||i.id)+'</h2><p>'+(i.side?escape(i.id)+' · ':'')+states[i.state]+' '+escape(jobName(i.job))+'</p></div><div class="actions">'+button(source==='pick'&&i.state==='ready'?'Velg eksemplar':'Åpne møbel','item',i.id)+(source==='stock'?button('Skriv ut etikett på nytt','label',i.id):'')+(source==='stock'&&fixedSofaParts(p.id)&&!i.side&&!i.job&&['ready','held'].includes(i.state)?button('Lag én etikett per modul','split',i.id):'')+(p.pairedEnds&&!i.side&&i.state==='ready'?button('Del i to endemoduler','split',i.id):'')+'</div></section>').join('')
           +(!p.items.length?'<p>Ingen aktive QR-eksemplarer.</p>':'');
         const retired=data.retired.filter(i=>i.product===p.id);
         if(isAdminView()&&retired.length)html+='<details><summary>Tatt ut av drift · '+retired.length+'</summary>'+retired.map(i=>'<p>'+button(i.id+' · '+reasons[i.retiredReason],'item',i.id)+'</p>').join('')+'</details>';
@@ -519,8 +523,7 @@ function jobFurniture(job,items){
   for(const line of reservationProgress(job,data.items)){
     const product=rows.find(p=>p.id===line.id);
     const units=items.filter(i=>i.product===line.id);
-    const sideCount=side=>units.filter(i=>i.side===side).length;
-    const represented=units.filter(i=>!i.side).length+Math.min(sideCount('left'),sideCount('right'));
+    const represented=completeUnits(line.id,units);
     const bedding=line.manualPicked!==undefined;
     if(!bedding&&represented>=line.quantity)continue;
     let actions='';
@@ -891,7 +894,10 @@ document.addEventListener('click',e=>{
     if(action==='item'){itemOrigin=page;return showItem(value);}
     if(action==='split'){
       const unit=data.items.find(i=>i.id===value);
-      if(!await stockDialog('Del grunnsofa','Del grunnsofaen i to? Den eksisterende etiketten blir venstre endemodul. Høyre ende får en ny etikett.'))return;
+      const roles=fixedSofaParts(unit.product);
+      if(roles){
+        if(!await stockDialog('Lag én etikett per modul','Den eksisterende QR-koden blir venstre endemodul. Sofaen får '+roles.length+' etiketter og leies fortsatt som ett sett.'))return;
+      }else if(!await stockDialog('Del grunnsofa','Del grunnsofaen i to? Den eksisterende etiketten blir venstre endemodul. Høyre ende får en ny etikett.'))return;
       labels=(await api('split',{id:value,revision:unit.revision})).ids;await load();return go('labels');
     }
     if(action==='label'){reprintId=value;labels=[value];return go('labels');}

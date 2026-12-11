@@ -1,3 +1,4 @@
+import {fixedSofaParts} from '../public/styling/sofa-sets.js';
 import {controls,databaseTls,protectLegacy} from './security-controls.mjs';
 import {purchaseSource} from './purchase-workflow.mjs';
 import {approveMissingPhotos} from '../public/product-image-descriptions.js';
@@ -135,7 +136,9 @@ export function createMysqlStore(env,seed){
     const count=explicit?registration.count:product.stock;
     const [added]=await connection.execute('INSERT IGNORE INTO ku_styling_catalog_stock(product) VALUES (?)',[product.id]);
     if(!added.affectedRows)continue;
-    for(let i=0;i<count;i++)ids.push(await createStylingItem(connection,product,explicit?registration.actor:'Katalogregistrering'));
+    for(let i=0;i<count;i++){
+     for(const role of fixedSofaParts(product.id)||[null])ids.push(await createStylingItem(connection,product,explicit?registration.actor:'Katalogregistrering',role));
+    }
    }
    await promoteConfirmedStock(connection,products);
    await connection.execute('UPDATE ku_catalog SET revision=revision+1,body=?,updated_at=? WHERE id=1',[JSON.stringify(products),updatedAt]);await connection.commit();return {revision:revision+1,products,updatedAt,...(registration?{ids}:{})};

@@ -38,8 +38,8 @@ export async function rentalJobProgress(query,records){
  (SELECT COUNT(*) FROM ku_styling_items i WHERE i.job=j.id AND i.state='out') AS \`out\`,
  (SELECT COUNT(*) FROM ku_styling_items i WHERE i.job=j.id AND i.state<>'out') AS assigned
  FROM ku_styling_jobs j LEFT JOIN ku_styling_job_closures c ON c.job=j.id WHERE j.id IN (${slots})`,ids);
- const [events]=await query(`SELECT h.job,i.product,s.side,h.state FROM ku_styling_history h
- JOIN ku_styling_items i ON i.id=h.item LEFT JOIN ku_styling_item_sides s ON s.item=h.item
+ const [events]=await query(`SELECT h.job,i.product,CASE WHEN h.id<=cut.last_whole_event THEN NULL ELSE s.side END AS side,h.state FROM ku_styling_history h
+ JOIN ku_styling_items i ON i.id=h.item LEFT JOIN ku_styling_set_splits cut ON cut.item=h.item LEFT JOIN ku_styling_item_sides s ON s.item=h.item
  WHERE h.id IN (SELECT MAX(id) FROM ku_styling_history WHERE job IN (${slots}) GROUP BY job,item)`,ids);
  const [picks]=await query(`SELECT job,rental,product,quantity FROM ku_styling_bedding_picks WHERE job IN (${slots})`,ids);
  const result=new Map();

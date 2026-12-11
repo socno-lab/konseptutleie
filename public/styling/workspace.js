@@ -1,3 +1,4 @@
+import {completeUnits,fixedSofaParts} from './sofa-sets.js';
 import {foldProductSearch} from '../product-brand.js';
 import {catalogImageFrameAttributes} from '../catalog-image-framing.js?v=motif20261126';
 export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -20,7 +21,15 @@ export function stockRows(data){
     if(!products.has(i.product))products.set(i.product,{id:i.product,name:i.name,stock:null,items:[],available:0});
     const p=products.get(i.product);p.items.push(i);if(i.state==='ready')p.available++;
   }
+  for(const row of products.values()){
+    if(!fixedSofaParts(row.id))continue;
+    row.available=completeUnits(row.id,row.items.filter(i=>i.state==='ready'));
+    row.completeSets=completeUnits(row.id,row.items);
+  }
   return [...products.values()];
+}
+export function sofaAvailability(row){
+  return row.available+' av '+row.completeSets+' komplette oppsett ledige';
 }
 export function filtered(rows,f){
   return rows.filter(p=>(!f.category||p.category===f.category)&&(!f.sub||p.subcategory===f.sub)
@@ -48,7 +57,7 @@ const tilePhoto=p=>{
 export function stockResults(rows,f,b){
   const hits=filtered(rows,f);
   return '<div class="list-heading"><h2>Produkter <span class="count">'+hits.length+'</span></h2><div class="switch">'+['cards','list'].map((v,i)=>b(i?'Liste':'Kort','view',v,f.view===v).replace('type="button"','type="button" aria-pressed="'+(f.view===v)+'"')).join('')+'</div></div>'
-    +'<div class="products '+(f.view==='cards'?'tiles':'compact')+'">'+hits.map(p=>'<button type="button" class="product" data-action="product" data-value="'+esc(p.id)+'">'+(f.view==='cards'?tilePhoto(p):photo(p))+'<span class="identity"><small>'+esc([p.category,p.subcategory].filter(Boolean).join(' · '))+'</small><strong>'+esc(p.name)+'</strong></span><span class="availability">'+p.available+' ledige av '+p.items.length+' registrerte</span></button>').join('')+'</div>'+(!hits.length?'<p>Ingen produkter passer filtrene.</p>':'');
+    +'<div class="products '+(f.view==='cards'?'tiles':'compact')+'">'+hits.map(p=>'<button type="button" class="product" data-action="product" data-value="'+esc(p.id)+'">'+(f.view==='cards'?tilePhoto(p):photo(p))+'<span class="identity"><small>'+esc([p.category,p.subcategory].filter(Boolean).join(' · '))+'</small><strong>'+esc(p.name)+'</strong></span><span class="availability">'+(p.completeSets===undefined?p.available+' ledige av '+p.items.length+' registrerte':sofaAvailability(p))+'</span></button>').join('')+'</div>'+(!hits.length?'<p>Ingen produkter passer filtrene.</p>':'');
 }
 export function jobControls(jobs,f,b){
   return '<div class="filters jobs">'+input('Søk etter adresse','term',f.term,'search')
@@ -61,8 +70,7 @@ export function reservationProgress(job,items){
   const units=items.filter(i=>i.job===job.id&&i.state==='out');
   return (job.reservation||[]).map(line=>{
     const matching=units.filter(i=>i.product===line.id);
-    const count=side=>matching.filter(i=>(i.side||'whole')===side).length;
-    return {...line,picked:Math.min(line.quantity,(line.manualPicked||0)+count('whole')+Math.min(count('left'),count('right')))};
+    return {...line,picked:Math.min(line.quantity,(line.manualPicked||0)+completeUnits(line.id,matching))};
   });
 }
 function reservationSummary(job,items){
