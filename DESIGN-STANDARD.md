@@ -483,3 +483,5 @@ Ved retur på Konseptuell-oppdrag vises «Møbler brukt på oppdraget» med prod
 ### Produktoversikt i kjøpstilbud og ordrebekreftelser for kjøp
 - Bruk samme mobiloppsett som ved leie, med 52 px bilde øverst til venstre, produktnavn og lenke. Vis antall ganger stykkpris og deretter linjesummen i fet skrift under produktteksten. Behold lesbar visning uten stilark.
 - Fra 521 px og i klassisk Outlook beholdes kjøpstabellen med bilde, produkt og høyrestilt sum. Bevar opprinnelige kolonnebredder, typografi og avstander.
+
+På produktsiden under Styling og lager → Lager kan alle registrerte, aktive QR-eksemplarer velges samlet til etikettutskrift ved «Eksemplarer». Tidligere valg for andre produkter beholdes. Enkeltetiketter kan fortsatt velges separat.

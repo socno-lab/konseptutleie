@@ -16,7 +16,7 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
   const post=req.method==='POST';
   if(!post && req.method!=='GET')throw stylingError('Metoden støttes ikke.',405);
   if(post && req.headers.origin!==origin)throw stylingError('Last inn siden på nytt.',403);
-  const data=post?await json(req,route==='labels-printed'?2000000:['review-returns','return-all'].includes(route)?2000000:4000):{};
+  const data=post?await json(req,['labels-printed','label-reprint'].includes(route)?2000000:['review-returns','return-all'].includes(route)?2000000:4000):{};
   const email=typeof data.email==='string'?data.email.trim().toLowerCase():'';
   const token=sessionToken(req,cookie);
   if(post && ['login','claim'].includes(route)){
@@ -83,8 +83,9 @@ export async function stylingApi({req,route,store,origin,secure,authenticated,js
     return out(201,{url,sent:await sendInvitation(email,url)});
   }
   if(post&&route==='label-reprint'){
-    if(typeof data.id!=='string'||!itemId.test(data.id))throw stylingError('Velg et gyldig eksemplar.');
-    await store.stylingRequestReprint(data.id);
+    const ids=data.ids??[data.id];
+    if(!Array.isArray(ids)||!ids.length||ids.length>90000||ids.some(id=>typeof id!=='string'||!itemId.test(id)))throw stylingError('Velg gyldige etiketter.');
+    await store.stylingRequestReprint(ids);
     return out(200,{ok:true});
   }
   if(post&&route==='label-requeue'){

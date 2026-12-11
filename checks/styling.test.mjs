@@ -148,6 +148,14 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     assert.equal(printed.find(item=>item.id===ids[0]).labelPrinted,initialPrint);
     assert.equal(printed.find(item=>item.id===ids[0]).labelPending,1);
     assert.equal(printed.find(item=>item.id===ids[2]).labelPrinted,null);
+    const heldBefore=(await store.stylingOverview()).items;
+    await store.stylingRequestReprint([...ids,ids[0]]);
+    await store.stylingRequestReprint(ids);
+    assert.deepEqual((await store.stylingOverview()).items.map(unit=>({...unit})),heldBefore.map(unit=>({...unit,reprintRequested:1})));
+    await store.stylingConfirmPrinted(ids);
+    assert.ok((await store.stylingOverview()).items.every(unit=>unit.state==='held'&&unit.labelPrinted&&!unit.reprintRequested));
+    await assert.rejects(store.stylingRequestReprint([...ids,'K-FFFFFFFFFFFFFFFF']),/lagerlisten/);
+    assert.ok((await store.stylingOverview()).items.every(unit=>!unit.reprintRequested));
     const job=await store.stylingJob('Testgata','stylist');
     await store.stylingMove({id:ids[0],action:'ready',revision:1},'stylist');
     await store.stylingMove({id:ids[0],action:'out',revision:2,job:job.id},'stylist');
@@ -157,8 +165,8 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     assert.deepEqual(ids.map(id=>items.find(i=>i.id===id).labelPending),[0,1,1,1]);
     const reprintedUnit=async()=>(await printedItems()).find(i=>i.id===ids[0]);
     const beforeReprint=await reprintedUnit();
-    await store.stylingRequestReprint(ids[0]);
-    await store.stylingRequestReprint(ids[0]);
+    await store.stylingRequestReprint([ids[0]]);
+    await store.stylingRequestReprint([ids[0]]);
     assert.deepEqual({...await reprintedUnit()},{...beforeReprint,reprintRequested:1});
     await store.stylingConfirmPrinted([ids[0]]);
     assert.deepEqual(await reprintedUnit(),beforeReprint);

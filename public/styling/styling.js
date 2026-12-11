@@ -360,7 +360,9 @@ function render(){
         html+='<div class="product-head">'+photo(p)+'<div><p>'+escape([p.category,p.subcategory].filter(Boolean).join(' · '))+'</p><h1>'+escape(p.name)+'</h1>'+(p.articleNumber?'<p>Artikkelnummer · '+escape(p.articleNumber)+'</p>':'')+'</div></div>'
           +'<div class="job-meta"><span>Ledige på lager<strong>'+p.available+' av '+p.items.length+' registrerte</strong></span><span>'+(p.qrStock?'Beholdning på Konseptuell.no (QR-lager)':'Manuelt antall på Konseptuell.no')+'<strong>'+escape(p.stock??'–')+'</strong></span></div>'
           +(source==='stock'&&data.products.some(entry=>entry.id===p.id)?batchForm(p)+(isAdminView()?unusedCorrection(p):''):'')
-          +'<div class="list-heading"><h2>Eksemplarer</h2></div>'+p.items.map(i=>'<section class="record"><div><h2>'+escape(sideNames[i.side]||i.id)+'</h2><p>'+(i.side?escape(i.id)+' · ':'')+states[i.state]+' '+escape(jobName(i.job))+'</p></div><div class="actions">'+button(source==='pick'&&i.state==='ready'?'Velg eksemplar':'Åpne møbel','item',i.id)+(source==='stock'?button('Skriv ut etikett på nytt','label',i.id):'')+(p.pairedEnds&&!i.side&&i.state==='ready'?button('Del i to endemoduler','split',i.id):'')+'</div></section>').join('')
+          +'<div class="list-heading"><h2>Eksemplarer</h2>'
+          +(source==='stock'&&p.items.length?button('Samle '+(p.items.length===1?'1 etikett':'alle '+p.items.length+' etiketter')+' til utskrift','queue-product',p.id):'')
+          +'</div>'+p.items.map(i=>'<section class="record"><div><h2>'+escape(sideNames[i.side]||i.id)+'</h2><p>'+(i.side?escape(i.id)+' · ':'')+states[i.state]+' '+escape(jobName(i.job))+'</p></div><div class="actions">'+button(source==='pick'&&i.state==='ready'?'Velg eksemplar':'Åpne møbel','item',i.id)+(source==='stock'?button('Skriv ut etikett på nytt','label',i.id):'')+(p.pairedEnds&&!i.side&&i.state==='ready'?button('Del i to endemoduler','split',i.id):'')+'</div></section>').join('')
           +(!p.items.length?'<p>Ingen aktive QR-eksemplarer.</p>':'');
         const retired=data.retired.filter(i=>i.product===p.id);
         if(isAdminView()&&retired.length)html+='<details><summary>Tatt ut av drift · '+retired.length+'</summary>'+retired.map(i=>'<p>'+button(i.id+' · '+reasons[i.retiredReason],'item',i.id)+'</p>').join('')+'</details>';
@@ -814,6 +816,17 @@ document.addEventListener('click',e=>{
     }
     if(action==='queue-mode'){
       printedView=value==='printed';restoreQueue();return go('queue');
+    }
+    if(action==='queue-product'){
+      const ids=rows.find(product=>product.id===value).items.map(unit=>unit.id);
+      await api('label-reprint',{ids});
+      await load();
+      printedView=false;
+      queueSearch='';
+      restoreQueue();
+      for(const id of pendingQueueItems(ids))queue.add(id);
+      saveQueue();
+      return go('queue');
     }
     if(action==='label-requeue'){
       const unit=data.items.find(i=>i.id===value);

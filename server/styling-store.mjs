@@ -128,11 +128,16 @@ export function stylingStore(init,pool,query,lockStockCatalog){
         await db.execute('DELETE FROM ku_styling_printed_labels WHERE item=?',[id]);
       });
     },
-    async stylingRequestReprint(id){
+    async stylingRequestReprint(ids){
+      const sorted=[...new Set(ids)].sort();
       return transaction(async db=>{
-        const [[item]]=await db.execute('SELECT state FROM ku_styling_items WHERE id=? FOR UPDATE',[id]);
-        if(!item||item.state==='withdrawn')throw stylingError('Eksemplaret finnes ikke på lagerlisten.',409);
-        await db.execute('REPLACE INTO ku_styling_reprint_requests(item) VALUES(?)',[id]);
+        for(let start=0;start<sorted.length;start+=500){
+          const batch=sorted.slice(start,start+500);
+          const placeholders=batch.map(()=>'?').join(',');
+          const [active]=await db.execute(`SELECT id FROM ku_styling_items WHERE id IN (${placeholders}) AND state<>'withdrawn' ORDER BY id FOR UPDATE`,batch);
+          if(active.length!==batch.length)throw stylingError('Et eksemplar finnes ikke lenger på lagerlisten. Last inn siden på nytt.',409);
+          await db.execute('REPLACE INTO ku_styling_reprint_requests(item) VALUES '+batch.map(()=>'(?)').join(','),batch);
+        }
       });
     },
     async stylingConfirmPrinted(ids){
