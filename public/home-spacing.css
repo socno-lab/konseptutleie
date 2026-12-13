@@ -25,3 +25,12 @@
     --home-section-space: 32px;
   }
 }
+
+.home-use-cases > #purposeHeading {
+  font-family: inherit;
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  margin: 0 0 16px;
+}

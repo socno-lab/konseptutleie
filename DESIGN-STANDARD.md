@@ -18,6 +18,8 @@ Godkjent av eier 6. desember 2026. Endre disse valgene bare når eier uttrykkeli
 - **Handlinger og tekst.** I forespørselen bruker feltnavn, «+ Legg til flere produkter» og «Fjern» 13 px. Modulsofaens «Endre», «Dupliser» og «Fjern» har samme farge, normal vekt og 13 px skrift på begge skjermstørrelser. Mobilens «Fjern» og alle tre sofahandlingene har minst 44 × 44 px trykkflate. «+ Legg til flere produkter» har minst 44 px høyde på mobil. Hjelpetekst og tilleggsinfo på produktkort og i forespørselen er 11 px. Kundens inntastede tekst er 16 px.
 - **Transport.** Forklar ved adressefeltet at adressen brukes til å beregne pris på levering og henting. Behold feltrekkefølgen. Utelat den separate linjen «Prisene inkluderer mva.» under leveringsvalgene. Behold mva.-merkingen ved totalen.
 
+På forsiden er «Lei møbler og dekor» hovedoverskrift og «Hva skal du leie til?» seksjonsoverskrift over bruksområdekortene. Mobil viser første setning i ingressen, desktop viser begge. Godkjent 13. desember 2026.
+
 ## Felles uttrykk
 
 Behold logo, grønn/hvit profil, DM Sans på nettstedet, typografihierarki, skillelinjer og luft. Gjenbruk eksisterende komponenter og deres regler. Metadata, SEO, ytelse eller nye funksjoner er ikke grunn til å innføre et annet visuelt uttrykk. E-post beholder sin godkjente e-posttilpassede typografi og hvite innholdsflate med logo innenfor.

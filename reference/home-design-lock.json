@@ -15,14 +15,15 @@
   "fingerprints": {
     "shared-styles": "4762059bf102cdfdd477837eaaf6bdb3d4c358f70fc41d4bc0b0844e9dc28423",
     "commerce-styles": "b28cced379bf3dc965935c2e2ca71907483e98f75fa3996bba990c55d140dd52",
-    "home-hero": "bb17741efa2c43d3fd6de0a1534ecf1e4e3bed08bd43a5c6652c883301086bea",
-    "rendered-home-hero": "bb17741efa2c43d3fd6de0a1534ecf1e4e3bed08bd43a5c6652c883301086bea",
+    "home-hero": "3f98f361917e8777f4c0f3ecead98d3cff96aa3a54e1764ec62d4701858efe75",
+    "rendered-home-hero": "3f98f361917e8777f4c0f3ecead98d3cff96aa3a54e1764ec62d4701858efe75",
     "home-card-renderer": "8c86d196ef071a43e2988390f04b9ea2c3735c7d363f06de9bab087ac7b52a16",
     "rental-image-markup": "740700da6a36dd4a9e6f4295c8b0291ebdbbb1d5af93cb24d2153ffd402e6ffe",
     "purchase-image-markup": "6cee56bfde1a25edc9c4cef8f543ace09155ac104b755ffa234e9e553904b1d3"
   },
   "catalogFramingReview": "2026-10-23: Brukerbestilt retting av Jakobsdals-fargevarianter. Syv eksisterende katalogregler er kopiert til de samme bildenes lokale /media-adresser. Ingen generelle stilregler, hero, bruksområdekort eller bildemarkup endres. Senzo/Senza kontrollert i desktop- og mobilforhåndsvisning uten horisontal scrolling.",
   "addonLayoutReview": "2026-10-23: Brukerbestilt retting av tilvalg. Produktlinjens tre kolonner gjelder nå bare linjer uten cart-addon. Kontrollert tilvalg desktop og 390 px; forside 320/390/1280 med uendret 2/2/3 kolonner og uten horisontal scrolling.",
+  "homeHeadingReview": "13. desember 2026. Eier godkjente ny H1 og ingress samt synlig H2 over kortene. Kontrollert ved 320, 390, 1280 og 1440 px med to og tre kortkolonner og uten horisontal rulling.",
   "introReview": "2026-11-09: Eier bestilte boligsalg og arbeidsplasser i den korte introen. Kun to ord endret, ingen stil eller markup. Tekstflyt kontrollert i lokal HTML ved 1280/390/320 px. Lokal statisk forhåndsvisning mangler serverinjisert navigasjon og katalogdata; publisert visning kontrolleres etter utrulling.",
   "thumbnailReview": "2026-10-24: Eier rapporterte periodisk svarte produktbilder på iPhone/Safari med skjermbilde av Kid Carsten og H&M TV-bord. Kun srcset/sizes er lagt til eksisterende katalogbilder fra mediebiblioteket; opprinnelig src beholdes slik at eksakte CSS-utsnitt fortsatt gjelder. Ingen stilark eller beskjæring endret. Små JPEG-varianter 320/640 reduserer overføring og dekodet bildestørrelse, original bevares. Kontrollert 390/320 px og desktop; årsaken i fysisk iPhone er ikke bekreftet.",
   "launchAuditReview": "2026-10-24: Eier ba om alle tiltak fra lanseringskontrollen, og godkjente publisering. Samme DM Sans/Manrope-vekter leveres nå som lokale WOFF2; øvrig CSS uendret. Bruksområdekort serverrendres med delt renderer og DOM-normalisert sammenligning; lokale mediabilder har responsive 320/640/1280-kilder med opprinnelig src og eksakte CSS-utsnitt beholdt. Visuelt kontrollert 320/390/1280 px: 2/2/3 kolonner, bildeforhold 1,15/1,6, ingen horisontal scrolling. Hero og commerce-fingeravtrykk er uendret. Bevis: outputs/implementation-home-{320,390,1280}.png. Lokale CLS-målinger 0–0,0002, ikke fysisk iPhone eller feltmåling.",

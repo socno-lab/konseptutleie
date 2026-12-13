@@ -8,7 +8,7 @@ Følg «Gjeldende standard for leieutvalg, leieprodukt og leieforespørsel» i [
 
 ## Bevar som standard
 
-- Forsidens synlige overskrift: «Hva skal du leie til?» med samme fremheving og innledning som i HTML-malen.
+- Forsidens synlige overskrift: «Lei møbler og dekor», med «og dekor» fremhevet. «Hva skal du leie til?» vises over bruksområdekortene.
 - Grønn/hvit profil, logo, typografi, luft og kortoppsett.
 - Bruksområdekort: tre kolonner på desktop og to på mobil. Bildeforhold 1,6 på desktop og 1,15 på mobil; responsiv høyde. Ved 390 px skjermbredde er bildefeltet omtrent 170 × 147 px, ikke 170 × 360 px.
 - Produktbilder skal beholde egne responsive regler. Ikke legg samme faste bredde/høyde på alle bilder som et generelt SEO- eller ytelsestiltak.
