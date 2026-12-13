@@ -170,6 +170,13 @@
   .home-search-results { width: 92%; }
 }
 
+@media (min-width: 901px) {
+  .occasion-home .rental-search-hero h1 { font-size: clamp(38px, 4.2vw, 60px); }
+  .home-use-cases > #purposeHeading { font-size: clamp(30px, 2.8vw, 40px); }
+  .home-use-cases .use-case-grid img { aspect-ratio: 2.22 / 1; }
+  .home-use-cases .use-case-grid a > div { padding-block: 7px; }
+}
+
 /* Give the second card row more room on short laptop viewports. */
 @media (min-width: 900px) and (max-height: 820px) {
   .rental-search-hero { padding-block: 22px; }

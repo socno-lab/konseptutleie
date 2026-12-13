@@ -10,7 +10,7 @@ Følg «Gjeldende standard for leieutvalg, leieprodukt og leieforespørsel» i [
 
 - Forsidens synlige overskrift: «Lei møbler og dekor», i det lyse salviegrønne toppfeltet med søk. «Hva skal du leie til?» vises over bruksområdekortene.
 - Grønn/hvit profil, logo, typografi, luft og kortoppsett.
-- Bruksområdekort: tre kolonner på desktop og to på mobil. Liggende bildefelt i forholdet 2:1 med responsiv høyde.
+- Bruksområdekort: tre kolonner på desktop og to på mobil. Liggende bildefelt med responsiv høyde, 2:1 til og med 900 px og 2,22:1 over 900 px.
 - Produktbilder skal beholde egne responsive regler. Ikke legg samme faste bredde/høyde på alle bilder som et generelt SEO- eller ytelsestiltak.
 - SEO må ikke skrive om synlig overskrift, endre bildenes utsnitt eller innføre en ny visuell profil. Metadata kan forbedres uten å endre kundens opplevelse.
 - Produktutvalg, bilder og innhold som allerede styres fra admin kan fortsatt oppdateres der. Låsen skal ikke endre lager, priser, katalogdata eller bestillingsfunksjoner.
