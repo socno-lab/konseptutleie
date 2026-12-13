@@ -42,7 +42,7 @@
     "public/content-hero-image.js": "b6f7466d0feac3bd8412da39ee3571d4b0c37d6e484cb1c166b6acacb132248c",
     "public/content-page.js": "26ead779068ccaabfeb95fb9b38e325e0f1f9f4972f9bf11bfa3a47b22d083f1",
     "public/copacabana-photo-parts.js": "58c1af448a04953fdfc51bd9c2da5ecc0c2cbbcaf7d6c76be426640a0f145b20",
-    "public/customer-info.js": "dbb6ff65a72ffffd69641d07ce2c0f9673809dd4c9052c4fdc349d78f07bad35",
+    "public/customer-info.js": "a2f6a6aff4999a1b6c6dcfd2133ee25d018418c26c08844eaaa31c5f8798e22f",
     "public/customer-information-content.js": "892459945d02c9a5ff0a616708fc829f5c95cea0c486194adc43483405b8ef23",
     "public/customer-transport-plan.js": "cbfcb44f4abb35d786152233356b5aa482f9829306939bf315794e6092d0c771",
     "public/decor-examples.js": "1cf24f26e7ec9c4bfaee91ab55b17566981fe1e450e646e2161ec4e110babc36",
@@ -143,7 +143,7 @@
     "public/sofa-layout.js": "4a40855be691fc788562b702abd8fb852c77d69397195306f25ee3ad2f5efbef",
     "public/sofa-model.js": "abbf67ec007889e7f63681cac3808bd823a7c4b2032886b16a7d2a3f2ccd8b02",
     "public/stable-form-update.js": "382a26fda826446759c5f79a34b78a48e5dacc7afc5acee1e416db7330cd4d9b",
-    "public/storage-notice.js": "387ad9cf942c083ef951f4e0264bd12a364a9c8217f3c8584efde0b0df3f7a38",
+    "public/storage-notice.js": "74ff23e66a629f001767ef043acbcf277662c38a4f0f0308972c1cb89f413288",
     "public/storefront-feedback.js": "923fb83b2dbd7b6f8b3bba5efbf9b150843326e31b842d22ac809409edf10293",
     "public/submission-ui.js": "175c0c70f95f3b56b5e9ea03f2a73cd2a91d9f22a632f0763a6d451ae65de4d8",
     "public/terms-versions.js": "82a02a61c19ba1067ab8c845b253280f37babf60883f83ae5e94e4e0ce437cc2",
@@ -151,5 +151,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "afbd7f35e6e682c25bc4ee1228c761f5d5f9340b3e763a8db4b788fe5e89fa6b"
+  "digest": "bb05d7137d2b9af841847c7f873306e9a9d5c2044f230d303d0764dff6e69150"
 }
