@@ -32,5 +32,13 @@
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.2;
-  margin: 0 0 16px;
+  margin: 0 0 8px;
+}
+
+.home-page.occasion-home .hero .intro { margin-bottom: 0; }
+.home-page.occasion-home .home-use-cases { padding-top: 12px; }
+.home-page .home-use-cases .home-mobile-actions { display: block; }
+
+@media (max-width: 640px) {
+  .home-page .home-mobile-actions .home-catalog-link { display: none; }
 }
