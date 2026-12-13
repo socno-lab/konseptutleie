@@ -55,7 +55,7 @@
 .home-page.occasion-home main > .hero:has(.rental-search-hero) {
   margin: 0;
   max-width: none;
-  background: #ffe398;
+  background: #e3e8d8;
 }
 .rental-search-hero {
   position: relative;
@@ -68,7 +68,7 @@
   z-index: -1;
   inset: 0 0 0 auto;
   width: 48%;
-  background: url('/assets/forside-bla-stol.webp') right center / contain no-repeat;
+  background: url('/assets/forside-bla-stol-salvie.webp') right center / contain no-repeat;
   mask-image: linear-gradient(to right, transparent, black 13%);
 }
 .occasion-home .rental-search-hero h1 {

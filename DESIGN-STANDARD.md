@@ -18,7 +18,7 @@ Godkjent av eier 6. desember 2026. Endre disse valgene bare når eier uttrykkeli
 - **Handlinger og tekst.** I forespørselen bruker feltnavn, «+ Legg til flere produkter» og «Fjern» 13 px. Modulsofaens «Endre», «Dupliser» og «Fjern» har samme farge, normal vekt og 13 px skrift på begge skjermstørrelser. Mobilens «Fjern» og alle tre sofahandlingene har minst 44 × 44 px trykkflate. «+ Legg til flere produkter» har minst 44 px høyde på mobil. Hjelpetekst og tilleggsinfo på produktkort og i forespørselen er 11 px. Kundens inntastede tekst er 16 px.
 - **Transport.** Forklar ved adressefeltet at adressen brukes til å beregne pris på levering og henting. Behold feltrekkefølgen. Utelat den separate linjen «Prisene inkluderer mva.» under leveringsvalgene. Behold mva.-merkingen ved totalen.
 
-På forsiden ligger «Lei møbler og dekor» og produktsøket i et smørgult toppfelt med blå stol. Mobil har søket under tittelen og stolen. «Hva skal du leie til?» viser de samme administrerte kortene i tre kolonner på desktop og to på mobil, med liggende bilder i forholdet 2:1. Godkjent 13. desember 2026. Ved minst 900 px bredde og opptil 820 px vindushøyde har toppfeltet 22 px luft over og under innholdet.
+På forsiden ligger «Lei møbler og dekor» og produktsøket i et lyst salviegrønt toppfelt med blå stol. Mobil har søket under tittelen og stolen. «Hva skal du leie til?» viser de samme administrerte kortene i tre kolonner på desktop og to på mobil, med liggende bilder i forholdet 2:1. Godkjent 13. desember 2026. Ved minst 900 px bredde og opptil 820 px vindushøyde har toppfeltet 22 px luft over og under innholdet.
 
 ## Felles uttrykk
 
