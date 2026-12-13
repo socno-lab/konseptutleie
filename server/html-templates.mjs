@@ -59,7 +59,7 @@ export async function readHtmlTemplate(name,base=root){
  if(['index.html','utvalg.html','kjop.html'].includes(name))html=html.replace('</head>','<link rel="stylesheet" href="/catalog-refinements.css?v=moduletext20261206"></head>');
  if(name==='leieprodukt.html')html=html.replace('</head>','<link rel="stylesheet" href="/product-pricing-scope.css?v=produktetikett20261206"></head>');
  if(['index.html','utvalg.html','anledning.html','leieprodukt.html'].includes(name))html=html.replace('</head>','<link rel="stylesheet" href="/rental-status.css?v=rented20261029b"></head>');
- html=html.replace('</head>','<link rel="stylesheet" href="/primary-navigation.css?v=desktop15-20261213"><script defer src="/primary-navigation.js?v=20261108b"></script></head>');
+ html=html.replace('</head>','<link rel="stylesheet" href="/primary-navigation.css?v=meny-og-foresporsel-20261213"><script defer src="/primary-navigation.js?v=20261108b"></script></head>');
  html=html.replace('</head>','<link rel="stylesheet" href="/price-display.css?v=periode20261206e"><script src="/price-display-first.js?v=kurvlenke20261206"></script></head>');
  if(['index.html','utvalg.html','anledning.html','leieprodukt.html'].includes(name))html=html.replace('</head>','<script src="/rental-period-first.js?v=periodfirst20261119"></script></head>');
  if(['leieprodukt.html','kjopsprodukt.html'].includes(name))html=html.replace('</head>','<script src="/product-initial-state-first.js?v=kjopstur20261206vendbar11"></script></head>');

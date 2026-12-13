@@ -20,7 +20,7 @@ Godkjent av eier 6. desember 2026. Endre disse valgene bare når eier uttrykkeli
 
 På forsiden ligger «Lei møbler og dekor» i Georgia med normal vekt og bokstavavstand −0,035 em og produktsøket i et lyst salviegrønt toppfelt med stylingfotoet fra «Alle produkter» til høyre og myk overgang til salviegrønt. Mobil har søket under tittelen og bildet. «Hva skal du leie til?» viser de samme administrerte kortene i tre kolonner på desktop og to på mobil, med liggende bilder i forholdet 2:1 til og med 900 px og 2,22:1 over 900 px. På desktop er de to overskriftene opptil 56 og 38 px. Fra 901 px bredde har «Hva skal du leie til?» en 1 px grågrønn strek (#b9c1b2) fra 20 px etter teksten til kortrekkens høyrekant. Godkjent 13. desember 2026. Ved minst 900 px bredde og opptil 820 px vindushøyde har toppfeltet 22 px luft over og under innholdet.
 
-Fra 1280 px bruker hovedmenyen 15 px skrift. Smalere vinduer bruker de kompakte menyreglene.
+Fra 1280 px bruker hovedmenyen og «Din forespørsel» 15 px skrift. Smalere vinduer bruker de kompakte menyreglene.
 
 ## Felles uttrykk
 
