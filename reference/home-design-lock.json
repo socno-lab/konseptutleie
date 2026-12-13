@@ -5,18 +5,18 @@
   "mobile": {
     "viewport": 390,
     "columns": 2,
-    "imageAspectRatio": 1.15
+    "imageAspectRatio": 2
   },
   "desktop": {
     "viewport": 1280,
     "columns": 3,
-    "imageAspectRatio": 1.6
+    "imageAspectRatio": 2
   },
   "fingerprints": {
     "shared-styles": "4762059bf102cdfdd477837eaaf6bdb3d4c358f70fc41d4bc0b0844e9dc28423",
     "commerce-styles": "b28cced379bf3dc965935c2e2ca71907483e98f75fa3996bba990c55d140dd52",
-    "home-hero": "63ae94cc90688287feb414108c350239fd343862f5e3f3dd64b47e6e7efb4674",
-    "rendered-home-hero": "63ae94cc90688287feb414108c350239fd343862f5e3f3dd64b47e6e7efb4674",
+    "home-hero": "edc157a219127c6384455ab5c3bfff51a459d46e6f7296b254c043426a6f8648",
+    "rendered-home-hero": "edc157a219127c6384455ab5c3bfff51a459d46e6f7296b254c043426a6f8648",
     "home-card-renderer": "8c86d196ef071a43e2988390f04b9ea2c3735c7d363f06de9bab087ac7b52a16",
     "rental-image-markup": "740700da6a36dd4a9e6f4295c8b0291ebdbbb1d5af93cb24d2153ffd402e6ffe",
     "purchase-image-markup": "6cee56bfde1a25edc9c4cef8f543ace09155ac104b755ffa234e9e553904b1d3"
@@ -24,6 +24,7 @@
   "catalogFramingReview": "2026-10-23: Brukerbestilt retting av Jakobsdals-fargevarianter. Syv eksisterende katalogregler er kopiert til de samme bildenes lokale /media-adresser. Ingen generelle stilregler, hero, bruksområdekort eller bildemarkup endres. Senzo/Senza kontrollert i desktop- og mobilforhåndsvisning uten horisontal scrolling.",
   "addonLayoutReview": "2026-10-23: Brukerbestilt retting av tilvalg. Produktlinjens tre kolonner gjelder nå bare linjer uten cart-addon. Kontrollert tilvalg desktop og 390 px; forside 320/390/1280 med uendret 2/2/3 kolonner og uten horisontal scrolling.",
   "homeSpacingReview": "13. desember 2026. Messer og eventer i ingressen. Avstand 12 og 8 px målt ved fire skjermbredder. Handlingene ligger under kortene.",
+  "yellowHeroReview": "13. desember 2026. Eier bestilte smørgult søkefelt med blå stol og seks anledningskort i liggende format. Kontrollert ved 320, 375, 390 og 1280 px mot de eksisterende kortenes navn, rekkefølge, bildekilder og lenker.",
   "homeHeadingReview": "13. desember 2026. Eier godkjente ny H1 og ingress samt synlig H2 over kortene. Kontrollert ved 320, 390, 1280 og 1440 px med to og tre kortkolonner og uten horisontal rulling.",
   "introReview": "2026-11-09: Eier bestilte boligsalg og arbeidsplasser i den korte introen. Kun to ord endret, ingen stil eller markup. Tekstflyt kontrollert i lokal HTML ved 1280/390/320 px. Lokal statisk forhåndsvisning mangler serverinjisert navigasjon og katalogdata; publisert visning kontrolleres etter utrulling.",
   "thumbnailReview": "2026-10-24: Eier rapporterte periodisk svarte produktbilder på iPhone/Safari med skjermbilde av Kid Carsten og H&M TV-bord. Kun srcset/sizes er lagt til eksisterende katalogbilder fra mediebiblioteket; opprinnelig src beholdes slik at eksakte CSS-utsnitt fortsatt gjelder. Ingen stilark eller beskjæring endret. Små JPEG-varianter 320/640 reduserer overføring og dekodet bildestørrelse, original bevares. Kontrollert 390/320 px og desktop; årsaken i fysisk iPhone er ikke bekreftet.",

@@ -50,3 +50,100 @@
     background: var(--ink);
   }
 }
+
+/* The illustration is a cropped detail of the supplied desktop design. */
+.home-page.occasion-home main > .hero:has(.rental-search-hero) {
+  margin: 0;
+  max-width: none;
+  background: #ffe398;
+}
+.rental-search-hero {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(28px, 3.4vw, 60px) 5%;
+}
+.rental-search-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 48%;
+  background: url('/assets/forside-bla-stol.webp') right center / contain no-repeat;
+  mask-image: linear-gradient(to right, transparent, black 13%);
+}
+.occasion-home .rental-search-hero h1 {
+  margin: 0 0 18px;
+  max-width: 54%;
+  color: #192915;
+  font: 650 clamp(36px, 4.8vw, 84px)/1.02 'DM Sans', sans-serif;
+  letter-spacing: -.055em;
+}
+.occasion-home .rental-search-hero h1 em { font: inherit; color: inherit; }
+.home-product-search {
+  display: flex;
+  align-items: center;
+  width: min(51%, 680px);
+  min-height: 50px;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.home-product-search:focus-within { outline: 2px solid var(--olive); outline-offset: 2px; }
+.home-product-search button {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  padding: 0 12px 0 18px;
+  border: 0;
+  background: transparent;
+  color: #192915;
+}
+.home-product-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 12px 12px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: clamp(16px, 1.3vw, 22px);
+}
+.home-product-search input::placeholder { color: #354230; opacity: 1; }
+.home-page.occasion-home .home-use-cases { padding-top: clamp(16px, 2vw, 32px); }
+.home-use-cases > #purposeHeading {
+  margin-bottom: 14px;
+  color: #20301c;
+  font: 500 clamp(30px, 3.8vw, 58px)/1.1 Georgia, serif;
+}
+.home-use-cases .use-case-grid { gap: clamp(10px, 1.3vw, 22px); }
+.home-use-cases .use-case-grid > a {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fcfaf5;
+}
+.home-use-cases .use-case-grid img { aspect-ratio: 2 / 1; object-fit: cover; }
+.home-use-cases .use-case-grid a > div {
+  flex: 1;
+  align-items: center;
+  padding: 10px 12px;
+  gap: 6px;
+  border: 0;
+}
+.home-use-cases .use-case-grid h3 { font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.home-use-cases .use-case-grid .icon-arrow-up-right { transform: rotate(45deg); }
+@media (max-width: 640px) {
+  .rental-search-hero { padding: 0 4% 14px; }
+  .rental-search-hero::before { width: 53%; bottom: 57px; background-size: cover; background-position: 65% center; }
+  .occasion-home .rental-search-hero h1 {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: clamp(95px, 27vw, 145px);
+    margin: 0;
+    font-size: clamp(29px, 7.7vw, 46px);
+  }
+  .home-product-search { width: 100%; min-height: 44px; }
+  .home-use-cases .use-case-grid a > div { padding: 8px; }
+}
