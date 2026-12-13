@@ -209,7 +209,7 @@ export function stylingStore(init,pool,query,lockStockCatalog){
     },
     async stylingReviewReturns(id,units,actor){
       return transaction(async db=>{
-        await lockJob(db,id);
+        if(await lockJob(db,id))throw stylingError('Oppdraget er avsluttet.',409);
         for(const unit of [...units].sort((a,b)=>a.id.localeCompare(b.id))){
           const [[item]]=await db.execute('SELECT * FROM ku_styling_items WHERE id=? FOR UPDATE',[unit.id]);
           const [[latest]]=await db.execute('SELECT job,state FROM ku_styling_history WHERE item=? ORDER BY id DESC LIMIT 1',[unit.id]);
@@ -302,7 +302,7 @@ export function stylingStore(init,pool,query,lockStockCatalog){
     async stylingItemDeviation({id,job,revision,kind,note},actor){
       return transaction(async db=>{
         await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');
-        await lockJob(db,job);
+        if(await lockJob(db,job))throw stylingError('Oppdraget er avsluttet.',409);
         const [[unit]]=await db.execute('SELECT * FROM ku_styling_items WHERE id=? FOR UPDATE',[id]);
         if(unit?.job!==job||unit.revision!==revision||!['assigned','out'].includes(unit.state))
           throw stylingError('Møbelet har endret status.',409);
@@ -373,10 +373,8 @@ export function stylingStore(init,pool,query,lockStockCatalog){
         const takesStock=['assign','out','qr-out','scan'].includes(input.action);
         if(takesStock)await db.execute('SELECT id FROM ku_catalog WHERE id=1 FOR UPDATE');
         const afterApproval=input.action==='ready'&&lockStockCatalog?await lockStockCatalog(db):null;
-        let closure;
         if(['in','out','qr-out','scan','assign','unassign'].includes(input.action)){
-          closure=await lockJob(db,input.job);
-          if(closure&&!['scan','in'].includes(input.action))throw stylingError('Oppdraget er avsluttet.',409);
+          if(await lockJob(db,input.job))throw stylingError('Oppdraget er avsluttet.',409);
         }
         if(input.id===undefined&&input.action==='qr-out'&&input.manualProduct&&input.pickLine===input.manualProduct){
           const [[progress]]=await db.execute("SELECT COUNT(*) AS picked FROM ku_styling_items WHERE job=? AND product=? AND state='out'",[input.job,input.manualProduct]);
@@ -402,11 +400,11 @@ export function stylingStore(init,pool,query,lockStockCatalog){
         }
         const move=nextMovement(item,action,input.job);
         const returned=input.action==='scan'&&move.state==='ready';
-        if(closure&&input.action==='scan'&&!returned)throw stylingError('Oppdraget er avsluttet.',409);
         let historyJob=move.job||item.job;
         if(item.state==='check'){
           const [[inspection]]=await db.execute('SELECT job FROM ku_styling_history WHERE item=? ORDER BY id DESC LIMIT 1',[item.id]);
           historyJob=inspection?.job??null;
+          if(historyJob&&await lockJob(db,historyJob))throw stylingError('Oppdraget er avsluttet.',409);
         }
         const at=Date.now();
         let movement=returned||input.action==='in'?'returned':move.state;

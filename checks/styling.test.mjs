@@ -320,7 +320,14 @@ test('Warehouse preserves label identity across sofa splits and address transfer
     assert.ok((await store.stylingOverview(true)).jobs.find(j=>j.id===job.id).closed);
     assert.ok(!(await store.stylingOverview()).jobs.some(j=>j.id===job.id));
     await assert.rejects(store.stylingJobReturns(job.id,false),{status:403});
-    assert.ok(await store.stylingJobReturns(job.id,true));
+    const archived=await store.stylingJobReturns(job.id,true);
+    const returned=archived.units.find(unit=>unit.state==='ready'&&unit.is_latest);
+    assert.ok(returned);
+    for(const note of [undefined,'Skade etter avslutning']){
+      await assert.rejects(store.stylingReviewReturns(job.id,[{id:returned.id,revision:returned.revision,note}],'stylist'),
+        {status:409,message:'Oppdraget er avsluttet.'});
+    }
+    assert.deepEqual(await store.stylingJobReturns(job.id,true),archived);
     const {createStylingItem}=await import('../server/styling-store.mjs');
     const {stockRows}=await import('../public/styling/workspace.js');
     const {inventoryCounts}=await import('../server/qr-catalog-stock.mjs');

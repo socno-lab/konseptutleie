@@ -41,6 +41,8 @@ Administrator kan lagre opptil 1 000 oppføringer. Bare PUT til /api/admin/catal
 
 ## Avslutning av leieoppdrag
 
+Returkontroll, skaderegistrering og skanning mot et avsluttet oppdrag avvises på serveren før lagerstatus, historikk eller avvik endres.
+
 Automatisk returbekreftelse og takke-epost krever administrator, oppdatert versjon av den tilknyttede bekreftede leiesaken, påbegynt leieperiode og fullstendig retur uten avvik. Kontroller lagerhistorikk og reservasjon på serveren. Avslutning, frigivelse og e-postkø lagres i samme transaksjon. Gjentatt avslutning skal ikke sende på nytt. Ingen etterutsending for tidligere avsluttede oppdrag.
 
 ### Leiesak og oppdrag
