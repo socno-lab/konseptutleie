@@ -51,7 +51,7 @@
   }
 }
 
-/* The illustration is a cropped detail of the supplied desktop design. */
+/* Fade the styling photograph into the sage search panel. */
 .home-page.occasion-home main > .hero:has(.rental-search-hero) {
   margin: 0;
   max-width: none;
@@ -67,8 +67,9 @@
   position: absolute;
   z-index: -1;
   inset: 0 0 0 auto;
-  width: 48%;
-  background: url('/assets/forside-stol-eik.webp') center / contain no-repeat;
+  width: 49%;
+  background: url('/media/51637acb36e5d2da55d49093846c6157?thumb=1280') center / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 26%);
 }
 .occasion-home .rental-search-hero h1 {
   margin: 0 0 18px;
@@ -134,7 +135,12 @@
 .home-use-cases .use-case-grid .icon-arrow-up-right { transform: rotate(45deg); }
 @media (max-width: 640px) {
   .rental-search-hero { padding: 0 4% 14px; }
-  .rental-search-hero::before { width: 49%; bottom: 57px; }
+  .rental-search-hero::before {
+    width: 50%;
+    bottom: 57px;
+    background-position: 49% 48%;
+    mask-image: linear-gradient(90deg, transparent, black 24%);
+  }
   .occasion-home .rental-search-hero h1 {
     display: flex;
     flex-direction: column;
