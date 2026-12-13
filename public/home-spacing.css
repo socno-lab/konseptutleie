@@ -37,3 +37,16 @@
 
 .home-page.occasion-home .hero .intro { margin-bottom: 0; }
 .home-page.occasion-home .home-use-cases { padding-top: 12px; }
+
+@media (min-width: 641px) {
+  .home-products > .home-catalog-link {
+    background: var(--olive);
+    color: var(--paper);
+    border: 1px solid var(--olive);
+    text-decoration: none;
+  }
+
+  .home-products > .home-catalog-link:hover {
+    background: var(--ink);
+  }
+}
