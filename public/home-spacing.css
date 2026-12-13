@@ -40,5 +40,5 @@
 .home-page .home-use-cases .home-mobile-actions { display: block; }
 
 @media (max-width: 640px) {
-  .home-page .home-mobile-actions .home-catalog-link { display: none; }
+  .home-page .home-mobile-actions .rental-hero-actions > .home-catalog-link { display: none; }
 }
