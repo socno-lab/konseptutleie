@@ -1,11 +1,3 @@
-@font-face {
-  font-family: 'DM Serif Text';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/dm-serif-text-v13.ttf') format('truetype');
-}
-
 /* Shared outer spacing for homepage sections. The compact process strip has
    its own inner spacing in home-process.css; hero/card framing stays separate. */
 .home-page {
@@ -82,8 +74,8 @@
   margin: 0 0 18px;
   max-width: 54%;
   color: #192915;
-  font: 400 clamp(36px, 4.8vw, 84px)/1.02 'DM Serif Text', Georgia, serif;
-  letter-spacing: -.055em;
+  font: 400 clamp(36px, 4.8vw, 84px)/1.02 Georgia, serif;
+  letter-spacing: -.035em;
 }
 .occasion-home .rental-search-hero h1 em { font: inherit; color: inherit; }
 .home-product-search {
