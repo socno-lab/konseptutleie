@@ -147,3 +147,26 @@
   .home-product-search { width: 100%; min-height: 44px; }
   .home-use-cases .use-case-grid a > div { padding: 8px; }
 }
+
+.rental-search-hero:has(.home-search-results:not([hidden])) { z-index: 3; }
+.home-search-results {
+  position: absolute;
+  z-index: 1;
+  width: min(45.9%, 680px);
+  margin-top: 4px;
+  max-height: min(52vh, 450px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 6px 18px #19291518;
+}
+.home-search-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.home-search-row + .home-search-row { border-top: 1px solid var(--line); }
+.home-search-row img { width: 48px; height: 48px; object-fit: contain; }
+.home-search-row a { display: inline-block; margin-right: 12px; padding-block: 4px; text-decoration: underline; }
+@media (max-width: 640px) {
+  .home-search-results { width: 92%; }
+}
