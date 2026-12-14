@@ -39,27 +39,39 @@ for(const form of document.querySelectorAll('#requestForm, #saleRequestForm')){
 }
 
 const newsletterForms=document.querySelectorAll('#requestForm, #saleRequestForm, #proposalForm');
+for(const form of newsletterForms){
+ const button=form.querySelector('[type="submit"], #saleExport');
+ if(!button)continue;
+ const notice=document.createElement('p');
+ notice.className='enquiry-privacy-notice';
+ const link=document.createElement('a');
+ link.href='/kundeinfo.html#personvern';
+ link.textContent='Les personvernerklæringen vår.';
+ link.style.textDecoration='underline';
+ notice.append('Vi bruker opplysningene dine til å svare på og følge opp forespørselen din. ',link);
+ const terms=form.querySelectorAll('#rentalTermsLabel, #purchaseTermsLabel, a[href="/kundeinfo.html#kjopsvilkar"]');
+ const lastTerms=terms[terms.length-1];
+ if(lastTerms)(lastTerms.closest('p')||lastTerms).after(notice);
+ else button.before(notice);
+}
 if(newsletterForms.length)fetch('/api/submissions',{cache:'no-store'}).then(response=>response.ok?response.json():null).then(settings=>{
  if(!settings?.newsletterEnabled)return;
  for(const form of newsletterForms){
-  const button=form.querySelector('[type="submit"], #saleExport');
-  if(!button?.parentElement)continue;
+  const notice=form.querySelector('.enquiry-privacy-notice');
+  if(!notice)continue;
   const label=document.createElement('label');
-  const terms=form.querySelectorAll('#rentalTermsLabel, #purchaseTermsLabel, a[href="/kundeinfo.html#kjopsvilkar"]');
-  const lastTerms=terms[terms.length-1];
   const input=document.createElement('input');
   input.type='checkbox';input.name='newsletterConsent';input.value='yes';
   const copy=document.createElement('span');
   copy.textContent=newsletterConsentText;
   label.append(input,copy);
-  if(lastTerms){
+  if(form.querySelector('#rentalTermsLabel, #purchaseTermsLabel, a[href="/kundeinfo.html#kjopsvilkar"]')){
    label.className='check-label customer-acceptance';
-   (lastTerms.closest('p')||lastTerms).after(label);
   }else{
    label.style.cssText='display:flex;align-items:flex-start;gap:10px;margin:12px 0;font-weight:400';
    input.style.cssText='width:auto;min-height:0;margin-top:0.3em;flex:none';
-   button.before(label);
   }
+  notice.after(label);
  }
 }).catch(()=>{});
 
