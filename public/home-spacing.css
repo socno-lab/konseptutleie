@@ -68,7 +68,11 @@
   z-index: -1;
   inset: 0 0 0 auto;
   width: 49%;
-  background: url('/assets/forside-sofa-og-stuebord.webp') center / contain no-repeat;
+  --photo-position: center;
+  --fade-end: 26%;
+  background: linear-gradient(90deg, #e3e8d8, transparent var(--fade-end)),
+    url('/media/51637acb36e5d2da55d49093846c6157?thumb=1280') var(--photo-position) / cover no-repeat;
+  mask: url('/assets/sofagruppe-maske.svg') var(--photo-position) / cover no-repeat;
 }
 .occasion-home .rental-search-hero h1 {
   margin: 0 0 18px;
@@ -137,6 +141,8 @@
   .rental-search-hero::before {
     width: 50%;
     bottom: 57px;
+    --photo-position: 49% 48%;
+    --fade-end: 24%;
   }
   .occasion-home .rental-search-hero h1 {
     display: flex;

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="801" viewBox="0 0 1280 801">
+  <!-- Silhouettes in the coordinate system of the original styling photo. -->
+  <g fill="white">
+    <!-- Sofa and its visible wooden foot -->
+    <path d="M0 0H1099Q1101 80 1091 152Q1084 234 1056 256Q1043 272 995 284L997 366Q995 372 987 367L970 292 0 534Z"/>
+    <!-- Oak coffee table in the foreground -->
+    <path d="M0 542L721 365 1229 632Q1235 634 1233 642L1230 666 885 801H0Z"/>
+    <!-- Round dark side table at the right edge -->
+    <path d="M1280 256Q1217 257 1180 282Q1162 294 1167 316Q1170 349 1208 372Q1228 384 1255 394L1207 614 1280 663Z"/>
+  </g>
+</svg>
