@@ -1,3 +1,5 @@
+import studioPhotos from './server/catalog-studio-photos.json' with {type:'json'};
+import {isKiPhoto} from './public/image-provenance.js';
 import {isDeepStrictEqual} from 'node:util';
 import {validateCatalogOrder} from './public/catalog-manual-order.js';
 import {serverCard, dispatchMcp, wantsMarkdown} from './server/agent-resources.mjs';
@@ -63,6 +65,16 @@ const publicProductFields=new Set(('active addonOnly brand builderCrop builderIm
 const publicSettingFields=new Set('confirmationLeadDays catalogOrder landingContent collections categories pricing delivery home imageLabels imageNames contentPages'.split(' '));
 const selectPublic=(obj,fields)=>Object.fromEntries(Object.entries(obj||{}).filter(([key])=>fields.has(key)));
 export function publicCatalog(data){configureSiteSettings(data.settings);configureWorkflowPricing(data.settings);data={...data,products:withPackageAddons(data.products)};const projected={revision:data.revision,updatedAt:data.updatedAt,settings:selectPublic(data.settings,publicSettingFields),products:sortProducts(data.products.filter(p=>p.active&&!p.deletedAt)).map(p=>{const visible=selectPublic(p,publicProductFields);const rentalRates=rentalRateSets(p,data.products);return {...visible,...publicPurposeMembership(p),...(physicalRentalProduct(p)&&(p.qrStock||p.stock-p.unavailable<=0)?{rentalRentedOut:p.stock-p.unavailable<=0}:{}),buyoutUnitPrice:addonBuyoutPrice(p),rentalEnabled:p.rentalEnabled!==false,saleEnabled:salesEnabled(p),salePrice:saleUnitPrice(p),...rentalRates.standard,rentalRates,purchasePrice:resolvedPackagePurchasePrice(p,data.products),maxQuantity:remaining(p.id,{},data.products),includes:p.isPackage?(p.components||[]).map(c=>`${c.quantity} × ${data.products.find(x=>x.id===c.id)?.name||'Ukjent objekt'}`):undefined};})};
+ // Keep display derivatives separate from inventory records and original gallery assets.
+ const photoLabels=new Map();
+ for(const product of projected.products){
+  const source=product.image,studio=studioPhotos[source];
+  if(!studio)continue;
+  if(isKiPhoto(source,{imageLabels:projected.settings.imageLabels||[]}))photoLabels.set(studio.image,true);
+  if(product.imageDescriptions?.[source])product.imageDescriptions={...product.imageDescriptions,[studio.image]:product.imageDescriptions[source]};
+  Object.assign(product,studio);
+ }
+ if(photoLabels.size)projected.settings.imageLabels=[...(projected.settings.imageLabels||[]),...Array.from(photoLabels,([url,generated])=>({url,generated}))];
  // QR flags are required for outstanding reservations but must never enter the response.
  Object.defineProperty(projected,'inventoryFlags',{value:data.products.filter(p=>p.active&&!p.deletedAt&&p.qrStock).map(p=>({id:p.id,qrStock:true}))});
  Object.defineProperty(projected,'productDates',{value:new Map(data.products.map(p=>[p.id,p.updatedAt]))});

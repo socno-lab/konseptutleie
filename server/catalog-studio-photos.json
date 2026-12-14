@@ -1,0 +1,2840 @@
+{
+ "/assets/beige-endemodul.webp": {
+  "image": "/assets/catalog-studio/9b30432d1a1a4542.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   218,
+   973,
+   805
+  ]
+ },
+ "/assets/beige-midtmodul.webp": {
+  "image": "/assets/catalog-studio/b2e3ee168b5d14f1.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   95,
+   973,
+   928
+  ]
+ },
+ "/assets/broste-brook-table-s-produkt.webp": {
+  "image": "/assets/catalog-studio/e148f944a5470598.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   298,
+   359,
+   726,
+   665
+  ]
+ },
+ "/assets/heritage-sofabord-produkt.jpg": {
+  "image": "/assets/catalog-studio/83b4db18059f80f1.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   100,
+   245,
+   923,
+   778
+  ]
+ },
+ "/assets/ilskov-stylingseng.webp": {
+  "image": "/assets/catalog-studio/b30f6b7c90c3dbae.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   312,
+   973,
+   712
+  ]
+ },
+ "/assets/jakobsdals-8133678-white.jpg": {
+  "image": "/assets/catalog-studio/6a7117574fbae76f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   342,
+   973,
+   682
+  ]
+ },
+ "/assets/jakobsdals-8133683-white.jpg": {
+  "image": "/assets/catalog-studio/3d85912c1b4082d1.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   343,
+   973,
+   680
+  ]
+ },
+ "/assets/jakobsdals-8164388-white.jpg": {
+  "image": "/assets/catalog-studio/3d7907b2789667ed.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   273,
+   973,
+   751
+  ]
+ },
+ "/assets/konsollbord-beige-produkt.webp": {
+  "image": "/assets/catalog-studio/d568457cd701ec43.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   88,
+   51,
+   935,
+   973
+  ]
+ },
+ "/assets/konsollbord-hvitt-produkt.png": {
+  "image": "/assets/catalog-studio/c4a3159c236faa96.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   88,
+   51,
+   935,
+   973
+  ]
+ },
+ "/assets/kunstig-fiolfikus-120cm.jpg": {
+  "image": "/assets/catalog-studio/02891ea50151854b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   338,
+   225,
+   686,
+   798
+  ]
+ },
+ "/assets/kunstig-gress-135cm.jpg": {
+  "image": "/assets/catalog-studio/a8870f76c9f0a1cc.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   315,
+   51,
+   709,
+   973
+  ]
+ },
+ "/assets/kunstig-gress-90cm.jpg": {
+  "image": "/assets/catalog-studio/cc93c8ea58b1fe40.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   233,
+   103,
+   790,
+   920
+  ]
+ },
+ "/assets/lounge-beige-natur-front.webp": {
+  "image": "/assets/catalog-studio/bd1966d89cdafaa9.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   79,
+   51,
+   944,
+   973
+  ]
+ },
+ "/assets/luana-sofabord-eik-produkt.jpg": {
+  "image": "/assets/catalog-studio/bd0e3fefd94092b8.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   264,
+   352,
+   760,
+   672
+  ]
+ },
+ "/assets/mush-tall-black.jpg": {
+  "image": "/assets/catalog-studio/6f9bbc3b0c2cd1ef.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   224,
+   183,
+   799,
+   841
+  ]
+ },
+ "/assets/mush-tall-brass.jpg": {
+  "image": "/assets/catalog-studio/e4d7a51a2c20be51.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   319,
+   196,
+   705,
+   827
+  ]
+ },
+ "/assets/mush-tall-brown.jpg": {
+  "image": "/assets/catalog-studio/56ed5456eeba616a.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   320,
+   198,
+   704,
+   826
+  ]
+ },
+ "/assets/mush-tall-burnished-brass.jpg": {
+  "image": "/assets/catalog-studio/7ce636c9cbd24aa6.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   320,
+   197,
+   703,
+   826
+  ]
+ },
+ "/assets/mush-tall-dark-green.jpg": {
+  "image": "/assets/catalog-studio/a15420983d51e9d5.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   323,
+   203,
+   701,
+   821
+  ]
+ },
+ "/assets/mush-tall-ice-blue.jpg": {
+  "image": "/assets/catalog-studio/ccb13f5346dbcbb6.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   300,
+   201,
+   724,
+   823
+  ]
+ },
+ "/assets/mush-tall-matt-black.jpg": {
+  "image": "/assets/catalog-studio/eb979d651cfcb870.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   288,
+   197,
+   735,
+   827
+  ]
+ },
+ "/assets/rocco-gronn-produkt.jpg": {
+  "image": "/assets/catalog-studio/887593068c54c1d2.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   54,
+   51,
+   970,
+   973
+  ]
+ },
+ "/assets/rocco-oker-produkt.jpg": {
+  "image": "/assets/catalog-studio/f343368283b82594.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   55,
+   51,
+   969,
+   973
+  ]
+ },
+ "/assets/spisestol-eik-papirsnor-vinkel.webp": {
+  "image": "/assets/catalog-studio/92f534c6af98f082.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   175,
+   51,
+   848,
+   973
+  ]
+ },
+ "/assets/spisestol-mork-eik-vinkel.webp": {
+  "image": "/assets/catalog-studio/119bcd4eca5cf6ec.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   134,
+   51,
+   890,
+   973
+  ]
+ },
+ "/assets/venture-home-lounge-front.webp": {
+  "image": "/assets/catalog-studio/eb556e8281c2223f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   216,
+   240,
+   808,
+   784
+  ]
+ },
+ "/assets/venture-home-lounge-hvit-front.webp": {
+  "image": "/assets/catalog-studio/68f85d93d63aae83.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   217,
+   238,
+   807,
+   785
+  ]
+ },
+ "/assets/venture-home-spisebord-hvitt.webp": {
+  "image": "/assets/catalog-studio/2d6f71401022aa04.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   197,
+   189,
+   827,
+   834
+  ]
+ },
+ "/media/0129437fe911f151436d94c8ab56696e": {
+  "image": "/assets/catalog-studio/d94a8d1bb900c158.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   148,
+   158,
+   876,
+   865
+  ]
+ },
+ "/media/0419eea231d9f4d82d47871db1515f38": {
+  "image": "/assets/catalog-studio/59d122c25aeeb3ee.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   252,
+   228,
+   772,
+   796
+  ]
+ },
+ "/media/081f837f836045da7d37131b6feb0755": {
+  "image": "/assets/catalog-studio/9696594141f3bc0f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   263,
+   350,
+   760,
+   673
+  ]
+ },
+ "/media/0885202606ff31061d4f4fa9e2f3c95a": {
+  "image": "/assets/catalog-studio/cf074f0d459ea3de.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   150,
+   51,
+   874,
+   973
+  ]
+ },
+ "/media/0a4216513f64ae54c978279086acc220": {
+  "image": "/assets/catalog-studio/a8d0cc9c808b4ea3.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   274,
+   175,
+   750,
+   849
+  ]
+ },
+ "/media/0a55349a74ad9406b42af3184ea48298": {
+  "image": "/assets/catalog-studio/8dba68b8b3f782cb.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   312,
+   235,
+   711,
+   788
+  ]
+ },
+ "/media/0b458102696cef8661d40b0d3e251af2": {
+  "image": "/assets/catalog-studio/7673fe1098f18e64.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   182,
+   973,
+   842
+  ]
+ },
+ "/media/0ccbe71ffec7682d905ebf90d63668e7": {
+  "image": "/assets/catalog-studio/0d63c9ff340fc6f2.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   236,
+   243,
+   788,
+   781
+  ]
+ },
+ "/media/0d33b77dc7b0c23b840c37c9a21d7def": {
+  "image": "/assets/catalog-studio/086655c7fcdb2db8.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   319,
+   270,
+   705,
+   754
+  ]
+ },
+ "/media/0ebcda0b197a505c2403aee1dba0f409": {
+  "image": "/assets/catalog-studio/0e7889ea12f48184.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   265,
+   218,
+   758,
+   805
+  ]
+ },
+ "/media/0f6a6cb7eb59879e472aa49bc20333e6": {
+  "image": "/assets/catalog-studio/efc5b4e89b6e23f0.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   349,
+   973,
+   675
+  ]
+ },
+ "/media/10146165cecd27866fbc0f07f717cf5a": {
+  "image": "/assets/catalog-studio/aba709c1aa21df20.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   162,
+   232,
+   861,
+   791
+  ]
+ },
+ "/media/109f838631f83ccdbb127d431059f178": {
+  "image": "/assets/catalog-studio/7ea215d54793712f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   301,
+   344,
+   723,
+   680
+  ]
+ },
+ "/media/122a000624f81f5dbb40af51d395a9ef": {
+  "image": "/assets/catalog-studio/099b36a03f2d7a6f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   82,
+   220,
+   942,
+   803
+  ]
+ },
+ "/media/1290c93f890f17594320207b2c470a0a": {
+  "image": "/assets/catalog-studio/8eb4354422730473.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   113,
+   288,
+   910,
+   736
+  ]
+ },
+ "/media/13b472d7600de7893d16dc8d70fa3ba8": {
+  "image": "/assets/catalog-studio/aa520d2c3edfdb45.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   195,
+   300,
+   829,
+   723
+  ]
+ },
+ "/media/1518069778b6fef5b7b71e4793eb670e": {
+  "image": "/assets/catalog-studio/831e88fd9d7a3a1f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   147,
+   110,
+   876,
+   914
+  ]
+ },
+ "/media/154fe189f4fb062c6aaa453958283a81": {
+  "image": "/assets/catalog-studio/79aaf5fc872dc45e.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   67,
+   89,
+   956,
+   934
+  ]
+ },
+ "/media/157718c9ee5369b6f6c52d42612e7337": {
+  "image": "/assets/catalog-studio/a01ed22d3e0b0e44.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   311,
+   345,
+   713,
+   678
+  ]
+ },
+ "/media/15a398cc2b02b86428f05f8df740561a": {
+  "image": "/assets/catalog-studio/97132f3cc70baaf0.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   252,
+   309,
+   772,
+   715
+  ]
+ },
+ "/media/16e0b77b94ea7f52a4fb877799c582f3": {
+  "image": "/assets/catalog-studio/357458b821a47dcc.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   55,
+   973,
+   969
+  ]
+ },
+ "/media/192817af1c1368c0890367547d7787bd": {
+  "image": "/assets/catalog-studio/4ef3b68fe011f9bf.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   343,
+   199,
+   680,
+   825
+  ]
+ },
+ "/media/197eaa7bf0226848744c47b61bc3d06d": {
+  "image": "/assets/catalog-studio/637f0671ecede380.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   268,
+   51,
+   755,
+   973
+  ]
+ },
+ "/media/1cb9610526a060b86d4a858946b8302e": {
+  "image": "/assets/catalog-studio/845a9aedb7ba864f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   161,
+   51,
+   862,
+   973
+  ]
+ },
+ "/media/1f5f66f80ad10462509ed13dff9138a9": {
+  "image": "/assets/catalog-studio/845eb9432de88c30.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   59,
+   51,
+   964,
+   973
+  ]
+ },
+ "/media/1f9817a0fb40bff0657b329e13d6b045": {
+  "image": "/assets/catalog-studio/2fb0b39d44ce1d80.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   125,
+   53,
+   898,
+   970
+  ]
+ },
+ "/media/1ff0022de7391eb253653df6c287ae4e": {
+  "image": "/assets/catalog-studio/2db141238705f350.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   149,
+   51,
+   874,
+   973
+  ]
+ },
+ "/media/211f4df8e2e268e5d2381b510b5ccb5c": {
+  "image": "/assets/catalog-studio/f9c0b6222619e346.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   82,
+   292,
+   942,
+   731
+  ]
+ },
+ "/media/24ae33f6a5b883ec5de1c8651d5158fa": {
+  "image": "/assets/catalog-studio/5593241cc029d2e9.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   260,
+   88,
+   764,
+   936
+  ]
+ },
+ "/media/26750e3df86799956189aa078d4ca533": {
+  "image": "/assets/catalog-studio/b8134581b2098aa4.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   340,
+   223,
+   684,
+   801
+  ]
+ },
+ "/media/268a3b1b28af1ff3145d2b58379e53a1": {
+  "image": "/assets/catalog-studio/632eefe9a994ad6b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   155,
+   278,
+   868,
+   746
+  ]
+ },
+ "/media/27332250207d93bb90daa13c0f82a181": {
+  "image": "/assets/catalog-studio/6b4d526600cc941d.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   74,
+   295,
+   950,
+   728
+  ]
+ },
+ "/media/27448caaa20494f9b3b61ffe11204dda": {
+  "image": "/assets/catalog-studio/be77d039ce89179c.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   226,
+   359,
+   798,
+   664
+  ]
+ },
+ "/media/29139505b789b4884aa8b1c55f5f907e": {
+  "image": "/assets/catalog-studio/d7166ad105067a8b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   234,
+   282,
+   789,
+   741
+  ]
+ },
+ "/media/297df82fbad1a27dc676e0c8ebe88b49": {
+  "image": "/assets/catalog-studio/e9735d395981dabf.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   167,
+   248,
+   856,
+   775
+  ]
+ },
+ "/media/29b1b51f66e35ad2575e9324bfe866ad": {
+  "image": "/assets/catalog-studio/63b14f66e0a79379.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   156,
+   276,
+   868,
+   747
+  ]
+ },
+ "/media/2a02b6978208a83c5112a54b62876891": {
+  "image": "/assets/catalog-studio/5e45bb71bafe4df1.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   328,
+   347,
+   695,
+   677
+  ]
+ },
+ "/media/2a210033c54b433ba6cdef35515e6fc3": {
+  "image": "/assets/catalog-studio/4f996aa73c423911.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   127,
+   218,
+   897,
+   806
+  ]
+ },
+ "/media/2a63ce8a53cb9e398407d338791bb7c8": {
+  "image": "/assets/catalog-studio/62dbebf8c4892abd.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   285,
+   273,
+   738,
+   750
+  ]
+ },
+ "/media/2a7c2ea5d2df58cd6346678e02fc1e58": {
+  "image": "/assets/catalog-studio/bf557a2d730a5356.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   291,
+   222,
+   732,
+   801
+  ]
+ },
+ "/media/2b0266114af373948f677563c948cdca": {
+  "image": "/assets/catalog-studio/55ad823cfddac5e7.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   202,
+   51,
+   821,
+   973
+  ]
+ },
+ "/media/2b08f66751d1a4773b607958b5c71056": {
+  "image": "/assets/catalog-studio/a7ba28b57e0994fd.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   304,
+   313,
+   720,
+   710
+  ]
+ },
+ "/media/2d2625ec34c9578e8ea922410ca6548b": {
+  "image": "/assets/catalog-studio/31f727373c284354.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   270,
+   171,
+   753,
+   853
+  ]
+ },
+ "/media/2d89f4d3e04bee99eb0fb51ce70aa5a1": {
+  "image": "/assets/catalog-studio/885e5d14d81cf931.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   313,
+   347,
+   710,
+   676
+  ]
+ },
+ "/media/2ef98eae809baae4f9f9bd23260af7af": {
+  "image": "/assets/catalog-studio/cbbf3d43babc5ca2.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   234,
+   243,
+   790,
+   781
+  ]
+ },
+ "/media/308360e5fc5a48fffd204285d1012725": {
+  "image": "/assets/catalog-studio/0b2063c91d37a929.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   380,
+   267,
+   644,
+   757
+  ]
+ },
+ "/media/314e1748b488e23f5fc42cd64f34eab5": {
+  "image": "/assets/catalog-studio/7d2feabdda093671.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   280,
+   304,
+   744,
+   719
+  ]
+ },
+ "/media/315f3e2ca40c880cc64f0fb9a40936cb": {
+  "image": "/assets/catalog-studio/6cfc77eeaa4b9493.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   214,
+   257,
+   809,
+   766
+  ]
+ },
+ "/media/31950d7c10614b13c1b4a71c8b0237b9": {
+  "image": "/assets/catalog-studio/5782715ba1259253.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   64,
+   79,
+   959,
+   945
+  ]
+ },
+ "/media/3313791804a86b25896bed116cc496cc": {
+  "image": "/assets/catalog-studio/bebb28509217aed6.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   148,
+   973,
+   876
+  ]
+ },
+ "/media/337c5866647364b713b9b7dccb78a6eb": {
+  "image": "/assets/catalog-studio/87c5f7b9680ceb3b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   231,
+   269,
+   792,
+   754
+  ]
+ },
+ "/media/34dcdbecfddee72507e34e94bcbc9533": {
+  "image": "/assets/catalog-studio/da3395911c89403f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   248,
+   119,
+   775,
+   904
+  ]
+ },
+ "/media/34fe08176a2eb5c103bb92e710932622": {
+  "image": "/assets/catalog-studio/8c32c267e49ede55.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   96,
+   234,
+   927,
+   789
+  ]
+ },
+ "/media/35bd962281835f4b99f2806e2b83f841": {
+  "image": "/assets/catalog-studio/09298fc4f38c81ce.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   238,
+   118,
+   786,
+   906
+  ]
+ },
+ "/media/35c6829dce7c534cea26802a7a059312": {
+  "image": "/assets/catalog-studio/f6d84e998a6c0689.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   190,
+   229,
+   833,
+   794
+  ]
+ },
+ "/media/37c8d68a4b3aafcc51e5c2714ab1a055": {
+  "image": "/assets/catalog-studio/ad9edc280e01f16f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   107,
+   241,
+   917,
+   783
+  ]
+ },
+ "/media/398bb6c18331d63699307dc10ffab723": {
+  "image": "/assets/catalog-studio/575c27b1ac1653fb.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   95,
+   53,
+   928,
+   971
+  ]
+ },
+ "/media/3ed62d53aaf433588f8226888522c402": {
+  "image": "/assets/catalog-studio/e2088c22465cbda2.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   153,
+   219,
+   870,
+   804
+  ]
+ },
+ "/media/40409e08db91b828dbd7a1b586377dfd": {
+  "image": "/assets/catalog-studio/6add9945eace7536.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   224,
+   51,
+   799,
+   973
+  ]
+ },
+ "/media/4093b32ab9a377767b08b91bbe430850": {
+  "image": "/assets/catalog-studio/d8754eac12ce62c4.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   325,
+   973,
+   698
+  ]
+ },
+ "/media/432ff7645bb1674c76b38eae143b9efc": {
+  "image": "/assets/catalog-studio/f281c913dcf55885.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   179,
+   51,
+   844,
+   973
+  ]
+ },
+ "/media/44a605f7273ce0093f453cbdfb83b3ad": {
+  "image": "/assets/catalog-studio/34fa793403a3738c.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   321,
+   290,
+   702,
+   733
+  ]
+ },
+ "/media/44dbf6e47098bfeebde5ca9a3bd6e438": {
+  "image": "/assets/catalog-studio/28a14103d6f1b65a.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   286,
+   299,
+   738,
+   724
+  ]
+ },
+ "/media/475d7a41de7173a90c3bca9def1cddcb": {
+  "image": "/assets/catalog-studio/9c9348276f45760c.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   124,
+   51,
+   899,
+   973
+  ]
+ },
+ "/media/47c9661da0533624afef2ff6c1ebc4d7": {
+  "image": "/assets/catalog-studio/30639614bf00098b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   151,
+   51,
+   872,
+   973
+  ]
+ },
+ "/media/4afc368d2307ec946bde555584af9890": {
+  "image": "/assets/catalog-studio/10d1874023fa075b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   391,
+   262,
+   632,
+   762
+  ]
+ },
+ "/media/4b2ce7464ae1eb4df8616a1bcebbb683": {
+  "image": "/assets/catalog-studio/e738d4da4b2aebbf.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   241,
+   317,
+   782,
+   707
+  ]
+ },
+ "/media/4ccc3967be92948f3289bfc72d0d0fea": {
+  "image": "/assets/catalog-studio/13a86f2f80e1958e.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   221,
+   249,
+   803,
+   774
+  ]
+ },
+ "/media/4d2912939a37d15718bdd38526d2ac19": {
+  "image": "/assets/catalog-studio/6f71b0e317a13d3d.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   306,
+   272,
+   718,
+   751
+  ]
+ },
+ "/media/4d5023037a7490b00c21d8eb160b9e5c": {
+  "image": "/assets/catalog-studio/36b03924131ec5c9.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   67,
+   51,
+   957,
+   972
+  ]
+ },
+ "/media/4e2ce6716df34839bae5473a069abd8e": {
+  "image": "/assets/catalog-studio/57e69013b8540033.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   175,
+   98,
+   848,
+   925
+  ]
+ },
+ "/media/4e7aeb4d430418e0b5744f2d35b7cfe8": {
+  "image": "/assets/catalog-studio/9b97d360de7f48a0.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   68,
+   51,
+   956,
+   973
+  ]
+ },
+ "/media/5107e31dfd464cbd1c48267bc2c3ac6e": {
+  "image": "/assets/catalog-studio/e4c18af75b56eccf.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   61,
+   176,
+   962,
+   848
+  ]
+ },
+ "/media/54abdea61f8db706258f4161fa25c8d0": {
+  "image": "/assets/catalog-studio/9cfcd50b1a33197d.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   251,
+   181,
+   772,
+   842
+  ]
+ },
+ "/media/55269eb6684822e37906ddd62cd90cee": {
+  "image": "/assets/catalog-studio/256f552a6b9a0eb7.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   251,
+   182,
+   772,
+   842
+  ]
+ },
+ "/media/56293490b6f2df9e4d201975a21ba0e5": {
+  "image": "/assets/catalog-studio/e4a1d938b4c4e288.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   271,
+   243,
+   752,
+   780
+  ]
+ },
+ "/media/567f95711211952143e4db9d63aca783": {
+  "image": "/assets/catalog-studio/8f71cd7d9f5d1804.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   270,
+   233,
+   753,
+   790
+  ]
+ },
+ "/media/571abdf637bd24f157229dfaeebf1430": {
+  "image": "/assets/catalog-studio/4df6e13f9e581445.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   115,
+   290,
+   909,
+   734
+  ]
+ },
+ "/media/5885cd7f58b61df45c16ae27f8105ab8": {
+  "image": "/assets/catalog-studio/e3547a9e27152984.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   124,
+   195,
+   899,
+   829
+  ]
+ },
+ "/media/58ccfe1f64ecfa75b9891785635da3e2": {
+  "image": "/assets/catalog-studio/87bda434b85285fb.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   210,
+   116,
+   814,
+   908
+  ]
+ },
+ "/media/58f86d6ae0d3eb85102231e6cb93a091": {
+  "image": "/assets/catalog-studio/a4930bec8bb134ae.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   102,
+   253,
+   922,
+   771
+  ]
+ },
+ "/media/5998ec44e25b728ff6e7ddbe9ca256b2": {
+  "image": "/assets/catalog-studio/7fbf09ef2b120d90.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   98,
+   52,
+   926,
+   971
+  ]
+ },
+ "/media/59b5ada8964e3e0de6318989b20de3f1": {
+  "image": "/assets/catalog-studio/ead056b17f1164d8.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   117,
+   259,
+   907,
+   765
+  ]
+ },
+ "/media/59d39730b0470c00942128ded8d66417": {
+  "image": "/assets/catalog-studio/30300c5e94d4c7b7.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   365,
+   393,
+   658,
+   631
+  ]
+ },
+ "/media/5a328b932f57a0bdbe1965be9966e8c7": {
+  "image": "/assets/catalog-studio/0ee53d34de367503.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   108,
+   229,
+   915,
+   794
+  ]
+ },
+ "/media/5b39c676a08acec3843f1f9660bd6e18": {
+  "image": "/assets/catalog-studio/93244848a5cd140b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   153,
+   51,
+   870,
+   973
+  ]
+ },
+ "/media/5b6e83e6dd98de036600e95bcdbbb454": {
+  "image": "/assets/catalog-studio/4ca61511a14b1b14.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   130,
+   93,
+   894,
+   931
+  ]
+ },
+ "/media/5c7ced14b905f8c0788e62c201c78264": {
+  "image": "/assets/catalog-studio/e9c6ff2635dbaa48.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   412,
+   420,
+   612,
+   603
+  ]
+ },
+ "/media/5c91af19ee495eb166ce64e4e21f2347": {
+  "image": "/assets/catalog-studio/d5145fb8b64e78fd.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   180,
+   236,
+   844,
+   788
+  ]
+ },
+ "/media/5f003eb915c5cc9fb0327774bd9044de": {
+  "image": "/assets/catalog-studio/cc5303a24d483549.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   177,
+   64,
+   846,
+   959
+  ]
+ },
+ "/media/5fac49067b86106bbf8bfaf3fa5bfa17": {
+  "image": "/assets/catalog-studio/5191f2f8fc27da53.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   303,
+   292,
+   721,
+   731
+  ]
+ },
+ "/media/6079e2f10c01d9da6084f1768f7dddaf": {
+  "image": "/assets/catalog-studio/b1293399b51e534b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   338,
+   254,
+   686,
+   769
+  ]
+ },
+ "/media/6255f81f561f72958b6f0db7e98c5ded": {
+  "image": "/assets/catalog-studio/015c069d4fed691a.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   359,
+   152,
+   665,
+   872
+  ]
+ },
+ "/media/63413995cb16ba53aa6102daf38dd5ee": {
+  "image": "/assets/catalog-studio/e2472f6d4a6ab35b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   85,
+   138,
+   938,
+   886
+  ]
+ },
+ "/media/64137a788582ba63d775af7fa4bf2d6e": {
+  "image": "/assets/catalog-studio/ddf4fcff15abca3c.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   89,
+   295,
+   934,
+   729
+  ]
+ },
+ "/media/64c75daef01b292f9643618b27e6446e": {
+  "image": "/assets/catalog-studio/176c217868cfefff.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   417,
+   973,
+   606
+  ]
+ },
+ "/media/64f18bd22d52ef5d9fa6256d0f1c2137": {
+  "image": "/assets/catalog-studio/81a26969dbf85e5b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   225,
+   973,
+   798
+  ]
+ },
+ "/media/672c8d3c123d01feb9089cdca8b01091": {
+  "image": "/assets/catalog-studio/930f62f200f52b45.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   310,
+   219,
+   714,
+   804
+  ]
+ },
+ "/media/67d59e4cedb9f4505343f7bda792b1d5": {
+  "image": "/assets/catalog-studio/73bdc53fc72c0321.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   199,
+   973,
+   825
+  ]
+ },
+ "/media/67db5790593531abe1f271da57ee2fa7": {
+  "image": "/assets/catalog-studio/1c715bf7d44ae182.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   250,
+   973,
+   773
+  ]
+ },
+ "/media/6a6e4aa0330b29ea6df27aaef6124210": {
+  "image": "/assets/catalog-studio/ad5be24e1ae56e8d.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   147,
+   122,
+   877,
+   901
+  ]
+ },
+ "/media/6a9649f88b5ba8d8660142e971ea57c8": {
+  "image": "/assets/catalog-studio/1d6736717480e5fb.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   326,
+   973,
+   698
+  ]
+ },
+ "/media/6cc46557dc420fae0ff15dd48bd29ca8": {
+  "image": "/assets/catalog-studio/d2b04ef137070ed9.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   201,
+   64,
+   823,
+   959
+  ]
+ },
+ "/media/6d05052432518e521573c4635fbc980b": {
+  "image": "/assets/catalog-studio/e9dd5a3b98ed0633.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   248,
+   317,
+   775,
+   706
+  ]
+ },
+ "/media/6dce4ace1efd6752815da972ed67ea61": {
+  "image": "/assets/catalog-studio/2fe2e9221910d57a.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   258,
+   243,
+   765,
+   780
+  ]
+ },
+ "/media/6e5745aba403cfe0e16818b450faf8f7": {
+  "image": "/assets/catalog-studio/64987f4bf57d8827.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   371,
+   80,
+   652,
+   944
+  ]
+ },
+ "/media/6f78a58daa4d9170567375b7f7030d00": {
+  "image": "/assets/catalog-studio/8eaeea3c5e061e22.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   194,
+   116,
+   830,
+   908
+  ]
+ },
+ "/media/7030462bf427ee18b54aa40a8044d489": {
+  "image": "/assets/catalog-studio/cc71910025d8b7b4.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   386,
+   227,
+   637,
+   797
+  ]
+ },
+ "/media/703afb61f2aa31a926f38c9f33207df7": {
+  "image": "/assets/catalog-studio/4971542230c1f084.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   110,
+   230,
+   914,
+   793
+  ]
+ },
+ "/media/70a726583ccf5abd520ccde91a70d256": {
+  "image": "/assets/catalog-studio/882ca72f40d9d0c7.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   192,
+   311,
+   832,
+   713
+  ]
+ },
+ "/media/737299aea1e7876b8f6e641208cbfd56": {
+  "image": "/assets/catalog-studio/35416537e8be1eb0.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   176,
+   58,
+   847,
+   966
+  ]
+ },
+ "/media/73c49cd2b92a987fb22ae340307580c7": {
+  "image": "/assets/catalog-studio/eebe091330704db9.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   337,
+   973,
+   686
+  ]
+ },
+ "/media/742e5a18f742f3a8e5fc1573bef2d0d9": {
+  "image": "/assets/catalog-studio/cd57d4128fca0b7e.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   218,
+   191,
+   806,
+   833
+  ]
+ },
+ "/media/74e651c9755a84779bdd3c547ac8496f": {
+  "image": "/assets/catalog-studio/adf6cbfd5c66c42a.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   288,
+   136,
+   736,
+   888
+  ]
+ },
+ "/media/761eaef38da4036aaa2d2d21d782c6b8": {
+  "image": "/assets/catalog-studio/4fdedce2d5ec78cf.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   408,
+   390,
+   616,
+   634
+  ]
+ },
+ "/media/76b76da049ac7d3b93cd5f2a05f01856": {
+  "image": "/assets/catalog-studio/369ea5faf5ef9e99.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   55,
+   360,
+   969,
+   663
+  ]
+ },
+ "/media/782056f33bba71fb2eea105c9adf1a33": {
+  "image": "/assets/catalog-studio/fcd6e4cc2f69ce41.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   310,
+   241,
+   713,
+   783
+  ]
+ },
+ "/media/7a4891f66339feb391b7e74fb32b34ff": {
+  "image": "/assets/catalog-studio/b149736a5338545c.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   220,
+   87,
+   803,
+   936
+  ]
+ },
+ "/media/839e6583bfd2693f76c4577d4b87e050": {
+  "image": "/assets/catalog-studio/7e0e70417e982d64.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   314,
+   174,
+   710,
+   850
+  ]
+ },
+ "/media/83f85bb511fb43eccc97fc453a82ff47": {
+  "image": "/assets/catalog-studio/d0aa7128b23cad59.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   272,
+   184,
+   752,
+   839
+  ]
+ },
+ "/media/8577d2361763b270eca948653c2ef5a9": {
+  "image": "/assets/catalog-studio/aa44238df94f6400.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   150,
+   179,
+   873,
+   845
+  ]
+ },
+ "/media/86a69dc833e2d62b321c3a90797e75e1": {
+  "image": "/assets/catalog-studio/a66e031a5dcc9700.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   136,
+   973,
+   888
+  ]
+ },
+ "/media/87faee4e718fcf41e255ac1c33ef2519": {
+  "image": "/assets/catalog-studio/5378b5bfc8e072a3.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   229,
+   155,
+   794,
+   868
+  ]
+ },
+ "/media/88fa5d911dbbb27e478a93ad6c2928b5": {
+  "image": "/assets/catalog-studio/4fbf99d62fd0c28b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   234,
+   259,
+   790,
+   765
+  ]
+ },
+ "/media/8956ece4a5f6c1d41dfc3ee62b7b2c6b": {
+  "image": "/assets/catalog-studio/c5801e8a2935b733.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   208,
+   159,
+   815,
+   865
+  ]
+ },
+ "/media/895ed28773c96ec6d7a8b37b855b7989": {
+  "image": "/assets/catalog-studio/bb9e2dd6f4a3ea67.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   375,
+   330,
+   649,
+   693
+  ]
+ },
+ "/media/896f5f322be529a52496824bf810f1bf": {
+  "image": "/assets/catalog-studio/c4b733cb1d33257d.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   346,
+   220,
+   677,
+   804
+  ]
+ },
+ "/media/8ad6d736546c1e3f78ea145dbe071ab9": {
+  "image": "/assets/catalog-studio/171d700696707e39.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   370,
+   274,
+   654,
+   749
+  ]
+ },
+ "/media/8b1ba8c9621904a85cf1af7fb91df939": {
+  "image": "/assets/catalog-studio/5fae0a3035c7d76c.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   329,
+   285,
+   695,
+   739
+  ]
+ },
+ "/media/8c082055f6bfad82857583fa5efb4be0": {
+  "image": "/assets/catalog-studio/40826c1f639c1010.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   348,
+   332,
+   675,
+   692
+  ]
+ },
+ "/media/8c3462312454fb62fca57eaa2dd21f2a": {
+  "image": "/assets/catalog-studio/cb2e3c01aa4cce96.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   154,
+   136,
+   869,
+   888
+  ]
+ },
+ "/media/8db68f8ca3162cf69c7a5f555ae4ea1a": {
+  "image": "/assets/catalog-studio/e592474ed31a99d9.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   203,
+   235,
+   820,
+   789
+  ]
+ },
+ "/media/8f1fcf5426d4c186b984dd4ca63943b7": {
+  "image": "/assets/catalog-studio/012ce7128fecc1b6.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   271,
+   233,
+   752,
+   790
+  ]
+ },
+ "/media/8f5b182c42c255a23048e3a77bd6875e": {
+  "image": "/assets/catalog-studio/8cceb380b99a71dd.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   425,
+   368,
+   599,
+   655
+  ]
+ },
+ "/media/9088609d3b890cc0eb85bcb79e7b05a5": {
+  "image": "/assets/catalog-studio/ab1b9a1d8fc3a0b9.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   171,
+   289,
+   852,
+   735
+  ]
+ },
+ "/media/90f4cd68bf38b445f31dbabc6b7900ee": {
+  "image": "/assets/catalog-studio/46fd32441425cc61.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   313,
+   278,
+   710,
+   745
+  ]
+ },
+ "/media/92d42d366ae53fed65ce8c5671eb02e8": {
+  "image": "/assets/catalog-studio/dd879ca073b9d9be.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   357,
+   311,
+   667,
+   713
+  ]
+ },
+ "/media/934d284fc97774ff3449449b345c26be": {
+  "image": "/assets/catalog-studio/585bc4bcfc56f2b2.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   62,
+   973,
+   962
+  ]
+ },
+ "/media/937ccf14059bcd7a990c27d1d456a766": {
+  "image": "/assets/catalog-studio/853794daeae1994a.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   281,
+   282,
+   742,
+   741
+  ]
+ },
+ "/media/97df95a71e2a8f5f373d6089a675dfa7": {
+  "image": "/assets/catalog-studio/2739569ddeab0138.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   215,
+   258,
+   808,
+   766
+  ]
+ },
+ "/media/9a5a004439366ed00d0dee5dc1723acf": {
+  "image": "/assets/catalog-studio/85eb8c33d8e30e05.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   143,
+   224,
+   881,
+   799
+  ]
+ },
+ "/media/9d4637189868a73a11ac6014d945d410": {
+  "image": "/assets/catalog-studio/d47f77b98dc62732.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   219,
+   325,
+   804,
+   698
+  ]
+ },
+ "/media/9d6ffb8d42bdbc313f64af53e573e5d2": {
+  "image": "/assets/catalog-studio/035efebe20bf659f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   67,
+   76,
+   957,
+   947
+  ]
+ },
+ "/media/9d7b9c833498401fb0c2243b9446c19d": {
+  "image": "/assets/catalog-studio/d3de4eb126255082.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   74,
+   113,
+   950,
+   910
+  ]
+ },
+ "/media/9e9a7319e974114118b32c464a78792e": {
+  "image": "/assets/catalog-studio/e027f09acf86c59f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   159,
+   341,
+   865,
+   683
+  ]
+ },
+ "/media/a1d7f351c088eb92babbac40de5d1f03": {
+  "image": "/assets/catalog-studio/77915b2cdffc4015.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   252,
+   197,
+   772,
+   826
+  ]
+ },
+ "/media/a3107e0670e9b8c9a20b4b6d80d762c7": {
+  "image": "/assets/catalog-studio/24a260a741a4ddcc.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   269,
+   308,
+   754,
+   715
+  ]
+ },
+ "/media/a4642c9a0310ae0f53bd72a10a405449": {
+  "image": "/assets/catalog-studio/b17f046837900236.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   225,
+   51,
+   799,
+   973
+  ]
+ },
+ "/media/a5a0b0a9871a4e013a2cd7a3d2df672b": {
+  "image": "/assets/catalog-studio/24eddea5384c23ec.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   250,
+   290,
+   773,
+   734
+  ]
+ },
+ "/media/a6a88d63cfdbbca2b5c9c77c844c9445": {
+  "image": "/assets/catalog-studio/5fe7593fb45c680b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   272,
+   243,
+   751,
+   781
+  ]
+ },
+ "/media/a885295b8a5807a4470e500f12163a88": {
+  "image": "/assets/catalog-studio/74d004cd612e900e.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   264,
+   354,
+   759,
+   670
+  ]
+ },
+ "/media/a892b1fcb23eb9d3d4ca15a56dcc7a90": {
+  "image": "/assets/catalog-studio/63d533463aa3ebc6.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   212,
+   203,
+   812,
+   820
+  ]
+ },
+ "/media/ab3183e3ebfeafe838fb99ab7cddf683": {
+  "image": "/assets/catalog-studio/ba190b7405671077.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   334,
+   127,
+   690,
+   896
+  ]
+ },
+ "/media/abf7825ebda14f626c29a11c06e1cee5": {
+  "image": "/assets/catalog-studio/a9b41d67c8e49f5d.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   198,
+   272,
+   825,
+   751
+  ]
+ },
+ "/media/b0a0187f580bd8108cb7c24a519c93f2": {
+  "image": "/assets/catalog-studio/738bc096938d1c0e.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   339,
+   226,
+   684,
+   797
+  ]
+ },
+ "/media/b357a3572bd679110a2dbe4938689bfb": {
+  "image": "/assets/catalog-studio/fb424f9676006336.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   189,
+   191,
+   834,
+   832
+  ]
+ },
+ "/media/b3fbaa6fda10cec1900f0026e1fa805e": {
+  "image": "/assets/catalog-studio/56d017623b4b100e.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   262,
+   216,
+   761,
+   807
+  ]
+ },
+ "/media/b546a2d393ced51b44b9311bc4fc9651": {
+  "image": "/assets/catalog-studio/f27b2b894d4b6be2.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   102,
+   76,
+   922,
+   947
+  ]
+ },
+ "/media/b7c33b04b74c298a9cc2bbc92909c5b9": {
+  "image": "/assets/catalog-studio/245b4d7499b88a23.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   205,
+   358,
+   819,
+   665
+  ]
+ },
+ "/media/b8257267926b6b4392d5a299679366de": {
+  "image": "/assets/catalog-studio/1fe946f83226f1e6.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   274,
+   255,
+   749,
+   768
+  ]
+ },
+ "/media/b93e0eeeabfbd16ff0c3c440d558ebfb": {
+  "image": "/assets/catalog-studio/d4dea1ab22a8d6d3.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   307,
+   347,
+   716,
+   676
+  ]
+ },
+ "/media/ba6daeda8b63658b1aba20a3f5010792": {
+  "image": "/assets/catalog-studio/17391a36674e6a5f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   211,
+   305,
+   813,
+   719
+  ]
+ },
+ "/media/bc50db1be9798fe524442a4257701afd": {
+  "image": "/assets/catalog-studio/708996387879f7a6.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   352,
+   288,
+   672,
+   735
+  ]
+ },
+ "/media/bd0130d8268a56eb9fbca74e2571cc01": {
+  "image": "/assets/catalog-studio/2806c708e194e00c.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   340,
+   973,
+   684
+  ]
+ },
+ "/media/be2577e7f1173758244dcc2cda7925b0": {
+  "image": "/assets/catalog-studio/e0b8ba040c26d401.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   59,
+   51,
+   964,
+   973
+  ]
+ },
+ "/media/bf091f903654f7ffaaa33f76128e7057": {
+  "image": "/assets/catalog-studio/46e1e6679e67b5a8.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   229,
+   221,
+   795,
+   802
+  ]
+ },
+ "/media/c02c2880a32921c4067541f2bdd01f1e": {
+  "image": "/assets/catalog-studio/c4abb2561757e419.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   68,
+   51,
+   956,
+   972
+  ]
+ },
+ "/media/c131cb0dea246bfa36b13bad6a3c0781": {
+  "image": "/assets/catalog-studio/36444540312a488d.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   307,
+   347,
+   716,
+   676
+  ]
+ },
+ "/media/c32d7d0d5c7bd57587b6f96b003e2abd": {
+  "image": "/assets/catalog-studio/89ee518ee8126bba.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   272,
+   243,
+   751,
+   781
+  ]
+ },
+ "/media/c3c423ab2c9a5b0ebe856b04e5059c89": {
+  "image": "/assets/catalog-studio/e97cf51bda9a7d15.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   459,
+   413,
+   565,
+   610
+  ]
+ },
+ "/media/c556126214158bbde6fdac83c4b6bbdf": {
+  "image": "/assets/catalog-studio/fd652a6cd9d53aa3.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   326,
+   305,
+   698,
+   719
+  ]
+ },
+ "/media/c5c882a8f12c463681c0132c6b585ba5": {
+  "image": "/assets/catalog-studio/ff8284f407c80cc7.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   310,
+   323,
+   714,
+   700
+  ]
+ },
+ "/media/c819ce69aa1adf042faf5253a55acac0": {
+  "image": "/assets/catalog-studio/a5adcb5dff184625.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   240,
+   252,
+   783,
+   771
+  ]
+ },
+ "/media/c8854bef53e3228495be2f44df14cbde": {
+  "image": "/assets/catalog-studio/d9281c27c0abd028.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   271,
+   243,
+   753,
+   780
+  ]
+ },
+ "/media/c8d1fdc2cbf9b6913b16f42c6e942fe9": {
+  "image": "/assets/catalog-studio/cb05691af29855de.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   124,
+   973,
+   900
+  ]
+ },
+ "/media/c9c888ddb13326675250370f58c08b4c": {
+  "image": "/assets/catalog-studio/0509ed2d417d3492.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   144,
+   104,
+   879,
+   919
+  ]
+ },
+ "/media/ca566ade99e701914b77ea86ccd9b2df": {
+  "image": "/assets/catalog-studio/3f86e78f90fb227e.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   156,
+   66,
+   868,
+   958
+  ]
+ },
+ "/media/ca83c3cfc97c6fdc26d86fb8b642f530": {
+  "image": "/assets/catalog-studio/b875817eed32a2c9.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   143,
+   154,
+   881,
+   869
+  ]
+ },
+ "/media/cadace6a58fb8e4c0803891dee1869e3": {
+  "image": "/assets/catalog-studio/c6b77b732ac21d3c.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   402,
+   372,
+   622,
+   652
+  ]
+ },
+ "/media/cb22bccb13a77da65557a0fafedfde87": {
+  "image": "/assets/catalog-studio/b37b908a594b05a3.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   187,
+   117,
+   837,
+   907
+  ]
+ },
+ "/media/cbcf9d60dbb31969d3f2cbe94abd0d69": {
+  "image": "/assets/catalog-studio/ded218e5eb4054ff.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   290,
+   125,
+   733,
+   899
+  ]
+ },
+ "/media/cc6ea0e2ec9158a742789c113e82795f": {
+  "image": "/assets/catalog-studio/122340b716182854.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   233,
+   163,
+   791,
+   860
+  ]
+ },
+ "/media/cca9ab5ba00afdf89d90bc70f11dbe4a": {
+  "image": "/assets/catalog-studio/0bf972839950c0d5.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   242,
+   120,
+   782,
+   904
+  ]
+ },
+ "/media/cd0814eb12322cfee158f3f853e8485c": {
+  "image": "/assets/catalog-studio/d0395876a1057a88.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   262,
+   196,
+   762,
+   828
+  ]
+ },
+ "/media/ce68ca25828c2f4b36848850602e46c6": {
+  "image": "/assets/catalog-studio/7f95b95c2de3c24e.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   322,
+   201,
+   702,
+   823
+  ]
+ },
+ "/media/cebe0f8ec35ba5ce4c709df7e16d3273": {
+  "image": "/assets/catalog-studio/d9d2fac119c66acc.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   153,
+   219,
+   870,
+   805
+  ]
+ },
+ "/media/cf88d662eec7c0a3b63170d6eb484b19": {
+  "image": "/assets/catalog-studio/0060f2073ac2461b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   59,
+   81,
+   964,
+   943
+  ]
+ },
+ "/media/cffbe1e82b5ca136e2caee7713cfcd31": {
+  "image": "/assets/catalog-studio/983b3063d9db7af9.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   145,
+   110,
+   878,
+   914
+  ]
+ },
+ "/media/d018d4db6e80b2ce68f7c02288bb472c": {
+  "image": "/assets/catalog-studio/cbc85a88ca9d7ede.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   181,
+   51,
+   842,
+   973
+  ]
+ },
+ "/media/d25e21ca82adee878938b5580f3376d1": {
+  "image": "/assets/catalog-studio/9d246cf184fc6ced.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   306,
+   212,
+   718,
+   812
+  ]
+ },
+ "/media/d2af6947fb6f81a3b8710cd6dfa1a584": {
+  "image": "/assets/catalog-studio/9f211d9d8c4ea7d3.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   226,
+   90,
+   797,
+   934
+  ]
+ },
+ "/media/d32f1258ac76c9db9fa0ebdbaebe40eb": {
+  "image": "/assets/catalog-studio/2fb8f9d75e26187b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   266,
+   128,
+   758,
+   895
+  ]
+ },
+ "/media/d396f17c09f0b0d3ad370da85de347f3": {
+  "image": "/assets/catalog-studio/d9eda6865c85df7a.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   225,
+   222,
+   798,
+   802
+  ]
+ },
+ "/media/d3e40feb7d51ad60efb10a99e366c938": {
+  "image": "/assets/catalog-studio/553041b7f725de6d.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   173,
+   241,
+   850,
+   783
+  ]
+ },
+ "/media/d507f13aa9185accd4ea2796c75ca4fc": {
+  "image": "/assets/catalog-studio/a11b9347c7dc4fa1.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   117,
+   293,
+   907,
+   730
+  ]
+ },
+ "/media/d809035d04ae0d7867d01dac1212daed": {
+  "image": "/assets/catalog-studio/7c0716cc40924096.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   289,
+   143,
+   735,
+   880
+  ]
+ },
+ "/media/dbe2b7b3f8cc56819a913f0296d567c6": {
+  "image": "/assets/catalog-studio/1ed02a77bfd2d893.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   163,
+   75,
+   861,
+   949
+  ]
+ },
+ "/media/dee328e8605b696854c95ce3d645b9e3": {
+  "image": "/assets/catalog-studio/538607d684cb6f5f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   210,
+   163,
+   814,
+   860
+  ]
+ },
+ "/media/df043d43d4936043ca5014a524121a2d": {
+  "image": "/assets/catalog-studio/20d37bd88ae9b26e.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   322,
+   140,
+   702,
+   884
+  ]
+ },
+ "/media/df31da5dac229a06157908b107a6faff": {
+  "image": "/assets/catalog-studio/45eaf4d15a45e423.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   215,
+   257,
+   808,
+   766
+  ]
+ },
+ "/media/dfbaa63daf5897a7b1decdfe9ec69cea": {
+  "image": "/assets/catalog-studio/62e93e83f82f671b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   275,
+   129,
+   748,
+   895
+  ]
+ },
+ "/media/e0b9c667abe0a066d1224622fccd9b29": {
+  "image": "/assets/catalog-studio/aac7729587c6cbba.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   51,
+   168,
+   973,
+   856
+  ]
+ },
+ "/media/e1a5897ccc4b5356eb92a6b029784117": {
+  "image": "/assets/catalog-studio/0ca35e966c2f167a.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   78,
+   292,
+   946,
+   732
+  ]
+ },
+ "/media/e20ebc01c2442bb19be1da314aa9bce7": {
+  "image": "/assets/catalog-studio/f76d60fa6fcd74eb.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   179,
+   340,
+   845,
+   684
+  ]
+ },
+ "/media/e3ca715ea32af11a206332a1eb9f3a2d": {
+  "image": "/assets/catalog-studio/6acf0aa0c2ae703c.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   282,
+   136,
+   741,
+   888
+  ]
+ },
+ "/media/e60c8020a31f09c596578c9efc1ba073": {
+  "image": "/assets/catalog-studio/55aae638d2ed29dd.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   138,
+   206,
+   885,
+   817
+  ]
+ },
+ "/media/e76fb674b2d5fc2231a3e30bc2e193b0": {
+  "image": "/assets/catalog-studio/c6ef02bc56f36e24.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   300,
+   251,
+   723,
+   772
+  ]
+ },
+ "/media/e7e28a4539ea9d1a3da014e8d385130e": {
+  "image": "/assets/catalog-studio/865b0c37d259bb66.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   250,
+   344,
+   774,
+   680
+  ]
+ },
+ "/media/e7fce8844ea7c9c1f6fb5556a7e4eb6a": {
+  "image": "/assets/catalog-studio/0d6fc1c372ee2d5a.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   261,
+   196,
+   762,
+   827
+  ]
+ },
+ "/media/e85420b3c16fc34e86fe117756bc72ec": {
+  "image": "/assets/catalog-studio/1a5c514a41209b9f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   218,
+   301,
+   806,
+   723
+  ]
+ },
+ "/media/e8ba38ce2324733d22e2e59d83ae5ebd": {
+  "image": "/assets/catalog-studio/5c57b580a0090ae1.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   279,
+   302,
+   745,
+   721
+  ]
+ },
+ "/media/e94b353d76034417760fe40c1f3e5161": {
+  "image": "/assets/catalog-studio/ce8472d24e97bbe5.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   328,
+   247,
+   695,
+   776
+  ]
+ },
+ "/media/e95963ce8cfd07380f5a36fe9b736e17": {
+  "image": "/assets/catalog-studio/648353689afdc32c.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   256,
+   343,
+   768,
+   680
+  ]
+ },
+ "/media/e9cfaf04fd2bce8ae9ecd6edb4b2d596": {
+  "image": "/assets/catalog-studio/650879427e0e5037.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   319,
+   104,
+   705,
+   920
+  ]
+ },
+ "/media/ed1109edd6961cbfcb3e5896cc645134": {
+  "image": "/assets/catalog-studio/eee83368e282c69f.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   220,
+   138,
+   803,
+   886
+  ]
+ },
+ "/media/edbacb56a10fde53959d50fb1c663d64": {
+  "image": "/assets/catalog-studio/417f3f59d167e4a0.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   284,
+   222,
+   739,
+   801
+  ]
+ },
+ "/media/ef99dc675438708296cc3d327a6d759d": {
+  "image": "/assets/catalog-studio/002127c8817bec20.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   260,
+   198,
+   764,
+   826
+  ]
+ },
+ "/media/f2e78d20bae9b80c2c60eee59eab1deb": {
+  "image": "/assets/catalog-studio/075384d7cb18c323.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   217,
+   117,
+   807,
+   906
+  ]
+ },
+ "/media/f38de0940124418eb97bf42d33b5ade3": {
+  "image": "/assets/catalog-studio/858233c25d861785.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   84,
+   227,
+   940,
+   797
+  ]
+ },
+ "/media/f534df898a148e1a43ea5c01cd4a3e88": {
+  "image": "/assets/catalog-studio/a7e987cd3615424d.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   332,
+   294,
+   692,
+   730
+  ]
+ },
+ "/media/f5ea2959e8354f1fa665628484fb188d": {
+  "image": "/assets/catalog-studio/13926daca5a79a99.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   146,
+   110,
+   877,
+   913
+  ]
+ },
+ "/media/f778426bb5b9fbc769eb86bba525ab63": {
+  "image": "/assets/catalog-studio/e1e318427a3b395e.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   338,
+   343,
+   686,
+   680
+  ]
+ },
+ "/media/f8e0482c5400237578a4fc2d7359dc94": {
+  "image": "/assets/catalog-studio/8587ef4cd8af333b.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   217,
+   146,
+   806,
+   877
+  ]
+ },
+ "/media/f9a3d213b98b4ba70a9c1f43e791a8b6": {
+  "image": "/assets/catalog-studio/abb3f96eff3116c9.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   115,
+   290,
+   909,
+   734
+  ]
+ },
+ "/media/f9d9de55ddafda96e507affbf498fe54": {
+  "image": "/assets/catalog-studio/e1f583b1f1383d44.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   164,
+   220,
+   860,
+   804
+  ]
+ },
+ "/media/fcd4a69a71a90dcb2fdcb293151cf8f1": {
+  "image": "/assets/catalog-studio/c908f32be34eb440.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   216,
+   259,
+   807,
+   765
+  ]
+ },
+ "/media/fd7ddf55eb727204d0deda825be8b442": {
+  "image": "/assets/catalog-studio/71bad278530c1c5d.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   97,
+   92,
+   926,
+   931
+  ]
+ },
+ "/media/fd850a906e1fcaaae6dc710bf0ae4e58": {
+  "image": "/assets/catalog-studio/f88fe8fc2a74901d.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   294,
+   281,
+   730,
+   743
+  ]
+ },
+ "/media/fdccd0aba4f37c8d734a762137cf4a0a": {
+  "image": "/assets/catalog-studio/ad43ca30f5cd6eba.webp",
+  "imageBounds": [
+   1024,
+   1024,
+   253,
+   51,
+   771,
+   973
+  ]
+ }
+}
