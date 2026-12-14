@@ -34,6 +34,7 @@ export function createMysqlStore(env,seed){
     ...stylingSchema,
     'CREATE TABLE IF NOT EXISTS ku_newsletter_proof (submission_id CHAR(36) PRIMARY KEY,email_hash CHAR(43) NOT NULL,consent_text TEXT NOT NULL,requested_at BIGINT NOT NULL,confirmed_at BIGINT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS ku_catalog_migrations (name VARCHAR(100) PRIMARY KEY)',
+    'CREATE TABLE IF NOT EXISTS ku_manual_enquiries (id CHAR(36) PRIMARY KEY, email VARCHAR(254) NOT NULL, received_at BIGINT NOT NULL, closed_at BIGINT NULL, INDEX(closed_at))',
     'CREATE TABLE IF NOT EXISTS ku_workflow (id CHAR(36) PRIMARY KEY, body LONGTEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS ku_warehouse_documents (confirmation_id CHAR(36) PRIMARY KEY,order_id CHAR(36) NOT NULL,picklist LONGBLOB NOT NULL,labels LONGBLOB,sent_at BIGINT,FOREIGN KEY(order_id) REFERENCES ku_workflow(id) ON DELETE CASCADE)',
     'CREATE TABLE IF NOT EXISTS ku_site_settings (id INT PRIMARY KEY, revision INT NOT NULL, body LONGTEXT NOT NULL)',
@@ -41,7 +42,8 @@ export function createMysqlStore(env,seed){
     'CREATE TABLE IF NOT EXISTS ku_discounts (id INT PRIMARY KEY, revision INT NOT NULL, body LONGTEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS ku_admin (id INT PRIMARY KEY, email VARCHAR(254) NOT NULL, password_hash VARCHAR(255) NOT NULL)',
     'CREATE TABLE IF NOT EXISTS ku_admin_email_code (id INT PRIMARY KEY, token_hash CHAR(64) NOT NULL, code_hash CHAR(64) NOT NULL, admin_hash CHAR(64) NOT NULL, expires_at BIGINT NOT NULL, attempts INT NOT NULL, send_after BIGINT NOT NULL, window_start BIGINT NOT NULL, sends INT NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS ku_admin_mfa_sessions (token_hash CHAR(64) PRIMARY KEY, expires_at BIGINT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS ku_admin_mfa_sessions_v2 (token_hash CHAR(64) PRIMARY KEY, admin_hash CHAR(64) NOT NULL, expires_at BIGINT NOT NULL, account_id INT NOT NULL DEFAULT 1, FOREIGN KEY(account_id) REFERENCES ku_admin(id) ON DELETE CASCADE)',
+    'CREATE TABLE IF NOT EXISTS ku_security_events (hour_start BIGINT NOT NULL, action VARCHAR(40) NOT NULL, http_status SMALLINT NOT NULL, occurrences BIGINT NOT NULL, last_at BIGINT NOT NULL, PRIMARY KEY(hour_start,action,http_status))',
     'CREATE TABLE IF NOT EXISTS ku_login_limits (bucket CHAR(64) PRIMARY KEY, attempts INT NOT NULL, reset_at BIGINT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS ku_delivery_limits (bucket VARCHAR(16) PRIMARY KEY, attempts INT NOT NULL, reset_at BIGINT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS ku_enquiries (id CHAR(36) PRIMARY KEY, fingerprint CHAR(64) NOT NULL, body LONGTEXT NOT NULL, created_at BIGINT NOT NULL, INDEX(created_at))',
@@ -68,6 +70,17 @@ export function createMysqlStore(env,seed){
 
     const [[row]]=await connection.execute('SELECT body FROM ku_catalog WHERE id=1 FOR UPDATE');
     const products=JSON.parse(row.body);let cleaned=mergeOakTables(migrateCatalogDimensions(removeRetiredCosts(products)));
+    const [sessionMigration]=await connection.execute('INSERT IGNORE INTO ku_catalog_migrations(name) VALUES (?)',['bind-admin-sessions-v2']);
+    if(sessionMigration.affectedRows){
+     const [[legacy]]=await connection.execute("SELECT COUNT(*) AS n FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='ku_admin_mfa_sessions'");
+     if(legacy.n)await connection.execute('DELETE FROM ku_admin_mfa_sessions');
+    }
+    const [manualMigration]=await connection.execute('INSERT IGNORE INTO ku_catalog_migrations(name) VALUES (?)',['manual-mixed-enquiries-v1']);
+    if(manualMigration.affectedRows){
+     await connection.execute(`INSERT IGNORE INTO ku_manual_enquiries(id,email,received_at)
+       SELECT id,JSON_UNQUOTE(JSON_EXTRACT(body,'$.email')),created_at FROM ku_enquiries
+       WHERE JSON_UNQUOTE(JSON_EXTRACT(body,'$.acquisition'))='mixed' AND JSON_EXTRACT(body,'$.documentType') IS NULL`);
+    }
     const [tables]=await connection.execute('INSERT IGNORE INTO ku_catalog_migrations (name) VALUES (?)',['table-categories-20261206']);
     if(tables.affectedRows)cleaned=updateTableCategories(cleaned,nextSettings);
     const [tableCopy]=await connection.execute('INSERT IGNORE INTO ku_catalog_migrations (name) VALUES (?)',['bloomingville-side-table-copy-20261206']);
@@ -161,6 +174,18 @@ export function createMysqlStore(env,seed){
    const [rows]=await query('SELECT confirmation_id AS id,labels IS NOT NULL AS hasLabels,sent_at AS sentAt FROM ku_warehouse_documents');
    return rows;
   },
+  async recordSecurityEvent(action,status,now){
+   const hour=now-now%3600000;
+   await query('INSERT INTO ku_security_events(hour_start,action,http_status,occurrences,last_at) VALUES (?,?,?,1,?) ON DUPLICATE KEY UPDATE occurrences=occurrences+1,last_at=GREATEST(last_at,VALUES(last_at))',[hour,action,status,now]);
+  },
+  async manualEnquiries(){
+   const [rows]=await query('SELECT id,email,received_at AS receivedAt FROM ku_manual_enquiries WHERE closed_at IS NULL ORDER BY received_at DESC');
+   return rows;
+  },
+  async closeManualEnquiry(id){
+   const [result]=await query('UPDATE ku_manual_enquiries SET closed_at=COALESCE(closed_at,?) WHERE id=?',[Date.now(),id]);
+   return result.affectedRows>0;
+  },
   async readEnquiry(id){
    const [[row]]=await query('SELECT fingerprint,body FROM ku_enquiries WHERE id=?',[id]);
    if(row)return {fingerprint:row.fingerprint,snapshot:JSON.parse(row.body)};
@@ -183,12 +208,8 @@ export function createMysqlStore(env,seed){
      await connection.execute('UPDATE ku_submission_limits SET attempts=?,reset_at=? WHERE bucket=?',[count+1,until,bucket]);
     }
     await connection.execute('INSERT INTO ku_enquiries(id,fingerprint,body,created_at) VALUES (?,?,?,?)',[id,fingerprint,JSON.stringify(snapshot),now]);
+    if(snapshot.acquisition==='mixed')await connection.execute('INSERT INTO ku_manual_enquiries(id,email,received_at) VALUES (?,?,?)',[id,snapshot.email,now]);
     if(rentalWorkflowSource(snapshot)||purchaseSource(snapshot))await connection.execute('INSERT IGNORE INTO ku_workflow(id,body) VALUES (?,?)',[id,JSON.stringify(workflowRecord(snapshot))]);
-    if(snapshot.newsletterConsent?.method==='form'){
-     const consent=snapshot.newsletterConsent;
-     await connection.execute('INSERT INTO ku_newsletter_proof (submission_id,email_hash,consent_text,requested_at,confirmed_at) VALUES (?,?,?,?,?)',[id,security.emailHash(snapshot.email),consent.text,Date.parse(consent.at),now]);
-     await connection.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,'newsletter',?)",[id,now]);
-    }
     for(const channel of ['internal','customer'])await connection.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,?,?)",[id,channel,now]);
     await connection.commit();return {snapshot};
    }catch(error){await connection.rollback();throw error;}finally{connection.release();}
@@ -258,6 +279,8 @@ export function createMysqlStore(env,seed){
   async retryEnquiryMail(id,channel,acknowledgeUncertain){const [result]=await query("UPDATE ku_enquiry_mail SET status='pending',attempts=0,next_at=0 WHERE submission_id=? AND channel=? AND (status='failed' OR (status='uncertain' AND ?=1))",[id,channel,acknowledgeUncertain?1:0]);return result.affectedRows===1;},
   async pruneEnquiries(now){
    await workflow.pruneWorkflow(now);
+   await query('DELETE FROM ku_security_events WHERE hour_start<?',[now-30*86400000]);
+   await query('DELETE FROM ku_manual_enquiries WHERE closed_at<?',[now-30*86400000]);
    // Give old jobs the same 30-day transition before their address is overwritten.
    if(now>=Date.UTC(2027,0,6))await query("UPDATE ku_styling_jobs j JOIN ku_styling_job_closures c ON c.job=j.id SET j.address='Avsluttet oppdrag' WHERE c.closed<? AND j.address<>'Avsluttet oppdrag'",[now-30*86400000]);
    await query("DELETE FROM ku_offer_mail_secret_v2 WHERE expires<=?",[now]);
@@ -345,11 +368,11 @@ export function createMysqlStore(env,seed){
   async createAdmin(email,passwordHash){const [r]=await query('INSERT IGNORE INTO ku_admin (id,email,password_hash) VALUES (1,?,?)',[email,passwordHash]);return r.affectedRows===1;},
   async changePassword(sessionHash,passwordHash){
    await init();const connection=await pool.getConnection();
-   try{await connection.beginTransaction();await connection.execute('SELECT id FROM ku_admin WHERE id=1 FOR UPDATE');const [[session]]=await connection.execute('SELECT token_hash FROM ku_admin_mfa_sessions WHERE token_hash=? AND expires_at>?',[sessionHash,Date.now()]);if(!session){await connection.rollback();return false;}await connection.execute('UPDATE ku_admin SET password_hash=? WHERE id=1',[passwordHash]);await connection.execute('DELETE FROM ku_admin_mfa_sessions');await connection.commit();return true;}catch(error){await connection.rollback();throw error;}finally{connection.release();}
+   try{await connection.beginTransaction();await connection.execute('SELECT id FROM ku_admin WHERE id=1 FOR UPDATE');const [[session]]=await connection.execute('SELECT s.token_hash FROM ku_admin_mfa_sessions_v2 s JOIN ku_admin a ON a.id=1 AND s.admin_hash=SHA2(CONCAT(a.email,CHAR(10),a.password_hash),256) WHERE s.token_hash=? AND s.expires_at>?',[sessionHash,Date.now()]);if(!session){await connection.rollback();return false;}await connection.execute('UPDATE ku_admin SET password_hash=? WHERE id=1',[passwordHash]);await connection.execute('DELETE FROM ku_admin_mfa_sessions_v2');await connection.execute('DELETE FROM ku_admin_email_code');await connection.commit();return true;}catch(error){await connection.rollback();throw error;}finally{connection.release();}
   },
-  async session(hash){const [[r]]=await query('SELECT expires_at AS expiresAt FROM ku_admin_mfa_sessions WHERE token_hash=? AND expires_at>?',[hash,Date.now()]);return r||null;},
-  async addSession(hash,expiresAt){await query('DELETE FROM ku_admin_mfa_sessions WHERE expires_at<?',[Date.now()]);await query('INSERT INTO ku_admin_mfa_sessions(token_hash,expires_at) VALUES (?,?)',[hash,expiresAt]);},
-  async removeSession(hash){await query('DELETE FROM ku_admin_mfa_sessions WHERE token_hash=?',[hash]);},
+  async session(hash){const [[r]]=await query('SELECT s.expires_at AS expiresAt FROM ku_admin_mfa_sessions_v2 s JOIN ku_admin a ON a.id=1 AND s.admin_hash=SHA2(CONCAT(a.email,CHAR(10),a.password_hash),256) WHERE s.token_hash=? AND s.expires_at>?',[hash,Date.now()]);return r||null;},
+  async addSession(hash,expiresAt,adminHash){await query('DELETE FROM ku_admin_mfa_sessions_v2 WHERE expires_at<?',[Date.now()]);await query('INSERT INTO ku_admin_mfa_sessions_v2(token_hash,expires_at,admin_hash) SELECT ?,?,? FROM ku_admin a WHERE a.id=1 AND SHA2(CONCAT(a.email,CHAR(10),a.password_hash),256)=?',[hash,expiresAt,adminHash,adminHash]);},
+  async removeSession(hash){await query('DELETE FROM ku_admin_mfa_sessions_v2 WHERE token_hash=?',[hash]);},
   async attempt(bucket){const now=Date.now(),until=now+15*60*1000;await query('INSERT INTO ku_login_limits(bucket,attempts,reset_at) VALUES (?,1,?) ON DUPLICATE KEY UPDATE attempts=IF(reset_at<=?,1,attempts+1),reset_at=IF(reset_at<=?,VALUES(reset_at),reset_at)',[bucket,until,now,now]);const [[r]]=await query('SELECT attempts FROM ku_login_limits WHERE bucket=?',[bucket]);return r.attempts<=10;},
   async attemptWait(bucket){
    const [[row]]=await query('SELECT reset_at FROM ku_login_limits WHERE bucket=? AND attempts>=10',[bucket]);

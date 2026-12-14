@@ -16,10 +16,15 @@ test('real MySQL: persisted enquiry, atomic concurrent reservations, replacement
  const ids=[randomUUID(),randomUUID()];
  for(const id of ids){const s={id,email:'test@example.invalid',name:'Must not be copied',address:'Must not be copied',kind:'rental',acquisition:'rental',receivedAt:new Date().toISOString(),facts:[['Ønsket leieperiode','2027-01-05 til 2027-01-06'],['Prisgrunnlag','Boligfoto og visning']],lines:[{id:p.id,name:p.name,quantity:2,total:400}],delivery:{total:0}};await store.reserveEnquiry(id,'a'.repeat(64),s,'test',Date.now());}
  const get=async id=>(await store.workflowRecords()).find(r=>r.id===id);
- for(const id of ids){let r=await get(id);assert.equal(r.name,undefined);r.lines[0].review='ok';r=await store.changeWorkflow(id,r,'save',[p]);let preview=await store.workflowPreview(id,r,[p],'offer');r=await store.changeWorkflow(id,{...r,previewDigest:preview.previewDigest},'offer',[p]);await store.changeWorkflow(id,r,'accept',[p]);}
- const drafts=await Promise.all(ids.map(async id=>{const r=await get(id),preview=await store.workflowPreview(id,r,[p],'confirmation');return {...r,reserve:true,previewDigest:preview.previewDigest};}));
- const results=await Promise.allSettled(ids.map((id,i)=>store.changeWorkflow(id,drafts[i],'confirmation',[p])));assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
- let r=results.find(x=>x.status==='fulfilled').value;assert.equal(r.requirements[0].quantity,2);const id=r.id;
+ for(const id of ids){let r=await get(id);assert.equal(r.name,undefined);r.lines[0].review='ok';r=await store.changeWorkflow(id,r,'save',[p]);let preview=await store.workflowPreview(id,r,[p],'offer');r=await store.changeWorkflow(id,{...r,previewDigest:preview.previewDigest},'offer',[p]);}
+ // Acceptance already reserves stock. Race the two acceptances before confirming the winner.
+ const results=await Promise.allSettled(ids.map(async id=>store.changeWorkflow(id,await get(id),'accept',[p])));
+ assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
+ assert.match(results.find(x=>x.status==='rejected').reason.message,/0 ledige/);
+ let r=results.find(x=>x.status==='fulfilled').value;
+ const firstPreview=await store.workflowPreview(r.id,r,[p],'confirmation');
+ r=await store.changeWorkflow(r.id,{...r,reserve:true,previewDigest:firstPreview.previewDigest},'confirmation',[p]);
+ assert.equal(r.requirements[0].quantity,2);const id=r.id;
  await assert.rejects(assign(units[0],2),/leiereservasjon/);
  const stale={...r};r=await store.changeWorkflow(id,{...r,changeReason:'En stol færre',lines:r.lines.map(l=>({...l,quantity:1}))},'save',[p]);assert.equal(r.requirements[0].quantity,2);
  const preview=await store.workflowPreview(id,r,[p],'confirmation');r=await store.changeWorkflow(id,{...r,reserve:true,previewDigest:preview.previewDigest},'confirmation',[p]);assert.equal(r.requirements[0].quantity,1);assert.equal(r.history.at(-1).document.version,2);
@@ -29,15 +34,10 @@ test('real MySQL: persisted enquiry, atomic concurrent reservations, replacement
  r=await store.changeWorkflow(id,r,'cancel',[p]);assert.equal(r.reserved,false);
  const other=ids.find(key=>key!==id);
  let draft=await get(other);
- const confirm=async record=>{
-  const preview=await store.workflowPreview(other,record,[p],'confirmation');
-  return store.changeWorkflow(other,{...record,reserve:true,previewDigest:preview.previewDigest},'confirmation',[p]);
- };
- await assert.rejects(confirm(draft),/1 ledige/);
+ await assert.rejects(store.changeWorkflow(other,draft,'accept',[p]),/1 ledige/);
  draft=await store.changeWorkflow(other,{...draft,lines:draft.lines.map(line=>({...line,quantity:1}))},'save',[p]);
- const finalPreview=await store.workflowPreview(other,draft,[p],'confirmation');
  const race=await Promise.allSettled([
-  store.changeWorkflow(other,{...draft,reserve:true,previewDigest:finalPreview.previewDigest},'confirmation',[p]),
+  store.changeWorkflow(other,draft,'accept',[p]),
   assign(units[1],2)
  ]);
  assert.equal(race.filter(result=>result.status==='fulfilled').length,1);

@@ -1,3 +1,4 @@
+import {validContactPhone} from './contact-phone.mjs';
 import {customerTransportError} from '../public/customer-transport-plan.js';
 import {weekendRentalEnd,weekendDayDeliveryRequired,weekendCollectionRequired,weekendPeriodDeliveryRequired} from '../public/weekend-rental.js';
 import {transportWeekdayPolicy,transportDateError} from '../public/transport-weekdays.js';
@@ -29,7 +30,7 @@ export function requestDetails(input){
 export function createEnquirySnapshot(value,input,products,{codes=[],confirmationLeadDays=normalConfirmationDays,verifyDelivery=()=>null,now=new Date()}={}){
  products=withPackageAddons(products);
  const d=requestDetails(input),rental=value.kind==='rental',choices=input.businessChoices||{};
- if(!d.phone||!/[0-9]/.test(d.phone))fail('Oppgi telefonnummer.');
+ if(!validContactPhone(d.phone))fail('Oppgi telefonnummer.');
  if(!/^.{3,},?\s+[0-9]{4}\b[\s,]+\S.{1,}$/u.test(d.address))fail('Oppgi gateadresse, postnummer og poststed.');
  if(!choices||typeof choices!=='object'||Array.isArray(choices)||Object.keys(choices).length>150)fail('Kontroller kjøpsvalg.');
  for(const [id,mode] of Object.entries(choices))if(!Object.hasOwn(input.basket,id)||!['rent','buy','try'].includes(mode)||!businessPurchaseEnabled(products.find(p=>p.id===id)))fail('Kontroller kjøpsvalg.');

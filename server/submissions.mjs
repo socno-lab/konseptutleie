@@ -156,7 +156,7 @@ export function createSubmissionSender(env,store,sendOverride){
    const value=validateSubmission(input,products);if(value.requestType!=='proposal')requestDetails(input);
    const codes=store.readDiscountCodes?(await store.readDiscountCodes()).codes:[];
    const snapshot=value.requestType==='proposal'?createProposalSnapshot(value,input):createEnquirySnapshot(value,input,products,{codes,confirmationLeadDays:context.confirmationLeadDays,verifyDelivery:context.verifyDelivery});
-   if(newsletter&&input.newsletterConsent===true)snapshot.newsletterConsent={method:'form',at:new Date().toISOString(),text:newsletterConsentText};
+   if(newsletter&&input.newsletterConsent===true)snapshot.newsletterConsent={method:'email-confirmation',at:new Date().toISOString(),text:newsletterConsentText};
    const claim=await store.reserveEnquiry(value.id,fingerprint,snapshot,client,Date.now());
    if(claim.limited)throw fail('For mange innsendinger. Vent 15 minutter eller kontakt post@konseptuell.no.',429);
    if(claim.conflict)throw fail('Denne referansen er allerede brukt av en annen forespørsel.',409);

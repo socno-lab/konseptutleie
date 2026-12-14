@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import mysql from 'mysql2/promise';
+import {createMysqlStore} from '../server/store.mjs';
+import {adminStamp} from '../server/admin-email-code.mjs';
+import {controls} from '../server/security-controls.mjs';
+
+test('isolated MySQL: account revocation, manual follow-up, consent and audit retention', {skip:process.env.WORKFLOW_MYSQL_TEST!=='1'||!process.env.SECURITY_TEST_DATABASE},async()=>{
+ const database=process.env.SECURITY_TEST_DATABASE;
+ assert.notEqual(database,process.env.WORKFLOW_TEST_DATABASE);
+ assert.match(database||'',/^ku_workflow_test[a-z0-9_]*$/);
+ const env={DB_HOST:'127.0.0.1',DB_PORT:process.env.WORKFLOW_TEST_PORT||'3306',DB_USER:'root',DB_PASSWORD:process.env.WORKFLOW_TEST_PASSWORD,DB_NAME:database};
+ const store=createMysqlStore(env,{revision:1,products:[]});
+ const db=await mysql.createConnection({host:env.DB_HOST,port:Number(env.DB_PORT),user:env.DB_USER,password:env.DB_PASSWORD,database});
+ try{
+  await store.init();
+  const user={email:'account@example.invalid',passwordHash:'local-test-hash'};
+  assert.ok(await store.createAdmin(user.email,user.passwordHash));
+  const session='a'.repeat(64),now=Date.now();
+  await store.addSession(session,now+60000,adminStamp(user));
+  assert.ok(await store.session(session));
+  await db.execute('UPDATE ku_admin SET email=? WHERE id=1',['replacement@example.invalid']);
+  assert.equal(await store.session(session),null);
+  await db.execute('DELETE FROM ku_admin WHERE id=1');
+  await store.createAdmin(user.email,user.passwordHash);
+  assert.equal(await store.session(session),null);
+
+  const id=randomUUID(),snap={id,email:'customer@example.invalid',kind:'rental',acquisition:'mixed',newsletterConsent:{method:'email-confirmation',text:'Test',at:new Date(now).toISOString()}};
+  for(let i=0;i<2;i++)await store.reserveEnquiry(id,'f'.repeat(64),snap,'security-test',now);
+  assert.equal((await store.manualEnquiries()).filter(row=>row.id===id).length,1);
+  const queued=async()=>{const [[r]]=await db.execute("SELECT COUNT(*) AS n FROM ku_enquiry_mail WHERE submission_id=? AND channel='newsletter'",[id]);return r.n;};
+  assert.equal(await queued(),0);
+  assert.equal(await store.confirmNewsletter(id,'invalid',now),false);
+  const link=controls(env).consentToken(id,snap);
+  assert.equal(await store.confirmNewsletter(id,link,now+48*3600000),false);
+  await Promise.all([store.confirmNewsletter(id,link,now),store.confirmNewsletter(id,link,now)]);
+  assert.equal(await queued(),1);
+  assert.ok(await store.closeManualEnquiry(id));
+  assert.ok(!(await store.manualEnquiries()).some(row=>row.id===id));
+  await store.recordSecurityEvent('admin.password-check',401,now);
+  await store.recordSecurityEvent('admin.password-check',401,now);
+  const [[event]]=await db.execute('SELECT occurrences FROM ku_security_events WHERE action=?',['admin.password-check']);
+  assert.equal(event.occurrences,2);
+  await store.pruneEnquiries(now+32*86400000);
+  for(const table of ['ku_manual_enquiries','ku_security_events']){
+   const [[count]]=await db.query('SELECT COUNT(*) AS n FROM '+table);assert.equal(count.n,0);
+  }
+ }finally{await db.end();await store.close();}
+});

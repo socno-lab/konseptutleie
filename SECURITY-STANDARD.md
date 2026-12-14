@@ -26,7 +26,7 @@ Vedtatt 7. desember 2026. Gjelder leie, kjøp, administrasjon, styling, API, e-p
 
 ## Nyhetsbrev
 
-Valget er frivillig og tomt som standard. Avkrysning og innsending gir direkte påmelding med én køregistrering per forespørsel. Eldre lenker gjelder kun tidligere forespørsler i 48 timer. Send kun e-postadressen til Reach. Bevar nøkkelbeskyttet fingeravtrykk, samtykketekst og begge tidspunkter separat. Kontroller avmelding og behov for videre lagring hos både Konseptuell og Reach. Hold personvernteksten oppdatert.
+Valget er frivillig og tomt som standard. Avkrysning gir en personlig bekreftelseslenke i kundens kvittering. Først etter bekreftelse innen 48 timer registreres samtykkebeviset og én køjobb for Reach. Send kun e-postadressen til Reach. Bevar nøkkelbeskyttet fingeravtrykk, samtykketekst og begge tidspunkter separat. Kontroller avmelding og behov for videre lagring hos både Konseptuell og Reach. Hold personvernteksten oppdatert.
 
 ## Kontroll ved publisering
 
@@ -48,3 +48,9 @@ Automatisk returbekreftelse og takke-epost krever administrator, oppdatert versj
 ### Leiesak og oppdrag
 - Koblingen til henvendelsen og manuell returbekreftelse er forbeholdt administrator. Stylistvisningen skal ikke få saksreferanser eller kundedata fra henvendelsen.
 - Kontroller rolle, leiestart, revisjon, avvik og lagerstatus på serveren ved manuell retur fra et oppdrag. Lås oppdrag og leiesak ved avslutning. Frigivelse, avslutning og eventuell e-postkø lagres samlet, uten å opprette fiktive lagerbevegelser.
+
+Administratorøkter knyttes til den aktive kontoen og dens innloggingsopplysninger. Ved innføring må administrator logge inn på nytt. Bruk en versjon med samme sperre ved tilbakeføring. Før eventuell tilbakeføring til eldre sesjonskode må alle gamle administratorøkter ugyldiggjøres.
+
+Sikkerhetshendelser for admininnlogging, tilgangsendringer og utvalgte adminhandlinger telles per time, handling og HTTP-status i ku_security_events. Siste tidspunkt lagres. Opprydding fjerner oppføringer etter 30 dager. Driftsansvarlig følger opp gjentatte avslag og feil ved loggskriving.
+
+Blandede kjøps- og leieforespørsler har egen manuell oppfølgingsliste med referanse, mottakstidspunkt og kontaktadresse. Lukk saken etter manuell behandling. Oppføringen slettes ved opprydding 30 dager etter avslutning.

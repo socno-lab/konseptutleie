@@ -1,3 +1,4 @@
+import {validContactPhone} from './contact-phone.mjs';
 // Open enquiries share the durable queue and limits, but contain no order or pricing.
 const fail=message=>{throw Object.assign(Error(message),{status:400});};
 export function createProposalSnapshot(value,input,now=new Date()){
@@ -7,7 +8,7 @@ export function createProposalSnapshot(value,input,now=new Date()){
  const details=input.details;if(!details||typeof details!=='object'||Array.isArray(details))fail('Kontroller forespørselen.');
  const text=(key,max,required=false)=>{const s=details[key]??'';if(typeof s!=='string'||s.length>max||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(s)||required&&!s.trim())fail('Kontroller '+key+' i skjemaet.');return s.trim();};
  const need=text('customRequest',3000,true),place=text('place',300,true),period=text('period',300),budget=text('budget',200),phone=text('phone',40),company=text('company',150);
- if(phone&&!/[0-9]/.test(phone))fail('Oppgi et gyldig telefonnummer, eller la feltet stå tomt.');
+ if(phone&&!validContactPhone(phone))fail('Oppgi et gyldig telefonnummer, eller la feltet stå tomt.');
  const facts=[['Hva trenger du?',need],['Dato eller periode',period||'Ikke bestemt ennå'],['Sted',place],['Budsjett',budget]].filter(([,v])=>v);
  return {id:value.id,kind:'rental',acquisition:'proposal',requestType:'proposal',name:value.name,email:value.email,phone,company,terms:'',receivedAt:now.toISOString(),address:'',comment:'',facts,lines:[],delivery:null,discount:null,total:null,vatIncluded:true};
 }

@@ -8,7 +8,7 @@ import {pageModel,renderSeo} from '../server/seo.mjs';
 test('homepage action arrows are SVGs in the initial HTML, before any client script runs',async()=>{
  const source=await readHtmlTemplate('index.html');
  for(const html of [source,renderSeo(source,pageModel('/',new URLSearchParams(),[]),[],true)]){
-  for(const name of ['home-catalog-link','hero-custom-link']){
+  for(const name of ['button button-outline home-catalog-link','text-button home-catalog-link']){
    const action=html.match(new RegExp('<(?:a|button)\\b[^>]*class="[^"]*'+name+'[^"]*"[^>]*>[\\s\\S]*?<\\/(?:a|button)>'))?.[0];
    assert.ok(action,name+' exists');
    assert.ok(action.includes(arrowUpRightIcon),name+' has the approved line icon before hydration');

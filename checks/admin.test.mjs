@@ -15,6 +15,12 @@ test('Admin setup, sessions, CSRF, revision conflicts, media assignment and wall
  const store=await memoryStore(),key=randomBytes(24).toString('base64url'),password=randomBytes(18).toString('base64url'),origin='http://admin.example.invalid';
  const mail=adminMailFixture(store),server=createServer({...mail.options,store,setupKey:key,origin,secureCookies:false});await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
  const post=(url,body,cookie='',extra={})=>fetch(base+url,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',cookie,...extra},body:JSON.stringify(body)});
+ const events=[];
+ store.recordSecurityEvent=async(action,status)=>events.push([action,status]);
+ const manualId='c22a6c55-d02c-4693-9d12-01464cd03b2a';
+ let closed=0;
+ store.closeManualEnquiry=async id=>{assert.equal(id,manualId);closed++;return true;};
+ const closePath='/api/admin/manual-enquiries/'+manualId+'/close';
  let cookie='';
  try{
   assert.equal((await fetch(base+'/api/admin/catalog',{headers:{'oai-authenticated-user-id':'spoof','oai-authenticated-user-email':'admin@example.invalid'}})).status,401);
@@ -27,6 +33,11 @@ test('Admin setup, sessions, CSRF, revision conflicts, media assignment and wall
   assert.equal((await fetch(base+'/api/admin/status')).status,200);
   assert.equal((await (await fetch(base+'/api/admin/status')).json()).setupRequired,false);
   assert.equal((await fetch(base+'/admin',{headers:{cookie}})).status,200);
+  assert.equal((await post(closePath,{})).status,401);
+  assert.equal((await post(closePath,{},cookie,{Origin:'https://foreign.invalid'})).status,403);
+  assert.equal(closed,0);
+  assert.equal((await post(closePath,{},cookie)).status,200);
+  assert.equal(closed,1);
   const data=await (await fetch(base+'/api/admin/catalog',{headers:{cookie}})).json();assert.equal(data.products.length,58);
   const put=(catalog,rev=data.revision)=>fetch(base+'/api/admin/catalog',{method:'PUT',headers:{Origin:origin,'Content-Type':'application/json',cookie},body:JSON.stringify({revision:rev,products:catalog})});
   const wall=data.products.find(isWall),renamed=structuredClone(data.products);renamed.find(p=>p.id===wall.id).name='Nytt valgnavn';
@@ -41,6 +52,8 @@ test('Admin setup, sessions, CSRF, revision conflicts, media assignment and wall
   assert.equal((await post('/api/admin/logout',{},cookie)).status,200);assert.equal((await fetch(base+'/api/admin/catalog',{headers:{cookie}})).status,401);
   assert.equal((await post('/api/admin/login',{email:'admin@example.invalid',password:'incorrect'})).status,401);
   now+=61000;const login=await loginAdmin(post,mail,{email:'admin@example.invalid',password});assert.equal(login.status,200);assert.notEqual(login.headers.get('set-cookie').split(';')[0],cookie);
+  assert.ok(events.some(([key,status])=>key==='admin.password-check'&&status===401));
+  assert.ok(events.some(([key,status])=>key==='manual.close'&&status===200));
  }finally{await new Promise(r=>server.close(r));}
 });
 test('Product validation rejects invalid walls and preserves ordinary products without module settings',async()=>{

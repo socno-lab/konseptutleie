@@ -1,3 +1,4 @@
+import {securityAction} from './server/security-event.mjs';
 import studioPhotos from './server/catalog-studio-photos.json' with {type:'json'};
 import {isKiPhoto} from './public/image-provenance.js';
 import {isDeepStrictEqual} from 'node:util';
@@ -129,6 +130,12 @@ export function createServer(options={}){
      const releaseAuth=enterAuth('auth');if(!releaseAuth)return out(429,{error:'Innlogging er opptatt. Vent litt og prøv igjen.'},{'Retry-After':'5'});
      res.once('finish',releaseAuth);res.once('close',releaseAuth);
     }
+   }
+   const auditAction=securityAction(req.method,pathname);
+   if(auditAction&&store.recordSecurityEvent&&req.headers.origin===origin){
+    res.once('finish',()=>{store.recordSecurityEvent(auditAction,res.statusCode,Date.now()).catch(()=>{
+     console.error('security_event_write_failed',auditAction,res.statusCode);
+    });});
    }
    if(pathname==='/mcp'){
     if(req.method!=='POST')return send(405,'','text/plain',{Allow:'POST'});
@@ -265,7 +272,12 @@ export function createServer(options={}){
       const archive=index.get(h.id);
       h.warehouseView={hasLabels:archive?Boolean(archive.hasLabels):h.document.hasLabels??historicalWarehouseItems(h.document.workflow.lines||[],catalog.products).some(i=>i.physical),sentAt:archive?.sentAt||null};
      }
-     return out(200,{records,mail});
+     return out(200,{records,mail,manual:await store.manualEnquiries?.()||[]});
+    }
+    const manualClose=pathname.match(/^\/api\/admin\/manual-enquiries\/([a-f0-9-]{36})\/close$/);
+    if(manualClose&&req.method==='POST'){
+     const closed=await store.closeManualEnquiry(manualClose[1]);
+     return closed?out(200,{ok:true}):out(404,{error:'Henvendelsen finnes ikke.'});
     }
     const warehousePdf=pathname.match(/^\/api\/admin\/enquiries\/([a-f0-9-]{36})\/warehouse\/([a-f0-9-]{36})\/(Plukkliste|Reservasjonsark)\.pdf$/);
     if(warehousePdf&&req.method==='GET'){
@@ -322,7 +334,7 @@ export function createServer(options={}){
      if(!await store.attempt(digest('change-password:'+user.email)))return out(429,{error:'For mange forsøk. Vent 15 minutter.'});
      if(typeof data.currentPassword!=='string'||!data.currentPassword||data.currentPassword.length>128||!await verifyPassword(data.currentPassword,user.passwordHash))return out(403,{error:'Skriv inn riktig nåværende passord.'});
      await store.resetAttempts(digest('change-password:'+user.email));
-     const token=sessionToken(req,cookieName);const changed=await store.changePassword(digest(token),await hashPassword(data.password));if(!changed)return out(401,{error:'Innloggingen er utløpt. Logg inn på nytt.'});return out(200,{ok:true,notificationSent:await adminCodes.notifyPasswordChanged(user.email)},{'Set-Cookie':await issueSession(store,cookieName,secure)});
+     const token=sessionToken(req,cookieName);const passwordHash=await hashPassword(data.password);const changed=await store.changePassword(digest(token),passwordHash);if(!changed)return out(401,{error:'Innloggingen er utløpt. Logg inn på nytt.'});return out(200,{ok:true,notificationSent:await adminCodes.notifyPasswordChanged(user.email)},{'Set-Cookie':await issueSession(store,cookieName,secure,adminStamp({...user,passwordHash}))});
     }
     if(pathname==='/api/admin/trash/purge'&&req.method==='POST'){
      const input=await json(req,400000),current=await readCatalog();if(input.revision!==current.revision)return out(409,{error:'Katalogen er endret. Last inn på nytt før du fortsetter.'});images??=staticImages(publicRoot);const trash=await store.mediaTrashState(),purged=await store.purgedMedia(),all=[...(await store.mediaList()),...(await images)].filter(m=>!purged.includes(m.url)).map(m=>({...m,deletedAt:trash[m.url]||''}));const plan=planTrashPurge(current,all,input),products=catalogUpdate(plan.products,current.products),saved=await store.purgeTrash(current.revision,products,plan.mediaUrls);if(saved){invalidatePublic();thumbnails.clear();}return saved?out(200,saved):out(409,{error:'Katalogen er endret. Last inn på nytt før du fortsetter.'});

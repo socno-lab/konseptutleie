@@ -19,7 +19,7 @@ export function adminCodeStore(init,pool){
    const [[row]]=await db.execute(select);
    const valid=verifyChallenge(row,tokenHash,codeHash,user?adminStamp(user):'',now);
    if(row)await db.execute('UPDATE ku_admin_email_code SET attempts=?,expires_at=? WHERE id=1',[row.attempts,row.expiresAt]);
-   if(valid){await db.execute('DELETE FROM ku_admin_mfa_sessions WHERE expires_at<?',[now]);await db.execute('INSERT INTO ku_admin_mfa_sessions(token_hash,expires_at) VALUES (?,?)',[sessionHash,now+8*3600000]);}return valid;
+   if(valid){await db.execute('DELETE FROM ku_admin_mfa_sessions_v2 WHERE expires_at<?',[now]);await db.execute('INSERT INTO ku_admin_mfa_sessions_v2(token_hash,expires_at,admin_hash) VALUES (?,?,?)',[sessionHash,now+8*3600000,adminStamp(user)]);}return valid;
   }),
   cancelAdminCode: tokenHash=>transaction(async db=>{await db.execute('UPDATE ku_admin_email_code SET expires_at=0 WHERE id=1 AND token_hash=?',[tokenHash]);})
  };
