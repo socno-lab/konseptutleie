@@ -22,7 +22,7 @@ test('Hyggen crops touch, preserve proportions without known dimensions and mirr
  assert.ok(Math.abs(parts[0].width/parts[1].width-1081/805)<.001);
  const markup=modulePhotoPreview(modules,selection);
  assert.equal((markup.match(/scale\(-1 1\)/g)||[]).length,1);
- assert.match(markup,/viewBox="80 242 1081 797"/);assert.match(markup,/viewBox="223 242 805 797"/);
+ assert.match(markup,/viewBox="80 242 1025 797"/);assert.match(markup,/viewBox="273 242 700 797"/);
  assert.doesNotMatch(markup,/KI-generert/);
  const custom=modulePhotoPreview([{...end,builderImage:'/media/custom',builderCrop:[10,20,90,80]}],{[end.id]:1});assert.match(custom,/href="\/media\/custom"/);
 });
@@ -31,4 +31,14 @@ test('custom cabinet and children categories receive measured furniture framing'
  assert.equal(productImageType({category:'custom-child',name:'Ibber barnestol'}),'chair');
  assert.equal(productImageType({category:'custom-child',name:'Marle barnebord'}),'table');
  assert.equal(productImageType({category:'Dekor',name:'Venture pidestall'}),'tall');
+});
+
+test('Hyggen keeps the outside silhouette and trims only adjacent recessed edges',async()=>{
+ const {hyggenPhotoParts}=await import('../public/hyggen-photo-parts.js');
+ const end={id:'obj_b5716d8c41bf470db26490d4a7102759',image:'/media/ee693dc9e180c869575c5d490d61f233',moduleRole:'end'};
+ const mid={id:'obj_67015f8839ff40c9b45792d15d7d38e9',image:'/media/31950d7c10614b13c1b4a71c8b0237b9',moduleRole:'middle'};
+ for(const [modules,selection,expected] of [[[end],{[end.id]:2},[[80,242,1105,1039],[80,242,1105,1039]]],[[mid],{[mid.id]:2},[[223,242,973,1039],[273,242,1028,1039]]],[[end,mid],{[end.id]:2,[mid.id]:1},[[80,242,1105,1039],[273,242,973,1039],[80,242,1105,1039]]]]){
+ const parts=modulePhotoParts(modules,selection),widths=parts.map(p=>p.width);assert.equal(hyggenPhotoParts(parts),true);assert.deepEqual(parts.map(p=>p.photo.crop),expected);assert.equal(parts.at(-1).photo.mirror,modules.includes(end));assert.ok(parts.every((p,i)=>p.width<widths[i]));
+ }
+ const manual=modulePhotoParts([{...end,builderImage:'/media/manual'}],{[end.id]:2});assert.equal(hyggenPhotoParts(manual),false);
 });

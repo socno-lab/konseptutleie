@@ -1,4 +1,4 @@
-import {moduleCardImage} from './module-card-image.js?v=images20261215';
+import {moduleCardImage} from './module-card-image.js?v=images20261215joins2';
 import {ratePlan} from './catalog-model.js?v=longrent20261026';
 
 // A cover is an exact, known arrangement, not a price for its first module.

@@ -4,7 +4,7 @@ import {catalogProductContext} from './catalog-product-context.js';
 import {catalogLinkTarget} from './catalog-link-target.js';
 import {catalogPositionKey} from './catalog-position.js?v=launch20261024';
 import {purchaseProductText} from './purchase-copy.js?v=copy20261028';
-import {renderRecommendations} from './product-recommendations.js?v=images20261215';
+import {renderRecommendations} from './product-recommendations.js?v=images20261215joins2';
 import {productPagePaths,productPageUrl,safeCatalogReturn,productReturnLabel} from './product-page-model.js?v=kjopstur20261206';
 import {mountPageAnchor} from './page-anchor.js?v=scrollrestore20261108b';
 export const isProductPage=Object.values(productPagePaths).includes(location.pathname);

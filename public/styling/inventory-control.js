@@ -1,5 +1,5 @@
 import {completeUnits} from './sofa-sets.js';
-import {esc,states} from './workspace.js?v=images20261215';
+import {esc,states} from './workspace.js?v=images20261215joins2';
 
 export const reasons={sold:'Solgt',scrapped:'Kassert',lost:'Tapt'};
 export function transitionTable(products,items,baselines){

@@ -1,9 +1,9 @@
 import {priceMarkup} from './price-display-model.js?v=vatdefault20261116';
-import {saleColourSwatches} from './sale-catalog-view.js?v=images20261215';
+import {saleColourSwatches} from './sale-catalog-view.js?v=images20261215joins2';
 import {salesEnabled,saleUnitPrice,saleEstimate,saleTermsForProduct,saleColours} from './sales-model.js?v=fest20261114';
 import {purchaseProductText} from './purchase-copy.js?v=copy20261028';
 import {sofaLayoutError,moduleQuantityLimit} from './sofa-layout.js?v=launch20261024';
-import {modulePhotoPreview} from './module-photo-preview.js?v=images20261215';
+import {modulePhotoPreview} from './module-photo-preview.js?v=images20261215joins2';
 import {productPageUrl} from './product-page-model.js?v=kjopstur20261206';
 
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

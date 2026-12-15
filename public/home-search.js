@@ -1,5 +1,5 @@
-import {readInitialCatalog} from './catalog-card-markup.js?v=images20261215';
-import {buildHeaderCatalog, searchHeaderCatalog, searchHeaderCategories} from './header-catalog-model.js?v=images20261215';
+import {readInitialCatalog} from './catalog-card-markup.js?v=images20261215joins2';
+import {buildHeaderCatalog, searchHeaderCatalog, searchHeaderCategories} from './header-catalog-model.js?v=images20261215joins2';
 import {favoriteRentalHref} from './favorite-rental-href.js';
 import {configureSiteSettings, imageUrl} from './site-settings.js?v=produktvalg2';
 
