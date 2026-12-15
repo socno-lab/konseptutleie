@@ -5,7 +5,7 @@ const routes = new Map([
  ['POST /api/styling/invite','stylist.invite'], ['POST /api/styling/disable','stylist.disable'],
  ['PUT /api/admin/catalog','catalog.update'], ['PUT /api/admin/site-settings','site.settings'],
  ['PUT /api/admin/discounts','discount.update'], ['POST /api/admin/trash/purge','trash.purge'],
- ['POST /api/admin/media','media.upload'], ['POST /api/admin/media/trash','media.trash'],
+ ['POST /api/admin/media/filenames','media.rename'], ['POST /api/admin/media','media.upload'], ['POST /api/admin/media/trash','media.trash'],
  ['POST /api/admin/media/restore','media.restore'], ['POST /api/admin/enquiry-mail/retry','mail.retry']
 ]);
 export function securityAction(method,path){

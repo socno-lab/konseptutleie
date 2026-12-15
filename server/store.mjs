@@ -383,7 +383,19 @@ export function createMysqlStore(env,seed){
   async trashMedia(url){await query('INSERT INTO ku_media_state(url,deleted_at) VALUES (?,?) ON DUPLICATE KEY UPDATE deleted_at=VALUES(deleted_at)',[url,new Date()]);},
   async restoreMedia(url){await query('DELETE FROM ku_media_state WHERE url=?',[url]);},
   async mediaList(){const [r]=await query('SELECT id,name,mime,bytes,created_at AS createdAt FROM ku_media ORDER BY created_at DESC LIMIT 2000');return r.map(x=>({...x,url:'/media/'+x.id,source:'upload'}));},
-  async media(id){const [[r]]=await query('SELECT mime,body FROM ku_media WHERE id=?',[id]);return r||null;},
+  async renameMediaFiles(entries){
+   await init();const connection=await pool.getConnection();
+   try{
+    await connection.beginTransaction();
+    for(const entry of [...entries].sort((a,b)=>a.id.localeCompare(b.id))){
+     const [[row]]=await connection.execute('SELECT name FROM ku_media WHERE id=? FOR UPDATE',[entry.id]);
+     if(!row||row.name!==entry.previousName)throw Object.assign(Error('Filnavnene er endret. Last inn på nytt.'),{status:409});
+     await connection.execute('UPDATE ku_media SET name=? WHERE id=?',[entry.name,entry.id]);
+    }
+    await connection.commit();
+   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
+  },
+  async media(id){const [[r]]=await query('SELECT name,mime,body FROM ku_media WHERE id=?',[id]);return r||null;},
   async saveMediaBounds(id,bounds){await query('INSERT INTO ku_media_bounds(id,bounds) VALUES (?,?) ON DUPLICATE KEY UPDATE bounds=VALUES(bounds)',[id,JSON.stringify(bounds)]);},
   async addMedia(name,mime,body){const digest=createHash('sha256').update(body).digest('hex'),id=randomBytes(16).toString('hex');await query('INSERT IGNORE INTO ku_media(id,digest,name,mime,bytes,body,created_at) VALUES (?,?,?,?,?,?,?)',[id,digest,name,mime,body.length,body,new Date()]);const [[r]]=await query('SELECT id,name,mime,bytes,created_at AS createdAt FROM ku_media WHERE digest=?',[digest]);return {...r,url:'/media/'+r.id,source:'upload'};}
  };

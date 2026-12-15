@@ -1,3 +1,4 @@
+import {mountFilenameReview} from './filename-review.js';
 import {applyNewRentalPurposes} from '/new-rental-purposes.js';
 import {approvedAlt,missingPhotos,photoAlt,suggestedAlt} from '../product-image-descriptions.js';
 import {mountDescriptionReview} from './description-review.js?v=bildetype1';
@@ -554,3 +555,5 @@ if(accountUrl.searchParams.get('konto')==='1'){
   window.history.replaceState(null,'',accountUrl);
   el('openAccount').click();
 }
+
+mountFilenameReview({api,reload:loadMedia});

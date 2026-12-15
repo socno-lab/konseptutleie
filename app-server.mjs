@@ -49,6 +49,7 @@ import {catalogUpdate,removeRetiredCosts} from './server/catalog.mjs';
 import {migrateProducts} from './server/walls.mjs';
 import {digest,secretEqual,hashPassword,verifyPassword,sessionToken,issueSession,expiredCookie} from './server/auth.mjs';
 import {staticImages,imageMime,mediaUsage} from './server/images.mjs';
+import {mediaFilenamePlan,validateFilenameSelection} from './server/media-filenames.mjs';
 
 function offerRequestToken(req,url){return req.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];}
 const root=path.dirname(fileURLToPath(import.meta.url)),publicRoot=path.join(root,'public');
@@ -391,6 +392,14 @@ export function createServer(options={}){
       return out(200,store.saveCatalogWithStyling?{...result,products:(await readCatalog()).products}:result);
      }
     }
+    if(pathname==='/api/admin/media/filenames'){
+     if(!['GET','POST'].includes(req.method))return out(405,{error:'Metoden støttes ikke.'});
+     const [catalog,uploads,trash,purged]=await Promise.all([readCatalog(),store.mediaList(),store.mediaTrashState(),store.purgedMedia()]);
+     const plan=mediaFilenamePlan(uploads,catalog.products,catalog.settings,new Set([...Object.keys(trash),...purged]));
+     if(req.method==='GET')return out(200,{entries:plan});
+     const input=await json(req,600000),entries=validateFilenameSelection(input.entries,plan);
+     await store.renameMediaFiles(entries);return out(200,{renamed:entries.length});
+    }
     if(['/api/admin/media/trash','/api/admin/media/restore'].includes(pathname)&&req.method==='POST'){
      const input=await json(req,5000);if(typeof input.url!=='string'||input.url.length>500)return out(400,{error:'Ugyldig bildelenke.'});images??=staticImages(publicRoot);const purged=await store.purgedMedia(),all=[...(await store.mediaList()),...(await images)].filter(m=>!purged.includes(m.url)),image=all.find(m=>m.url===input.url);if(!image)return out(404,{error:'Bildet finnes ikke.'});
      if(pathname.endsWith('/trash')){const catalog=await readCatalog(),uses=mediaUsage(image,catalog.products,catalog.settings);if(uses.length)return out(409,{error:'Bildet brukes av '+uses.map(p=>p.name+(p.deletedAt?' (i papirkurven)':'')).join(', ')+'. Fjern bildet fra produktene først.'});await store.trashMedia(image.url);}else await store.restoreMedia(image.url);thumbnails.clear();return out(200,{ok:true});
@@ -446,7 +455,9 @@ export function createServer(options={}){
      try{const body=await thumbnails.get(media[1],width,()=>store.media(media[1]));return body?send(200,body,'image/jpeg',headers):send(404,'Fant ikke bildet.');}
      catch{return send(503,'Bildet kunne ikke lastes. Prøv igjen om litt.','text/plain; charset=utf-8',{'Retry-After':'2'});}
     }
-    const image=await store.media(media[1]);return image?send(200,image.body,image.mime,headers):send(404,'Fant ikke bildet.');
+    const image=await store.media(media[1]);
+    if(image?.name)headers['Content-Disposition']="inline; filename*=UTF-8''"+encodeURIComponent(image.name).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+    return image?send(200,image.body,image.mime,headers):send(404,'Fant ikke bildet.');
    }
    if(pathname.includes('\\')||pathname.includes('\0')||pathname.split('/').some(part=>part.startsWith('.')))return await missing();
    if(pathname==='/tilpasset-foresporsel.html'&&['GET','HEAD'].includes(req.method))return send(200,initialSiteData(proposalPageHtml(await readHtmlTemplate('index.html')),await readPublicCatalog()),'text/html; charset=utf-8',{'X-Robots-Tag':'noindex, nofollow, noarchive'});

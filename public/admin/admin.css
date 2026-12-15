@@ -97,3 +97,8 @@
 .description-row img{width:100%;height:96px;object-fit:contain;background:white}
 .description-row label,#productImages label{display:block;overflow-wrap:anywhere}
 .description-row textarea,#productImages textarea{resize:vertical}
+
+#filenameDialog{width:min(760px,calc(100% - 24px));max-height:90dvh;box-sizing:border-box;overflow:auto;padding:clamp(12px,3vw,24px);background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+#filenameDialog::backdrop{background:#252a2288}
+#filenameRows>div{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#filenameRows p{font-size:12px;margin:6px 0}

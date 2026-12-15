@@ -15,6 +15,14 @@ test('isolated MySQL: account revocation, manual follow-up, consent and audit re
  const db=await mysql.createConnection({host:env.DB_HOST,port:Number(env.DB_PORT),user:env.DB_USER,password:env.DB_PASSWORD,database});
  try{
   await store.init();
+  // Media filename updates are atomic and leave image data and identifiers intact.
+  const mediaBody=Buffer.from('isolated-media-'+randomUUID()),mediaA=await store.addMedia('codex-clipboard-a.jpg','image/jpeg',mediaBody),mediaB=await store.addMedia('produktbilde-b.jpg','image/jpeg',Buffer.concat([mediaBody,Buffer.from('b')]));
+  const rename=[mediaA,mediaB].sort((a,b)=>a.id.localeCompare(b.id)).map((m,i)=>({id:m.id,previousName:m.name,name:'beskrivende-bilde-'+i+'.jpg'}));
+  await assert.rejects(store.renameMediaFiles([rename[0],{...rename[1],previousName:'stale.jpg'}]),{status:409});
+  let mediaRows=await store.mediaList();for(const m of [mediaA,mediaB])assert.equal(mediaRows.find(row=>row.id===m.id).name,m.name);
+  await store.renameMediaFiles(rename);mediaRows=await store.mediaList();for(const r of rename)assert.equal(mediaRows.find(row=>row.id===r.id).name,r.name);
+  assert.deepEqual((await store.media(mediaA.id)).body,mediaBody);
+
   const user={email:'account@example.invalid',passwordHash:'local-test-hash'};
   assert.ok(await store.createAdmin(user.email,user.passwordHash));
   const session='a'.repeat(64),now=Date.now();
