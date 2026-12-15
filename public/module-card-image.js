@@ -3,6 +3,8 @@ import {joinedModuleCover} from './module-joined-profiles.js?v=lagoon20261025';
 // Catalogues and rental alternatives show the same example of a complete sofa.
 export function moduleCardImage(modules){
  if(!modules.length)return '';
+ const hyggen=modules.find(p=>p.id==='obj_b5716d8c41bf470db26490d4a7102759'&&p.image==='/media/ee693dc9e180c869575c5d490d61f233');
+ if(hyggen)return hyggen.image;
  return joinedModuleCover(modules)||(modules.some(p=>p.category==='Utemøbler')?modules[0].image:modules.flatMap(p=>p.gallery||[])[0]||modules[0].image)||'';
 }
 
@@ -11,6 +13,7 @@ export function moduleCardImage(modules){
 // Gallery/detail photos and the module builder must never use this card framing.
 const sofaCovers={
  '/assets/beige-sofa-tre-moduler.webp':[1024,310,0,5,1022,302],
+ '/media/ee693dc9e180c869575c5d490d61f233':[1254,1254,80,242,1161,1039],
  '/media/73c49cd2b92a987fb22ae340307580c7':[1591,2000,94,1136,1505,1618],
  '/media/3993f06aed296378b567af4be29bbba1':[1122,1402,106,654,1015,955],
  '/media/544e49c37f1d4bb8c9db5363ad67cb90':[1122,1402,106,634,1016,955],
@@ -32,6 +35,7 @@ export function sofaCardArt(p){
  const {width,height,left,right,bottom}=frame;
  // Equal visible width (86%) and floor line (68%) at every card aspect ratio.
  // Auto height preserves the original perspective and furniture proportions.
- const size=86*width/(right-left),x=-50*(left+right)/width,y=100*(height-bottom)/height;
+ const target=p.image==='/media/ee693dc9e180c869575c5d490d61f233'?60:86;
+ const size=target*width/(right-left),x=-50*(left+right)/width,y=100*(height-bottom)/height;
  return `<img class="sofa-card-image" src="${html(p.image)}" alt="${html(p.moduleSeries||p.name)}" loading="lazy" decoding="async" style="position:absolute;inset:auto;left:50%;top:auto;bottom:32%;width:${size.toFixed(5)}%!important;height:auto!important;max-width:none;max-height:none;object-fit:contain;transform:translate(${x.toFixed(5)}%,${y.toFixed(5)}%)">`;
 }

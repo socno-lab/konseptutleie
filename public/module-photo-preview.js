@@ -1,12 +1,16 @@
 import {copacabanaPhotoParts} from './copacabana-photo-parts.js';
-import {photoProfiles} from './module-photo-profiles.js?v=launch20261024';
+import {photoProfiles} from './module-photo-profiles.js?v=images20261215';
 import {joinedPhotoParts} from './module-joined-profiles.js?v=lagoon20261025';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const amount=(selection,id)=>Math.min(99,Math.max(0,Math.floor(Number(selection[id])||0)));
 // Physical ordering is shared by rental, purchase and saved rental setups.
 export function modulePhotoParts(modules,selection){
  const parts=[],bases=modules.filter(p=>p.moduleRole==='base'),ends=modules.filter(p=>p.moduleRole==='end');
- const add=(p,role=p.moduleRole,half='')=>parts.push({product:p,role,half,width:(Number(p.moduleWidth)||80)/(half?2:1)});
+ const add=(p,role=p.moduleRole,half='')=>{
+  const profile=photoProfiles[p.id],crop=!p.builderImage&&profile&&profile.source===p.image?profile.crop:null;
+  const visualWidth=crop?78*(crop[2]-crop[0])/(crop[3]-crop[1]):80;
+  parts.push({product:p,role,half,width:(Number(p.moduleWidth)||visualWidth)/(half?2:1)});
+ };
  const push=role=>{for(const p of modules.filter(p=>p.moduleRole===role))for(let n=0;n<amount(selection,p.id);n++)add(p);};
  for(const p of bases)for(let n=0;n<amount(selection,p.id);n++)add(p,'left','left');
  push('left');
@@ -22,7 +26,7 @@ function photo(part,x,y,width,height){
  const p=part.product,custom=!part.photo?.replaceBuilder&&p.builderImage?{source:p.builderImage,size:[100,100],crop:p.builderCrop||[0,0,100,100],mirror:p.builderMirror}:null,profile=custom||part.photo||photoProfiles[p.id],source=custom?.source||part.photo?.source||p.image,known=profile&&(profile.source===source||profile.aliases?.includes(source));
  const size=known?profile.size:[1,1],crop=known?[...profile.crop]:[0,0,1,1];
  if(part.half&&!part.photo){const mid=(crop[0]+crop[2])/2;if(part.half==='left')crop[2]=mid;else crop[0]=mid;}
- const mirror=custom?.mirror??part.photo?.mirror??(!part.photo&&p.moduleRole==='end'&&part.role==='left');
+ const mirror=custom?.mirror??part.photo?.mirror??(!part.photo&&p.moduleRole==='end'&&(profile?.leftArm?part.role==='right':part.role==='left'));
  
  if(part.photo?.lowerCrop){
   // Tight cushion joins above; original full-width frame and legs below.

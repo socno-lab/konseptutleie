@@ -12,7 +12,10 @@ export const imageFrameRules={
 export function productImageType(p){
  if(!p||p.isPackage||p.isService||p.isProposal||['Pakker','Styling','Bilder'].includes(p.category))return '';
  const n=(p.name||'').toLocaleLowerCase('nb-NO');
- if(p.category==='Sofaer')return 'sofa';
+ if(p.category==='Sofaer'||p.category==='Utemøbler'&&/sofa/.test(n))return 'sofa';
+ if(/skap|cabinet|wardrobe|pidestall/.test(n))return 'tall';
+ if(/barnestol/.test(n))return 'chair';
+ if(/barnebord|barnepult/.test(n))return 'table';
  if(p.category==='Stoler'||p.category==='Utemøbler'&&/stol|chair/.test(n))return /lounge|lenestol|benk|bench|puff/.test(n)?'lounge':'chair';
  if(p.category==='Bord'||p.category==='Utemøbler'&&/bord|table/.test(n))return /ståbord|barbord/.test(n)?'tall':'table';
  if(p.category==='Tepper')return 'rug';

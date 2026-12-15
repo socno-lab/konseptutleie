@@ -1,9 +1,9 @@
 import {priceMarkup} from './price-display-model.js?v=vatdefault20261116';
 import {isRentedOut,rentalSeriesRentedOut,rentalStatusBadge} from './rental-status.js?v=reading20261206';
-import {sofaCardConfiguration} from './sofa-card-model.js?v=longrent20261026';
+import {sofaCardConfiguration} from './sofa-card-model.js?v=images20261215';
 import {recommendProducts} from './recommendation-model.js?v=fest20261114';
 import {saleUnitPrice} from './sales-model.js?v=fest20261114';
-import {moduleCardImage,sofaCardArt} from './module-card-image.js?v=sofaframes20261025';
+import {moduleCardImage,sofaCardArt} from './module-card-image.js?v=images20261215';
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=priceMarkup;
 export function recommendationContent(current,products,mode,context,link){

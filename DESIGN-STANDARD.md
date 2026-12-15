@@ -493,3 +493,8 @@ Ved «Eksemplarer» på produktet i lageroversikten åpner «Velg etiketter til 
 ### QR-etiketter for faste Tao-sofaoppsett
 
 Tao i mint leies ut med to endemoduler. Tao i brun leies ut med to endemoduler og én midtmodul. Hver fysisk modul har egen QR-kode med modulens plassering på etiketten. I lageroversikten teller et komplett oppsett som én sofa.
+
+### Bildeframing og modulbygging, rettet 15. desember 2026
+Etter eiers skjermbilde og bestilling skal Lagoon igjen vise hele sofaeksemplet i katalogen og sammenhengende moduler i byggeren. Studioavledede bilder skal ikke erstatte modulenes kildebilder: utsnitt og sammenføyningsprofiler bruker originalens koordinater. Hyggen bruker kildebundne frontutsnitt, riktig vendbar ende og proporsjonale visningsbredder når fysiske mål mangler. Ukjente eller manuelt endrede bilder/byggerutsnitt overstyres ikke. Ingen lagerdata eller fysiske mål endres. Skap, barnemøbler og pidestaller bruker den eksisterende innrammingen for sin møbeltype. Desktop og mobil kontrolleres med uendret kortfelt og uten strekking av møblene. Importversjonen i sofa-cart-row.js oppdateres for samme rettede forhåndsvisning i kurven; øvrig kurvutforming beholdes.
+
+Kontroll: 462 målte produktmotiver ligger innenfor eksisterende kortfelt ved fire mobil-/desktopbredder. Lagoon med tre moduler og Hyggen med to midtmoduler er visuelt kontrollert ved 390 og 1280 px; Lagoon er også kontrollert i leieforespørselen ved begge bredder. Lagerets sperring av Hyggen-ender med 0 ledige beholdes. Full testpakke og bygg er bestått.

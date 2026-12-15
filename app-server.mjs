@@ -71,7 +71,8 @@ export function publicCatalog(data){configureSiteSettings(data.settings);configu
  const photoLabels=new Map();
  for(const product of projected.products){
   const source=product.image,studio=studioPhotos[source];
-  if(!studio)continue;
+  // Module crops and joined covers are tied to their original source coordinates.
+  if(!studio||product.moduleSeries)continue;
   if(isKiPhoto(source,{imageLabels:projected.settings.imageLabels||[]}))photoLabels.set(studio.image,true);
   if(product.imageDescriptions?.[source])product.imageDescriptions={...product.imageDescriptions,[studio.image]:product.imageDescriptions[source]};
   Object.assign(product,studio);

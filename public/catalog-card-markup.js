@@ -1,5 +1,5 @@
 import {responsiveThumbnails} from './enquiry-thumbnails.js?v=kortbilder20261128';
-import {frameCatalogMarkup} from './catalog-image-framing.js?v=motif20261126';
+import {frameCatalogMarkup} from './catalog-image-framing.js?v=images20261215';
 import {favoriteCardButton} from './card-favorite-markup.js?v=hearts20261105';
 import {stableRentalPeriodMarkup} from './rental-period-slots.js?v=choicesfirst20261119';
 // Stable key survives arrow icons, favorite controls and product-link hydration.

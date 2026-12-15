@@ -1,7 +1,7 @@
 import {completeUnits,fixedSofaParts,moduleNames as sideNames} from './sofa-sets.js';
 import {dimensionFields} from '../product-dimensions.js?v=optionimages20261108';
-import {reasons,transitionTable,countingReport} from './inventory-control.js?v=taomoduler1';
-import {esc as escape,states,stockRows,sofaAvailability,stockControls,stockResults,jobResults,reservationProgress,jobTimelines,defaults,jobDefaults,photo} from './workspace.js?v=taomoduler1';
+import {reasons,transitionTable,countingReport} from './inventory-control.js?v=images20261215';
+import {esc as escape,states,stockRows,sofaAvailability,stockControls,stockResults,jobResults,reservationProgress,jobTimelines,defaults,jobDefaults,photo} from './workspace.js?v=images20261215';
 import {foldProductSearch,inferProductBrand} from '../product-brand.js';
 const screen=document.querySelector('#screen'),nav=document.querySelector('#nav'),status=document.querySelector('#status'),stylistMenu=document.querySelector('#stylistMenu');
 const exceptionLabels={scrapped:'Kassert',lost:'Tapt',repair:'Til reparasjon'};
