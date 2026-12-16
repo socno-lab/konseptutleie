@@ -214,7 +214,7 @@ export function workflowStore(init,pool,{today=osloToday,security}={}){
  await c.execute('UPDATE ku_workflow SET body=? WHERE id=?',[JSON.stringify(r),r.id]);
  }
  const projectImages={};
- for(const block of offered.project?.sections||[]){
+ for(const block of [...offered.project?.sections||[],...offered.project?.extraLines||[]]){
   if(block.image&&!block.hidden&&!projectImages[block.image]){
    const body=await projectImage(c,r.id,block.image);
    projectImages[block.image]='data:image/jpeg;base64,'+body.toString('base64');

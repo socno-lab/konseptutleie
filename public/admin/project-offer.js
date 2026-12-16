@@ -82,8 +82,32 @@ export function calculationMarkup(r){
  <div class="project-grid">${Object.entries(prices).map(([key,label])=>`<label>${label}<input type="number" min="0" step="0.01" id="calc-${key}" value="${esc(p[key])}"></label>`).join('')}</div>
  <strong id="calculation"></strong><label>Interne notater<textarea id="internalNotes" maxlength="2000">${esc(p.notes)}</textarea></label></section>`;
 }
+function extraRow(id,l={}){
+ return `<div class="project-section" data-image="${esc(l.image)}">
+ <strong>Uten lager · inkludert i pakkeprisen</strong>
+ <div class="project-grid">
+ <label>Varenavn<input class="extra-name" maxlength="160" value="${esc(l.name)}"></label>
+ <label>Antall eller intervall<input class="extra-qty" maxlength="16" placeholder="12–14" value="${esc(l.quantity??1)}"></label>
+ </div>
+ <label>Beskrivelse til kunden (valgfritt)<input class="extra-info" maxlength="350" value="${esc(l.description)}"></label>
+ <img alt="Varebilde" ${l.image?'src="/api/admin/enquiries/'+esc(id)+'/images/'+esc(l.image)+'"':'hidden'}>
+ <label>Varebilde (valgfritt)<input type="file" accept="image/jpeg,image/png,image/webp"></label>
+ <div class="project-tools">${button('clear','Fjern bilde')}${button('remove','Fjern vare uten lager')}</div>
+ </div>`;
+}
+export function extraMarkup(r){
+ if(!r.project)return '';
+ return `<div id="extraProducts"><div class="project-form" id="extraRows">${(r.project.extraLines||[]).map(l=>extraRow(r.id,l)).join('')}</div>
+ ${button('extra','Legg til vare uten lager')}</div>`;
+}
+function readExtras(){
+ return [...$('extraRows').children].map(row=>({
+  name:row.querySelector('.extra-name').value.trim(),quantity:row.querySelector('.extra-qty').value.trim(),
+  image:row.dataset.image,description:row.querySelector('.extra-info').value.trim()
+ }));
+}
 export function readProject(){
- const p={title:$('projectTitle').value,venue:$('venue').value,area:$('area').value,notes:$('internalNotes').value,
+ const p={extraLines:readExtras(),title:$('projectTitle').value,venue:$('venue').value,area:$('area').value,notes:$('internalNotes').value,
   sections:[...$('sections').children].map(el=>({title:el.querySelector('input').value,body:el.querySelector('textarea').value,hidden:el.querySelector('[type=checkbox]').checked,image:el.dataset.image}))};
  for(const key of Object.keys(prices)){
   const value=$('calc-'+key).value;
@@ -103,18 +127,24 @@ export function bindProject(r,{openOffer,saveProject,api,reportError}){
   else img.removeAttribute('src');
   changed();
  }
- if(r.status==='cancelled'){for(const b of root.querySelectorAll('button'))b.disabled=true;return;}
- root.onclick=async e=>{
+ if(r.status==='cancelled'){for(const b of document.querySelectorAll('#editor .project-form button,#extraProducts button'))b.disabled=true;return;}
+ $('extraProducts').onclick=root.onclick=async e=>{
   const key=e.target.dataset.project;
   if(!key)return;
   const row=e.target.closest('.project-section');
   try{
+   if(key==='extra'){
+    const rows=$('extraRows');
+    if(rows.children.length>=30)throw Error('Bruk inntil 30 varer uten lager.');
+    rows.insertAdjacentHTML('beforeend',extraRow(r.id));
+    rows.lastElementChild.querySelector('input').focus();
+   }
    if(key==='add'){
     if(list.children.length>=24)throw Error('Bruk inntil 24 deler.');
     list.insertAdjacentHTML('beforeend',section(r.id));
     list.lastElementChild.querySelector('input').focus();
    }
-   if(key==='remove'&&confirm('Fjerne denne delen fra tilbudet?'))row.remove();
+   if(key==='remove'&&confirm('Fjerne fra tilbudet?'))row.remove();
    if(key==='clear')image(row,'');
    if(key==='up'&&row.previousElementSibling)list.insertBefore(row,row.previousElementSibling);
    if(key==='down'&&row.nextElementSibling)row.nextElementSibling.after(row);
@@ -130,7 +160,7 @@ export function bindProject(r,{openOffer,saveProject,api,reportError}){
    changed();
   }catch(error){reportError(error.message);}
  };
- list.onchange=async e=>{
+ $('extraRows').onchange=list.onchange=async e=>{
   const file=e.target.files?.[0];
   if(!file)return;
   const row=e.target.closest('.project-section');

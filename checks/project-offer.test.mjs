@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import {createMysqlStore} from '../server/store.mjs';
 import {createSubmissionSender} from '../server/submissions.mjs';
 import {workflowRecord} from '../server/enquiry-workflow.mjs';
-import {createManual,projectEmail,reusableProject} from '../server/project-offer.mjs';
+import {projectFields,createManual,projectEmail,reusableProject} from '../server/project-offer.mjs';
 import {offerTotals} from '../public/admin/offer-prices.js';
 
 const customer={type:'project',company:'Test AS',email:'event@example.invalid',title:'Messe <A>'};
@@ -42,12 +42,14 @@ test('MySQL project with private images, versioned offer, mock delivery, accepta
   const img=await store.uploadProjectImage(id,photo);
   await assert.rejects(store.projectImage(randomUUID(),img.id));
   r.project.sections[0].image=img.id;
+  r.project.extraLines=[{name:'Benkeputer',quantity:'12-14',description:'Løse puter'}];
   r.project.fixed=41148;r.project.notes='INTERN';
   Object.assign(r,{deliveryAddress:'Testgata 1',start:'2028-03-06',end:'2028-03-07',deliveryDate:'2028-03-06',pickupDate:'2028-03-07',lines:[{key:'new-test',id:p.id,quantity:2,review:'ok',total:1250,priceEdited:true}]});
   r=await store.changeWorkflow(id,r,'save',[p]);
   assert.match(r.lines[0].measurements,/72 cm/);
   await store.saveProjectTemplate({id,name:randomUUID()});
   const copy=await store.createManualOffer({...customer,template:(await store.projectTemplates())[0].id});
+  assert.equal((await get(copy.id)).project.extraLines[0].quantity,'12–14');
   assert.equal((await get(copy.id)).project.sections[0].image,'');
   const preview=await store.workflowPreview(id,r,[p],'offer');
   assert.equal(preview.canSend,true,preview.warning);
@@ -58,7 +60,16 @@ test('MySQL project with private images, versioned offer, mock delivery, accepta
   await sender.flush();
   const mail=emails.find(m=>m.to===customer.email);
   assert.ok(mail);
-  assert.equal(mail.attachments.filter(a=>a.contentType==='application/pdf').length,2);
+  const pdfs=mail.attachments.filter(a=>a.contentType==='application/pdf');
+  assert.equal(pdfs.length,1);
+  assert.match(pdfs[0].filename,/betingelser|vilkår/i);
+  assert.match(mail.html,/Benkeputer/);
+  assert.match(mail.html,/12–14 stk/);
+  assert.match(mail.html,/72 cm/);
+  assert.match(mail.html,/leieprodukt.html[?]produkt=sample-project/);
+  assert.match(mail.html,/cid:product-0/);
+  assert.match(mail.html,/cid:product-1/);
+  assert.doesNotMatch(mail.html,/Produktoversikt/);
   assert.ok(mail.html.includes('cid:'+img.id));
   assert.doesNotMatch(mail.html+mail.text,/INTERN/);
   const token=mail.text.match(/#token=([\w-]+)/)[1];
@@ -68,7 +79,15 @@ test('MySQL project with private images, versioned offer, mock delivery, accepta
   assert.equal(r.status,'accepted');
   const confirm=await store.workflowPreview(id,r,[p],'confirmation');
   r=await store.changeWorkflow(id,{...r,reserve:true,previewDigest:confirm.previewDigest},'confirmation',[p]);
+  assert.equal(r.requirements.length,1);
   assert.equal(r.requirements[0].quantity,2);
   await store.changeWorkflow(id,r,'cancel',[p]);
  }finally{await store.close();}
+});
+
+test('non-stock items accept a positive count or range, not catalog IDs or prices',()=>{
+ const {project}=createManual(customer,workflowRecord);
+ const item=quantity=>projectFields({...project,extraLines:[{name:'Puter',quantity,id:'chair',total:900}]}).extraLines[0];
+ assert.deepEqual(item('12 - 14'),{name:'Puter',quantity:'12–14',image:'',description:''});
+ for(const v of ['14–12','-1','0','3–',''])assert.throws(()=>item(v),/antall/);
 });

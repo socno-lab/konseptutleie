@@ -1,5 +1,5 @@
 import {lineTime,planLabel} from './purchase-delivery.js';
-import {offerPriceMode,offerAmount,offerTotals} from './offer-prices.js';
+import {offerPriceMode,offerAmount,offerTotals} from './offer-prices.js?v=extras2';
 import {warehouseAddress,customerVisits} from './transport-model.js';
 import {parseDateOnly,rentalDayCount} from '../rental-dates.js?v=launch20261024';
 
@@ -23,6 +23,7 @@ export function agreementBaseline(r,mail){
 
 export function agreementChanges(before,draft,mode){
  const changes=[],remaining=new Set(before.lines);
+ if(JSON.stringify(before.project?.extraLines||[])!==JSON.stringify(draft.project?.extraLines||[]))changes.push('Varer uten lager er endret');
  const amount=v=>money(offerAmount(v,mode));
  for(const line of draft.lines){
   const old=[...remaining].find(x=>x.key!=null&&x.key===line.key)||[...remaining].find(x=>x.id===line.id&&x.key==null);
@@ -96,7 +97,8 @@ export function updateOverview(editor,r,d,mail){
   row.classList.toggle('needs-review',check);
   if(check)count++;
  });
- text(value('lineCount'),rows.length+' varelinje'+(rows.length===1?'':'r'));
+ const qty=rows.length+(d.project?.extraLines?.length||0);
+ text(value('lineCount'),qty+' varelinje'+(qty===1?'':'r'));
  const next=value('reviewNext');
  next.hidden=!count;
  text(next,'Kontroller '+count+' varelinje'+(count===1?'':'r')+' →');

@@ -59,7 +59,8 @@ export async function warehouseMessage(s, images = new Map()) {
   heading(doc,'Plukkliste');
   doc.fontSize(12).text('Leieperiode   ' + date(r.start) + ' – ' + date(r.end)).text(transport);
   let y = doc.y + 18;
-  for (const item of w.items) {
+  const extras=(r.project?.extraLines||[]).map(l=>({...l,context:['Uten lagerføring',l.description].filter(Boolean).join(' · ')}));
+  for (const item of [...w.items,...extras]) {
    const name = item.quantity + ' × ' + item.name;
    doc.font('Helvetica-Bold').fontSize(14);
    const nameHeight = doc.heightOfString(name,{width:420});

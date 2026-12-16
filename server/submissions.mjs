@@ -1,4 +1,4 @@
-import {projectPdf} from './project-pdf.mjs';
+import {projectProducts} from './project-offer.mjs';
 import {transportIconNames} from './offer-transport.mjs';
 import {warehouseMessage,warehouseMailText} from './warehouse-documents.mjs';
 import {rentalTermsPdf,rentalTermsFilename} from './rental-terms-pdf.mjs';
@@ -78,22 +78,18 @@ export function createSubmissionSender(env,store,sendOverride){
   }
   return {snapshot:{...snapshot,transportIcons,lines:lines.slice(0,snapshot.lines.length),delivery,...(removed.length?{confirmationChanges:{...snapshot.confirmationChanges,removed:lines.slice(snapshot.lines.length)}}:{})},attachments};
  }
- async function productOverview(r){
-  return projectPdf(r,async image=>{
-   const result=await illustrated({lines:[{image}]},320);
-   return result.attachments[0]?.content;
-  });
- }
  async function projectMail(snapshot){
   const r=snapshot.workflow,projectImages={},attachments=[];
-  for(const section of r.project.sections){
+  for(const section of [...r.project.sections,...r.project.extraLines||[]]){
    if(!section.image||section.hidden||projectImages[section.image])continue;
    const cid=section.image+'@konseptuell.no';
    projectImages[section.image]='cid:'+cid;
    attachments.push({filename:'visualisering-'+(attachments.length+1)+'.jpg',cid,content:await store.projectImage(r.id,section.image),contentType:'image/jpeg',contentDisposition:'inline'});
   }
-  attachments.push({filename:'Produktoversikt.pdf',content:await productOverview(r),contentType:'application/pdf',contentDisposition:'attachment'});
-  return {snapshot:{...snapshot,projectImages},attachments};
+  const photos=await illustrated({lines:projectProducts(r)});
+  const productImages=photos.snapshot.lines.map(l=>l.imageSrc);
+  attachments.push(...photos.attachments);
+  return {snapshot:{...snapshot,projectImages,productImages},attachments};
  }
  async function archivedWarehouseMessage(snapshot){
   const r=snapshot.workflow;
@@ -159,7 +155,7 @@ export function createSubmissionSender(env,store,sendOverride){
    }while(flushAgain&&++passes<10);
   }catch(error){console.error('E-postkø: '+String(error.code||'STORE').replace(/[^A-Z0-9_]/gi,''));}finally{draining=false;}
  }
- return {enabled,productOverview,newsletterEnabled:Boolean(newsletter),flush,archivedWarehouseMessage,async submit(input,products,client,context={}){
+ return {enabled,newsletterEnabled:Boolean(newsletter),flush,archivedWarehouseMessage,async submit(input,products,client,context={}){
   if(!enabled)throw fail('E-postsending er ikke aktivert ennå. Kontakt post@konseptuell.no. Utvalget ditt er beholdt.',503);
   if(active>=2)throw fail('Mange sender samtidig. Vent litt før du prøver igjen.',429);
   active++;

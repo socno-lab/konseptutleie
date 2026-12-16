@@ -15,7 +15,7 @@ export async function projectImage(db,order,id){
 }
 export async function checkImages(db,r){
  if(!r.project)return;
- const ids=new Set(r.project.sections.map(s=>s.image).filter(Boolean));
+ const ids=new Set([...r.project.sections,...r.project.extraLines||[]].map(s=>s.image).filter(Boolean));
  if(ids.size>8)fail('Bruk maks åtte bilder.');
  for(const id of ids){
   const [[row]]=await db.execute('SELECT id FROM ku_project_images WHERE order_id=? AND id=?',[r.id,id]);

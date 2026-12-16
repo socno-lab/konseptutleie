@@ -1,5 +1,5 @@
 import {activityDate,activityMarkup,enquiryActivity} from './enquiry-activity.js?v=case5';
-import {offerAmount,offerPriceMode,offerTotals,offerVatLabel} from './offer-prices.js';
+import {offerAmount,offerPriceMode,offerTotals,offerVatLabel} from './offer-prices.js?v=extras2';
 import {warehouseAddress,workflowTransport} from './transport-model.js';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

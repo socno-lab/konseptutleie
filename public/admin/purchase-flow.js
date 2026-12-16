@@ -1,7 +1,7 @@
 import {lineTime,planLabel} from './purchase-delivery.js';
 import {activityDate,activityMarkup,progressMarkup,enquiryProgress} from './enquiry-activity.js?v=case5';
-import {enquiryListStatus} from './enquiry-list.js?v=case5';
-import {offerTotals} from './offer-prices.js';
+import {enquiryListStatus} from './enquiry-list.js?v=extras2';
+import {offerTotals} from './offer-prices.js?v=extras2';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Number.isFinite(n)?n.toLocaleString('nb-NO',{maximumFractionDigits:2})+' kr':'Ikke oppgitt';

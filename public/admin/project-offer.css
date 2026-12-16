@@ -16,3 +16,4 @@
 .project-tools,.project-form .project-tools label{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .project-tools button{font-size:14px;min-height:40px;padding:8px 12px}
 .project-form [role=alert]{color:#953317}
+#extraRows:empty{display:none}#extraProducts{margin:10px 0}#extraRows .project-section{margin:0}

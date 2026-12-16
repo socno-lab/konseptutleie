@@ -1,4 +1,4 @@
-import {offerAmount} from './offer-prices.js';
+import {offerAmount} from './offer-prices.js?v=extras2';
 import {warehouseAddress,customerVisits} from './transport-model.js';
 import {parseDateOnly} from '../rental-dates.js?v=launch20261024';
 const kr=n=>new Intl.NumberFormat('nb-NO',{maximumFractionDigits:2}).format(n)+' kr';

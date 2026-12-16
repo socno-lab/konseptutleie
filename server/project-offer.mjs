@@ -1,3 +1,4 @@
+import {productRow,productTable} from './offer-layout.mjs';
 import {randomUUID} from 'node:crypto';
 import {offerTotals} from '../public/admin/offer-prices.js';
 import {dimensionSearchText} from '../public/product-dimensions.js';
@@ -25,7 +26,17 @@ export function projectFields(input) {
   if(image&&!/^[a-f0-9-]{36}$/.test(image)) fail('Ugyldig bilde.');
   return {title:field(s.title),body:field(s.body,3000),image,hidden:s.hidden===true};
  });
- return {title,venue:field(input.venue,300),area:field(input.area),sections,
+ const items=input.extraLines??[];
+ if(!Array.isArray(items)||items.length>30)fail('Bruk inntil 30 varer uten lager.');
+ const extraLines=items.map(item=>{
+  const name=field(item?.name),quantity=field(item?.quantity,16).replace(/\s*[-–]\s*/g,'–'),image=field(item?.image,36);
+  if(!name||/[\r\n]/.test(name))fail('Oppgi navn på varen uten lager.');
+  const [low,high]=quantity.split('–').map(Number);
+  if(!/^[1-9]\d{0,4}(–[1-9]\d{0,4})?$/.test(quantity)||high<low)fail('Oppgi antall, for eksempel 4 eller 12–14.');
+  if(image&&!/^[a-f0-9-]{36}$/.test(image))fail('Ugyldig varebilde.');
+  return {name,quantity,image,description:field(item.description,350)};
+ });
+ return {title,extraLines,venue:field(input.venue,300),area:field(input.area),sections,
   hours:amount(input.hours),rate:amount(input.rate),extras:amount(input.extras),
   fixed:input.fixed==null?null:amount(input.fixed),notes:field(input.notes,2000)};
 }
@@ -47,6 +58,7 @@ export function createManual(data,workflowRecord,base) {
  r.payment='Faktura sendes etter levering og styling, med 30 dagers betalingsfrist.';
  if(base){
   r.project.sections=base.sections;
+  r.project.extraLines=base.extraLines||[];
   r.project.rate=base.rate;
   r.lines=base.lines.map(({id,name,quantity,image})=>({key:'new-'+randomUUID(),id,name,image,quantity,originalId:id,originalName:name,review:'pending',total:null}));
  }
@@ -54,19 +66,40 @@ export function createManual(data,workflowRecord,base) {
 }
 export function reusableProject(r,duplicate=false){
  if(!r?.project)fail('Velg et prosjekttilbud.');
- return {sections:r.project.sections.map(s=>({...s,body:duplicate?s.body:'',image:''})),rate:r.project.rate,
+ return {extraLines:(r.project.extraLines||[]).map(l=>({...l,image:'',description:duplicate?l.description:''})),sections:r.project.sections.map(s=>({...s,body:duplicate?s.body:'',image:''})),rate:r.project.rate,
   lines:r.lines.map(({id,name,quantity,image})=>({id,name,quantity,image}))};
 }
 export function editProject(next,input,products){
+ if(next.project.extraLines?.length&&!Array.isArray(input.project?.extraLines))fail('Last siden på nytt for å beholde varer uten lager.');
  next.project=projectFields(input.project);
  for(const line of next.lines){
   const p=products.find(x=>x.id===line.id);
   line.measurements=dimensionSearchText(p);
-  line.productPhoto=p.image||'';
+  line.hasProductPage=!p.addonOnly&&p.rentalEnabled!==false;
+  line.productPhoto=p.image||(/^Tekstilpakke til sofa$/i.test(p.name)?'/assets/sofa-tekstilpakke-eksempel.png':'');
  }
 }
 const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const date=s=>s?.split('-').reverse().join('.')||'Ikke avtalt';
+export function projectProducts(r){
+ const catalog=r.lines.map(l=>({...l,image:l.productPhoto||l.image,url:(l.hasProductPage??!l.isAddon)?'https://konseptuell.no/leieprodukt.html?'+new URLSearchParams({produkt:l.id,bruk:'messe',prisbruk:'messe'}):''}));
+ const custom=(r.project.extraLines||[]).map(l=>({name:l.name,quantity:l.quantity,measurements:l.description,
+  privateImage:l.image,image:l.image?'':/pute/i.test(l.name)?'/assets/addon-pillow.png':'/assets/addon-service.png'}));
+ return [...catalog,...custom];
+}
+function projectRows(s,text){
+ const r=s.workflow;
+ const rows=projectProducts(r).map((l,i)=>{
+  const src=l.privateImage?s.projectImages?.[l.privateImage]||'/api/admin/enquiries/'+r.id+'/images/'+l.privateImage:
+   s.productImages?.[i]||(l.image?'https://konseptuell.no'+l.image:'https://konseptuell.no/assets/addon-service.png');
+  const link=content=>l.url?'<a target="_blank" rel="noopener" href="'+escape(l.url)+'" style="color:#414b38;text-decoration:none">'+content+'</a>':content;
+  const photo='<img width="52" style="display:block;width:52px;height:auto;border-radius:6px" alt="'+escape(l.name)+'" src="'+escape(src)+'">';
+  const details=l.measurements?'<br><span style="font-size:12px;color:#655f54">'+escape(l.measurements)+'</span>':'';
+  text.push([l.quantity+' × '+l.name,l.measurements,l.url].filter(Boolean).join('\n'));
+  return productRow(link(photo),link('<strong>'+escape(l.name)+'</strong>'+details),link(escape(l.quantity)+' stk.'));
+ }).join('');
+ return productTable(rows);
+}
 export function projectEmail(s){
  const r=s.workflow,p=r.project,order=s.documentType==='confirmation';
  const kind=order?'Ordrebekreftelse':'Tilbud',copy=workflowCopy(r,'excl');
@@ -99,7 +132,7 @@ export function projectEmail(s){
   }
   body+=paragraph(section.body);
  }
- body+=heading('Produkter i pakken')+paragraph(r.lines.map(l=>l.quantity+' × '+l.name).join('\n'));
+ body+=heading('Produkter i pakken')+projectRows(s,text);
  body+=heading('Leieperiode og praktiske avklaringer')+paragraph(['Leieperiode '+period,transportModes.find(([v])=>v===r.deliveryMode)?.[1],
   transport.dateLine,transport.addressLine,copy.logistics].filter(Boolean).join('\n'));
  body+=heading(order?'Betaling':'Betaling og bestilling')+paragraph(copy.payment);
@@ -110,7 +143,7 @@ export function projectEmail(s){
    body+='<p style="margin:24px 0"><a style="display:inline-block;background:#414b38;color:white;padding:14px 20px;text-decoration:none" href="'+escape(s.acceptUrl)+'">Se og svar på tilbudet</a></p>';
   }
  }
- body+=paragraph('Vedlegg i e-posten: Produktoversikt med antall og mål samt leie- og leveringsbetingelser.')+paragraph('Med vennlig hilsen\nKonseptuell · Konsept Boligstyling AS\nkonseptuell.no');
+ body+=paragraph('Vedlegg: Leie- og leveringsbetingelser (PDF).')+paragraph('Med vennlig hilsen\nKonseptuell · Konsept Boligstyling AS\nkonseptuell.no');
  const html=`<!doctype html><html lang="nb"><body style="margin:0;background:#f3f0eb"><table role="presentation" width="100%" bgcolor="#f3f0eb"><tr><td align="center" style="padding:24px 8px"><table role="presentation" width="640" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="width:100%;max-width:640px;text-align:left"><tr><td bgcolor="#e9e3d9" style="padding:26px 32px;border-bottom:3px solid #a58b66"><img src="${s.logoSrc||'https://konseptuell.no/assets/konseptuell-leie-og-kjop-logo.png'}" alt="Konseptuell" width="230" style="max-width:100%;height:auto"></td></tr><tr><td style="padding:28px;font:14px/24px Arial,sans-serif;color:#332e29;overflow-wrap:anywhere"><p style="letter-spacing:2px;font-size:11px;color:#795f40">${kind.toUpperCase()} · ${escape(period)}</p><h1 style="font:normal 28px/34px Georgia,serif">${escape(p.title)}</h1>${body}</td></tr></table></td></tr></table></body></html>`;
  return {subject:kind+': '+p.title+' – '+date(r.start),html,text:text.join('\n\n')};
 }
