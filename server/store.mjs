@@ -285,6 +285,8 @@ export function createMysqlStore(env,seed){
   async retryEnquiryMail(id,channel,acknowledgeUncertain){const [result]=await query("UPDATE ku_enquiry_mail SET status='pending',attempts=0,next_at=0 WHERE submission_id=? AND channel=? AND (status='failed' OR (status='uncertain' AND ?=1))",[id,channel,acknowledgeUncertain?1:0]);return result.affectedRows===1;},
   async pruneEnquiries(now){
    await workflow.pruneWorkflow(now);
+   // Keep active rate limits intact, discard expired address-derived keys.
+   await query('DELETE FROM ku_login_limits WHERE reset_at<=? LIMIT 1000',[now]);
    await query('DELETE FROM ku_security_events WHERE hour_start<?',[now-30*86400000]);
    await query('DELETE FROM ku_manual_enquiries WHERE closed_at<?',[now-30*86400000]);
    // Give old jobs the same 30-day transition before their address is overwritten.

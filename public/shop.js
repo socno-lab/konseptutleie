@@ -11,7 +11,7 @@ import {saleQuantityControl as quantityControl,purchaseInitialSelection,purchase
 import {readInitialCatalog} from './catalog-card-markup.js?v=images20261215joins2';
 import {mountEnquiryFlow} from './enquiry-flow.js?v=kjopstur20261206';
 import {mountEnquiryProductVisit} from './enquiry-product-visit.js?v=kjopstur20261206';
-import './customer-info.js?v=images20261215joins2';
+import './customer-info.js?v=personvern20261216';
 import {mountSubmitSummary} from './enquiry-submit-summary.js?v=transportreceipt20261122';
 import {catalogMetadata} from './catalog-seo.js';
 import {syncCatalogSchema} from './sync-schema.js';

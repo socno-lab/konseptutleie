@@ -13,7 +13,7 @@ export function mountStorageNotice(){
  let storage,legacy;try{storage=window.localStorage;}catch{}try{legacy=window.sessionStorage;}catch{}
  if(storageNoticeDismissed(storage,legacy))return;
  const banner=document.createElement('aside');banner.className='cookie-info';banner.setAttribute('aria-label','Informasjon om lagring og personvern');
- banner.innerHTML='<div><strong>Handlekurv og personvern</strong><p>Vi lagrer handlekurven og valgene dine i nettleseren. Vi fører tekniske logger som kan brukes til besøksstatistikk.</p></div><a href="/kundeinfo.html#personvern">Les mer om personvern</a><button type="button" class="button dark">Forstått</button>';
+ banner.innerHTML='<div><strong>Handlekurv og personvern</strong><p>Vi husker kurven og valgene dine i nettleseren. Hostinger behandler IP-adressen din for å levere og sikre nettstedet. Vi bruker ikke annonsepiksler.</p></div><a href="/kundeinfo.html#personvern">Les mer om personvern</a><button type="button" class="button dark">Forstått</button>';
  banner.querySelector('button').onclick=()=>{rememberStorageNotice(storage,legacy);banner.remove();};document.body.append(banner);
  addEventListener('storage',event=>{if(event.key===key&&storageNoticeDismissed(storage,legacy))banner.remove();});
 }

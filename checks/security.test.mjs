@@ -76,3 +76,11 @@ test('Only two authentication requests can occupy password verification at once'
  try{while(entered<2)await new Promise(resolve=>setImmediate(resolve));const third=await login();assert.equal(third.status,429);assert.equal(entered,2);release();assert.equal((await first).status,401);assert.equal((await second).status,401);
  }finally{release();await Promise.allSettled([first,second]);await new Promise(resolve=>server.close(resolve));}
 });
+test('public privacy pages explain address flow and forbid remote image, font and analytics calls',async()=>{
+ const {contentPolicy}=await import('../server/request-guard.mjs');
+ const {customerInformationPages}=await import('../public/customer-information-content.js');
+ const pages=customerInformationPages();
+ for(const directive of ["img-src 'self' data: blob:","font-src 'self' data:","connect-src 'self'","script-src 'self'"])assert.ok(contentPolicy.split('; ').includes(directive));
+ for(const name of ['Google Maps Routes API','Google Fonts','Hostinger','Hvem får IP-adressen din','egen henting','Meta Pixel'])assert.ok(pages.personvern[1].includes(name),name);
+ for(const key of ['ku_stylist','konsept-last-list','konsept-rental-product-visit'])assert.ok(pages.informasjonskapsler[1].includes(key));
+});

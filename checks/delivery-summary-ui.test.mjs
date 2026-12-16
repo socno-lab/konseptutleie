@@ -161,17 +161,18 @@ test('styling Friday to Sunday sets Monday collection before showing the pending
 });
 
 
-test('complete address prefetches all weekday prices before choosing transport',async()=>{
+test('a complete address stays local until transport is chosen, then one lookup covers weekday prices',async()=>{
  const ui=await mountedDelivery();ui.editAddress('');ui.emit({chair:1});assert.equal(ui.scheduled(),false);
- ui.editAddress('Testveien 1');assert.equal(ui.scheduled(),true);assert.equal(ui.radios[0].checked,true);
+ ui.editAddress('Testveien 1');assert.equal(ui.scheduled(),false);assert.equal(ui.radios[0].checked,true);
+ assert.equal(ui.prices[1].innerHTML,'Velg for pris');ui.choose(4);assert.equal(ui.scheduled(),false);ui.choose(1);assert.equal(ui.scheduled(),true);
  await ui.calculate();assert.match(ui.prices[1].innerHTML,/1.?380/);assert.match(ui.prices[2].innerHTML,/690/);assert.match(ui.prices[3].innerHTML,/690/);
- assert.equal(ui.summary().total,0);assert.equal(ui.radios[0].checked,true);assert.equal(ui.weekdayNotice.hidden,true);
+ ui.choose(0);assert.equal(ui.summary().total,0);assert.equal(ui.radios[0].checked,true);assert.equal(ui.weekdayNotice.hidden,true);
  ui.choose(1);assert.equal(ui.summary().total,1380);assert.equal(ui.scheduled(),false);assert.equal(ui.requests.filter(r=>r.init?.method==='POST').length,1);
 });
 
-test('prefetch resolves styling Friday/Monday dates without exposing date fields',async()=>{
- const ui=await mountedDelivery();ui.emit({chair:1});ui.occasion('Boligfoto og visning');ui.period('2030-11-02','2030-11-03');await ui.calculate();
- const request=JSON.parse(ui.requests.find(r=>r.init?.method==='POST').init.body);assert.equal(request.mode,'delivery');assert.equal(request.deliveryDate,'2030-11-01');assert.equal(request.pickupDate,'2030-11-04');assert.equal(ui.radios[0].checked,true);
+test('chosen transport resolves styling Friday/Monday dates without exposing date fields',async()=>{
+ const ui=await mountedDelivery();ui.emit({chair:1});ui.occasion('Boligfoto og visning');ui.period('2030-11-02','2030-11-03');assert.equal(ui.scheduled(),false);ui.choose(1);await ui.calculate();
+ const request=JSON.parse(ui.requests.find(r=>r.init?.method==='POST').init.body);assert.equal(request.mode,'delivery');assert.equal(request.deliveryDate,'2030-11-01');assert.equal(request.pickupDate,'2030-11-04');assert.equal(ui.radios[1].checked,true);
  ui.choose(1);assert.equal(ui.summary().total,1380);assert.equal(ui.weekdayNotice.hidden,false);
 });
 
@@ -185,9 +186,9 @@ test('Friday to Sunday event allows self pickup Friday but requires collection S
  ui.period('2030-11-04','2030-11-05');assert.ok(ui.radios.every(r=>!r.disabled));assert.equal(ui.transportInputs.pickupDate.readOnly,true);
 });
 
-test('mobile address debounce can prefetch without changing focus or selected transport',async()=>{
- const ui=await mountedDelivery();ui.emit({chair:1});ui.editing(true);ui.editAddress('Ny testvei 2');await ui.calculate();assert.equal(ui.document.activeElement,ui.address);assert.equal(ui.radios[0].checked,true);assert.equal(ui.summary().total,0);
- ui.editing(false);assert.match(ui.prices[1].innerHTML,/1.?380/);assert.equal(ui.scheduled(),false);
+test('mobile address editing preserves focus and does not request a route for self pickup',async()=>{
+ const ui=await mountedDelivery();ui.emit({chair:1});ui.editing(true);ui.editAddress('Ny testvei 2');assert.equal(ui.scheduled(),false);assert.equal(ui.document.activeElement,ui.address);assert.equal(ui.radios[0].checked,true);assert.equal(ui.summary().total,0);
+ ui.editing(false);assert.equal(ui.prices[1].innerHTML,'Velg for pris');assert.equal(ui.scheduled(),false);ui.choose(1);await ui.calculate();assert.match(ui.prices[1].innerHTML,/1.?380/);
 });
 
 

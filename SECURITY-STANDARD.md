@@ -54,3 +54,9 @@ Administratorøkter knyttes til den aktive kontoen og dens innloggingsopplysning
 Sikkerhetshendelser for admininnlogging, tilgangsendringer og utvalgte adminhandlinger telles per time, handling og HTTP-status i ku_security_events. Siste tidspunkt lagres. Opprydding fjerner oppføringer etter 30 dager. Driftsansvarlig følger opp gjentatte avslag og feil ved loggskriving.
 
 Blandede kjøps- og leieforespørsler har egen manuell oppfølgingsliste med referanse, mottakstidspunkt og kontaktadresse. Lukk saken etter manuell behandling. Oppføringen slettes ved opprydding 30 dager etter avslutning.
+
+## IP-adresser, nettleser og frakt
+
+Offentlige sider bruker lokale skrifter og bilder. Behold sperrene mot eksterne bilder, skript og tilkoblinger og unngå automatisk DNS-oppslag for eksterne lenker. Ved ny leverandør eller sporing skal mottakere, behandlingsgrunnlag, lagring og eventuelt forhåndssamtykke avklares før aktivering. En lukket informasjonsmelding gir ikke samtykke.
+
+Send bare adressen for transporten som faktisk skal prisberegnes. Egen henting og retur, manuell avklaring, inkludert transport og rene kjøp skal ikke utløse ruteoppslag. Bruk simulert frakt i tester. Slett utløpte tellere for innlogging og rabattkoder ved ordinær opprydding. Aktive grenser beholdes.

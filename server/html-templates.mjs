@@ -75,6 +75,7 @@ export async function readHtmlTemplate(name,base=root){
  // Reload the catalog entry points together with the schema-aware pagination and product modules.
  html=html.replace(/((?:src|href)=["']\/(?:app|product-pages|catalog-pagination)\.js)(?:\?[^"']*)?(["'])/g,'$1?v=schema20261216$2');
  html=html.replace(/((?:src|href)=["']\/shop\.js)(?:\?[^"']*)?(["'])/g,'$1?v=saleheading20261216$2');
+ html=html.replace(/((?:src|href)=["']\/(?:app|shop|customer-info)\.js)(?:\?[^"']*)?(["'])/g,'$1?v=personvern20261216$2');
  const version=await styleVersion(base);
  return version?html.replace(/(href=["']\/style\.css)(?:\?[^"']*)?(["'])/g,'$1?v='+version+'$2'):html;
 }

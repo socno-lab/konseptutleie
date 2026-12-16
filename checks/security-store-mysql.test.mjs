@@ -50,7 +50,11 @@ test('isolated MySQL: account revocation, manual follow-up, consent and audit re
   await store.recordSecurityEvent('admin.password-check',401,now);
   const [[event]]=await db.execute('SELECT occurrences FROM ku_security_events WHERE action=?',['admin.password-check']);
   assert.equal(event.occurrences,2);
-  await store.pruneEnquiries(now+32*86400000);
+  const cutoff=now+32*86400000;
+  await db.execute('INSERT INTO ku_login_limits (bucket,attempts,reset_at) VALUES (?,1,?),(?,1,?)',['a'.repeat(64),cutoff-1,'b'.repeat(64),cutoff+1]);
+  await store.pruneEnquiries(cutoff);
+  const [limits]=await db.execute('SELECT bucket FROM ku_login_limits');
+  assert.deepEqual(limits.map(row=>row.bucket),['b'.repeat(64)]);
   for(const table of ['ku_manual_enquiries','ku_security_events']){
    const [[count]]=await db.query('SELECT COUNT(*) AS n FROM '+table);assert.equal(count.n,0);
   }

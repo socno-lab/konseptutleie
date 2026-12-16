@@ -5,10 +5,10 @@ import {plannedTransportDates,transportWeekdayPolicy,transportDateLimits,transpo
 import {scopeForOccasion} from './rental-pricing-model.js?v=fest20261114';
 import {customerFooterLinksMarkup} from './footer-links-markup.js?v=loadstable20261119';
 import {priceMarkup} from './price-display-model.js?v=vatdefault20261116';
-import {customerInformationPages} from './customer-information-content.js?v=besoksstatistikk20261213';
+import {customerInformationPages} from './customer-information-content.js?v=personvern20261216';
 import {readInitialCatalog} from './catalog-card-markup.js?v=images20261215joins2';
 import {mountMobileRentalDates} from './mobile-rental-dates.js?v=enquiryoverview20261122';
-import {mountStorageNotice} from './storage-notice.js?v=personvern20261213';
+import {mountStorageNotice} from './storage-notice.js?v=personvern20261216';
 mountStorageNotice();
 import {configureSiteSettings,getSiteSettings} from './site-settings.js?v=produktvalg2';
 import {getTermsVersions} from './terms-versions.js?v=buyterms20261206';
@@ -96,8 +96,13 @@ function mountRentalDelivery(form){
  const transportMode=(value=selected()[0])=>({'Henter og returnerer selv':'pickup','Kun levering – jeg returnerer selv':'deliveryOnly','Kun henting – jeg henter selv':'collectionOnly','Avklares senere':'undecided'})[value]||'delivery';
  const dateOptions=(mode=transportMode())=>({start:form.elements.namedItem('start')?.value||'',end:form.elements.namedItem('end')?.value||'',scope:scopeForOccasion(form.elements.namedItem('occasion')?.value||''),mode});
  const transportPolicy=(mode=transportMode())=>{const options=dateOptions(mode);for(const key of ['deliveryDate','pickupDate']){const value=transportInput(key).value;if(value&&value!==previousTransportDefaults[key])options[key]=value;}return transportWeekdayPolicy(options);};
- // A route tariff is shared by the paid alternatives, but only weekday visits qualify.
- const routeOptions=()=>{const plan=customerTransportPlan(dateOptions());for(const mode of plan.allowedModes){if(!['delivery','deliveryOnly','collectionOnly'].includes(mode))continue;const policy=transportPolicy(mode);if(!policy.manual)return {...dateOptions(mode),deliveryDate:policy.deliveryDate,pickupDate:policy.pickupDate};}return null;};
+ // Route only the selected trip. Other possible trips do not justify sharing an address.
+ const routeOptions=()=>{
+  const mode=transportMode();
+  if(!['delivery','deliveryOnly','collectionOnly'].includes(mode)||!customerTransportPlan(dateOptions()).allowedModes.includes(mode))return null;
+  const policy=transportPolicy(mode);
+  return policy.manual?null:{...dateOptions(mode),deliveryDate:policy.deliveryDate,pickupDate:policy.pickupDate};
+ };
  let previousDayChoice=null;
  const syncWeekendChoice=()=>{if(purchaseOnly()||capacity().includedOnly)return false;const plan=customerTransportPlan(dateOptions());const restricted=plan.deliveryRequired||plan.collectionRequired;if(restricted){if(previousDayChoice===null)previousDayChoice=selected()[0];if(!plan.allowedModes.includes(transportMode())){const next=plan.allowedModes.includes('collectionOnly')&&transportMode()==='pickup'?'collectionOnly':plan.allowedModes.includes('deliveryOnly')&&transportMode()==='pickup'?'deliveryOnly':'delivery';for(const radio of group.querySelectorAll('[name=delivery]'))radio.checked=transportMode(radio.value)===next;}}else if(previousDayChoice!==null){for(const radio of group.querySelectorAll('[name=delivery]'))radio.checked=radio.value===previousDayChoice;previousDayChoice=null;}return restricted;};
  const weekdayName=new Intl.DateTimeFormat('nb-NO',{weekday:'long',timeZone:'UTC'});
@@ -190,7 +195,7 @@ function mountRentalDelivery(form){
   weekdayNotice.innerHTML=informationBoxMarkup(minimum?'Helgeleie – minimum to døgn':heading,explanation+cost+' Endelig avtale bekreftes i tilbudet.','i');
  };
 
- const addressNotice=document.createElement('p');addressNotice.className='hint';addressNotice.textContent='Fakturaadressen brukes også til transport med mindre du oppgir en annen adresse. Kjøretiden beregnes med Google Maps.';addressNotice.id='rentalAddressPrivacy';address.setAttribute('aria-describedby',addressNotice.id);address.closest('label').after(addressNotice);
+ const addressNotice=document.createElement('p');addressNotice.className='hint';addressNotice.textContent='Når du velger transport med prisberegning, sender vi transportadressen til Google Maps før du sender forespørselen. Vi bruker fakturaadressen hvis du ikke oppgir en annen. Ved egen henting og retur sendes ingen adresse til Google.';addressNotice.id='rentalAddressPrivacy';address.setAttribute('aria-describedby',addressNotice.id);address.closest('label').after(addressNotice);
  const result=group.querySelector('[role="status"]'),dialog=form.closest('dialog');let enabled=null,revision=0,timer,controller,pendingKey='',wasLocked=false,previousChoice=choices[0][0],retryAfter=0;
  // Autofill can update the whole address while the customer is still editing their name.
  const contactNames=new Set(['name','email','phone','company','address','postalCode','postalCity']);
@@ -232,9 +237,10 @@ function mountRentalDelivery(form){
    field.setCustomValidity(editing&&!complete(field.value.trim())?'Oppgi gateadresse, postnummer og poststed.':'');
   }
  };
- const addressKey=()=>JSON.stringify(legs.map(addressFor));
+ const selectedLegs=()=>choiceLegs(selected());
+ const addressKey=()=>JSON.stringify([transportMode(),...selectedLegs().map(addressFor)]);
  const readyFor=leg=>overrideFor(leg)?complete(addressFor(leg)):billingReady();
- const ready=()=>legs.some(readyFor);
+ const ready=()=>selectedLegs().length>0&&selectedLegs().every(readyFor);
  const billingReady=()=>address.value.trim().length>=3&&/^[0-9]{4}$/.test(form.querySelector('[name="postalCode"]').value)&&form.querySelector('[name="postalCity"]').value.trim().length>=2;
  const tariffs=new Map();
  const routeKey=address=>address.normalize('NFKC').trim().toLocaleLowerCase('nb-NO').replace(/[\s,]+/g,' ');
@@ -302,7 +308,7 @@ function mountRentalDelivery(form){
   const crew=requiresTwoPeople(deliverySelection?.basket||{},deliverySelection?.products||[])?'twoPeople':'onePerson';
   for(const [i,choice] of choices.entries()){
    const current=quoteFor(choice,crew);
-   group.querySelector('[data-delivery-price="'+i+'"]').innerHTML=choice[2]===0?'0 kr':choice[2]===null?'Avklares':load.manual?'Avklares':transportPolicy(transportMode(choice[0])).manual?'Må beregnes':current&&!current.manual?priceMarkup(current.total):current?.manual?'Må beregnes':choiceLegs(choice).every(readyFor)?(enabled===false||Date.now()<retryAfter?'Avklares i tilbudet':'Beregner …'):'Adresse kreves';
+   group.querySelector('[data-delivery-price="'+i+'"]').innerHTML=choice[2]===0?'0 kr':choice[2]===null?'Avklares':load.manual?'Avklares':transportPolicy(transportMode(choice[0])).manual?'Må beregnes':current&&!current.manual?priceMarkup(current.total):current?.manual?'Må beregnes':choice!==selected()?'Velg for pris':choiceLegs(choice).every(readyFor)?(enabled===false||Date.now()<retryAfter?'Avklares i tilbudet':'Beregner …'):'Adresse kreves';
   }
   const choice=selected(),current=quoteFor(choice,crew);
   deliveryQuote=choice[2]>0&&transportPolicy().manual?{manual:true,reason:transportPolicy().reason}:choice[2]>0&&load.manual?{manual:true,reason:load.reason}:current;
@@ -327,13 +333,13 @@ function mountRentalDelivery(form){
   if(pendingKey&&pendingKey!==key){revision++;controller?.abort();pendingKey='';}
   if(purchaseOnly()||!routeOptions()||capacity().includedOnly||capacity().manual||!Object.keys(deliverySelection?.basket||{}).length){if(pendingKey){revision++;controller?.abort();pendingKey='';}render();return;}
   if(editingContact()){deferredDelivery=true;updated();}else render();
-  if(!enabled||!ready()||!dialog?.open||Date.now()<retryAfter||legs.filter(readyFor).every(leg=>cached(addressFor(leg)))||pendingKey===key)return;
+  if(!enabled||!ready()||!dialog?.open||Date.now()<retryAfter||selectedLegs().filter(readyFor).every(leg=>cached(addressFor(leg)))||pendingKey===key)return;
   if(selected()[2]>0&&!transportPolicy().manual&&!editingContact())result.textContent='Beregner transportpris …';timer=setTimeout(calculate,1800);
  };
  async function calculate(){
   const options=routeOptions();if(!options||purchaseOnly()||!enabled||!ready()||!dialog?.open||capacity().includedOnly||capacity().manual||!Object.keys(deliverySelection?.basket||{}).length||Date.now()<retryAfter)return;const key=addressKey(),current=++revision;pendingKey=key;controller=new AbortController();render();
   try{
-   const addresses=legs.filter(readyFor).map(addressFor).filter(address=>!cached(address));
+   const addresses=selectedLegs().filter(readyFor).map(addressFor).filter(address=>!cached(address));
    const results=await Promise.allSettled([...new Set(addresses)].map(async address=>{
     const response=await fetch('/api/delivery-estimate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({address,visits:1,...options,basket:deliverySelection.basket,customRequest:deliverySelection.customRequest===true}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(12000)])});
     const quote=await response.json();
