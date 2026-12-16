@@ -66,7 +66,9 @@ export async function readHtmlTemplate(name,base=root){
  html=html.replace('</head>','<link rel="stylesheet" href="/mobile-reading.css?v=20261206a"><link rel="stylesheet" href="/desktop-reading.css?v=20261206b"><link rel="stylesheet" href="/product-card-type.css?v=kategorimerker20261209"><link rel="stylesheet" href="/enquiry-audit.css?v=kjopfjern20261206"></head>');
  // Refresh the corrected image modules and their importers together.
  html=html.replace(/((?:src|href)=["']\/(?:admin\/catalog\-order\.js|app\.js|catalog\-card\-markup\.js|catalog\-filters\.js|catalog\-image\-framing\.js|customer\-info\.js|favorite\-sharing\.js|header\-catalog\-model\.js|header\-tools\.js|home\-search\.js|module\-card\-image\.js|module\-photo\-preview\.js|module\-photo\-profiles\.js|product\-initial\-state\-first\.js|product\-initial\-state\.js|product\-pages\.js|product\-recommendations\.js|purchase\-product\-options\.js|rental\-builder\-options\.js|rental\-catalog\-view\.js|sale\-catalog\-view\.js|shop\.js|sofa\-card\-model\.js|sofa\-cart\-row\.js|styling\/inventory\-control\.js|styling\/styling\.js|styling\/workspace\.js))(?:\?[^"']*)?(["'])/g,'$1?v=images20261215joins2$2');
- html=html.replace(/((?:src|href)=["']\/(?:admin\/catalog-order|app|catalog-filters|rental-catalog-view)\.js)(?:\?[^"']*)?(["'])/g,'$1?v=stockfirst20261216$2');
+ html=html.replace(/((?:src|href)=["']\/(?:admin\/catalog-order|app|catalog-filters|rental-catalog-view)\.js)(?:\?[^"']*)?(["'])/g,'$1?v=stockfirst20261216senzo$2');
+ // Refresh cached sofa card dependencies together with their public entry points.
+ html=html.replace(/((?:src|href)=["']\/(?:module-card-image|sofa-card-model|rental-builder-options|product-recommendations|header-catalog-model|favorite-sharing|product-initial-state|product-pages|header-tools|home-search|shop)\.js)\?v=images20261215joins2(["'])/g,'$1?v=images20261215joins2senzo$2');
  const version=await styleVersion(base);
  return version?html.replace(/(href=["']\/style\.css)(?:\?[^"']*)?(["'])/g,'$1?v='+version+'$2'):html;
 }

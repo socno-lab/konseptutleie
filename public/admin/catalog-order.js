@@ -1,4 +1,4 @@
-import {rentalCatalogView} from '/rental-catalog-view.js?v=stockfirst20261216';
+import {rentalCatalogView} from '/rental-catalog-view.js?v=stockfirst20261216senzo';
 import {configureSiteSettings,sortProducts} from '/site-settings.js?v=produktvalg2';
 import {purposes} from '/rental-purpose-model.js?v=produktvalg2';
 import {rememberCardOrder,validateCatalogOrder} from '/catalog-manual-order.js';
