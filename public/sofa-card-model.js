@@ -4,6 +4,7 @@ import {ratePlan} from './catalog-model.js?v=longrent20261026';
 // A cover is an exact, known arrangement, not a price for its first module.
 // New admin photos must have their pictured contents checked before being priced.
 const picturedSofas={
+ '/media/bd0130d8268a56eb9fbca74e2571cc01':{obj_jakobsdals_8133680:1},
  '/assets/beige-sofa-tre-moduler.webp':{obj_371e3a52807c452ea1280dafd434b7e4:2,obj_d9314111959a42bf8b7ca3015af09003:1},
  '/media/73c49cd2b92a987fb22ae340307580c7':{obj_4e31c6c5bcca4f91abad27609806ac0f:1},
  '/media/3993f06aed296378b567af4be29bbba1':{obj_7cd158cfb2cf4e51b9f6644ba0544082:1,obj_834d73bb940f495b81853eaf5f7f5a39:1},

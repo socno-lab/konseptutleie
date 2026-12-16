@@ -80,7 +80,7 @@
     "public/mobile-navigation.js": "00f0566a6f7a62c36e8c3384855b8b26eaeadefa4dbe6f194e744bc1837183c0",
     "public/mobile-rental-dates.js": "3a3f2a1ef88f17b3821a8cff3e94d136d42fd0d15aca3b50a7093b117c5379c5",
     "public/module-builder-settings.js": "c3229eb6f98ff902126dcca6ccecc68ba343c74297efeb241b8e5f1a2abddca6",
-    "public/module-card-image.js": "5e48780a2cd284b2a7989c2b3e663cefd459bfe761fd8b9811822b0ad1f275fa",
+    "public/module-card-image.js": "732532330655e6947dfb810770db6098a006b2526ade239cbda3d75dc50ee26b",
     "public/module-joined-profiles.js": "91b9516f89e6e9f81806b08a6c38ad1199a55fc70b33aa23dda536dcfcab9884",
     "public/module-photo-preview.js": "86206a543bebf59b7cbabd78a69f3a56f756831724259e098f77f7e81ca4956a",
     "public/module-photo-profiles.js": "11c009cfb22da194fd5fe8f8617619964dba2e7859de250671e9c991cf1f5cfa",
@@ -139,7 +139,7 @@
     "public/season-page-copy.js": "78d4b70efd31cad487dca75b96e9d43f9717a6b9f2b4b73616e210c2b5305ac9",
     "public/service-model.js": "84051d14506f8ce3065e03e7e00b6571b67238da1eec07df870de3af4ff1aa25",
     "public/site-settings.js": "08b2e5d9c2ae2e5bb57c6f1bd9d3e48c264f97dfd93f4f8d17958fb53aa7353a",
-    "public/sofa-card-model.js": "b7ee756071bb74b171b60b399954d32c0c57e90105a2dce14a89b49d04cb7eff",
+    "public/sofa-card-model.js": "eef089ed2076d03ee9e25533bd72ed98a9438e8fd2379456d3a24c0b16b0635d",
     "public/sofa-cart-row.js": "91e614ad09a7181c9684ed8146a3e12d659c36e35a6c92438426c8760cd2c4f8",
     "public/sofa-layout.js": "4a40855be691fc788562b702abd8fb852c77d69397195306f25ee3ad2f5efbef",
     "public/sofa-model.js": "abbf67ec007889e7f63681cac3808bd823a7c4b2032886b16a7d2a3f2ccd8b02",
@@ -152,5 +152,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "48fb587d5d1163c60b033c4626cf466626743f33c11e49a12ee8c8b35c1b9411"
+  "digest": "f587e40317bdee5d0e7701a7dca2cf309d62a848471ed23e667e034808d22177"
 }

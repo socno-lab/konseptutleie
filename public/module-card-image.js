@@ -3,6 +3,8 @@ import {joinedModuleCover} from './module-joined-profiles.js?v=lagoon20261025';
 // Catalogues and rental alternatives show the same example of a complete sofa.
 export function moduleCardImage(modules){
  if(!modules.length)return '';
+ const offwhite=modules.find(p=>p.id==='obj_jakobsdals_8133680'&&p.image==='/media/bd0130d8268a56eb9fbca74e2571cc01');
+ if(offwhite)return offwhite.image;
  const hyggen=modules.find(p=>p.id==='obj_b5716d8c41bf470db26490d4a7102759'&&p.image==='/media/ee693dc9e180c869575c5d490d61f233');
  if(hyggen)return hyggen.image;
  return joinedModuleCover(modules)||(modules.some(p=>p.category==='Utemøbler')?modules[0].image:modules.flatMap(p=>p.gallery||[])[0]||modules[0].image)||'';
@@ -12,6 +14,7 @@ export function moduleCardImage(modules){
 // Only these exact photos use the profile; new admin uploads keep contain framing.
 // Gallery/detail photos and the module builder must never use this card framing.
 const sofaCovers={
+ '/media/bd0130d8268a56eb9fbca74e2571cc01':[1591,2000,79,1133,1512,1621],
  '/assets/beige-sofa-tre-moduler.webp':[1024,310,0,5,1022,302],
  '/media/ee693dc9e180c869575c5d490d61f233':[1254,1254,80,242,1161,1039],
  '/media/73c49cd2b92a987fb22ae340307580c7':[1591,2000,94,1136,1505,1618],

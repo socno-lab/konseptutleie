@@ -84,3 +84,17 @@ test('unknown photos, missing or unavailable-for-rent components never get a gue
  const differentSeries=products();differentSeries[1].moduleSeries='A different sofa';assert.equal(sofaCardConfiguration(differentSeries),null);
  for(const days of [null,0,-1,1.5,'7',NaN])assert.equal(sofaCardConfiguration(products(),days).selectedTotal,null);
 });
+
+test('Senzo offwhite shows and prices both ends without the optional middle',()=>{
+ const sofa={...base,id:'obj_jakobsdals_8133680',moduleSeries:'Jakobsdals Senzo, offwhite',image:'/media/bd0130d8268a56eb9fbca74e2571cc01',gallery:['/room.webp'],moduleWidth:220,price:1170,weekPrice:3010,monthPrice:5010};
+ const extra={...middle,id:'obj_jakobsdals_8133780',moduleSeries:sofa.moduleSeries,moduleWidth:81,price:610};
+ for(const modules of [[sofa,extra],[extra,sofa]]){
+  assert.equal(moduleCardImage(modules),sofa.image);
+  const quote=sofaCardConfiguration(modules);
+  assert.deepEqual(quote.selection,{[sofa.id]:1});
+  assert.equal(quote.count,2);
+  assert.equal(quote.width,220);
+  assert.equal(quote.price,1170);
+ }
+ assert.equal(sofaCardConfiguration([{...sofa,image:'/new.webp'},extra]),null);
+});
