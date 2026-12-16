@@ -8,14 +8,14 @@ import {completedRental,linkedJob,rentalSummary,jobSummary,thanksStatus} from '.
 import {offerPriceMode,offerAmount,storedOfferAmount,offerTotals} from './offer-prices.js?v=extras2';
 import {shortageReplacementPrice} from './replacement-price.js?v=replacement20261122';
 import {canConfirmReturn} from './return-eligibility.js?v=case5';
-import {nextStepMarkup,nextStepRequirements,nextStep,hasConfirmationChanges} from './enquiry-next-step.js?v=choices2';
+import {nextStepMarkup,nextStepRequirements,nextStep,hasConfirmationChanges} from './enquiry-next-step.js?v=choices3';
 import {enquiryListRow,enquiryListStatus,followUpMarkup,openFollowUp} from './enquiry-list.js?v=extras2';
 import {activityMarkup,progressMarkup,activityDate} from './enquiry-activity.js?v=case5';
 import {adminDateKeys,adminDateFieldMarkup,bindAdminDateFields,collectAdminDates,readAdminDateField,setAdminDateField} from './date-fields.js?v=datevalues20261121';
 import {enquiryLineTotal} from './enquiry-line-pricing.js?v=purposemodal20261122';
 import {configureSiteSettings} from '../site-settings.js?v=produktvalg2';
 import {transportModes,customerVisits} from './transport-model.js';
-import {workflowCopy,isLegacyGeneratedOfferIntro} from './offer-copy.js?v=choices2';
+import {workflowCopy,isLegacyGeneratedOfferIntro} from './offer-copy.js?v=choices3';
 import {defaultTransportDates,transportDatesAfterPeriodChange} from './transport-dates.js?v=adminprices20261121';
 import {enquiryTabs,enquiryGroup,closedLabel,osloToday} from './enquiries-model.js?v=case5';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

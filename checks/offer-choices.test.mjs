@@ -20,7 +20,11 @@ test('alternatives require an explicit choice and only the selected line affects
  validateSend(saved);
  const quote=choicePrices(saved),form=choiceForm(saved);
  const email=workflowEmail({workflow:saved,lines:saved.lines,documentType:'offer'});
- assert.match(email.text,/alle de øvrige produktene tilgjengelig/);
+ assert.match(email.text,/to alternativer til Original[\s\S]*alle de øvrige produktene tilgjengelig/);
+ assert.doesNotMatch(email.text,/Du betaler ikke mer/);
+ const capped=structuredClone(saved);
+ capped.lines[0].choices[1].total=500;
+ assert.match(workflowEmail({workflow:capped,lines:capped.lines,documentType:'offer'}).text,/Du betaler ikke mer/);
  assert.match(email.text,/Bord · 1 stk/);
  assert.match(email.text,/I stedet for Original/);
  assert.equal(quote.max-quote.min,550);
