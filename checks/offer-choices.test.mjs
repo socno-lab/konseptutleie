@@ -5,6 +5,7 @@ import {createMysqlStore} from '../server/store.mjs';
 import {createSubmissionSender} from '../server/submissions.mjs';
 import {editWorkflow,workflowRecord,workflowEmail,validateSend} from '../server/enquiry-workflow.mjs';
 import {choiceForm,resolveChoices} from '../server/offer-choices.mjs';
+import {choiceEditor} from '../public/admin/alternatives.js';
 import {choicePrices} from '../public/admin/choice-prices.js';
 import {offerTotals} from '../public/admin/offer-prices.js';
 const products=['Original','Teppe A','Teppe B','Bord'].map((name,i)=>({id:'choice-'+i,name,stock:i>1?3:0,price:100,category:'Tepper',unavailable:0,active:true,dimensions:{width:200,length:290},image:'/assets/addon-pillow.png'}));
@@ -126,4 +127,24 @@ test('adding choices after a shortage replacement keeps the original request and
  assert.match(choiceForm(revised).sets[0].options[1].difference,/290 kr rimeligere/);
  assert.match(choiceForm({...revised,purpose:'bedrift'}).sets[0].options[1].difference,/232 kr rimeligere/);
  for(const i of [-1,0,1])assert.equal(resolveChoices(revised,[i]).selected[0].original,'Original');
+});
+
+test('skip defaults on for multiple lines and respects an explicit opt-out after save',()=>{
+ const r=base(),draft=data(r);
+ const checked=(record)=>/class="alt-skip" checked/.test(choiceEditor(record,record.lines[0],()=>''));
+ assert.ok(checked(r));
+ assert.ok(!checked({...r,lines:r.lines.slice(0,1)}));
+ draft.lines[0].key='0';draft.lines[1].key='1';
+ draft.lines[0].allowSkip=false;
+ const saved=editWorkflow(r,draft,products);
+ assert.ok(!checked(saved));
+ assert.ok(!choiceForm(saved).sets[0].options.some(o=>o.index===-1));
+ draft.lines[0].allowSkip=true;
+ const enabled=editWorkflow(saved,draft,products);
+ assert.ok(checked(enabled));
+ assert.ok(choiceForm(enabled).sets[0].options.some(o=>o.index===-1));
+ draft.lines.pop();
+ const single=editWorkflow(enabled,draft,products);
+ assert.ok(!checked(single));
+ assert.throws(()=>resolveChoices(single,[-1]));
 });

@@ -15,10 +15,11 @@ export function choiceCard(c,attrs){
 }
 export function choiceEditor(r,l,attrs){
  if(['accepted','confirmed','completed','cancelled'].includes(r.status))return '';
+ const allowSkip=r.lines.length>1&&l.allowSkip!==false;
  return `<div class="alt-area"><button type="button" class="button button-outline alt-add">Legg til alternativ</button>
  <div class="alt-list">${(l.choices||[]).map(c=>choiceCard(c,attrs)).join('')}</div>
  <div class="alt-settings"><p>Kunden velger ett av alternativene i stedet for ${esc(l.originalName||l.name)}.${l.originalId&&l.id!==l.originalId?' Det tidligere forslaget «'+esc(l.name)+'» er ikke med i valget.':''} Antallet følger varelinjen.</p>
- <label><input type="checkbox" class="alt-skip" ${l.allowSkip?'checked':''}> Kunden kan utelate varen hvis andre varer er med</label>
+ <label><input type="checkbox" class="alt-skip" ${allowSkip?'checked':''}> Kunden kan utelate varen hvis andre varer er med</label>
  <label>Ved skriftlig aksept utenfor nettsiden<select class="alt-manual"><option value="">Kunden velger på nettsiden</option></select></label></div></div>`;
 }
 export function readAlternatives(row,draft,products,grossInput,record){
@@ -36,8 +37,11 @@ export function readAlternatives(row,draft,products,grossInput,record){
  });
  row.querySelector('.replaceLine').disabled=!!cards.length||record.status==='cancelled';
  if(!cards.length)return;
- row.querySelector('.alt-skip').disabled=draft.lines.length===1||record.status==='cancelled';
- line.allowSkip=draft.lines.length>1&&row.querySelector('.alt-skip').checked;
+ const skip=row.querySelector('.alt-skip');
+ skip.disabled=draft.lines.length===1||record.status==='cancelled';
+ if(draft.lines.length===1)skip.checked=false;
+ // A lone line cannot be skipped. Leave the preference unset until another line is added.
+ line.allowSkip=draft.lines.length>1?skip.checked:undefined;
  const select=row.querySelector('.alt-manual'),old=select.value;
  select.length=1;
  for(const c of line.choices)select.add(new Option(c.name,c.id));

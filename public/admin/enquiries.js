@@ -1,4 +1,4 @@
-import {choiceEditor,choiceCard,readAlternatives,manualSelections,selectedMarkup} from './alternatives.js?v=choices2';
+import {choiceEditor,choiceCard,readAlternatives,manualSelections,selectedMarkup} from './alternatives.js?v=choices5';
 import {hasChoices,choicePrices} from './choice-prices.js?v=choices2';
 import {planLabel} from './purchase-delivery.js';
 import {effectiveReview,overviewBar,editBlock,deliveryBlock,lineSummary,productHeader,updateOverview,bindOverview} from './enquiry-overview.js?v=choices1';
