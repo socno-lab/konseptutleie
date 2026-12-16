@@ -1,7 +1,7 @@
 // Source-bound extents with safety halo: [width,height,left,top,right,bottom].
 export const catalogImageBounds={
- "/assets/quadrato-3-seter-bohus.jpg": [400,400,34,137,366,264],
- "/assets/sando-3-seter-bohus.jpg": [400,400,34,140,366,259],
+ "/assets/quadrato-3-seter.jpg": [400,400,34,137,366,264],
+ "/assets/sando-3-seter.jpg": [400,400,34,140,366,259],
  "/assets/skansnas-lys.webp": [400,400,95,17,339,386],
  "/assets/skansnas-brun.webp": [400,400,95,17,338,386],
  "/media/5b3fc5442dea0fba8e635126819decda": [400,400,58,40,345,375],

@@ -20,7 +20,7 @@
     "public/catalog-card-markup.js": "a2f4c3b8a5e205383222ff52568839e39fe68a65ce4b899e6a974e5d56105f4f",
     "public/catalog-filter-count.js": "5298e5b646ad1fb89114280715688ae15e31c84357763cb573980993b57b2be4",
     "public/catalog-filters.js": "adea23bb015079142cd45c9945c1ec6db0fe845b0e2499f3fc7b012c9457acda",
-    "public/catalog-image-bounds.js": "b6812f631f16850614f2d6b7ef2866cf302e99ee5b1d64baf06d2b01cf63637b",
+    "public/catalog-image-bounds.js": "54afd33b28dcf1acd27d4a412b3e7fb817b582d1f1d6c173f8ecfe50b5a1c837",
     "public/catalog-image-framing.js": "f44192b2ad72d83fbc34bfb2bba9aba4335e513ca947651756771647b46019e8",
     "public/catalog-intro.js": "f9cb15522895f41cfaf74e02d9ceb47f5973db4a8f9d6b7b2176b368e1186355",
     "public/catalog-link-target.js": "bb5af6a6a1e7f17d753d449fc5f8080a37fe7212d05bea56f7f32a49dc01a949",
@@ -152,5 +152,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "8e0f3c27900cf18eeaa56daa688323d42cc58d4e9284682a286e1eecf02ea7dd"
+  "digest": "46b3f00e84644035477bc289ebdc173290739ebfcc546d8da3f41bfb3048e9e6"
 }

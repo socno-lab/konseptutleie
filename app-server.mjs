@@ -442,6 +442,9 @@ export function createServer(options={}){
    if(pathname==='/api/site-settings'){if(req.method!=='GET')return out(405,{error:'Metoden støttes ikke.'});const data=await readPublicCatalog();return out(200,{settings:data.settings});}
    if(pathname==='/api/catalog'){const data=await readPublicCatalog();return out(200,{...data,canAdmin:store.enabled&&await authenticated()});}
    if(pathname.startsWith('/api/'))return out(404,{error:'Fant ikke endepunktet.'});
+   // Keep links in existing offers and cached product cards working.
+   const oldSofaPhoto=/^\/(assets|cart-image\/(?:320|640))\/((?:quadrato|sando)-3-seter)-bohus\.jpg$/.exec(pathname);
+   if(oldSofaPhoto&&['GET','HEAD'].includes(req.method))return send(308,'','text/plain',{Location:'/'+oldSofaPhoto[1]+'/'+oldSofaPhoto[2]+'.jpg'});
    const cartImage=/^\/cart-image\/(320|640)\/([\w.-]+\.(?:jpe?g|png|webp|avif))$/i.exec(pathname);
    if(cartImage)pathname='/assets/'+cartImage[2];
    const media=pathname.match(/^\/media\/([a-f0-9]{32})$/);
