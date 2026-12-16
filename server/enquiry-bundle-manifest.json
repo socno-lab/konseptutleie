@@ -4,13 +4,13 @@
     "/enquiry-review.js?v=rentnoreview20261122",
     "/header-tools.js?v=images20261215joins2senzohyggen",
     "/mobile-navigation.js?v=fest20261114",
-    "/app.js?v=personvern20261216",
+    "/app.js?v=utkast20261216",
     "/image-viewer.js?v=bildevisning20261128"
   ],
   "sources": {
     "public/addon-model.js": "d72b3e4e1df21673714a74f0a0255572d3552a3ffed292eff1a4d0554e922495",
     "public/addon-purchase-model.js": "2ad057c7debeb6fe820a8af2d2801b4b9ed17f6fc0b326e4d862f75ab60b6423",
-    "public/app.js": "a7eb064ddda6c228c8bd608ca00ae5bc3390109a3388b45e273927b84e12b724",
+    "public/app.js": "9872de4ea628d707250a005df13bdd91fac19a2720172de6b8ecbf4118331654",
     "public/business-purchase-model.js": "6cb224c04230df8ec682dd7f2b2b1005c313326cbbef9f19f28e7637833fb071",
     "public/buyout-model.js": "ee22a9cd7f4faa2369599af5948f6c05300978f9cf9960035ab96c83c49e6f58",
     "public/card-favorite-markup.js": "01e2dca55f40694a911eedeb78b2ae51056cf9f0cbea812d09358e516e1e8cbb",
@@ -43,8 +43,8 @@
     "public/content-hero-image.js": "b6f7466d0feac3bd8412da39ee3571d4b0c37d6e484cb1c166b6acacb132248c",
     "public/content-page.js": "26ead779068ccaabfeb95fb9b38e325e0f1f9f4972f9bf11bfa3a47b22d083f1",
     "public/copacabana-photo-parts.js": "58c1af448a04953fdfc51bd9c2da5ecc0c2cbbcaf7d6c76be426640a0f145b20",
-    "public/customer-info.js": "51e54d7aa818e06ad4cfef378c20d194fffa49fd5ee94cdf2a46540256c94949",
-    "public/customer-information-content.js": "242923386ff848510f4f7c3219d1620179fe9f7b79a16b3a694df77019e51471",
+    "public/customer-info.js": "5d0062bf4a277e0a82929c158b7d45dbd88681c23ccacb7c1aba8f7020205d91",
+    "public/customer-information-content.js": "cd84bc41033294d5485af685c719e43ec0a7782cb60cd3e1f9cd0df0960a0ec5",
     "public/customer-transport-plan.js": "cbfcb44f4abb35d786152233356b5aa482f9829306939bf315794e6092d0c771",
     "public/decor-examples.js": "1cf24f26e7ec9c4bfaee91ab55b17566981fe1e450e646e2161ec4e110babc36",
     "public/delivery-model.js": "58fe0378a20d353bac01734e15fa8ebb1a6bd31e0b90540ac67f4465ee1f7837",
@@ -52,7 +52,7 @@
     "public/dialog-scroll-lock.js": "1102f62e158ec2de2da5ab15d6fb6f940d846de0ac32b600926c2d4526691efd",
     "public/discount-ui.js": "d2071b74b346c0a23ea0731496fbc78404c6ee030d0bc5e43124e57733164ed3",
     "public/enquiry-copy.js": "609ee9bb138aeaa5653ef37ffc62b8b0b470f9007e1d3a9c299589eb80aa6683",
-    "public/enquiry-flow.js": "16bb39dc69d0ee6bb75e743acc25dec4382efb06ac5b999d135e1c9488c3c0d0",
+    "public/enquiry-flow.js": "5d012dd446395abf714b7b8c390011e756b3be6b46ddccecac1263da7b069ee4",
     "public/enquiry-price-model.js": "5634f3dec011ea9293b16d7b1b3b8d6f4066e3c339f3ea0c24ef59285c707698",
     "public/enquiry-product-visit.js": "d4397e16e92b9983bde66526688eaaf7f46c2f0384098b1115801f42bdfacb45",
     "public/enquiry-review.js": "be0a240fe114fd58f9a8743b48fe9766406cb59e068104bcb82579590f16a5cf",
@@ -96,7 +96,7 @@
     "public/page-validation.js": "c948ae873e9021c136fd75b1ff44bce6eae8a440513063e145e9079ac180e121",
     "public/price-display-markup.js": "c652933fd1b92e20fef161fd64d4024bed38314d49d5a5bff7f9a274d09efd3d",
     "public/price-display-model.js": "2aa77aa3a58c3ac1d88cc0c645fc9c29b353ccc20e5308d29b41dd6d3b975ffb",
-    "public/pricing-scope-hint.js": "039b967b93d5598f9061f63339aab0cc2c693b1436510c5c72310a3eca7b8d06",
+    "public/pricing-scope-hint.js": "f3c55d0fceb52a746f9724d63260e6e1e5c00aed1fce8be6c24fecefdd291a1b",
     "public/product-carousel-markup.js": "0e64a857d53e395f2d145d8cbb97f26703d3fa48a5bdb05ca96ef5974cd3e7cc",
     "public/product-carousel.js": "31b8482e12890a34c51b7f0c9a009cc38d7e85f9ef01b68f052e1260d1497246",
     "public/product-dimensions.js": "b9b1b7d38cef163be063506d643fd39cfa6089c26763a426ebcbf25779216234",
@@ -104,7 +104,7 @@
     "public/product-image-descriptions.js": "c3db80e959ee698f06f66a5fa8f5802eb40cf9dcc05552b185efd83f301be8a8",
     "public/product-image-loading.js": "3049be5fa0d1f17a34ba6e6a6d2b41844197341304da53c5913570145c7bd793",
     "public/product-page-model.js": "04657f33a028ca81a47ba169d941e10b3568d0a043b91f8a7cdc6537ce7d8aa4",
-    "public/product-pages.js": "a861abd7aa11f1856bc14649b1c537c3d91614c929ffa84cc87a989fc407688b",
+    "public/product-pages.js": "f0acdaed769881e6c421473b33ecd3c8b738778c13303a16276d46413985b7f6",
     "public/product-period-markup.js": "8d971e84af611f34cd1d706e897137781da3dd68eaa334d28c22d0babe72bd04",
     "public/product-period-order.js": "5f1f52875646fa24807693c0e3fe8651eb560f41b62f680c92c1cbb65dc64e77",
     "public/product-recommendations.js": "ed7f0214223fb45f1b56f9e40ca3c9f9c5527ac881ed4097946f998598671628",
@@ -155,5 +155,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "7f26206a18728af94519c2db3f340dd9b1eda25ef55dc8d23cfdf75a90702d2a"
+  "digest": "c088b2219dc79e590bb6cccf80ff614bbcb5f300d286709769fb0ae2889adf1d"
 }

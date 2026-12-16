@@ -24,13 +24,14 @@ function environment(t){
 }
 function makeForm(values={}){
  const form=new Element();form.elements=Object.entries({name:'',occasion:'Annet',start:'',end:'',stylist:'yes',stylingNotes:'',rentalTermsAccepted:'v1',termsAccepted:'v1',deliveryToken:'',website:'',...values}).map(([name,value])=>Object.assign(new Element(),{name,value,type:['stylist','rentalTermsAccepted','termsAccepted'].includes(name)?'checkbox':'text'}));
+ form.elements.find(f=>f.name==='name').closest=()=>({after:label=>{form.remember=label.children[0];}});
  for(const field of form.elements){field.parentElement=form;field.form=form;}form.elements.namedItem=name=>form.elements.find(field=>field.name===name);return form;
 }
 function coupon(){const elements=Object.fromEntries(['input','#couponApply','#couponRemove','#couponStatus','#couponTotals'].map(selector=>[selector,new Element()]));return {elements,querySelector:selector=>elements[selector],set innerHTML(value){}};}
 const flow=()=>mountEnquiryFlow({cartId:'cart',formId:'form',mode:'rent'});
 
 test('enquiry navigation preserves explicit stylist choice and notes without consent or transport credentials',t=>{
- const env=environment(t),first=makeForm({name:'Test',occasion:'Bedrift',stylingNotes:'Hjelp med oppsett',deliveryToken:'private-transport-token'});env.setForm(first);flow();
+ const env=environment(t),first=makeForm({name:'Test',occasion:'Bedrift',stylingNotes:'Hjelp med oppsett',deliveryToken:'private-transport-token'});env.setForm(first);flow();first.remember.checked=true;
  const occasion=first.elements.namedItem('occasion');assert.equal(occasion.value,'');occasion.value='Bedrift';occasion.dispatchEvent(new Event('change',{bubbles:true}));
  for(const name of ['stylist','rentalTermsAccepted','termsAccepted'])first.elements.namedItem(name).checked=true;
  first.elements.namedItem('stylist').dispatchEvent(new Event('change',{bubbles:true}));
@@ -52,7 +53,7 @@ test('draft restore ignores malformed values and never restores excluded fields 
 });
 
 test('legacy occasion drafts are ignored without losing contact, dates or styling details',t=>{
- const env=environment(t),key='konsept-enquiry-draft-rent';env.storage.set(key,JSON.stringify({occasion:'Messe og stand',name:'Testkunde',email:'test@example.invalid',start:'2030-01-01',end:'2030-01-07',stylist:true,stylingNotes:'Behold stilønsket'}));
+ const env=environment(t),key='konsept-enquiry-draft-rent';env.storage.set(key,JSON.stringify({rememberDetails:true,occasion:'Messe og stand',name:'Testkunde',email:'test@example.invalid',start:'2030-01-01',end:'2030-01-07',stylist:true,stylingNotes:'Behold stilønsket'}));
  const form=makeForm({email:''});env.setForm(form);const mounted=flow();
  assert.equal(form.elements.namedItem('occasion').value,'');assert.equal(mounted.restoredField('occasion'),false);
  for(const [name,value]of Object.entries({name:'Testkunde',email:'test@example.invalid',start:'2030-01-01',end:'2030-01-07',stylingNotes:'Behold stilønsket'})){assert.equal(form.elements.namedItem(name).value,value);assert.equal(mounted.restoredField(name),true);}
@@ -62,7 +63,7 @@ test('legacy occasion drafts are ignored without losing contact, dates or stylin
 
 test('only an occasion field change confirms a choice and navigation preserves that explicit choice',t=>{
  const env=environment(t),key='konsept-enquiry-draft-rent',form=makeForm();env.setForm(form);flow();const occasion=form.elements.namedItem('occasion');
- assert.equal(occasion.value,'');occasion.value='Bedrift';form.elements.namedItem('name').dispatchEvent(new Event('change',{bubbles:true}));assert.equal(JSON.parse(env.storage.get(key)).occasionConfirmed,false);
+ assert.equal(occasion.value,'');occasion.value='Bedrift';form.remember.checked=true;form.elements.namedItem('name').dispatchEvent(new Event('change',{bubbles:true}));assert.equal(JSON.parse(env.storage.get(key)).occasionConfirmed,false);
  occasion.dispatchEvent(new Event('input',{bubbles:true}));env.window.dispatchEvent(new Event('pagehide'));assert.equal(JSON.parse(env.storage.get(key)).occasion,'');
  occasion.dispatchEvent(new Event('change',{bubbles:true}));form.elements.namedItem('name').value='Ny kunde';form.elements.namedItem('name').dispatchEvent(new Event('input',{bubbles:true}));env.window.dispatchEvent(new Event('pagehide'));
  assert.equal(JSON.parse(env.storage.get(key)).occasion,'Bedrift');assert.equal(JSON.parse(env.storage.get(key)).occasionConfirmed,true);
@@ -75,7 +76,7 @@ test('only an occasion field change confirms a choice and navigation preserves t
 test('occasion confirmation requires an exact true marker and a nonempty saved value',t=>{
  const env=environment(t),key='konsept-enquiry-draft-rent';
  for(const saved of [{occasion:'Annet'},{occasion:'Annet',occasionConfirmed:'true'},{occasion:'Annet',occasionConfirmed:false},{occasion:'',occasionConfirmed:true},{occasion:'   ',occasionConfirmed:true}]){
-  env.storage.set(key,JSON.stringify({...saved,name:'Behold meg'}));const form=makeForm();env.setForm(form);const mounted=flow();assert.equal(form.elements.namedItem('occasion').value,'');assert.equal(form.elements.namedItem('name').value,'Behold meg');assert.equal(mounted.restoredField('occasion'),false);form.elements.namedItem('name').dispatchEvent(new Event('input',{bubbles:true}));assert.equal(JSON.parse(env.storage.get(key)).occasionConfirmed,false);
+  env.storage.set(key,JSON.stringify({...saved,rememberDetails:true,name:'Behold meg'}));const form=makeForm();env.setForm(form);const mounted=flow();assert.equal(form.elements.namedItem('occasion').value,'');assert.equal(form.elements.namedItem('name').value,'Behold meg');assert.equal(mounted.restoredField('occasion'),false);form.elements.namedItem('name').dispatchEvent(new Event('input',{bubbles:true}));assert.equal(JSON.parse(env.storage.get(key)).occasionConfirmed,false);
  }
  env.storage.set(key,JSON.stringify({occasion:'Annet',occasionConfirmed:true}));const form=makeForm();env.setForm(form);flow();assert.equal(form.elements.namedItem('occasion').value,'Annet');
 });
@@ -154,4 +155,19 @@ test('synchronous quote failures notify failure and completion, and absent targe
  const target=coupon(),discount=mountDiscount(target,()=>({mode:'buy',basket:{chair:1}}),{onChange:value=>events.push(value)});
  assert.equal(await discount.refresh(),null);assert.deepEqual(events,[{code:'TEST10',pending:true,result:null},{code:'TEST10',pending:true,result:null},{code:'TEST10',pending:false,result:null}]);assert.match(target.elements['#couponStatus'].textContent,/Simulert nettverksfeil/);
  let callbacks=0;const absent=mountDiscount(null,()=>{assert.fail('absent target does not read payload');},{onChange(){callbacks++;}});assert.equal(callbacks,0);assert.deepEqual(absent.state(),{code:'',pending:false,result:null});assert.equal(await absent.refresh(),null);absent.clear();assert.deepEqual(absent.lines(),[]);assert.equal(absent.code(),'');
+});
+
+test('private fields require a deliberate choice and are removed on withdrawal in both carts',t=>{
+ const env=environment(t);
+ for(const mode of ['rent','buy']){
+  const key='konsept-enquiry-draft-'+mode,form=makeForm({address:'',notes:'',customRequest:''});
+  env.storage.set(key,JSON.stringify({name:'Legacy',rememberDetails:'true'}));
+  env.setForm(form);const mounted=mountEnquiryFlow({cartId:'cart',formId:'form',mode});
+  assert.equal(form.remember.checked,false);assert.equal(form.elements.namedItem('name').value,'');
+  for(const k of ['name','address','notes','customRequest'])form.elements.namedItem(k).value='Private';
+  env.window.dispatchEvent(new Event('pagehide'));assert.doesNotMatch(env.storage.get(key),/Private|Legacy/);
+  form.remember.checked=true;form.remember.dispatchEvent(new Event('change'));assert.equal(JSON.parse(env.storage.get(key)).address,'Private');
+  form.remember.checked=false;form.remember.dispatchEvent(new Event('change'));env.window.dispatchEvent(new Event('pagehide'));
+  assert.doesNotMatch(env.storage.get(key),/Private/);assert.equal(form.elements.namedItem('address').value,'Private');mounted.clearDraft();
+ }
 });

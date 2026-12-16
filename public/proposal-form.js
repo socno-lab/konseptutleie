@@ -4,17 +4,22 @@ const form=document.getElementById('proposalForm'),main=document.getElementById(
 const draftKey='konsept-proposal-draft-v1',fields=['customRequest','period','place','budget','name','email','phone','company'];
 const read=(storage,key,fallback)=>{try{return JSON.parse(storage.getItem(key)||'null')||fallback;}catch{return fallback;}};
 const basket=read(localStorage,'konsept-cart-v1',{}),count=basket&&typeof basket==='object'&&!Array.isArray(basket)?Object.values(basket).filter(q=>Number.isInteger(q)&&q>0).reduce((a,b)=>a+b,0):0;
-if(count){try{const saved=JSON.parse(sessionStorage.getItem('konsept-custom-request-v1')||'null');sessionStorage.setItem('konsept-custom-request-v1',JSON.stringify({active:true,text:typeof saved?.text==='string'?saved.text.slice(0,3000):''}));}catch{}location.replace('/foresporsel.html');}else{
- const custom=read(sessionStorage,'konsept-custom-request-v1',{}),rent=read(sessionStorage,'konsept-enquiry-draft-rent',{}),draft=read(sessionStorage,draftKey,null);
- const initial=proposalInitialValues({draft,rent,custom});
+if(count){try{const saved=JSON.parse(sessionStorage.getItem('konsept-custom-request-v1')||'null');sessionStorage.setItem('konsept-custom-request-v1',JSON.stringify({active:true,preset:true,text:saved?.preset===true&&typeof saved.text==='string'?saved.text.slice(0,3000):''}));}catch{}location.replace('/foresporsel.html');}else{
+ const preset=read(sessionStorage,'konsept-custom-request-v1',{}),custom=preset.preset===true?preset:{},stored=read(sessionStorage,draftKey,null);
+ const draft=stored?.rememberDetails===true?stored:null;
+ const remember=document.createElement('input');remember.type='checkbox';remember.autocomplete='off';remember.checked=!!draft;
+ const label=document.createElement('label');label.className='check-label';label.append(remember,' Husk utkastet med kontaktopplysninger og fritekst i denne fanen til jeg sender. Fjern krysset for å slette utkastet.');
+ form.querySelector('[type="submit"]').before(label);
+ if(!draft)try{sessionStorage.removeItem(draftKey);}catch{}
+ const initial=proposalInitialValues({draft,custom});
  if(initial.customRequest?.trim()==='Jeg ønsker et forslag til julepynt tilpasset våre lokaler.')initial.customRequest='';
  for(const key of fields)if(typeof initial[key]==='string')form.elements.namedItem(key).value=initial[key];
  // A free-form enquiry is separate from the product basket, including old drafts.
- try{sessionStorage.setItem('konsept-custom-request-v1',JSON.stringify({active:false,text:typeof custom.text==='string'?custom.text:''}));}catch{}
+ try{sessionStorage.setItem('konsept-custom-request-v1',JSON.stringify({active:false,preset:true,text:typeof custom.text==='string'?custom.text:''}));}catch{}
  const badge=document.getElementById('count');if(badge)badge.textContent='0';
  document.getElementById('openCart')?.addEventListener('click',()=>main.scrollIntoView({behavior:'smooth'}));
- const saveDraft=()=>{const value=Object.fromEntries(fields.map(key=>[key,form.elements.namedItem(key).value]));try{sessionStorage.setItem(draftKey,JSON.stringify({...value,periodSource:'customer'}));}catch{}};
- form.addEventListener('input',saveDraft);window.addEventListener('pagehide',saveDraft);
+ const saveDraft=event=>{if(event?.type==='pagehide'&&read(sessionStorage,draftKey,null)?.rememberDetails!==true)return;if(!remember.checked){try{sessionStorage.removeItem(draftKey);}catch{}return;}const value=Object.fromEntries(fields.map(key=>[key,form.elements.namedItem(key).value]));try{sessionStorage.setItem(draftKey,JSON.stringify({...value,rememberDetails:true,periodSource:'customer'}));}catch{}};
+ remember.addEventListener('change',saveDraft);form.addEventListener('input',saveDraft);window.addEventListener('pagehide',saveDraft);
  let busy=false;
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(busy)return;

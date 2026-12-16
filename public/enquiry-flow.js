@@ -1,10 +1,21 @@
 import {osloToday} from './rental-dates.js?v=launch20261024';
 const allowed=new Set(['start','end','deliveryDate','pickupDate','occasion','name','email','phone','company','address','postalCode','postalCity','deliveryOverride','pickupOverride','deliveryAddress','pickupAddress','notes','delivery','shipping','stylist','stylingNotes','customRequest']);
+const privateFields=new Set(['name','email','phone','company','address','postalCode','postalCity','deliveryOverride','pickupOverride','deliveryAddress','pickupAddress','notes','stylingNotes','customRequest']);
 export function mountEnquiryFlow({cartId,formId,mode}){
  const cart=document.getElementById(cartId),form=document.getElementById(formId),page=location.pathname==='/foresporsel.html',key='konsept-enquiry-draft-'+mode;
  if(!cart||!form)return {open(){},update(){},clearDraft(){},restoredField:()=>false};
  const css=document.createElement('link');css.rel='stylesheet';css.href='/enquiry-page.css?v=focusstable20261122';if(!document.querySelector('link[href="'+css.href.replace(location.origin,'')+'"]'))document.head.append(css);
  let saved={};try{const value=JSON.parse(sessionStorage.getItem(key)||'{}');if(value&&typeof value==='object'&&!Array.isArray(value))saved=value;}catch{}
+ const remember=document.createElement('input');remember.type='checkbox';remember.autocomplete='off';
+ remember.checked=saved.rememberDetails===true;
+ const label=document.createElement('label');label.className='check-label';
+ label.append(remember,' Husk kontaktopplysninger, adresser og fritekst i denne fanen til jeg sender forespørselen. Fjern krysset for å slette den lagrede kopien.');
+ form.elements.namedItem('name')?.closest?.('.two')?.after(label);
+ if(!remember.checked){
+  let changed=false;
+  for(const field of privateFields)if(Object.hasOwn(saved,field)){delete saved[field];changed=true;}
+  if(changed)try{sessionStorage.setItem(key,JSON.stringify(saved));}catch{}
+ }
  if(mode==='rent')try{const period=JSON.parse(localStorage.getItem('konsept-rental-period-v1')||'{}');for(const name of ['start','end'])if(!saved[name]&&typeof period[name]==='string')saved[name]=period[name];}catch{}
  if(mode==='rent'&&typeof saved.start==='string'&&saved.start&&saved.start<osloToday()){
   for(const name of ['start','end','deliveryDate','pickupDate'])saved[name]='';
@@ -15,7 +26,13 @@ export function mountEnquiryFlow({cartId,formId,mode}){
  const restored=new Set();
  for(const field of form.elements){if(!allowed.has(field.name))continue;if(mode==='rent'&&field.name==='occasion'&&!confirmedOccasion){field.value='';continue;}const value=saved[field.name];if(field.type==='checkbox'){if(typeof value!=='boolean')continue;field.checked=value;}else{if(typeof value!=='string')continue;if(field.type==='radio')field.checked=field.value===value;else field.value=value;}restored.add(field.name);}
  for(const field of form.elements)if(restored.has(field.name))field.dispatchEvent(new Event('change',{bubbles:true}));
- const store=event=>{if(mode==='rent'&&event?.type==='change'&&event.target?.name==='occasion')confirmedOccasion=event.target.value.trim()?event.target.value:'';const draft={};for(const field of form.elements)if(allowed.has(field.name)&&(field.type!=='radio'||field.checked))draft[field.name]=field.type==='checkbox'?field.checked:field.value;if(mode==='rent'){draft.occasionConfirmed=!!confirmedOccasion&&draft.occasion===confirmedOccasion;if(!draft.occasionConfirmed)draft.occasion='';}try{sessionStorage.setItem(key,JSON.stringify(draft));}catch{}if(mode==='rent')try{localStorage.setItem('konsept-rental-period-v1',JSON.stringify({start:draft.start||'',end:draft.end||''}));}catch{}};
+ const store=event=>{
+  // A restored history entry must not re-create a withdrawn private draft.
+  if(remember.checked&&event?.type==='pagehide')try{
+   if(JSON.parse(sessionStorage.getItem(key)||'null')?.rememberDetails!==true)remember.checked=false;
+  }catch{remember.checked=false;}
+  if(mode==='rent'&&event?.type==='change'&&event.target?.name==='occasion')confirmedOccasion=event.target.value.trim()?event.target.value:'';const draft=remember.checked?{rememberDetails:true}:{};for(const field of form.elements)if(allowed.has(field.name)&&(remember.checked||!privateFields.has(field.name))&&(field.type!=='radio'||field.checked))draft[field.name]=field.type==='checkbox'?field.checked:field.value;if(mode==='rent'){draft.occasionConfirmed=!!confirmedOccasion&&draft.occasion===confirmedOccasion;if(!draft.occasionConfirmed)draft.occasion='';}try{sessionStorage.setItem(key,JSON.stringify(draft));}catch{}if(mode==='rent')try{localStorage.setItem('konsept-rental-period-v1',JSON.stringify({start:draft.start||'',end:draft.end||''}));}catch{}};
+ remember.addEventListener('change',()=>{if(!remember.checked)try{sessionStorage.removeItem(key);}catch{}store();});
  const storeOwned=event=>{if(event.target.form===form)store(event);};document.addEventListener('input',storeOwned);document.addEventListener('change',storeOwned);if(page||!['/foresporsel.html','/foresporsel.html?type=kjop'].includes(new URLSearchParams(location.search).get('retur')))window.addEventListener('pagehide',store);
  const checkoutUrl='/foresporsel.html'+(mode==='buy'?'?type=kjop':'');
  const preview=document.createElement('section');preview.className='enquiry-preview-content';preview.setAttribute('aria-label','Kort oversikt over forespørselen');
@@ -85,5 +102,5 @@ export function mountEnquiryFlow({cartId,formId,mode}){
  // Observe only source rows, never the preview we render ourselves.
  for(const id of mode==='buy'?['saleCartItems']:['cartItems','moduleCartSummary']){const node=document.getElementById(id);if(node)observer.observe(node,{childList:true,subtree:true,characterData:true});}
  update();
- return {update,restoredField:name=>restored.has(name),ready(){if(page){cart.hidden=false;document.getElementById('enquiryLoading')?.remove();}},fail(){if(page){const loading=document.getElementById('enquiryLoading');if(loading){loading.textContent='Kunne ikke laste forespørselen. ';const retry=document.createElement('button');retry.type='button';retry.className='text-button';retry.textContent='Prøv igjen';retry.onclick=()=>location.reload();loading.append(retry);}}},open(){store();if(!page){location.assign(checkoutUrl);return;}update();if(!cart.open)cart.show();window.scrollTo({top:0,behavior:'smooth'});},clearDraft(){if(mode==='rent')try{localStorage.removeItem('konsept-rental-period-v1');}catch{}try{sessionStorage.removeItem(key);}catch{}restored.clear();window.removeEventListener('pagehide',store);document.removeEventListener('input',storeOwned);document.removeEventListener('change',storeOwned);}};
+ return {update,restoredField:name=>restored.has(name),ready(){if(page){cart.hidden=false;document.getElementById('enquiryLoading')?.remove();}},fail(){if(page){const loading=document.getElementById('enquiryLoading');if(loading){loading.textContent='Kunne ikke laste forespørselen. ';const retry=document.createElement('button');retry.type='button';retry.className='text-button';retry.textContent='Prøv igjen';retry.onclick=()=>location.reload();loading.append(retry);}}},open(){store();if(!page){location.assign(checkoutUrl);return;}update();if(!cart.open)cart.show();window.scrollTo({top:0,behavior:'smooth'});},clearDraft(){remember.checked=false;if(mode==='rent')try{localStorage.removeItem('konsept-rental-period-v1');}catch{}try{sessionStorage.removeItem(key);}catch{}restored.clear();window.removeEventListener('pagehide',store);document.removeEventListener('input',storeOwned);document.removeEventListener('change',storeOwned);}};
 }

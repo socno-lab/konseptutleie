@@ -60,3 +60,7 @@ Blandede kjøps- og leieforespørsler har egen manuell oppfølgingsliste med ref
 Offentlige sider bruker lokale skrifter og bilder. Behold sperrene mot eksterne bilder, skript og tilkoblinger og unngå automatisk DNS-oppslag for eksterne lenker. Ved ny leverandør eller sporing skal mottakere, behandlingsgrunnlag, lagring og eventuelt forhåndssamtykke avklares før aktivering. En lukket informasjonsmelding gir ikke samtykke.
 
 Send bare adressen for transporten som faktisk skal prisberegnes. Egen henting og retur, manuell avklaring, inkludert transport og rene kjøp skal ikke utløse ruteoppslag. Bruk simulert frakt i tester. Slett utløpte tellere for innlogging og rabattkoder ved ordinær opprydding. Aktive grenser beholdes.
+
+## Frivillige utkast og obligatorisk adresse · 16. desember 2026
+
+Krev komplett fakturaadresse i handlekurven ved både kjøp og leie, også når kunden henter selv. Dette er virksomhetens valg for senere fakturering og bokføring. Behold begrensningen på fraktoppslag. Lagre kontaktopplysninger, adresser og kundens fritekst i skjemautkast kun på uttrykkelig forespørsel i den aktuelle fanen. Ved tilbaketrekking skal disse feltene fjernes fra utkastet uten at kunden mister teksten i det åpne skjemaet. Ikke overfør kontaktinformasjon mellom skjemaer. Prisforklaringen huskes bare i fanen. Kontroller både gammel lagring, avkryssing, fjerning av kryss og gjenåpning ved endring.

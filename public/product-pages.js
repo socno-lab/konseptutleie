@@ -17,7 +17,14 @@ const pageAnchor=isProductPage?null:mountPageAnchor({restoreInitial:!refreshing&
 // Reload position is separate from the return-to-catalogue bookmark.
 const reloadKey=()=> 'reload:'+catalogPositionKey(location.href);
 let reloadPosition=null,reloadInterrupted=false;
-try{if(refreshing)reloadPosition=sessionStorage.getItem(reloadKey());}catch{}
+try{
+ if(refreshing)reloadPosition=sessionStorage.getItem(reloadKey());
+ // Only the immediately preceding navigation can be a reload.
+ for(let i=sessionStorage.length-1;i>=0;i--){
+  const key=sessionStorage.key(i);
+  if(key?.startsWith('reload:konsept-scroll:'))sessionStorage.removeItem(key);
+ }
+}catch{}
 addEventListener('pagehide',()=>{try{if(!document.querySelector('dialog[open]'))sessionStorage.setItem(reloadKey(),String(scrollY));}catch{}});
 for(const type of ['wheel','touchstart','pointerdown','keydown'])addEventListener(type,()=>{reloadInterrupted=true;},{passive:true});
 // Keep rental and purchase lists separate, even when both carts are used in one tab.
@@ -69,7 +76,12 @@ function pageHost(){
 }
 function rememberCatalogVisit(){
  try{
-  sessionStorage.setItem(catalogPositionKey(location.href),String(scrollY));
+  const position=catalogPositionKey(location.href);
+  for(let i=sessionStorage.length-1;i>=0;i--){
+   const key=sessionStorage.key(i);
+   if(key?.startsWith('konsept-scroll:'+listPath)&&key!==position)sessionStorage.removeItem(key);
+  }
+  sessionStorage.setItem(position,String(scrollY));
   sessionStorage.setItem('konsept-last-catalog',location.href);
  }catch{}
 }

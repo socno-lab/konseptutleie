@@ -5,10 +5,10 @@ import {plannedTransportDates,transportWeekdayPolicy,transportDateLimits,transpo
 import {scopeForOccasion} from './rental-pricing-model.js?v=fest20261114';
 import {customerFooterLinksMarkup} from './footer-links-markup.js?v=loadstable20261119';
 import {priceMarkup} from './price-display-model.js?v=vatdefault20261116';
-import {customerInformationPages} from './customer-information-content.js?v=personvern20261216';
+import {customerInformationPages} from './customer-information-content.js?v=utkast20261216';
 import {readInitialCatalog} from './catalog-card-markup.js?v=images20261215joins2';
 import {mountMobileRentalDates} from './mobile-rental-dates.js?v=enquiryoverview20261122';
-import {mountStorageNotice} from './storage-notice.js?v=personvern20261216';
+import {mountStorageNotice} from './storage-notice.js?v=utkast20261216';
 mountStorageNotice();
 import {configureSiteSettings,getSiteSettings} from './site-settings.js?v=produktvalg2';
 import {getTermsVersions} from './terms-versions.js?v=buyterms20261206';
@@ -34,8 +34,8 @@ function mountAddressFields(form){
  const fields=['address','postalCode','postalCity'].map(name=>form.querySelector('[name="'+name+'"]'));
  for(const input of fields)input.required=true;
  const addressHint=form.id==='requestForm'
-  ? 'Vi bruker adressen til å beregne prisen på levering og henting. Velger du å hente og returnere selv, trenger vi den bare som fakturaadresse.'
-  : 'Adressen brukes som fakturainformasjon og kreves også ved egen henting.';
+  ? 'Vi ber om adresse også ved selvhenting for å ha fakturainformasjon klar til bokføring hvis du bestiller. Ved transport brukes adressen også til fraktberegning.'
+  : 'Vi ber om adresse også ved selvhenting for å ha fakturainformasjon klar til bokføring hvis du bestiller.';
  address.closest('label').insertAdjacentHTML('beforebegin','<p class="hint">'+addressHint+'</p>');
  if(form.id==='requestForm'){
   const alternatives=document.createElement('div');

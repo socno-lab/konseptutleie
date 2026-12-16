@@ -2,8 +2,8 @@ const key='konsept-pricing-explained-v1';let dismissed=false,unmount=null;
 export function createPricingHintFlow(){let explainedBeforeChoice=false;return {shouldShow:confirmed=>!confirmed||!explainedBeforeChoice,shown:confirmed=>{if(!confirmed)explainedBeforeChoice=true;}};}
 const flow=createPricingHintFlow();
 export const pricingHintTitle=(confirmed,label)=>confirmed?'Du ser leiepriser for '+label:'Du må velge bruksområde for å se leiepriser';
-export function pricingHintDismissed(storage,session){try{if(storage?.getItem(key)==='understood')return true;}catch{}try{return session?.getItem(key)==='understood';}catch{return false;}}
-export function rememberPricingHint(storage,session){for(const target of [storage,session])try{target?.setItem(key,'understood');}catch{}}
+export function pricingHintDismissed(session){try{return session?.getItem(key)==='understood';}catch{return false;}}
+export function rememberPricingHint(session){try{session?.setItem(key,'understood');}catch{}}
 
 export function pricingHintPlacement({host,anchor,width,height,left=0,top=0,viewportWidth,viewportHeight,headerBottom=top}){
  const minX=left+12,maxX=left+viewportWidth-12,minY=Math.max(top,headerBottom)+12,maxY=top+viewportHeight-12;
@@ -15,8 +15,8 @@ export function pricingHintPlacement({host,anchor,width,height,left=0,top=0,view
 
 export function mountPricingScopeHint(catalog,{confirmed,label,enabled,control}){
  unmount?.();document.getElementById('pricingScopeHint')?.remove();
- let storage,session;try{storage=localStorage;}catch{}try{session=sessionStorage;}catch{}
- if(!enabled||!flow.shouldShow(confirmed)||dismissed||pricingHintDismissed(storage,session))return;
+ let session;try{localStorage.removeItem(key);}catch{}try{session=sessionStorage;}catch{}
+ if(!enabled||!flow.shouldShow(confirmed)||dismissed||pricingHintDismissed(session))return;
  const activeAnchor=()=>control||(matchMedia('(max-width:640px)').matches?document.getElementById('mobileChangeUsage'):catalog?.querySelector('summary'));
  if(!catalog||!activeAnchor())return;
  if(!document.getElementById('pricingScopeHintStyle')){
@@ -43,14 +43,14 @@ export function mountPricingScopeHint(catalog,{confirmed,label,enabled,control})
  const button=document.createElement('button');button.type='button';button.className='button dark';button.textContent='Forstått';
  heading.append(title,close);actions.append(button);box.append(heading,text,actions);document.body.append(box);
  const events=new AbortController();let frame=0;
- function dismiss(remember=false){const returnFocus=box.contains(document.activeElement),anchor=activeAnchor();dismissed=true;if(remember)rememberPricingHint(storage,session);cleanup();if(returnFocus)anchor?.focus({preventScroll:true});}
+ function dismiss(remember=false){const returnFocus=box.contains(document.activeElement),anchor=activeAnchor();dismissed=true;if(remember)rememberPricingHint(session);cleanup();if(returnFocus)anchor?.focus({preventScroll:true});}
  function position(){
   frame=0;if(!box.isConnected)return;
   const anchor=activeAnchor(),mobile=matchMedia('(max-width:640px)').matches,host=control?catalog:mobile?anchor?.closest('.mobile-catalog-usage'):catalog;
   const viewport=window.visualViewport,left=viewport?.offsetLeft||0,top=viewport?.offsetTop||0,viewportWidth=viewport?.width||innerWidth,viewportHeight=viewport?.height||innerHeight;
   const a=anchor?.getBoundingClientRect(),h=host?.getBoundingClientRect(),header=document.querySelector('body>header')?.getBoundingClientRect(),headerBottom=header&&header.bottom>top&&header.top<top+viewportHeight?header.bottom:top;
   const availableHeight=top+viewportHeight-Math.max(top,headerBottom)-24;
-  if(availableHeight<180||!a||!h||!a.width||!a.height||a.bottom<=Math.max(top,headerBottom)||a.top>=top+viewportHeight||a.right<=left||a.left>=left+viewportWidth||document.querySelector('.cookie-info,dialog[open]')||pricingHintDismissed(storage,session)){box.hidden=true;return;}
+  if(availableHeight<180||!a||!h||!a.width||!a.height||a.bottom<=Math.max(top,headerBottom)||a.top>=top+viewportHeight||a.right<=left||a.left>=left+viewportWidth||document.querySelector('.cookie-info,dialog[open]')||pricingHintDismissed(session)){box.hidden=true;return;}
   box.hidden=false;box.style.visibility='hidden';
   const explanation='Bruksområdet du velger, avgjør hvilke leiepriser som vises. Velg bruksområdet som passer. Du kan endre valget senere.';
   if(text.textContent!==explanation)text.textContent=explanation;

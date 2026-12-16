@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{pricingHintDismissed,rememberPricingHint,pricingHintPlacement}from'../public/pricing-scope-hint.js';
-test('pricing explanation is shown until explicitly acknowledged and remembered across visits',()=>{const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};assert.equal(pricingHintDismissed(storage),false);rememberPricingHint(storage);assert.equal(pricingHintDismissed(storage),true);});
-test('blocked persistent storage falls back to session and does not throw',()=>{const broken={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}},data=new Map(),session={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};assert.equal(pricingHintDismissed(broken,session),false);rememberPricingHint(broken,session);assert.equal(pricingHintDismissed(broken,session),true);rememberPricingHint(broken,broken);});
+test('pricing explanation is shown until explicitly acknowledged and remembered in this tab',()=>{const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};assert.equal(pricingHintDismissed(storage),false);rememberPricingHint(storage);assert.equal(pricingHintDismissed(storage),true);});
+test('a new tab or blocked session storage does not inherit dismissal',()=>{const broken={getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}};rememberPricingHint(broken);assert.equal(pricingHintDismissed(broken),false);assert.equal(pricingHintDismissed(new Map()),false);assert.equal(pricingHintDismissed(undefined),false);});
 
 const rect=(left,top,width,height)=>({left,top,width,height,right:left+width,bottom:top+height});
 test('desktop explanation stays beneath its control when there is room',()=>{
