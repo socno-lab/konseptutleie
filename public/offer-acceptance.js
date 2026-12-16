@@ -134,7 +134,31 @@ function show(value){
 try{show(await request());}catch(error){status.textContent=error.message;}
 form.addEventListener('submit',async event=>{event.preventDefault();if(!form.reportValidity())return;const button=form.querySelector('button');button.disabled=true;try{show(await request(true));status.scrollIntoView({block:'center'});}catch(error){status.textContent=error.message;try{const fresh=await request();showSlots(fresh.slots||[]);}catch{}status.scrollIntoView({block:'center'});button.disabled=false;}});
 
-function showSlots(slots){const container=document.getElementById('timeSlots');const previous=Object.fromEntries([...container.querySelectorAll('select')].map(s=>[s.id,s.value]));container.replaceChildren();for(const slot of slots){const label=document.createElement('label');label.className='time-choice';label.textContent=slot.label+' · '+slot.date.split('-').reverse().join('.');const select=document.createElement('select');select.id=slot.field;select.required=true;select.append(new Option(slot.times.length?'Velg ledig tidspunkt':'Ingen ledige tider – kontakt oss',''));for(const time of slot.times)select.append(new Option(time,time));if(slot.times.includes(previous[slot.field]))select.value=previous[slot.field];label.append(select);container.append(label);}if(slots.length){const note=document.createElement('p');note.textContent='Hverdager 08.00–15.45 på Segelckes vei 15, 2010 Strømmen. Tidene reserveres når du bekrefter aksepten. Opptatte tider vises ikke.';container.append(note);}updateReply();}
+function showSlots(slots){
+ const container=document.getElementById('timeSlots');
+ const previous=Object.fromEntries([...container.querySelectorAll('select')].map(s=>[s.id,s.value]));
+ container.replaceChildren();
+ for(const slot of slots){
+  const label=document.createElement('label');
+  label.className='time-choice';
+  const date=new Date(slot.date+'T00:00:00Z').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+  label.textContent=(slot.field==='pickupTime'?'Uthenting':'Retur')+' – '+date;
+  const select=document.createElement('select');
+  select.id=slot.field;
+  select.required=true;
+  select.append(new Option(slot.times.length?'Velg ledig tidspunkt':'Ingen ledige tider – kontakt oss',''));
+  for(const time of slot.times)select.append(new Option(time,time));
+  if(slot.times.includes(previous[slot.field]))select.value=previous[slot.field];
+  label.append(select);
+  container.append(label);
+ }
+ if(slots.length){
+  const note=document.createElement('p');
+  note.textContent=(slots.length===1?'Tiden reserveres':'Tidene reserveres')+' når du aksepterer tilbudet.';
+  container.append(note);
+ }
+ updateReply();
+}
 
 function updateReply(){const accept=document.getElementById('replyDecision').value==='accept',early=document.getElementById('earlyStartConsent');document.getElementById('offerChoices').hidden=!choiceGroups.length;
  for(const group of choiceGroups)for(const row of group.rows)row.input.disabled=!accept;

@@ -50,6 +50,21 @@ function transportInfo(r,confirmation){
  return {addresses,invoice,legs,access,custom,info:[weekdays,booking,weekend].filter(Boolean).join(' ')};
 }
 
+// The time selectors already identify the date for each visit to the warehouse.
+export function replyDeliveryText(r){
+ const visits=customerVisits(r);
+ if(!visits.length)return offerTransport({workflow:r,documentType:'offer'}).text;
+ const {addresses,invoice,legs,access,custom}=transportInfo(r,false);
+ const lines=addresses.map(a=>a.label+': '+a.value);
+ if(visits.length===2)lines[0]='Selvhenting og retur\n'+warehouseAddress;
+ for(const [i,leg] of legs.entries()){
+  const field=i?'returnTime':'pickupTime';
+  if(!visits.some(v=>v.field===field))lines.push(leg.label+': '+dateLabel(leg.date)+' · '+leg.time);
+ }
+ if(visits.length===1)lines.push((visits[0].field==='pickupTime'?'Selvhenting':'Retur')+' på lageret: '+warehouseAddress);
+ return [...lines,invoice,custom,access].filter(Boolean).join('\n');
+}
+
 export function transportIconNames(r){
  if(r.kind==='purchase')return ['pin',selfPickup(r)?'pickup':'truck'];
  return ['pin','truck','return',...(['pickup','undecided'].includes(r.deliveryMode)?[]:['key'])];

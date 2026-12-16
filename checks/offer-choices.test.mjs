@@ -177,3 +177,17 @@ test('email directs choices to the reply page and the reply summary separates fi
  assert.equal(summary.display,choicePrices(workflow).display);
  assert.match(summary.delivery,/Testveien 1/);
 });
+
+test('reply shows the warehouse once and leaves self-service dates to the time selectors',()=>{
+ const record={...data(base()),logistics:'Bruk inngang B.'};
+ for(const deliveryMode of ['pickup','deliveryOnly','collectionOnly','delivery']){
+  const {delivery}=rentalReplySummary({...record,deliveryMode});
+  assert.equal(delivery.split('Segelckes vei 15').length-1,deliveryMode==='delivery'?0:1);
+  assert.equal(delivery.includes('Testveien 1'),deliveryMode!=='pickup');
+  assert.match(delivery,/Bruk inngang B/);
+  assert.doesNotMatch(delivery,/Velges ved aksept/);
+  if(deliveryMode==='pickup')assert.doesNotMatch(delivery,/2028/);
+  if(deliveryMode==='collectionOnly')assert.match(delivery,/Henting: .*4\. april/);
+  if(deliveryMode==='deliveryOnly')assert.match(delivery,/Levering: .*3\. april/);
+ }
+});

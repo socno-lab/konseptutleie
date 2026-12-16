@@ -4,7 +4,7 @@ import {checkImages,projectImage} from './project-store.mjs';
 import {closeReturnedJob,guardPendingMail,returnedRental,queueReturnThanks} from './return-completion.mjs';
 import {queueSecret} from './security-controls.mjs';
 import {purchaseSource,purchaseTerms,purchaseTotal} from './purchase-workflow.mjs';
-import {offerTransport} from './offer-transport.mjs';
+import {replyDeliveryText} from './offer-transport.mjs';
 import {offerPriceMode} from '../public/admin/offer-prices.js';
 import {reserveRental,pickedReservations} from './rental-picking.mjs';
 import {warehouseItems} from './warehouse-documents.mjs';
@@ -257,5 +257,5 @@ export function rentalReplySummary(r){
  for(const l of r.project?.extraLines||[])items.push({name:l.name,quantity:l.quantity});
  return {start:r.start,end:r.end,items,display,label:base.label,total:base.total,
   ...(!r.project?{rental:base.rental,transport:base.transport,discount:base.discount}:{}),
-  delivery:offerTransport({workflow:r,documentType:'offer'}).text};
+  delivery:replyDeliveryText(r)};
 }

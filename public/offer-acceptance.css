@@ -36,3 +36,7 @@
 #deliveryReview{line-height:1.6;white-space:pre-line;font-size:15px}
 #reviewTerms{margin-bottom:24px}
 @media(max-width:460px){#offerChoices label{gap:8px;padding:10px}#offerChoices img{width:44px;height:44px}#priceReview>div{font-size:14px}}
+
+#timeSlots:not(:empty){margin-top:18px}
+#timeSlots .time-choice{font-weight:600}
+#timeSlots select{font-weight:400}
