@@ -10,6 +10,7 @@ import {initialSiteData} from './initial-site-data.mjs';
 import {customerInformationFirstPaint} from './customer-information-first-paint.mjs';
 import {productFirstPaint} from './product-first-paint.mjs';
 import {saleCatalogFirstPaint} from './sale-catalog-first-paint.mjs';
+import {inlineCatalogStyles} from './catalog-styles.mjs';
 import {catalogFirstPaint} from './catalog-first-paint.mjs';
 import {catalogFilters} from '../public/catalog-filters.js?v=choicesfirst20261119';
 import {catalogUsageMarkup} from '../public/catalog-usage-markup.js?v=mobilefirst20261119';
@@ -145,6 +146,7 @@ export function renderSeo(source,m,products,indexable,settings=getSiteSettings()
  if(m.canonical.startsWith('/anledning.html')){const view=occasionLandingView(m.canonical,settings,products);if(view.title!==m.h1)html=html.replace(/(<section[^>]+id="occasionLanding"[^>]*>)[\s\S]*?<\/section>/,(_,opening)=>opening+'<h1>'+e(m.h1)+'</h1><p>'+e(m.description)+'</p></section>');else html=html.replace(/(<section[^>]+id="occasionLanding"[^>]*>)[\s\S]*?<\/section>/,()=>'<section class="occasion-landing section'+(view.messe?' messe-page-landing':'')+'" id="occasionLanding" data-first-paint="true" aria-label="Velg enkeltprodukter eller ferdige pakker">'+view.html+'</section>');if(view.messe)html=html.replace('</head>','<link rel="stylesheet" href="/messe-landing.css?v=greenfocus20261122"></head>');}
  if(m.canonical==='/midlertidig-moblering.html')html=html.replace(/<main>[\s\S]*?<\/main>/,()=>'<main><section class="section"><p class="eyebrow">LEIE OVER TID</p><h1>'+e(m.h1)+'</h1><p>'+e(m.description)+'</p><p>Velg start- og sluttdato i leieforespørselen. Vi avklarer møbler, varighet og pris i tilbudet.</p><a class="button dark" href="/utvalg.html">Se møbler til leie</a></section><section class="section"><h2>Velg møbler for perioden du trenger</h2><div class="products">'+productCards(m.items,false,undefined,m.rentalLinks)+'</div></section></main>');
  if(!m.product&&m.status===200&&!m.canonical.startsWith('/kundeinfo')&&m.canonical!=='/om-oss')html=html.replace('</main>',()=>discovery(products,m.buy,settings)+'</main>');
+ if(m.catalogUsage||m.canonical.startsWith('/kjop.html'))html=inlineCatalogStyles(html);
  if(m.catalogUsage)html=catalogFirstPaint(html,m,products,settings);
  if(m.buy&&m.canonical.startsWith('/kjop.html'))html=saleCatalogFirstPaint(html,m,products,settings);
  if(m.product)html=productFirstPaint(html,m,products,settings);

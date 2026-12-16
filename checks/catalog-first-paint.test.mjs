@@ -157,3 +157,20 @@ test('rental categories put rented cards last before pagination and preserve exp
  assert.ok(result.every(c=>c.rentedOut===c.render().includes('rental-status-badge')));
  assert.deepEqual(ids(catalog(products,{sort:'price-asc'})),products.map(p=>p.id));
 });
+
+test('rental and sale listings keep their controls styled during deployment and first paint',async()=>{
+ for(const name of ['utvalg.html','kjop.html']){
+  const raw=await readFile(new URL('../public/'+name,import.meta.url),'utf8');
+  const model=pageModel('/'+name,new URLSearchParams({bruk:'boligsalg',kategori:'Enkeltprodukter'}),data.products);
+  const page=renderSeo(await readHtmlTemplate(name),model,data.products,true,data.settings);
+  const head=page.split('</head>')[0];
+  assert.equal(head.split('/price-display-first.js?').length,2);
+  assert.ok(!head.includes('catalog-static-start'));
+  for(const sheet of ['catalog-quick','header-tools','catalog-refinements','price-display',...(name==='utvalg.html'?['catalog-usage','rental-status']:[])]){
+   assert.ok(raw.split('</head>')[0].includes('href="/'+sheet+'.css?'),name+' static '+sheet);
+   const css=await readFile(new URL('../public/'+sheet+'.css',import.meta.url),'utf8');
+   assert.equal(head.split('<style id="catalog-'+sheet+'-style">'+css+'</style>').length,2,name+' '+sheet);
+   assert.ok(!head.includes('href="/'+sheet+'.css'));
+  }
+ }
+});
