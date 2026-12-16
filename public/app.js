@@ -27,7 +27,7 @@ import {rentalScopeMarkup,purposeButtons,rentalPurposeLabel,purposeForOccasion} 
 import {detailImageMarkup,setDetailPhotoSource} from './product-image-loading.js?v=detailfirst20261106';
 import {renderCatalogCard,readInitialCatalog} from './catalog-card-markup.js?v=images20261215joins2';
 import {rentalCatalogView} from './rental-catalog-view.js?v=stockfirst20261216';
-import {catalogFilters,rentalSubcategoryCounts} from './catalog-filters.js?v=images20261215joins2';
+import {catalogFilters,rentalSubcategoryCounts} from './catalog-filters.js?v=stockfirst20261216';
 import {renderMesseLanding} from './messe-landing.js?v=fest20261114';
 import {isRentedOut,rentalGroupRentedOut,rentalSeriesRentedOut,rentalStatusBadge} from './rental-status.js?v=reading20261206';
 import {mountCatalogUsage} from './catalog-usage.js?v=packagepurpose20261207';

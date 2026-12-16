@@ -4,13 +4,13 @@
     "/enquiry-review.js?v=rentnoreview20261122",
     "/header-tools.js?v=images20261215joins2",
     "/mobile-navigation.js?v=fest20261114",
-    "/app.js?v=images20261215joins2",
+    "/app.js?v=stockfirst20261216",
     "/image-viewer.js?v=bildevisning20261128"
   ],
   "sources": {
     "public/addon-model.js": "d72b3e4e1df21673714a74f0a0255572d3552a3ffed292eff1a4d0554e922495",
     "public/addon-purchase-model.js": "2ad057c7debeb6fe820a8af2d2801b4b9ed17f6fc0b326e4d862f75ab60b6423",
-    "public/app.js": "4b5ef6401a098354f4400bbbeb07ca3815308bdfcbc54c018fdf83c85a0cfbb9",
+    "public/app.js": "5b72c8580991f929e957812ce5f4a78e28ee871e71650cf2498673d794901098",
     "public/business-purchase-model.js": "6cb224c04230df8ec682dd7f2b2b1005c313326cbbef9f19f28e7637833fb071",
     "public/buyout-model.js": "ee22a9cd7f4faa2369599af5948f6c05300978f9cf9960035ab96c83c49e6f58",
     "public/card-favorite-markup.js": "01e2dca55f40694a911eedeb78b2ae51056cf9f0cbea812d09358e516e1e8cbb",
