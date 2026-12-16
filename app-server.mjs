@@ -103,7 +103,7 @@ export function createServer(options={}){
  const invalidatePublic=()=>publicCache.invalidate();
  let images;const enterRequest=createRequestGuard(options.requestGuard),enterInternalRequest=createRequestGuard(options.requestGuard),enterAuth=createRequestGuard({maxActive:2,maxClientActive:2});
  const server=http.createServer(async(req,res)=>{
-  const send=(status,body,type='text/plain; charset=utf-8',headers={})=>{res.writeHead(status,{'Content-Type':type,'X-Konseptuell-Version':'20261122-enquiry-overview','Content-Security-Policy':contentPolicy+"; frame-ancestors 'none'",'Permissions-Policy':'camera=(), microphone=(), geolocation=()','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Frame-Options':'DENY','X-Robots-Tag':'noindex, nofollow, noarchive','Cache-Control':'no-store',...transportSecurity,...headers});res.end(req.method==='HEAD'?undefined:body);};
+  const send=(status,body,type='text/plain; charset=utf-8',headers={})=>{res.writeHead(status,{'Content-Type':type,'X-Konseptuell-Version':'20261216-project-offers','Content-Security-Policy':contentPolicy+"; frame-ancestors 'none'",'Permissions-Policy':'camera=(), microphone=(), geolocation=()','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Frame-Options':'DENY','X-Robots-Tag':'noindex, nofollow, noarchive','Cache-Control':'no-store',...transportSecurity,...headers});res.end(req.method==='HEAD'?undefined:body);};
   const out=(status,data,headers)=>send(status,JSON.stringify(data),'application/json; charset=utf-8',headers);
   const redirect=location=>send(302,'','text/plain',{Location:location});
   const authenticated=async()=>{const token=sessionToken(req,cookieName);return token.length===43&&!!(await store.session(digest(token)));};
@@ -263,6 +263,24 @@ export function createServer(options={}){
      if(req.method!=='POST')return out(405,{error:'Metoden støttes ikke.'});
      if(!submissions.enabled)throw error('E-postsending er ikke aktivert.',503);
      const input=await json(req,1000),result=await store.queueRentalReturnTest(input.email);void submissions.flush();return out(200,result);
+    }
+    if(pathname==='/api/admin/enquiries'&&req.method==='POST'){
+     return out(201,await store.createManualOffer(await json(req,4000)));
+    }
+    if(pathname==='/api/admin/project-templates'){
+     if(req.method==='GET')return out(200,{templates:await store.projectTemplates()});
+     if(req.method==='POST'){await store.saveProjectTemplate(await json(req,2000));return out(201,{ok:true});}
+    }
+    const projectFile=pathname.match(/^\/api\/admin\/enquiries\/([a-f0-9-]{36})\/(images|products\.pdf)(?:\/([a-f0-9-]{36}))?$/);
+    if(projectFile){
+     const [,order,kind,id]=projectFile;
+     if(kind==='images'&&req.method==='POST'&&!id)return out(201,await store.uploadProjectImage(order,await bytes(req,8*1024*1024)));
+     if(kind==='images'&&req.method==='GET'&&id)return send(200,await store.projectImage(order,id),'image/jpeg');
+     if(kind==='products.pdf'&&req.method==='GET'&&!id){
+      const r=(await store.workflowRecords()).find(r=>r.id===order);
+      if(!r?.project||!r.lines.length)throw error('Lagre produkter i prosjektet først.',400);
+      return send(200,await submissions.productOverview(r),'application/pdf',{'Content-Disposition':'attachment; filename="Produktoversikt.pdf"'});
+     }
     }
     if(pathname==='/api/admin/enquiries'&&req.method==='GET'){
      const [records,mail,archives,catalog]=await Promise.all([store.workflowRecords(),store.enquiryMailStatus(),store.warehouseArchiveIndex(),readCatalog()]);

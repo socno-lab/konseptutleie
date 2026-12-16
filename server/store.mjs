@@ -1,3 +1,4 @@
+import {projectStore,projectSchema} from './project-store.mjs';
 import {fixedSofaParts} from '../public/styling/sofa-sets.js';
 import {controls,databaseTls,protectLegacy} from './security-controls.mjs';
 import {purchaseSource} from './purchase-workflow.mjs';
@@ -36,6 +37,7 @@ export function createMysqlStore(env,seed){
     'CREATE TABLE IF NOT EXISTS ku_catalog_migrations (name VARCHAR(100) PRIMARY KEY)',
     'CREATE TABLE IF NOT EXISTS ku_manual_enquiries (id CHAR(36) PRIMARY KEY, email VARCHAR(254) NOT NULL, received_at BIGINT NOT NULL, closed_at BIGINT NULL, INDEX(closed_at))',
     'CREATE TABLE IF NOT EXISTS ku_workflow (id CHAR(36) PRIMARY KEY, body LONGTEXT NOT NULL)',
+    ...projectSchema,
     'CREATE TABLE IF NOT EXISTS ku_warehouse_documents (confirmation_id CHAR(36) PRIMARY KEY,order_id CHAR(36) NOT NULL,picklist LONGBLOB NOT NULL,labels LONGBLOB,sent_at BIGINT,FOREIGN KEY(order_id) REFERENCES ku_workflow(id) ON DELETE CASCADE)',
     'CREATE TABLE IF NOT EXISTS ku_site_settings (id INT PRIMARY KEY, revision INT NOT NULL, body LONGTEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS ku_catalog (id INT PRIMARY KEY, revision INT NOT NULL, body LONGTEXT NOT NULL, updated_at DATETIME(3) NOT NULL)',
@@ -158,7 +160,7 @@ export function createMysqlStore(env,seed){
   }catch(error){await connection.rollback();throw error;}finally{connection.release();}
  }
  const workflow=workflowStore(init,pool,{security});
- return {...workflow,...stylingStore(init,pool,query,async db=>{
+ return {...projectStore(init,pool),...workflow,...stylingStore(init,pool,query,async db=>{
    const [[catalog]]=await db.execute('SELECT body FROM ku_catalog WHERE id=1 FOR UPDATE');
    return product=>promoteConfirmedStock(db,JSON.parse(catalog.body),product);
   }),...adminCodeStore(init,pool),enabled,init,async close(){if(pool)await pool.end();},

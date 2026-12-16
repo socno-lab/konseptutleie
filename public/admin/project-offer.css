@@ -1,0 +1,18 @@
+#newOffer{margin:0 0 18px}
+#createOffer{width:min(94vw,540px);max-height:90dvh;padding:0;border:0;border-radius:16px}
+#createOffer::backdrop{background:#18241866}
+.project-form{display:grid;gap:14px;background:#f4f6f1;padding:clamp(12px,3vw,24px);border-radius:14px;margin-block:14px;min-width:0;overflow-wrap:anywhere}
+#createOffer .project-form{margin:0}
+.project-form :is(h2,h3,p){margin:0}
+.project-form label:not([hidden]){display:grid;gap:5px;min-width:0;font-weight:500}
+.project-form :is(input:not([type=checkbox]),textarea,select){width:100%;min-width:0;padding:10px;border-radius:8px;border:1px solid #c6cdc0;background:white;font:inherit;box-sizing:border-box}
+.project-form textarea{resize:vertical}
+.project-form summary{font-weight:600;cursor:pointer}
+.project-section{display:grid;gap:10px;background:white;padding:14px;border-radius:10px;margin:12px 0}
+.project-section img{max-width:100%;max-height:220px}
+.project-section:not([data-image=""]) [type=file]{max-width:100%}
+.project-section[data-image=""] [data-project=clear]{display:none}
+.project-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.project-tools,.project-form .project-tools label{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.project-tools button{font-size:14px;min-height:40px;padding:8px 12px}
+.project-form [role=alert]{color:#953317}

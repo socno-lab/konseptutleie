@@ -1,3 +1,4 @@
+import {checkImages,projectImage} from './project-store.mjs';
 import {closeReturnedJob,guardPendingMail,returnedRental,queueReturnThanks} from './return-completion.mjs';
 import {queueSecret} from './security-controls.mjs';
 import {purchaseSource,purchaseTerms,purchaseTotal} from './purchase-workflow.mjs';
@@ -107,6 +108,8 @@ export function workflowStore(init,pool,{today=osloToday,security}={}){
  if(action==='complete'&&!canConfirmReturn(current,today()))fail('Retur kan ikke bekreftes før den bekreftede leieperioden har startet.');
  if(action==='complete'&&input.sendThanks===true&&input.previewDigest!==documentDigest(current))fail('Leieforholdet er endret. Åpne forhåndsvisningen på nytt.');
  let next=action==='complete'?returnedRental(current,input.sendThanks===true):action==='cancel'?{...current,status:'cancelled',appointments:[],closedAt:current.closedAt||new Date().toISOString(),reserved:false,requirements:[]}:action==='accept'?{...current}:editWorkflow(current,input,products);
+ if(next.project&&['save','offer','confirmation','defer'].includes(action))await checkImages(c,next);
+ if(action==='accept'&&next.project)validateSend(next);
  if(action==='cancel'&&['new','waiting'].includes(current.status))next.closureReason='declined';
  if(action==='defer'){
   if(current.status!=='new'||!next.start)fail('Bare nye forespørsler med leiestart kan settes på vent.');
@@ -142,7 +145,7 @@ export function workflowStore(init,pool,{today=osloToday,security}={}){
  if(action==='confirmation'&&!sale){
   const [[source]]=await c.execute('SELECT body FROM ku_enquiries WHERE id=?',[current.id]);
   const original=source?JSON.parse(source.body):{};
-  snapshot.warehouse={name:original.name,company:original.company,items:warehouseItems(copy.lines,products)};
+  snapshot.warehouse={name:next.manualCustomer?.contact||original.name,company:next.manualCustomer?.company||original.company,items:warehouseItems(copy.lines,products)};
   next.history.at(-1).document.hasLabels=snapshot.warehouse.items.some(i=>i.physical);
  }
  await c.execute('INSERT INTO ku_enquiries(id,fingerprint,body,created_at) VALUES (?,?,?,?)',[messageId,'workflow',JSON.stringify(snapshot),Date.now()]);await c.execute('INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,\'customer\',?)',[messageId,Date.now()]);
@@ -210,7 +213,14 @@ export function workflowStore(init,pool,{today=osloToday,security}={}){
  if(decision==='accept'&&r.earlyStartConsent)await c.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,'customer',?)",[id,Date.now()]);
  await c.execute('UPDATE ku_workflow SET body=? WHERE id=?',[JSON.stringify(r),r.id]);
  }
- await c.commit();return {readOnly,earlyStart,...(sale?{purchase:true,total:purchaseTotal(offered),items:offered.lines.map(l=>l.quantity+' × '+l.name)}:{}),accepted:accepted||(accept&&decision==='accept'),response:accepted?'accept':r.customerReply?.offerId===offer.id?r.customerReply.action:null,rentalTerms:offer.document.rentalTerms||null,slots:visits.map(v=>({...v,times:availableSlots(all,v.date,r.id)})),html:workflowEmail({...offer.document,workflow:{...offered,...((accepted||accept)?{pickupTime:r.pickupTime,returnTime:r.returnTime}:{} )},acceptUrl:null}).html};
+ const projectImages={};
+ for(const block of offered.project?.sections||[]){
+  if(block.image&&!block.hidden&&!projectImages[block.image]){
+   const body=await projectImage(c,r.id,block.image);
+   projectImages[block.image]='data:image/jpeg;base64,'+body.toString('base64');
+  }
+ }
+ await c.commit();return {readOnly,earlyStart,...(sale?{purchase:true,total:purchaseTotal(offered),items:offered.lines.map(l=>l.quantity+' × '+l.name)}:{}),accepted:accepted||(accept&&decision==='accept'),response:accepted?'accept':r.customerReply?.offerId===offer.id?r.customerReply.action:null,rentalTerms:offer.document.rentalTerms||null,slots:visits.map(v=>({...v,times:availableSlots(all,v.date,r.id)})),html:workflowEmail({...offer.document,projectImages,workflow:{...offered,...((accepted||accept)?{pickupTime:r.pickupTime,returnTime:r.returnTime}:{} )},acceptUrl:null}).html};
  }catch(error){await c.rollback();throw error;}finally{c.release();}
  },
  async workflowPreview(id,input,products,type){await init();const [[site]]=await pool.execute('SELECT body FROM ku_site_settings WHERE id=1');configureSiteSettings(JSON.parse(site.body));const all=await records(),current=all.find(r=>r.id===id);if(!current)fail('Henvendelsen finnes ikke.',404);if(current.kind==='purchase'&&(type==='return'||(type==='confirmation')!==(current.status==='accepted')))fail('Kontroller status på kjøpet.');if(type==='return'){if(!canConfirmReturn(current,today()))fail('Retur kan ikke bekreftes før den bekreftede leieperioden har startet.');if(current.status!=='confirmed')fail('Kun et ordrebekreftet leieforhold kan bekreftes returnert.');if(input.revision!==current.revision)fail('Henvendelsen er endret. Last inn på nytt.');return {canSend:true,warning:'Alle varene bekreftes returnert/hentet, reservasjonen frigis og denne e-posten sendes til kunden.',...workflowEmail({workflow:current,documentType:'return'}),previewDigest:documentDigest(current)};}const r=editWorkflow(current,input,products);let warning='';try{validateSend(r);if(type==='confirmation'&&r.kind!=='purchase')validateConfirmationTransport(r,all);}catch(error){warning=error.message;}const rentalTerms=r.kind==='purchase'?purchaseTerms(current,JSON.parse(site.body)):type==='offer'?rentalTermsSnapshot(JSON.parse(site.body)):current.history.filter(h=>h.type==='confirmation').at(-1)?.document?.rentalTerms||current.history.filter(h=>h.type==='offer').at(-1)?.document?.rentalTerms||rentalTermsSnapshot(JSON.parse(site.body));const changes=type==='confirmation'&&r.kind!=='purchase'?confirmationChanges(await confirmationBaseline(current,pool),r):null;return {canSend:!warning,warning,rentalTerms,...workflowEmail({priceMode:offerPriceMode(r),confirmationChanges:changes,workflow:r,lines:r.lines,rentalTerms,documentType:type,version:current.history.filter(h=>h.type===type).length+1}),previewDigest:documentDigest({...r,rentalTermsSha256:rentalTerms.sha256})};}

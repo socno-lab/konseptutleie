@@ -1,3 +1,4 @@
+import {editProject,projectEmail} from './project-offer.mjs';
 import {offerTransport} from './offer-transport.mjs';
 import {productTable,productRow,offerFrame,heading,priceRow as formattedRow} from './offer-layout.mjs';
 import {purchaseRecord,editPurchase,validatePurchase,purchaseEmail} from './purchase-workflow.mjs';
@@ -55,6 +56,7 @@ export function editWorkflow(current,input,products){if(current.kind==='purchase
  if(manual&&l.total!=null&&money(l.total)===null)fail('Kontroller linjesummen.');
  const calculate=(changed&&!manual)||l.total==null;const calculated=calculate?enquiryLineTotal(p,{...next,quantity:l.quantity},products):null;
  return workflowAddonLine({...previous,isAddon:previous.id===p.id?previous.isAddon:false,originalTotal:previous.originalTotal??(previous.id===previous.originalId?previous.total:null),originalQuantity:previous.originalQuantity??(previous.id===previous.originalId?previous.quantity:null),id:p.id,name:p.name,image:/^decor_/.test(p.id)?'/assets/addon-decor.png':p.image||'',quantity:l.quantity,review:p.id!==previous.originalId&&l.review==='missing'?'alternative':l.review,originalMissing:p.id!==previous.originalId&&(l.review==='missing'||(typeof l.originalMissing==='boolean'?l.originalMissing:previous.originalMissing===true||previous.review==='missing')),total:shortageReplacementPrice(next,{...l,originalMissing:p.id!==previous.originalId&&(l.review==='missing'||(typeof l.originalMissing==='boolean'?l.originalMissing:previous.originalMissing===true||previous.review==='missing'))},calculate?calculated:money(l.total))},products);});
+ if(current.project)editProject(next,input,products);
  if(new Set(next.lines.map(l=>l.key)).size!==next.lines.length)fail('Dupliserte produktlinjer.');if(isLegacyGeneratedOfferIntro(current,next.intro)||isLegacyGeneratedOfferIntro(next,next.intro))next.intro='';return next;
 }
 export function reservationRequirements(r,products){
@@ -71,7 +73,12 @@ export function reservedQuantity(records,id,start,end,exclude='',today=osloToday
  let used=0,peak=0;for(const [,q]of [...events].sort((a,b)=>a[0]-b[0])){used+=q;peak=Math.max(peak,used);}return peak;
 }
 export function checkReservation(r,products,records){const requirements=reservationRequirements(r,products);for(const d of requirements){const p=products.find(x=>x.id===d.id),free=Math.max(0,p.stock-p.unavailable-reservedQuantity(records,d.id,r.deliveryDate,r.pickupDate,r.id));if(d.quantity>free)fail(`${p.name}: ${free} ledige i perioden, ${d.quantity} ønsket.`,409);}return requirements;}
-export function validateSend(r){if(r.kind==='purchase')return validatePurchase(r);if(!r.lines?.length)fail('Legg til produkter før du sender tilbud.');if(r.deliveryMode&&r.deliveryMode!=='pickup'&&r.deliveryMode!=='undecided'&&!r.deliveryAddress)fail('Fyll inn leverings-/henteadresse før sending.');if(r.lines.some(l=>!['ok','alternative'].includes(l.review)||l.total===null)||r.transport===null)fail('Kontroller produktlinjene og fyll inn priser og transport før sending.');if(!rentalDayCount(r.start,r.end))fail('Velg leieperiode.');if(!rentalDayCount(r.deliveryDate,r.pickupDate)||r.deliveryDate>r.start||r.pickupDate<r.end)fail('Levering og henting må omslutte leieperioden.');if(r.discount>r.lines.reduce((s,l)=>s+l.total,0))fail('Rabatten er større enn leiesummen.');}
+export function validateSend(r){
+ if(r.project){
+  if(r.deliveryMode==='undecided')fail('Velg leveringsmåte for prosjektet.');
+  if(!(offerTotals(r,'excl').total>0))fail('Oppgi en positiv pakkepris.');
+ }
+ if(r.kind==='purchase')return validatePurchase(r);if(!r.lines?.length)fail('Legg til produkter før du sender tilbud.');if(r.deliveryMode&&r.deliveryMode!=='pickup'&&r.deliveryMode!=='undecided'&&!r.deliveryAddress)fail('Fyll inn leverings-/henteadresse før sending.');if(r.lines.some(l=>!['ok','alternative'].includes(l.review)||l.total===null)||r.transport===null)fail('Kontroller produktlinjene og fyll inn priser og transport før sending.');if(!rentalDayCount(r.start,r.end))fail('Velg leieperiode.');if(!rentalDayCount(r.deliveryDate,r.pickupDate)||r.deliveryDate>r.start||r.pickupDate<r.end)fail('Levering og henting må omslutte leieperioden.');if(r.discount>r.lines.reduce((s,l)=>s+l.total,0))fail('Rabatten er større enn leiesummen.');}
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kr=n=>n==null?'Avklares':new Intl.NumberFormat('nb-NO',{style:'currency',currency:'NOK'}).format(n);
 const dt=s=>s?s.split('-').reverse().join('.'):'Ikke avtalt';
@@ -85,6 +92,7 @@ export function workflowEmail(s){if(s.workflow?.kind==='purchase')return purchas
  if(s.documentType==='offer_response'){const r=s.workflow,title=s.responseDecision==='decline'?'Tilbud avslått':'Kunden ber om endring',text=title+' · '+s.email+' · '+r.id+'\n\n'+(s.customerMessage||'Ingen melding.');return {subject:title+' · '+r.id,text,html:`<!doctype html><html lang="nb"><body><h1>${title}</h1><p>${e(text).replace(/\n/g,'<br>')}</p><a href="https://konseptuell.no/admin/enquiries.html?id=${encodeURIComponent(r.id)}">Åpne henvendelsen</a></body></html>`};}
  if(s.documentType==='acceptance'){const r=s.workflow,transport=workflowTransport(r),message=`Kunden ${s.email} har akseptert tilbudet for ${dt(r.start)}–${dt(r.end)}. Aksept registrert: ${r.acceptedAt}. ${transport.dateLine}. ${consentSummary(r.earlyStartConsent)} ${s.customerMessage?'Kundens melding: '+s.customerMessage+'. ':''}Åpne henvendelsen i admin for å sende ordrebekreftelse og eventuelt reservere varene.`;return {subject:`Tilbud akseptert · ${r.id}`,text:message,html:`<!doctype html><html lang="nb"><body><h1>Tilbud akseptert</h1><p>${e(message)}</p><p><a href="https://konseptuell.no/admin/enquiries.html?id=${encodeURIComponent(r.id)}">Åpne henvendelsen</a></p></body></html>`};}
 
+ if(s.workflow?.project&&['offer','confirmation'].includes(s.documentType))return projectEmail(s);
  const mode=s.priceMode==='excl'?'excl':'incl';
  const r=s.workflow,transport=workflowTransport(r),copy=workflowCopy(r,mode),confirmation=s.documentType==='confirmation',title=confirmation?(s.version>1?'Oppdatert ordrebekreftelse':'Ordrebekreftelse'):'Leietilbud';
  const deliverySection=offerTransport(s);

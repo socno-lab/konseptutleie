@@ -1,3 +1,4 @@
+import {offerTotals} from '../public/admin/offer-prices.js';
 import {confirmedRental} from './rental-reminders.mjs';
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function invoiceReminderEvents(record,now=Date.now()){
@@ -8,7 +9,7 @@ export function invoiceReminderEvents(record,now=Date.now()){
 }
 export function invoiceReminderEmail(snapshot){
  const r=snapshot.workflow,date=v=>v?v.split('-').reverse().join('.'):'Ikke avtalt';
- const rental=r.lines.some(l=>l.total==null)?null:r.lines.reduce((sum,l)=>sum+l.total,0),total=rental==null||r.transport==null?null:rental+r.transport-(r.discount||0);
+ const rental=r.lines.some(l=>l.total==null)?null:r.lines.reduce((sum,l)=>sum+l.total,0),total=r.project?offerTotals(r,'incl').total:rental==null||r.transport==null?null:rental+r.transport-(r.discount||0);
  const amount=total==null?'Avklares i avtalen':new Intl.NumberFormat('nb-NO',{style:'currency',currency:'NOK'}).format(total);
  const pickup=['pickup','collectionOnly'].includes(r.deliveryMode),title='Kontroller at faktura er sendt',url='https://konseptuell.no/admin/enquiries.html?id='+encodeURIComponent(r.id);
  const details=[`Kunde: ${snapshot.email}`,`Referanse: ${r.id}`,`${pickup?'Uthenting':'Levering'}: ${date(r.deliveryDate)}`,`Leieperiode: ${date(r.start)} – ${date(r.end)}`,`Avtalt totalsum inkl. mva.: ${amount}`];

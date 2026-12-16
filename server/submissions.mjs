@@ -1,3 +1,4 @@
+import {projectPdf} from './project-pdf.mjs';
 import {transportIconNames} from './offer-transport.mjs';
 import {warehouseMessage,warehouseMailText} from './warehouse-documents.mjs';
 import {rentalTermsPdf,rentalTermsFilename} from './rental-terms-pdf.mjs';
@@ -77,6 +78,23 @@ export function createSubmissionSender(env,store,sendOverride){
   }
   return {snapshot:{...snapshot,transportIcons,lines:lines.slice(0,snapshot.lines.length),delivery,...(removed.length?{confirmationChanges:{...snapshot.confirmationChanges,removed:lines.slice(snapshot.lines.length)}}:{})},attachments};
  }
+ async function productOverview(r){
+  return projectPdf(r,async image=>{
+   const result=await illustrated({lines:[{image}]},320);
+   return result.attachments[0]?.content;
+  });
+ }
+ async function projectMail(snapshot){
+  const r=snapshot.workflow,projectImages={},attachments=[];
+  for(const section of r.project.sections){
+   if(!section.image||section.hidden||projectImages[section.image])continue;
+   const cid=section.image+'@konseptuell.no';
+   projectImages[section.image]='cid:'+cid;
+   attachments.push({filename:'visualisering-'+(attachments.length+1)+'.jpg',cid,content:await store.projectImage(r.id,section.image),contentType:'image/jpeg',contentDisposition:'inline'});
+  }
+  attachments.push({filename:'Produktoversikt.pdf',content:await productOverview(r),contentType:'application/pdf',contentDisposition:'attachment'});
+  return {snapshot:{...snapshot,projectImages},attachments};
+ }
  async function archivedWarehouseMessage(snapshot){
   const r=snapshot.workflow;
   let archive=await store.warehouseArchive(r.id,snapshot.id);
@@ -130,7 +148,7 @@ export function createSubmissionSender(env,store,sendOverride){
       status=result.accepted?.some(address=>String(address).toLowerCase()===mailbox)?'sent':'pending';
      }else{
      const terms=job.snapshot.rentalTerms,termsAttachment=terms&&['offer','confirmation'].includes(job.snapshot.documentType)?[{filename:rentalTermsFilename(terms),content:await rentalTermsPdf(terms),contentType:'application/pdf',contentDisposition:'attachment'}]:[];
-     const snapshot=['acceptance','offer_response','return','reminder','invoice_reminder','offer_follow_up'].includes(job.snapshot.documentType)?{...job.snapshot,lines:[]}:job.snapshot.documentType?{...job.snapshot,lines:job.snapshot.lines.map(l=>workflowAddonLine(l))}:job.snapshot;const pictures=await illustrated(snapshot),message=job.snapshot.documentType?workflowEmail({...pictures.snapshot,channel:job.channel,logoSrc:'cid:konseptuell-logo'}):job.snapshot.acquisition==='proposal'?proposalEmail(pictures.snapshot,job.channel):enquiryEmail(pictures.snapshot,job.channel),result=await send({...message,...(!internal&&!job.snapshot.documentType?confirmationFooter(message,job.snapshot):{}),from:{name:'Konseptuell',address:mailbox},to,replyTo:internal&&job.snapshot.documentType!=='invoice_reminder'?{name:job.snapshot.name,address:job.snapshot.email}:{name:'Konseptuell',address:mailbox},messageId:`<${job.id}.${job.channel}@konseptuell.no>`,attachments:[{filename:'konseptuell-logo.png',content:await logoBytes(),cid:'konseptuell-logo',contentType:'image/png',contentDisposition:'inline'},...pictures.attachments,...termsAttachment],disableFileAccess:true,disableUrlAccess:true});
+     const snapshot=['acceptance','offer_response','return','reminder','invoice_reminder','offer_follow_up'].includes(job.snapshot.documentType)?{...job.snapshot,lines:[]}:job.snapshot.documentType?{...job.snapshot,lines:job.snapshot.lines.map(l=>workflowAddonLine(l))}:job.snapshot;const pictures=snapshot.workflow?.project&&['offer','confirmation'].includes(snapshot.documentType)?await projectMail(snapshot):await illustrated(snapshot),message=job.snapshot.documentType?workflowEmail({...pictures.snapshot,channel:job.channel,logoSrc:'cid:konseptuell-logo'}):job.snapshot.acquisition==='proposal'?proposalEmail(pictures.snapshot,job.channel):enquiryEmail(pictures.snapshot,job.channel),result=await send({...message,...(!internal&&!job.snapshot.documentType?confirmationFooter(message,job.snapshot):{}),from:{name:'Konseptuell',address:mailbox},to,replyTo:internal&&job.snapshot.documentType!=='invoice_reminder'?{name:job.snapshot.name,address:job.snapshot.email}:{name:'Konseptuell',address:mailbox},messageId:`<${job.id}.${job.channel}@konseptuell.no>`,attachments:[{filename:'konseptuell-logo.png',content:await logoBytes(),cid:'konseptuell-logo',contentType:'image/png',contentDisposition:'inline'},...pictures.attachments,...termsAttachment],disableFileAccess:true,disableUrlAccess:true});
      status=result.accepted?.some(address=>String(address).toLowerCase()===to.toLowerCase())?'sent':'pending';
      }
     }catch(error){status=status==='pending'||retryableMailError(error)?'pending':'uncertain';console.error('E-post '+job.channel+' '+job.id+': '+String(error.code||'SMTP').replace(/[^A-Z0-9_]/gi,''));}
@@ -141,7 +159,7 @@ export function createSubmissionSender(env,store,sendOverride){
    }while(flushAgain&&++passes<10);
   }catch(error){console.error('E-postkø: '+String(error.code||'STORE').replace(/[^A-Z0-9_]/gi,''));}finally{draining=false;}
  }
- return {enabled,newsletterEnabled:Boolean(newsletter),flush,archivedWarehouseMessage,async submit(input,products,client,context={}){
+ return {enabled,productOverview,newsletterEnabled:Boolean(newsletter),flush,archivedWarehouseMessage,async submit(input,products,client,context={}){
   if(!enabled)throw fail('E-postsending er ikke aktivert ennå. Kontakt post@konseptuell.no. Utvalget ditt er beholdt.',503);
   if(active>=2)throw fail('Mange sender samtidig. Vent litt før du prøver igjen.',429);
   active++;

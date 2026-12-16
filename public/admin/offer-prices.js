@@ -20,9 +20,20 @@ export function storedOfferAmount(value,original,mode){
 }
 
 export function offerTotals(record,mode){
+ if(record.project&&mode!=='excl'){
+  const net=offerTotals(record,'excl');
+  return {...net,total:net.total==null?null:Math.round(net.total*125)/100,label:'Pakkepris inkl. mva.'};
+ }
  const amounts=record.lines.map(line=>offerAmount(line.total,mode));
  const rental=amounts.includes(null)?null:amounts.reduce((cents,n)=>cents+Math.round(n*100),0)/100;
  const transport=offerAmount(record.transport,mode),discount=offerAmount(record.discount??0,mode);
- const total=rental===null||transport===null?null:Math.round((rental+transport-discount)*100)/100;
- return {rental,transport,discount,total,label:'Totalt '+offerVatLabel(mode)};
+ const subtotal=rental===null||transport===null?null:Math.round((rental+transport-discount)*100)/100;
+ if(record.project){
+  const p=record.project;
+  const calculated=subtotal==null?null:Math.round((subtotal+p.hours*p.rate+p.extras)*100)/100;
+  const net=p.fixed??calculated;
+  const total=net;
+  return {rental,transport,discount,total,calculated,label:'Pakkepris '+offerVatLabel(mode)};
+ }
+ return {rental,transport,discount,total:subtotal,label:'Totalt '+offerVatLabel(mode)};
 }
