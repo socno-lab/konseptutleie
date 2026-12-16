@@ -23,6 +23,7 @@ export function productUnitPrice(p,{buy=false,confirmed=true,products=[]}={}){
 function detailStockMarkup(product,products){
  const total=rentalOwnedCount(product,products);
  if(!total||product.isPackage||product.moduleSeries)return rentalStockMarkup(product,{detail:true,products});
+ if(product.category==='Tepper'&&product.rentalRentedOut===true)return rentalStockMarkup(product,{detail:true,products});
  const available=Math.max(0,total-(product.unavailable||0));
  const availability=available===0?'. Ingen er ledige nå.':`, hvorav ${available} er ${available===1?'ledig':'ledige'} nå.`;
  return `<p class="hint rental-stock">Vi har ${total} stk. totalt${availability}</p>`;

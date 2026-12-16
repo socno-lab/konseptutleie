@@ -47,3 +47,11 @@ test('base with both ends counts as two physical modules without changing packag
  assert.equal(rentalStockText(pack,{products:[base,middle]}),'1 pakke til utleie');
  assert.equal(rentalStockText(base,{products:[{...base,stock:2},middle],series:true}),'5 moduler til utleie');
 });
+
+test('rented rug shows owned count without claiming current availability',()=>{
+ const rug={id:'rug',name:'Natur',category:'Tepper',stock:5,unavailable:0,rentalRentedOut:true};
+ const html=productSummary(rug,[rug]);
+ assert.match(html,/Vi har 5 stk. totalt/);
+ assert.doesNotMatch(html,/ledige? nå/);
+ assert.match(productSummary({...rug,rentalRentedOut:false},[rug]),/5 er ledige nå/);
+});

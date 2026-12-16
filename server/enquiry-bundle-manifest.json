@@ -107,7 +107,7 @@
     "public/product-period-order.js": "5f1f52875646fa24807693c0e3fe8651eb560f41b62f680c92c1cbb65dc64e77",
     "public/product-recommendations.js": "9e9a6bd4b38fb6246e4bfb13558a75727a2af94d002942c02be0cf2ba256e9e5",
     "public/product-rental-period.js": "36f2e331a1ca3582af16a6abaa0bc94a7f6fa8f61500c6f36fe57dd87fe98984",
-    "public/product-summary.js": "a2c960b626cae816840125ea968c4ce4fcafc7b9c88514b7b9c1c8abfc4a499b",
+    "public/product-summary.js": "b5f2e1125c05927a4d6634f93ed6bfca1edcc87a8665150c2e094c142b6a0e21",
     "public/product-variants.js": "0fdbe96927f658cbd6311f372c35560a6f5b97e9ca5d077a26a6b704d7569c19",
     "public/production-landing.js": "6f203368765bc846beead207343f1ac9d320371081c8c6c7bc0370525499ac8a",
     "public/purchase-copy.js": "5a9d320b01114447f40b36b1f51308866362bf5431482be7aab4bca429d969c7",
@@ -152,5 +152,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "96bd37f96ae0a2ffbd1ac2f5eb55fea63f8ec6b325cd90223c3db03f60ec7626"
+  "digest": "467b863313ea610378720375c57e4b28a29818b945513fa0e4f05283d0458a0b"
 }

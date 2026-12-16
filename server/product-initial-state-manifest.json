@@ -46,7 +46,7 @@
     "public/product-period-markup.js": "8d971e84af611f34cd1d706e897137781da3dd68eaa334d28c22d0babe72bd04",
     "public/product-period-order.js": "5f1f52875646fa24807693c0e3fe8651eb560f41b62f680c92c1cbb65dc64e77",
     "public/product-recommendations.js": "9e9a6bd4b38fb6246e4bfb13558a75727a2af94d002942c02be0cf2ba256e9e5",
-    "public/product-summary.js": "a2c960b626cae816840125ea968c4ce4fcafc7b9c88514b7b9c1c8abfc4a499b",
+    "public/product-summary.js": "b5f2e1125c05927a4d6634f93ed6bfca1edcc87a8665150c2e094c142b6a0e21",
     "public/product-variants.js": "0fdbe96927f658cbd6311f372c35560a6f5b97e9ca5d077a26a6b704d7569c19",
     "public/purchase-copy.js": "5a9d320b01114447f40b36b1f51308866362bf5431482be7aab4bca429d969c7",
     "public/purchase-product-options.js": "e2b0f8901cf30a72b57dee155cc8bc5b6f03f125be4da0de74a64f85781f4105",
@@ -79,5 +79,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "server/product-initial-state-script.mjs": "814a4cc97c3bbb7e7428ed9560a8a390aadf119816448e6604d850ee92e93e74"
   },
-  "bundleSha256": "be29124aa8a44524573cdfed1a160320a66d6d38c43afad598d8133ed370cb9d"
+  "bundleSha256": "3c3a5118a4da50c4cda4775de9c029959f9d9b271d46e842a210f311ec7d7d18"
 }
