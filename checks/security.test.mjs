@@ -84,3 +84,14 @@ test('public privacy pages explain address flow and forbid remote image, font an
  for(const name of ['Google Maps Routes API','Google Fonts','Hostinger','Hvem får IP-adressen din','egen henting','Meta Pixel'])assert.ok(pages.personvern[1].includes(name),name);
  for(const key of ['ku_stylist','konsept-last-list','konsept-rental-product-visit'])assert.ok(pages.informasjonskapsler[1].includes(key));
 });
+test('static pages served directly by the CDN also restrict external connections and images',async()=>{
+ const {readFile,readdir}=await import('node:fs/promises');
+ const admin=await readdir(new URL('../public/admin/',import.meta.url));
+ for(const path of ['404.html','bekreft-nyhetsbrev.html',...admin.filter(f=>f.endsWith('.html')).map(f=>'admin/'+f)]){
+  const html=await readFile(new URL('../public/'+path,import.meta.url),'utf8');
+  const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
+  assert.match(policy,/img-src 'self' data: blob:;/,path);
+  assert.match(policy,/connect-src 'self';/,path);
+  assert.match(html,/name="referrer" content="(same-origin|no-referrer)"/,path);
+ }
+});
