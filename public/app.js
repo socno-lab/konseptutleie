@@ -42,7 +42,7 @@ import {packageLineRentalPrice} from './enquiry-price-model.js?v=longrent2026102
 import {detailSelectionPrices} from './detail-price-model.js?v=longrent20261026';
 import {packageBuyoutOption,addonBuyoutPrice} from './buyout-model.js?v=longrent20261026';
 import {syncCatalogSchema} from './sync-schema.js';
-import {mountCatalogPagination} from './catalog-pagination.js?v=choicesfirst20261119';
+import {mountCatalogPagination} from './catalog-pagination.js?v=schema20261216';
 import {orderRentalCards} from './catalog-order-model.js?v=fest20261114';
 import {osloToday,addDateDays,MAX_RENTAL_DAYS,validateRentalPeriod} from './rental-dates.js?v=launch20261024';
 import {enquiryCopy} from './enquiry-copy.js?v=launch20261024';
@@ -59,7 +59,7 @@ import {decorExamples} from './decor-examples.js?v=fest20261114';
 import {getSiteSettings,configureSiteSettings,categoryLabel} from './site-settings.js?v=produktvalg2';
 import {packageCartView,changePackageItem,removePackageGroup,packageGroupRates,packageGroupPeriodTotal,validPackageBasket} from './package-cart-model.js?v=longrent20261026';
 import {rentalDeliveryExport,rentalDeliveryReceipt,rentalDeliverySummary} from './customer-info.js?v=images20261215joins2';
-import {isProductPage,productLink,navigateProduct,selectPageProduct,showSurface,closeSurface,installProductLinks,restoreCatalogPosition,productPageError,refreshPageRecommendations} from './product-pages.js?v=images20261215joins2senzohyggen';
+import {isProductPage,productLink,navigateProduct,selectPageProduct,showSurface,closeSurface,installProductLinks,restoreCatalogPosition,productPageError,refreshPageRecommendations} from './product-pages.js?v=schema20261216';
 import {moduleQuantityLimit} from './sofa-layout.js?v=launch20261024';
 import {modulePhotoPreview} from './module-photo-preview.js?v=images20261215joins2';
 import {moduleCardImage,sofaCardArt} from './module-card-image.js?v=images20261215joins2senzohyggen';

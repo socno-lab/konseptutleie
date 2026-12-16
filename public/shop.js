@@ -14,11 +14,11 @@ import {mountEnquiryProductVisit} from './enquiry-product-visit.js?v=kjopstur202
 import './customer-info.js?v=images20261215joins2';
 import {mountSubmitSummary} from './enquiry-submit-summary.js?v=transportreceipt20261122';
 import {syncCatalogSchema} from './sync-schema.js';
-import {mountCatalogPagination} from './catalog-pagination.js?v=choicesfirst20261119';
+import {mountCatalogPagination} from './catalog-pagination.js?v=schema20261216';
 import {responsiveImageAttributes} from './media-image.js?v=launch20261024';
 import {submitEnquiry,showEnquiryConfirmation} from './submission-ui.js?v=personvern20261214';
 import {configureSiteSettings} from './site-settings.js?v=produktvalg2';
-import {isProductPage,productLink,navigateProduct,selectPageProduct,showSurface,closeSurface,installProductLinks,restoreCatalogPosition,productPageError} from './product-pages.js?v=images20261215joins2senzohyggen';
+import {isProductPage,productLink,navigateProduct,selectPageProduct,showSurface,closeSurface,installProductLinks,restoreCatalogPosition,productPageError} from './product-pages.js?v=schema20261216';
 import {sofaLayoutError} from './sofa-layout.js?v=launch20261024';
 import {cartThumbnail} from './cart-thumbnail.js?v=launch20261024';
 import {sofaCartRow} from './sofa-cart-row.js?v=images20261215joins2';
