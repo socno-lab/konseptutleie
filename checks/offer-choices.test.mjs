@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import {rentalReplySummary} from '../server/workflow-store.mjs';
 import {createMysqlStore} from '../server/store.mjs';
 import {createSubmissionSender} from '../server/submissions.mjs';
 import {editWorkflow,workflowRecord,workflowEmail,validateSend} from '../server/enquiry-workflow.mjs';
@@ -147,4 +148,26 @@ test('skip defaults on for multiple lines and respects an explicit opt-out after
  const single=editWorkflow(enabled,draft,products);
  assert.ok(!checked(single));
  assert.throws(()=>resolveChoices(single,[-1]));
+});
+
+test('email directs choices to the reply page and the reply summary separates fixed items',()=>{
+ const record=base(),draft=data(record);
+ draft.lines[0].key='0';draft.lines[1].key='1';
+ const workflow=editWorkflow(record,draft,products);
+ const snapshot={workflow,lines:workflow.lines,documentType:'offer'};
+ const action='Velg alternativ og aksepter tilbudet';
+ const mail=workflowEmail({...snapshot,acceptUrl:'https://example.invalid/offer'});
+ for(const body of [mail.html,mail.text]){
+  assert.ok(body.includes('«'+action+'» nederst i e-posten'));
+  assert.match(body,/På neste side velger du alternativ og ser totalprisen før du bekrefter/);
+  assert.ok(body.lastIndexOf(action)>body.indexOf('Teppe B'));
+  assert.doesNotMatch(body,/Velg ett alternativ per varelinje når du svarer/);
+ }
+ assert.match(mail.html,/>Velg alternativ og aksepter tilbudet<\/a>/);
+ assert.doesNotMatch(workflowEmail({...snapshot,onPage:true}).html,/nederst i e-posten/);
+ const summary=rentalReplySummary(workflow);
+ assert.deepEqual(summary.items,[{name:'Bord',quantity:1}]);
+ assert.equal(summary.total,choiceForm(workflow).base);
+ assert.equal(summary.display,choicePrices(workflow).display);
+ assert.match(summary.delivery,/Testveien 1/);
 });

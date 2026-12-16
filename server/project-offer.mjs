@@ -1,4 +1,4 @@
-import {choiceBlock} from './offer-choices.mjs';
+import {choiceBlock,choiceButton} from './offer-choices.mjs';
 import {choicePrices,hasChoices} from '../public/admin/choice-prices.js';
 import {productRow,productTable} from './offer-layout.mjs';
 import {randomUUID} from 'node:crypto';
@@ -135,15 +135,17 @@ export function projectEmail(s){
   body+=paragraph(section.body);
  }
  body+=heading('Produkter i pakken')+projectRows(s,text);
- if(hasChoices(r)){const block=choiceBlock(r,s.choiceImages);body+=block.html;text.push(block.text);}
+ if(hasChoices(r)){const block=choiceBlock(r,s.choiceImages,s.onPage);body+=block.html;text.push(block.text);}
  body+=heading('Leieperiode og praktiske avklaringer')+paragraph(['Leieperiode '+period,transportModes.find(([v])=>v===r.deliveryMode)?.[1],
   transport.dateLine,transport.addressLine,copy.logistics].filter(Boolean).join('\n'));
  body+=heading(order?'Betaling':'Betaling og bestilling')+paragraph(copy.payment);
  if(!order){
   body+=paragraph('Svarfrist 14 dager fra utsendelse. Vi tar forbehold om tilgjengelighet frem til aksept. Vedlagte leie- og leveringsbetingelser gjelder.');
+  const action=hasChoices(r)?choiceButton:'Se og svar på tilbudet';
+  if(s.preview&&hasChoices(r)&&!s.acceptUrl)body+='<p style="display:inline-block;background:#414b38;color:white;padding:14px 20px">'+action+'</p>';
   if(s.acceptUrl){
-   text.push('Se og svar på tilbudet: '+s.acceptUrl);
-   body+='<p style="margin:24px 0"><a style="display:inline-block;background:#414b38;color:white;padding:14px 20px;text-decoration:none" href="'+escape(s.acceptUrl)+'">Se og svar på tilbudet</a></p>';
+   text.push(action+': '+s.acceptUrl);
+   body+='<p style="margin:24px 0"><a style="display:inline-block;background:#414b38;color:white;padding:14px 20px;text-decoration:none" href="'+escape(s.acceptUrl)+'">'+action+'</a></p>';
   }
  }
  body+=paragraph('Vedlegg: Leie- og leveringsbetingelser (PDF).')+paragraph('Med vennlig hilsen\nKonseptuell · Konsept Boligstyling AS\nkonseptuell.no');

@@ -81,11 +81,14 @@ export function choiceForm(r){
  });
  return {base:base.total,label:base.label,fixed,sets};
 }
-export function choiceBlock(r,images=[]){
+export const choiceButton='Velg alternativ og aksepter tilbudet';
+export function choiceBlock(r,images=[],onPage=false){
  let index=0;
  const data=choiceForm(r);
  if(!data)return {html:'',text:''};
- const intro='Velg ett alternativ per varelinje når du svarer på tilbudet. '+(data.fixed?'Pakkeprisen er den samme uansett valg.':'Totalen oppdateres før du bekrefter.');
+ const intro=(onPage?'Her er alternativene i tilbudet.':
+  'Her ser du alternativene. Trykk på «'+choiceButton+'» nederst i e-posten. På neste side velger du alternativ og ser totalprisen før du bekrefter.')+
+  (data.fixed?' Pakkeprisen er den samme uansett valg.':'');
  let html='<p>'+intro+'</p>',text=intro;
  for(const set of data.sets){
   const title='I stedet for '+set.name+' ('+set.quantity+' stk.)';

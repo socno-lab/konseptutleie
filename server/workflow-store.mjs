@@ -1,9 +1,10 @@
 import {resolveChoices,choiceForm} from './offer-choices.mjs';
-import {hasChoices} from '../public/admin/choice-prices.js';
+import {hasChoices,choicePrices} from '../public/admin/choice-prices.js';
 import {checkImages,projectImage} from './project-store.mjs';
 import {closeReturnedJob,guardPendingMail,returnedRental,queueReturnThanks} from './return-completion.mjs';
 import {queueSecret} from './security-controls.mjs';
 import {purchaseSource,purchaseTerms,purchaseTotal} from './purchase-workflow.mjs';
+import {offerTransport} from './offer-transport.mjs';
 import {offerPriceMode} from '../public/admin/offer-prices.js';
 import {reserveRental,pickedReservations} from './rental-picking.mjs';
 import {warehouseItems} from './warehouse-documents.mjs';
@@ -240,9 +241,21 @@ export function workflowStore(init,pool,{today=osloToday,security}={}){
    projectImages[block.image]='data:image/jpeg;base64,'+body.toString('base64');
   }
  }
- await c.commit();return {readOnly,earlyStart,...(choosing&&hasChoices(offered)?{choiceForm:choiceForm(offered)}:{}),...(sale?{purchase:true,total:purchaseTotal(offered),items:offered.lines.map(l=>l.quantity+' × '+l.name)}:{}),accepted:accepted||(accept&&decision==='accept'),response:accepted?'accept':r.customerReply?.offerId===offer.id?r.customerReply.action:null,rentalTerms:offer.document.rentalTerms||null,slots:visits.map(v=>({...v,times:availableSlots(all,v.date,r.id)})),html:workflowEmail({...offer.document,lines:offered.lines,projectImages,workflow:{...offered,...((accepted||accept)?{pickupTime:r.pickupTime,returnTime:r.returnTime}:{} )},acceptUrl:null}).html};
+ const summary=!sale&&!accept&&!accepted&&!reply&&!readOnly?rentalReplySummary(offered):null;
+ await c.commit();return {readOnly,earlyStart,...(summary?{summary}:{}),...(choosing&&hasChoices(offered)?{choiceForm:choiceForm(offered)}:{}),...(sale?{purchase:true,total:purchaseTotal(offered),items:offered.lines.map(l=>l.quantity+' × '+l.name)}:{}),accepted:accepted||(accept&&decision==='accept'),response:accepted?'accept':r.customerReply?.offerId===offer.id?r.customerReply.action:null,rentalTerms:offer.document.rentalTerms||null,slots:visits.map(v=>({...v,times:availableSlots(all,v.date,r.id)})),html:workflowEmail({...offer.document,onPage:true,lines:offered.lines,projectImages,workflow:{...offered,...((accepted||accept)?{pickupTime:r.pickupTime,returnTime:r.returnTime}:{} )},acceptUrl:null}).html};
  }catch(error){await c.rollback();throw error;}finally{c.release();}
  },
- async workflowPreview(id,input,products,type){await init();const [[site]]=await pool.execute('SELECT body FROM ku_site_settings WHERE id=1');configureSiteSettings(JSON.parse(site.body));const all=await records(),current=all.find(r=>r.id===id);if(!current)fail('Henvendelsen finnes ikke.',404);if(current.kind==='purchase'&&(type==='return'||(type==='confirmation')!==(current.status==='accepted')))fail('Kontroller status på kjøpet.');if(type==='return'){if(!canConfirmReturn(current,today()))fail('Retur kan ikke bekreftes før den bekreftede leieperioden har startet.');if(current.status!=='confirmed')fail('Kun et ordrebekreftet leieforhold kan bekreftes returnert.');if(input.revision!==current.revision)fail('Henvendelsen er endret. Last inn på nytt.');return {canSend:true,warning:'Alle varene bekreftes returnert/hentet, reservasjonen frigis og denne e-posten sendes til kunden.',...workflowEmail({workflow:current,documentType:'return'}),previewDigest:documentDigest(current)};}const r=editWorkflow(current,input,products);let warning='';try{validateSend(r);if(type==='confirmation'&&r.kind!=='purchase')validateConfirmationTransport(r,all);}catch(error){warning=error.message;}const rentalTerms=r.kind==='purchase'?purchaseTerms(current,JSON.parse(site.body)):type==='offer'?rentalTermsSnapshot(JSON.parse(site.body)):current.history.filter(h=>h.type==='confirmation').at(-1)?.document?.rentalTerms||current.history.filter(h=>h.type==='offer').at(-1)?.document?.rentalTerms||rentalTermsSnapshot(JSON.parse(site.body));const changes=type==='confirmation'&&r.kind!=='purchase'?confirmationChanges(await confirmationBaseline(current,pool),r):null;return {canSend:!warning,warning,rentalTerms,...workflowEmail({priceMode:offerPriceMode(r),confirmationChanges:changes,workflow:r,lines:r.lines,rentalTerms,documentType:type,version:current.history.filter(h=>h.type===type).length+1}),previewDigest:documentDigest({...r,rentalTermsSha256:rentalTerms.sha256})};}
+ async workflowPreview(id,input,products,type){await init();const [[site]]=await pool.execute('SELECT body FROM ku_site_settings WHERE id=1');configureSiteSettings(JSON.parse(site.body));const all=await records(),current=all.find(r=>r.id===id);if(!current)fail('Henvendelsen finnes ikke.',404);if(current.kind==='purchase'&&(type==='return'||(type==='confirmation')!==(current.status==='accepted')))fail('Kontroller status på kjøpet.');if(type==='return'){if(!canConfirmReturn(current,today()))fail('Retur kan ikke bekreftes før den bekreftede leieperioden har startet.');if(current.status!=='confirmed')fail('Kun et ordrebekreftet leieforhold kan bekreftes returnert.');if(input.revision!==current.revision)fail('Henvendelsen er endret. Last inn på nytt.');return {canSend:true,warning:'Alle varene bekreftes returnert/hentet, reservasjonen frigis og denne e-posten sendes til kunden.',...workflowEmail({workflow:current,documentType:'return'}),previewDigest:documentDigest(current)};}const r=editWorkflow(current,input,products);let warning='';try{validateSend(r);if(type==='confirmation'&&r.kind!=='purchase')validateConfirmationTransport(r,all);}catch(error){warning=error.message;}const rentalTerms=r.kind==='purchase'?purchaseTerms(current,JSON.parse(site.body)):type==='offer'?rentalTermsSnapshot(JSON.parse(site.body)):current.history.filter(h=>h.type==='confirmation').at(-1)?.document?.rentalTerms||current.history.filter(h=>h.type==='offer').at(-1)?.document?.rentalTerms||rentalTermsSnapshot(JSON.parse(site.body));const changes=type==='confirmation'&&r.kind!=='purchase'?confirmationChanges(await confirmationBaseline(current,pool),r):null;return {canSend:!warning,warning,rentalTerms,...workflowEmail({preview:true,priceMode:offerPriceMode(r),confirmationChanges:changes,workflow:r,lines:r.lines,rentalTerms,documentType:type,version:current.history.filter(h=>h.type===type).length+1}),previewDigest:documentDigest({...r,rentalTermsSha256:rentalTerms.sha256})};}
  };
+}
+
+
+// Only expose customer-facing fields from the version linked in the email.
+export function rentalReplySummary(r){
+ const {base,display}=choicePrices(r);
+ const items=r.lines.filter(l=>!l.choices?.length).map(l=>({name:l.name,quantity:l.quantity}));
+ for(const l of r.project?.extraLines||[])items.push({name:l.name,quantity:l.quantity});
+ return {start:r.start,end:r.end,items,display,label:base.label,total:base.total,
+  ...(!r.project?{rental:base.rental,transport:base.transport,discount:base.discount}:{}),
+  delivery:offerTransport({workflow:r,documentType:'offer'}).text};
 }

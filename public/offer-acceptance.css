@@ -18,3 +18,21 @@
 #offerChoices :is(strong,small){display:block;margin-bottom:4px}
 #offerChoices p{font-size:17px;font-weight:600}
 @media(max-width:480px){#offerChoices label{padding:8px;gap:7px}#offerChoices img{width:40px;height:40px}}
+
+.acceptance-main h1{margin-bottom:8px}
+#acceptanceStatus{margin:0 0 16px}
+#acceptanceForm h2{font-size:21px;margin:22px 0 12px}
+#offerChoices h2{margin-top:0}
+#offerChoices p{font-size:14px;font-weight:400}
+#offerChoices label:has(:disabled){opacity:.65;cursor:default}
+#rentalReview{overflow-wrap:anywhere}
+#rentalReview details{margin:16px 0;border-block:1px solid var(--line)}
+#rentalReview summary{padding:14px 0;cursor:pointer;font-weight:600}
+#itemReview ul{list-style:none;padding:0;margin:0 0 16px}
+#itemReview li{padding:6px 0}
+#priceReview>div{display:flex;justify-content:space-between;gap:16px;padding:6px 0}
+#priceReview strong{text-align:right;flex-shrink:0}
+#priceReview>div:last-child{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;font-weight:600;font-size:17px;flex-wrap:wrap}
+#deliveryReview{line-height:1.6;white-space:pre-line;font-size:15px}
+#reviewTerms{margin-bottom:24px}
+@media(max-width:460px){#offerChoices label{gap:8px;padding:10px}#offerChoices img{width:44px;height:44px}#priceReview>div{font-size:14px}}
