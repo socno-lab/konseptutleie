@@ -33,9 +33,11 @@ function createCatalogue(container,initialOptions){
  const button=controls.querySelector('.catalog-pagination-button')||doc.createElement('button');button.type='button';button.className='button dark catalog-pagination-button';
  if(!container.id)container.id='catalog-page-list-'+(++nextCatalogueId);
  button.setAttribute('aria-controls',container.id);if(status.parentNode!==controls)controls.append(status);if(button.parentNode!==controls)controls.append(button);if(container.nextElementSibling!==controls)container.after(controls);
+ let onVisible;
  let items=[],renderItem,key,preserveKey,pageSize=24,initialPageSize=24,visibleCount=0,tailNodes=[],noun='produkter',firstRender=true,destroyed=false;
 
  function updateControls(){
+  onVisible?.(items.slice(0,visibleCount));
   status.textContent='Viser '+visibleCount+' av '+items.length+' '+noun;
   const remaining=items.length-visibleCount;
   button.hidden=remaining<=0;button.textContent='Vis '+Math.min(pageSize,remaining)+' flere';
@@ -68,7 +70,7 @@ function createCatalogue(container,initialOptions){
   // row width; resizing must not reveal another complete 24-product batch.
   const desired=initialPageSize+Math.ceil(Math.max(0,previousCount-initialPageSize)/countAlignment)*countAlignment;
   const canReuseCards=firstRender||(nextKey===key&&options.preserveKey===preserveKey);preserveKey=options.preserveKey;
-  items=options.items;renderItem=options.renderItem;noun=options.noun||'produkter';key=nextKey;
+  onVisible=options.onVisible;items=options.items;renderItem=options.renderItem;noun=options.noun||'produkter';key=nextKey;
   visibleCount=Math.min(items.length,desired);firstRender=false;tailNodes=[];
   if(options.preserveInitialCards){
    const existing=new Map((canReuseCards?[...container.children]:[]).filter(node=>node.dataset.catalogRender).map(node=>[node.dataset.catalogRender,node]));

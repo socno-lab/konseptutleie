@@ -16,7 +16,8 @@ export function saleCatalogFirstPaint(html,model,products,settings){
   html=html.replace(/(<div[^>]*id="saleCategories"[^>]*>)[\s\S]*?<\/div>/,(_,open)=>open+view.categoryHtml+'</div>');
   html=html.replace('<input id="saleSearch"',()=>'<input value="'+escape(view.query)+'" id="saleSearch"');
   html=html.replace(/<p id="saleStatus"[^>]*>[\s\S]*?<\/p>/,()=>'<div id="saleTableTypes" class="catalog-subcategories" role="group" aria-label="Underkategorier"'+(view.types.length?'':' hidden')+'>'+view.subcategoryHtml+'</div><div class="catalog-sort-row"><p id="saleStatus" class="sale-status" role="status">'+escape(view.status)+'</p>'+catalogRefinementsMarkup({state:model.catalogRefinement,products:saleProducts,sale:true})+'</div>');
-  const cards=view.shown.slice(0,24).map(view.renderItem);
+  model.visibleItems=view.shown.slice(0,24);
+  const cards=model.visibleItems.map(view.renderItem);
   html=preloadFirstCardImage(html,cards[0]);
   html=html.replace('<div class="sale-grid" id="saleProducts"></div>',()=>'<div class="sale-grid" id="saleProducts">'+renderArrowIcons(cards.join(''))+view.tailHtml+'</div>'+catalogPaginationMarkup({id:'saleProducts',total:view.shown.length,visibleCount:Math.min(24,view.shown.length)}));
   const snapshot=JSON.stringify({products,settings,...(typeof model.saleCanAdmin==='boolean'?{canAdmin:model.saleCanAdmin}:{})}).replace(/</g,'\\u003c');

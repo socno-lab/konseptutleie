@@ -1,5 +1,5 @@
 import {recommendationLinks} from './rental-product-links.js';
-import {schemaPhotos} from './product-image-descriptions.js';
+import {syncSchema,productCanonical} from './sync-schema.js';
 import {catalogProductContext} from './catalog-product-context.js';
 import {catalogLinkTarget} from './catalog-link-target.js';
 import {catalogPositionKey} from './catalog-position.js?v=launch20261024';
@@ -90,10 +90,10 @@ export function selectPageProduct(p,mode,context={}){
  const url=new URL(location.href);url.searchParams.set('produkt',p.id);for(const key of ['bruk','prisbruk','oppsett'])if(Object.hasOwn(context,key)&&(key==='oppsett'||url.searchParams.has(key)||url.searchParams.has('retur'))){if(context[key])url.searchParams.set(key,context[key]);else url.searchParams.delete(key);}history.replaceState({...history.state,catalogSource:catalogReturn()},'',url.pathname+url.search);
  document.title=(mode==='buy'?'Kjøp ':'Lei ')+p.name+' | Konseptuell';
  const description=document.querySelector('meta[name="description"]')||document.head.appendChild(document.createElement('meta'));description.name='description';description.content=[p.moduleSeries||p.name,mode==='buy'?purchaseProductText(p.material):p.material,mode==='buy'?'Send en uforpliktende kjøpsforespørsel. Ingen betaling eller bindende kjøp ved innsending.':'Velg antall og send en uforpliktende leieforespørsel.'].filter(Boolean).join(' · ');
- const canonical=new URL((mode==='buy'?'/kjopsprodukt.html':'/leieprodukt.html')+'?produkt='+encodeURIComponent(p.id),document.querySelector('link[rel=canonical]')?.href||location.origin).href;
+ const canonical=productCanonical(p,mode==='buy',recommendationSource?.getProducts()||[]);
  const link=document.querySelector('link[rel=canonical]');if(link)link.href=canonical;
  for(const [property,value] of [['og:title',document.title],['og:description',description.content],['og:url',canonical],['og:image',p.image?new URL(p.image,location.origin).href:'']]){const meta=document.querySelector('meta[property="'+property+'"]');if(meta)meta.content=value;}
- const schema=document.querySelector('script[type="application/ld+json"]');if(schema){try{const data=JSON.parse(schema.textContent);for(const node of data['@graph']||[]){if(['Product','Service'].includes(node['@type']))Object.assign(node,{'@id':canonical+'#'+(mode==='buy'?'product':'rental'),name:(mode==='buy'?'':'Leie av ')+p.name,description:description.content,url:canonical,...schemaPhotos(p,location.origin)});if(['Product','Service'].includes(node['@type'])){if(!p.image&&!p.gallery?.some(Boolean))delete node.image;if(p.brand?.trim())node.brand={'@type':'Brand',name:p.brand.trim()};else delete node.brand;}if(node['@type']==='Product'){node.sku=p.id;node.category=p.category;if(Number.isFinite(p.salePrice)&&p.salePrice>0)node.offers={'@type':'Offer',url:canonical,price:p.salePrice,priceCurrency:'NOK',seller:{'@id':'https://konseptuell.no/#organization'},description:'Pris inkl. mva. Frakt, levering og tilgjengelighet bekreftes i tilbudet.'};else delete node.offers;}if(node['@type']==='BreadcrumbList'){const last=node.itemListElement.at(-1);last.name=p.name;last.item=canonical;}}schema.textContent=JSON.stringify(data);}catch{schema.remove();}}
+ syncSchema({status:200,buy:mode==='buy',canonical:new URL(canonical).pathname+new URL(canonical).search,product:p,title:document.title,h1:p.name,description:description.content});
  refreshPageRecommendations();
 }
 function arrangeProduct(root,sale){
@@ -141,7 +141,7 @@ export function refreshPageRecommendations(){
  renderRecommendations(host,selectedRecommendation,items,mode,context,link);
 }
 export function closeSurface(node){if(node?.tagName==='DIALOG')node.close();}
-export function productPageError(message){if(!isProductPage)return;const target=pageHost();const status=target.querySelector('#productPageStatus');status.hidden=false;status.textContent=message;}
+export function productPageError(message){if(!isProductPage)return;document.querySelector('script[type="application/ld+json"]')?.remove();const target=pageHost();const status=target.querySelector('#productPageStatus');status.hidden=false;status.textContent=message;}
 export function restoreCatalogPosition(){
  if(isProductPage)return;
  if(pageAnchor.restore())return;

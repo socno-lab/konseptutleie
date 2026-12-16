@@ -37,6 +37,7 @@ export function catalogFirstPaint(html,model,catalogProducts,settings){
   if(!model.catalogQuery?.trim()&&filter==='Dekor'){html=html.replace(/(<p id="mobileCatalogResults"[^>]*>)[\s\S]*?<\/p>/,'$1</p>');}
   if(!view.count&&filter!=='Dekor')html=html.replace('id="empty" class="catalog-empty" hidden','id="empty" class="catalog-empty"');
   const initialPageSize=view.tailHtml?23:24;
+  model.visibleItems=view.orderedCards.slice(0,initialPageSize).map(c=>model.rentalLinks?.get(c.product.moduleSeries)||c.product);
   const cards=view.orderedCards.slice(0,initialPageSize).map(renderCatalogCard);
   html=preloadFirstCardImage(html,cards[0]);
   const first=cards.join('')+view.tailHtml;
