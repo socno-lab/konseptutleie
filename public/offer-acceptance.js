@@ -81,7 +81,7 @@ function renderChoices(data,review){
     img.src=option.image;img.alt='';label.append(img);
    }
    const name=document.createElement('strong');
-   name.textContent=option.name+(option.recommended?' · Vår anbefaling':'');
+   name.textContent=option.label||option.name;
    description.append(name);
    if(option.measurements){
     const size=document.createElement('small');size.textContent=option.measurements;description.append(size);

@@ -77,6 +77,10 @@ export function choiceForm(r){
    image:c.image?'https://konseptuell.no'+c.image:'',url:'https://konseptuell.no/leieprodukt.html?produkt='+encodeURIComponent(c.id)+'&prisbruk='+r.scope,
    difference:fixed?'':choiceDifference(l,c.total,mode),amount:groups[i][j]}));
   if(l.allowSkip)options.push({index:-1,name:'Jeg ønsker ikke denne varen',amount:0});
+  // Number by display order. The skip action keeps its special submission value of -1.
+  options.forEach((option,j)=>{
+   option.label='Alternativ '+(j+1)+' · '+option.name+(option.recommended?' · Vår anbefaling':'');
+  });
   return {name:requestedName(l),quantity:l.quantity,options};
  });
  return {base:base.total,label:base.label,fixed,sets};
@@ -87,14 +91,14 @@ export function choiceBlock(r,images=[],onPage=false){
  const data=choiceForm(r);
  if(!data)return {html:'',text:''};
  const intro=(onPage?'Her er alternativene i tilbudet.':
-  'Her ser du alternativene. Trykk på «'+choiceButton+'» nederst i e-posten. På neste side velger du alternativ og ser totalprisen før du bekrefter.')+
+  'Her ser du alternativene. Du gjør valget når du eventuelt aksepterer tilbudet.')+
   (data.fixed?' Pakkeprisen er den samme uansett valg.':'');
  let html='<p>'+intro+'</p>',text=intro;
  for(const set of data.sets){
   const title='I stedet for '+set.name+' ('+set.quantity+' stk.)';
   text+='\n\n'+title;
   html+='<h3 style="font-size:16px">'+escape(title)+'</h3>'+productTable(set.options.map(c=>{
-   const label=(c.index<0?'':'Alternativ '+(c.index+1)+' · ')+c.name+(c.recommended?' · Vår anbefaling':'');
+   const label=c.label;
    const price=data.fixed?'Inkludert':currency(c.amount);
    text+='\n'+[label,c.measurements,price,c.difference,c.url].filter(Boolean).join(' · ');
    const link=value=>c.url?'<a href="'+escape(c.url)+'" target="_blank" rel="noopener" style="color:#414b38">'+value+'</a>':value;

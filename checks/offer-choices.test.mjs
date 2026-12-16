@@ -158,13 +158,19 @@ test('email directs choices to the reply page and the reply summary separates fi
  const action='Velg alternativ og aksepter tilbudet';
  const mail=workflowEmail({...snapshot,acceptUrl:'https://example.invalid/offer'});
  for(const body of [mail.html,mail.text]){
-  assert.ok(body.includes('«'+action+'» nederst i e-posten'));
-  assert.match(body,/På neste side velger du alternativ og ser totalprisen før du bekrefter/);
+  assert.ok(body.includes('Her ser du alternativene. Du gjør valget når du eventuelt aksepterer tilbudet.'));
+  assert.match(body,/Alternativ 3 · Jeg ønsker ikke denne varen/);
   assert.ok(body.lastIndexOf(action)>body.indexOf('Teppe B'));
   assert.doesNotMatch(body,/Velg ett alternativ per varelinje når du svarer/);
  }
  assert.match(mail.html,/>Velg alternativ og aksepter tilbudet<\/a>/);
- assert.doesNotMatch(workflowEmail({...snapshot,onPage:true}).html,/nederst i e-posten/);
+ assert.doesNotMatch(workflowEmail({...snapshot,onPage:true}).html,/eventuelt aksepterer/);
+ const options=choiceForm(workflow).sets[0].options;
+ assert.equal(options[2].index,-1);
+ assert.equal(options[2].label,'Alternativ 3 · Jeg ønsker ikke denne varen');
+ const shorter=structuredClone(workflow);
+ shorter.lines[0].choices.pop();
+ assert.equal(choiceForm(shorter).sets[0].options[1].label,'Alternativ 2 · Jeg ønsker ikke denne varen');
  const summary=rentalReplySummary(workflow);
  assert.deepEqual(summary.items,[{name:'Bord',quantity:1}]);
  assert.equal(summary.total,choiceForm(workflow).base);
