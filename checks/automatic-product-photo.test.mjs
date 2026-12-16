@@ -41,3 +41,20 @@ test('first library association names only unused photos without changing URLs o
  assert.deepEqual(writes.map(x=>x[0]),['sando-3-seter-sofa-gronn-2.jpg','sando-3-seter-sofa-gronn-3.jpg']);
  assert.equal(writes[0][1],url('a').slice(7));
 });
+
+test('brand and shop are distinguished consistently in files and alt text',()=>{
+ for(const [brand,name,expected,file] of [
+  ['Jakobsen','Quadrato 3-seter sofa, natur fra Bohus','Jakobsen Quadrato 3-seter sofa, natur','jakobsen-quadrato-3-seter-sofa-natur.jpg'],
+  ['Jakobsdals','Jakobsdals Senzo modulsofa, offwhite','Jakobsdals Senzo modulsofa, offwhite','jakobsdals-senzo-modulsofa-offwhite.jpg'],
+  ['Hübsch','Stilt barstol, sand','Hübsch Stilt barstol, sand','hubsch-stilt-barstol-sand.jpg'],
+  ['Hübsch','HÜBSCH Stilt barstol, sand','HÜBSCH Stilt barstol, sand','hubsch-stilt-barstol-sand.jpg'],
+  ['IKEA','IKEA Stockholm 2025 sofa','IKEA Stockholm 2025 sofa','ikea-stockholm-2025-sofa.jpg'],
+  ['JYSK','Skibby sofa fra JYSK','JYSK Skibby sofa','jysk-skibby-sofa.jpg'],
+  ['Kid / Forms & Objects','Kid Acacia spisestol','Forms & Objects Acacia spisestol','forms-objects-acacia-spisestol.jpg'],
+  ['','Sando sofa hos Bohus','Sando sofa','sando-sofa.jpg']
+ ]){
+  const product={brand,name};
+  assert.equal(automaticPhotoText(product,url('a')),expected);
+  assert.equal(uploadPhotoName(product,'image/jpeg',new Set()),file);
+ }
+});

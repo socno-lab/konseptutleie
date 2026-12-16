@@ -11,7 +11,8 @@ export function mediaFilenamePlan(images, products, settings, unavailable = new 
   for (const image of [...images].sort((a,b) => a.id.localeCompare(b.id))) {
     if (!/^\/media\/[a-f0-9]{32}$/.test(image.url) || unavailable.has(image.url) || !genericImageName(image.name)) continue;
     const uses = mediaUsage(image,products,settings).filter(p=>!p.deletedAt && products.some(product=>product.id===p.id));
-    const label=uses[0]?.name || custom.get(image.url);
+    const product=uses.length&&products.find(p=>p.id===uses[0].id);
+    const label=product?photoFilenameLabel(product):custom.get(image.url);
     if (!label || genericImageName(label)) continue;
     const base=imageFilename(label,image.mime);
     if (!base) continue;

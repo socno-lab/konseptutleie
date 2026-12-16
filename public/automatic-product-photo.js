@@ -5,17 +5,30 @@ import {suggestedAlt} from './product-image-descriptions.js';
 const retailers=/(^|[^\p{L}\p{N}])(?:(?:fra|hos|by)\s+)?(?:bohus|skeidar|møbelringen|mobelringen|ikea|jysk|kid(?:\s+interiør)?|ellos(?:\s+home)?|h&m(?:\s+home)?|zara\s+home|westwing|søstrene\s+grene|europris|rusta|princess|home\s*&\s*cottage|fagmøbler|trademax|chilli|nordic\s+nest|royaldesign|finn)(?:\.no|\.com)?(?![\p{L}\p{N}])/giu;
 function clean(value){
  return String(value||'').replace(retailers,'$1').replace(/\(\s*\)/g,'').replace(/\s+/g,' ')
-  .replace(/^[\s,|:–—·-]+|[\s,|:–—·-]+$/g,'').replace(/\s+,/g,',');
+  .replace(/^[\s,|/:–—·-]+|[\s,|/:–—·-]+$/g,'').replace(/\s+,/g,',');
+}
+// A retailer can also be the actual label. Only restore these names when
+// the product's brand field identifies them, never from the file or shop.
+const ownLabels=new Set(['ikea','jysk','kid','kid interiør','ellos home','h&m home','zara home','westwing','søstrene grene']);
+const key=value=>value.toLowerCase().normalize('NFKD').replace(/\p{Mark}/gu,'')
+ .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function photoSubject(product){
+ const name=clean(product.name);
+ if(!name)return '';
+ const raw=(product.brand||'').trim().replace(/\s+/g,' ');
+ const brand=ownLabels.has(raw.toLowerCase())?raw:clean(raw);
+ if(!brand||(' '+key(name)+' ').includes(' '+key(brand)+' '))return name;
+ return brand+' '+name;
 }
 export function automaticPhotoText(product,url){
- const name=clean(product.name);
+ const name=photoSubject(product);
  if(!name)return '';
  const draft={...product,name,brand:'',variantLabel:clean(product.variantLabel)};
  const text=suggestedAlt(draft,url);
  return text.length<=300?text:name.slice(0,300).trim();
 }
 export function photoFilenameLabel(product){
- const name=clean(product.name),variant=clean(product.variantLabel);
+ const name=photoSubject(product),variant=clean(product.variantLabel);
  if(!name)return '';
  return variant&&!name.toLowerCase().includes(variant.toLowerCase())?name+' '+variant:name;
 }

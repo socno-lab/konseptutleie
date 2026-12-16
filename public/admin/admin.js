@@ -1,9 +1,9 @@
-import {automaticPhotoText,uploadPhotoName} from '../automatic-product-photo.js';
+import {automaticPhotoText,uploadPhotoName} from '../automatic-product-photo.js?v=brand20261216';
 const autoDescriptions=new Set();
 import {mountFilenameReview} from './filename-review.js';
 import {applyNewRentalPurposes} from '/new-rental-purposes.js';
 import {approvedAlt,missingPhotos,photoAlt} from '../product-image-descriptions.js';
-import {mountDescriptionReview} from './description-review.js?v=bildetype1';
+import {mountDescriptionReview} from './description-review.js?v=brand20261216';
 import {productPreview} from './product-preview.js?v=pakkeinnhold1';
 import './navigation.js?v=mobilmeny2';
 import {foldProductSearch} from '../product-brand.js';

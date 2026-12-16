@@ -1,4 +1,5 @@
-import {missingPhotos,suggestedAlt} from '../product-image-descriptions.js';
+import {automaticPhotoText} from '../automatic-product-photo.js?v=brand20261216';
+import {missingPhotos} from '../product-image-descriptions.js';
 
 export function mountDescriptionReview({products,open,onBlocked,save}) {
   const el = id => document.getElementById(id);
@@ -14,7 +15,7 @@ export function mountDescriptionReview({products,open,onBlocked,save}) {
     const drafts = new Map(keepDrafts ? rows.map(row => [JSON.stringify([row.id,row.url]), row.text]) : []);
     rows = products().filter(p => !p.deletedAt).flatMap(p => missingPhotos(p).map(url => ({
       id:p.id, url, name:p.name, type:url === p.image ? 'main' : 'gallery', role:url === p.image ? 'Hovedbilde' : 'Galleribilde '+(p.gallery.indexOf(url)+1),
-      text:drafts.get(JSON.stringify([p.id,url])) ?? suggestedAlt(p,url), checked:false
+      text:drafts.get(JSON.stringify([p.id,url])) ?? automaticPhotoText(p,url), checked:false
     })));
     page=0;
   }
