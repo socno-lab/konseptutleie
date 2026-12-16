@@ -1,8 +1,9 @@
 import {dimensionSearchText} from '../public/product-dimensions.js';
 import {enquiryLineTotal} from '../public/admin/enquiry-line-pricing.js';
-import {choicePrices,hasChoices,currency} from '../public/admin/choice-prices.js';
+import {choiceDifference,choicePrices,hasChoices,currency} from '../public/admin/choice-prices.js';
 import {productRow,productTable} from './offer-layout.mjs';
 
+const requestedName=line=>line.originalName||line.name;
 const fail=message=>{throw Object.assign(Error(message),{status:400});};
 const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export function editChoices(record,input,products){
@@ -51,13 +52,13 @@ export function resolveChoices(r,values){
   const i=values[selected.length];
   if(!Number.isInteger(i))fail('Velg et alternativ.');
   if(i===-1&&l.allowSkip){
-   selected.push({original:l.name,name:'Utelatt',quantity:l.quantity,index:i});
+   selected.push({original:requestedName(l),name:'Utelatt',quantity:l.quantity,index:i});
    return [];
   }
   const option=l.choices[i];
   if(!option)fail('Valgt alternativ finnes ikke i tilbudet.');
   const {id,name,image,measurements,total}=option;
-  selected.push({original:l.name,name,id,quantity:l.quantity,index:i,total});
+  selected.push({original:requestedName(l),name,id,quantity:l.quantity,index:i,total});
   const {choices,allowSkip,...base}=l;
   return [{...base,id,name,image,measurements,total,review:'alternative',priceEdited:true,originalMissing:false,
    isAddon:false,...(r.project?{productPhoto:image,hasProductPage:true}:{})}];
@@ -70,13 +71,13 @@ export function selectionText(r){
 }
 export function choiceForm(r){
  if(!hasChoices(r))return null;
- const {base,groups,fixed}=choicePrices(r);
+ const {base,groups,fixed,mode}=choicePrices(r);
  const sets=r.lines.filter(l=>l.choices?.length).map((l,i)=>{
   const options=l.choices.map((c,j)=>({index:j,name:c.name,measurements:c.measurements,recommended:c.recommended,
    image:c.image?'https://konseptuell.no'+c.image:'',url:'https://konseptuell.no/leieprodukt.html?produkt='+encodeURIComponent(c.id)+'&prisbruk='+r.scope,
-   amount:groups[i][j]}));
+   difference:fixed?'':choiceDifference(l,c.total,mode),amount:groups[i][j]}));
   if(l.allowSkip)options.push({index:-1,name:'Jeg ønsker ikke denne varen',amount:0});
-  return {name:l.name,quantity:l.quantity,options};
+  return {name:requestedName(l),quantity:l.quantity,options};
  });
  return {base:base.total,label:base.label,fixed,sets};
 }
@@ -92,11 +93,11 @@ export function choiceBlock(r,images=[]){
   html+='<h3 style="font-size:16px">'+escape(title)+'</h3>'+productTable(set.options.map(c=>{
    const label=(c.index<0?'':'Alternativ '+(c.index+1)+' · ')+c.name+(c.recommended?' · Vår anbefaling':'');
    const price=data.fixed?'Inkludert':currency(c.amount);
-   text+='\n'+[label,c.measurements,price,c.url].filter(Boolean).join(' · ');
+   text+='\n'+[label,c.measurements,price,c.difference,c.url].filter(Boolean).join(' · ');
    const link=value=>c.url?'<a href="'+escape(c.url)+'" target="_blank" rel="noopener" style="color:#414b38">'+value+'</a>':value;
    const src=c.index<0?'':images[index++]||c.image;
    const photo=src?link('<img width="52" alt="" src="'+escape(src)+'" style="display:block;width:52px;height:auto">'):'';
-   return productRow(photo,link('<strong>'+escape(label)+'</strong>')+(c.measurements?'<br>'+escape(c.measurements):'')+'<br>'+price,c.index<0?'–':set.quantity+' stk.');
+   return productRow(photo,link('<strong>'+escape(label)+'</strong>')+(c.measurements?'<br>'+escape(c.measurements):'')+'<br>'+price+(c.difference?'<br><strong>'+escape(c.difference)+'</strong>':''),c.index<0?'–':set.quantity+' stk.');
   }).join(''));
  }
  return {html,text};

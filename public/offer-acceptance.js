@@ -35,6 +35,9 @@ function renderChoices(data){
     const size=document.createElement('small');size.textContent=option.measurements;description.append(size);
    }
    description.append(document.createTextNode(data.fixed?'Inkludert i pakkeprisen':option.amount.toLocaleString('nb-NO',{maximumFractionDigits:2})+' kr'));
+   if(option.difference){
+    const note=document.createElement('small');note.textContent=option.difference;description.append(note);
+   }
    label.append(description);group.append(label);
    return {input,option};
   });

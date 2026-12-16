@@ -1,5 +1,5 @@
-import {choiceEditor,choiceCard,readAlternatives,manualSelections,selectedMarkup} from './alternatives.js';
-import {hasChoices,choicePrices} from './choice-prices.js';
+import {choiceEditor,choiceCard,readAlternatives,manualSelections,selectedMarkup} from './alternatives.js?v=choices2';
+import {hasChoices,choicePrices} from './choice-prices.js?v=choices2';
 import {planLabel} from './purchase-delivery.js';
 import {effectiveReview,overviewBar,editBlock,deliveryBlock,lineSummary,productHeader,updateOverview,bindOverview} from './enquiry-overview.js?v=choices1';
 import {purchaseHeading,purchaseNextStep,purchaseRequirements,completedPurchase,purchaseHelp} from './purchase-flow.js?v=delivery12';
@@ -8,14 +8,14 @@ import {completedRental,linkedJob,rentalSummary,jobSummary,thanksStatus} from '.
 import {offerPriceMode,offerAmount,storedOfferAmount,offerTotals} from './offer-prices.js?v=extras2';
 import {shortageReplacementPrice} from './replacement-price.js?v=replacement20261122';
 import {canConfirmReturn} from './return-eligibility.js?v=case5';
-import {nextStepMarkup,nextStepRequirements,nextStep,hasConfirmationChanges} from './enquiry-next-step.js?v=choices1';
+import {nextStepMarkup,nextStepRequirements,nextStep,hasConfirmationChanges} from './enquiry-next-step.js?v=choices2';
 import {enquiryListRow,enquiryListStatus,followUpMarkup,openFollowUp} from './enquiry-list.js?v=extras2';
 import {activityMarkup,progressMarkup,activityDate} from './enquiry-activity.js?v=case5';
 import {adminDateKeys,adminDateFieldMarkup,bindAdminDateFields,collectAdminDates,readAdminDateField,setAdminDateField} from './date-fields.js?v=datevalues20261121';
 import {enquiryLineTotal} from './enquiry-line-pricing.js?v=purposemodal20261122';
 import {configureSiteSettings} from '../site-settings.js?v=produktvalg2';
 import {transportModes,customerVisits} from './transport-model.js';
-import {workflowCopy,isLegacyGeneratedOfferIntro} from './offer-copy.js?v=choices1';
+import {workflowCopy,isLegacyGeneratedOfferIntro} from './offer-copy.js?v=choices2';
 import {defaultTransportDates,transportDatesAfterPeriodChange} from './transport-dates.js?v=adminprices20261121';
 import {enquiryTabs,enquiryGroup,closedLabel,osloToday} from './enquiries-model.js?v=case5';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -186,7 +186,7 @@ function render(){
  <div class="case-fields">
  <input class="product" type="hidden" value="${esc(l.id)}">
  <small>Opprinnelig: ${esc(l.originalName)}</small><small class="stock-info"></small>
- <div class="case-grid"><label class="quantity-field"><span class="line-label">Antall</span><input class="quantity" type="number" min="1" max="99" value="${l.quantity}"></label><label class="review-field"><span class="line-label">Kontroll</span><select class="review">${[['pending','Ikke kontrollert'],['ok','OK'],['missing','Mangler'],['alternative','Alternativ']].map(([v,t])=>`<option value="${v}" ${v===(l.originalMissing&&l.id!==l.originalId?'missing':l.review)?'selected':''}>${t}</option>`).join('')}</select></label><label class="total-field"><span class="line-label">Linjesum</span><input class="total" type="number" ${priceAttributes(l.total)} data-edited="${l.priceEdited===true}"></label></div>
+ <div class="case-grid"><label class="quantity-field"><span class="line-label">Antall</span><input class="quantity" type="number" min="1" max="99" value="${l.quantity}"></label><label class="review-field"><span class="line-label">Kontroll</span><select class="review">${[['pending','Ikke kontrollert'],['ok','OK'],['missing','Mangler'],['alternative','Alternativ']].map(([v,t])=>`<option value="${v}" ${v===(l.choices?.length?'alternative':l.originalMissing&&l.id!==l.originalId?'missing':l.review)?'selected':''}>${t}</option>`).join('')}</select></label><label class="total-field"><span class="line-label">Linjesum</span><input class="total" type="number" ${priceAttributes(l.total)} data-edited="${l.priceEdited===true}"></label></div>
  ${choiceEditor(r,l,priceAttributes)}
  <div class="case-tools"><button type="button" class="replaceLine button button-outline">Bytt vare</button>
  <button type="button" class="removeLine text-button">Fjern vare</button>
@@ -294,7 +294,19 @@ function refreshCopy(){
  for(const key of ['intro','confirmationIntro','logistics','payment']){const field=$(key);if(field.dataset.generated===field.value||!field.value||(key==='intro'&&(isLegacyGeneratedOfferIntro(record,field.value)||isLegacyGeneratedOfferIntro({...record,...draft},field.value)))||field.value==='Takk for forespørselen. Her er vårt tilbud.'||field.value==='Faktura sendes på e-post med 7 dagers betalingsfrist.'||field.value==='Faktura sendes på e-post i forbindelse med levering, med 7 dagers betalingsfrist.')draft[key]='';}
  updateOfferTotal(draft);
  updateNextStep(draft);
+ const introField=$('intro');
+ if(introField.dataset.adjusted!==introField.value){
+  delete introField.dataset.previousIntro;
+  delete introField.dataset.adjusted;
+ }else if(introField.dataset.previousIntro){
+  draft.intro=introField.dataset.previousIntro;
+ }
  const copy=workflowCopy({...record,...draft},offerPriceMode(record));
+ if(draft.intro&&copy.intro!==introField.value){
+  introField.dataset.previousIntro=draft.intro;
+  introField.dataset.adjusted=copy.intro;
+  introField.value=copy.intro;
+ }
  for(const key of ['intro','confirmationIntro','logistics','payment']){const field=$(key);if(draft[key]===''){field.value=copy[key];field.dataset.generated=copy[key];}field.style.height='auto';field.style.height=Math.max(96,field.scrollHeight+2)+'px';}
 }
 

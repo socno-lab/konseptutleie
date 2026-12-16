@@ -19,6 +19,10 @@ test('alternatives require an explicit choice and only the selected line affects
  const saved=editWorkflow(r,draft,products);
  validateSend(saved);
  const quote=choicePrices(saved),form=choiceForm(saved);
+ const email=workflowEmail({workflow:saved,lines:saved.lines,documentType:'offer'});
+ assert.match(email.text,/alle de øvrige produktene tilgjengelig/);
+ assert.match(email.text,/Bord · 1 stk/);
+ assert.match(email.text,/I stedet for Original/);
  assert.equal(quote.max-quote.min,550);
  assert.equal(form.sets[0].options[1].recommended,true);
  assert.equal(resolveChoices(saved,[-1]).lines.length,1);
@@ -73,4 +77,39 @@ test('MySQL reserves chosen product atomically, rejects unavailable choices, pre
   manual=await store.changeWorkflow(manual.id,{...manual,choices:[-1]},'accept',products);
   assert.deepEqual(manual.requirements.map(l=>l.id),['choice-3']);
  }finally{await store.close();}
+});
+
+test('adding choices after a shortage replacement keeps the original request and personal note',()=>{
+ const r=base(),draft=data(r);
+ const old={...products[0],id:'old',name:'Teppe, natur, 200 × 290 cm'};
+ const all=[...products,old];
+ const intro='Av Original har vi dessverre ikke ønsket antall tilgjengelig. Vi har dessverre ikke tilsvarende i samme størrelse.';
+ const previous=intro+' Som alternativ kan vi tilby '+old.name+' (1 stk.). Dette alternativet er også 290 kr rimeligere enn det du opprinnelig valgte.';
+ const replacement={key:'0',id:old.id,quantity:1,review:'missing',originalMissing:true};
+ draft.lines[1].key='1';
+ const first=editWorkflow(r,{...draft,intro:previous,lines:[replacement,draft.lines[1]]},all);
+ assert.equal(first.intro,previous);
+ draft.lines[0]={...replacement,review:'alternative',choices:draft.lines[0].choices,allowSkip:true};
+ const revised=editWorkflow(first,{...draft,intro:previous},all);
+ assert.equal(first.intro,previous);
+ assert.equal(revised.intro,intro);
+ const mail=workflowEmail({workflow:{...revised,intro:previous},lines:revised.lines,documentType:'offer'});
+ for(const body of [mail.text,mail.html]){
+  assert.match(body,/I stedet for Original/);
+  assert.match(body,/ikke tilsvarende i samme størrelse/);
+  assert.doesNotMatch(body,/Teppe, natur|290 kr rimeligere/);
+  assert.match(body,/Teppe A/);assert.match(body,/Teppe B/);
+ }
+ assert.equal(choiceForm(revised).sets[0].name,'Original');
+ const options=revised.lines[0].choices;
+ options[0].total=500;
+ options[1].total=210;
+ const priced=workflowEmail({workflow:revised,lines:revised.lines,documentType:'offer'});
+ for(const body of [priced.text,priced.html]){
+  assert.match(body,/Uendret leiepris. Du betaler ikke noe ekstra/);
+  assert.match(body,/290 kr rimeligere/);
+ }
+ assert.match(choiceForm(revised).sets[0].options[1].difference,/290 kr rimeligere/);
+ assert.match(choiceForm({...revised,purpose:'bedrift'}).sets[0].options[1].difference,/232 kr rimeligere/);
+ for(const i of [-1,0,1])assert.equal(resolveChoices(revised,[i]).selected[0].original,'Original');
 });

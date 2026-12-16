@@ -17,3 +17,12 @@ export function choicePrices(r){
  const min=range(Math.min),max=range(Math.max);
  return {base,mode,fixed,groups,min,max,display:min===max?currency(min):currency(min)+' – '+currency(max)};
 }
+
+// Compare the entire line, in the same VAT mode as the amount shown to the customer.
+export function choiceDifference(line,total,mode){
+ const original=line.originalTotal??(line.id===line.originalId?line.total:null);
+ if(!Number.isFinite(original)||!Number.isFinite(total)||(line.originalQuantity??line.quantity)!==line.quantity)return '';
+ const saving=Math.round((offerAmount(original,mode)-offerAmount(total,mode))*100)/100;
+ if(!saving)return 'Uendret leiepris. Du betaler ikke noe ekstra.';
+ return currency(Math.abs(saving))+(saving>0?' rimeligere':' dyrere')+' enn det du opprinnelig valgte.';
+}

@@ -1,6 +1,6 @@
 import {enquiryLineTotal} from './enquiry-line-pricing.js?v=purposemodal20261122';
 import {offerPriceMode,offerAmount} from './offer-prices.js?v=extras2';
-import {currency} from './choice-prices.js';
+import {currency,choiceDifference} from './choice-prices.js?v=choices2';
 
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export function choiceCard(c,attrs){
@@ -17,7 +17,7 @@ export function choiceEditor(r,l,attrs){
  if(['accepted','confirmed','completed','cancelled'].includes(r.status))return '';
  return `<div class="alt-area"><button type="button" class="button button-outline alt-add">Legg til alternativ</button>
  <div class="alt-list">${(l.choices||[]).map(c=>choiceCard(c,attrs)).join('')}</div>
- <div class="alt-settings"><p>Kunden velger ett av alternativene i stedet for varen ovenfor. Antallet følger varelinjen.</p>
+ <div class="alt-settings"><p>Kunden velger ett av alternativene i stedet for ${esc(l.originalName||l.name)}.${l.originalId&&l.id!==l.originalId?' Det tidligere forslaget «'+esc(l.name)+'» er ikke med i valget.':''} Antallet følger varelinjen.</p>
  <label><input type="checkbox" class="alt-skip" ${l.allowSkip?'checked':''}> Kunden kan utelate varen hvis andre varer er med</label>
  <label>Ved skriftlig aksept utenfor nettsiden<select class="alt-manual"><option value="">Kunden velger på nettsiden</option></select></label></div></div>`;
 }
@@ -29,7 +29,9 @@ export function readAlternatives(row,draft,products,grossInput,record){
   const pricing=card.querySelector('.alt-pricing').value,field=card.querySelector('.alt-price');
   field.hidden=pricing!=='custom';
   const total=pricing==='same'?line.total:pricing==='custom'?grossInput(field):enquiryLineTotal(p,{...draft,quantity:line.quantity},products);
-  card.querySelector('output').textContent=currency(offerAmount(total,offerPriceMode(record)));
+  const mode=offerPriceMode(record),source=record.lines.find(x=>x.key===line.key);
+  const difference=record.project?.fixed!=null?'':choiceDifference({...source,...line},total,mode);
+  card.querySelector('output').textContent=[currency(offerAmount(total,mode)),difference].filter(Boolean).join(' · ');
   return {id,name:p?.name||'Ukjent produkt',image:p?.image,pricing,total,recommended:card.querySelector('.alt-rec').checked};
  });
  row.querySelector('.replaceLine').disabled=!!cards.length||record.status==='cancelled';
