@@ -6,6 +6,8 @@ export function moduleCardImage(modules){
  const offwhite=modules.find(p=>p.id==='obj_jakobsdals_8133680'&&p.image==='/media/bd0130d8268a56eb9fbca74e2571cc01');
  if(offwhite)return offwhite.image;
  const hyggen=modules.find(p=>p.id==='obj_b5716d8c41bf470db26490d4a7102759'&&p.image==='/media/ee693dc9e180c869575c5d490d61f233');
+ // The static cover is the builder's original two ends and one middle.
+ if(hyggen&&modules.some(p=>p.id==='obj_67015f8839ff40c9b45792d15d7d38e9'&&p.image==='/media/31950d7c10614b13c1b4a71c8b0237b9'))return '/assets/hyggen-sand-3.svg';
  if(hyggen)return hyggen.image;
  return joinedModuleCover(modules)||(modules.some(p=>p.category==='Utemøbler')?modules[0].image:modules.flatMap(p=>p.gallery||[])[0]||modules[0].image)||'';
 }
@@ -14,6 +16,7 @@ export function moduleCardImage(modules){
 // Only these exact photos use the profile; new admin uploads keep contain framing.
 // Gallery/detail photos and the module builder must never use this card framing.
 const sofaCovers={
+ '/assets/hyggen-sand-3.svg':[2851,1000,80,100,2771,880],
  '/media/bd0130d8268a56eb9fbca74e2571cc01':[1591,2000,79,1133,1512,1621],
  '/assets/beige-sofa-tre-moduler.webp':[1024,310,0,5,1022,302],
  '/media/ee693dc9e180c869575c5d490d61f233':[1254,1254,80,242,1161,1039],

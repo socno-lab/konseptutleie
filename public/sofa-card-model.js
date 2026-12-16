@@ -1,9 +1,10 @@
-import {moduleCardImage} from './module-card-image.js?v=images20261215joins2senzo';
+import {moduleCardImage} from './module-card-image.js?v=images20261215joins2senzohyggen';
 import {ratePlan} from './catalog-model.js?v=longrent20261026';
 
 // A cover is an exact, known arrangement, not a price for its first module.
 // New admin photos must have their pictured contents checked before being priced.
 const picturedSofas={
+ '/assets/hyggen-sand-3.svg':{obj_b5716d8c41bf470db26490d4a7102759:2,obj_67015f8839ff40c9b45792d15d7d38e9:1},
  '/media/bd0130d8268a56eb9fbca74e2571cc01':{obj_jakobsdals_8133680:1},
  '/assets/beige-sofa-tre-moduler.webp':{obj_371e3a52807c452ea1280dafd434b7e4:2,obj_d9314111959a42bf8b7ca3015af09003:1},
  '/media/73c49cd2b92a987fb22ae340307580c7':{obj_4e31c6c5bcca4f91abad27609806ac0f:1},

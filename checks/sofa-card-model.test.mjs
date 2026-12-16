@@ -98,3 +98,16 @@ test('Senzo offwhite shows and prices both ends without the optional middle',()=
  }
  assert.equal(sofaCardConfiguration([{...sofa,image:'/new.webp'},extra]),null);
 });
+
+test('Hyggen cover quotes two reversible ends and a middle with no invented width',()=>{
+ const shared={...base,moduleSeries:'Sens Design Hyggen, sand',moduleWidth:0,gallery:[],stock:6};
+ const end={...shared,id:'obj_b5716d8c41bf470db26490d4a7102759',moduleRole:'end',image:'/media/ee693dc9e180c869575c5d490d61f233',price:280,weekPrice:720,monthPrice:1080};
+ const mid={...shared,id:'obj_67015f8839ff40c9b45792d15d7d38e9',moduleRole:'middle',image:'/media/31950d7c10614b13c1b4a71c8b0237b9',price:300,weekPrice:740,monthPrice:1100};
+ const modules=[mid,end],quote=sofaCardConfiguration(modules);
+ assert.equal(moduleCardImage(modules),'/assets/hyggen-sand-3.svg');
+ assert.deepEqual(quote.selection,{[end.id]:2,[mid.id]:1});
+ assert.equal(quote.widthKnown,false);
+ assert.deepEqual([quote.count,quote.price,quote.weekPrice,quote.monthPrice],[3,860,2180,3260]);
+ assert.equal(sofaCardConfiguration([end]),null);
+ assert.equal(sofaCardConfiguration([end,{...mid,image:'/new.webp'}]),null);
+});

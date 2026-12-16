@@ -1,8 +1,8 @@
 import {favoriteRentalHref} from './favorite-rental-href.js';
 import {readInitialCatalog} from './catalog-card-markup.js?v=images20261215joins2';
 import {mountCardFavorites} from './card-favorites.js?v=hearts20261105';
-import {buildHeaderCatalog,searchHeaderCatalog,searchHeaderCategories,cleanFavoriteIds} from './header-catalog-model.js?v=images20261215joins2senzo';
-import {parseSharedFavorites,favoriteShareUrl,resolveSharedFavorites,mergeSharedFavorites} from './favorite-sharing.js?v=images20261215joins2senzo';
+import {buildHeaderCatalog,searchHeaderCatalog,searchHeaderCategories,cleanFavoriteIds} from './header-catalog-model.js?v=images20261215joins2senzohyggen';
+import {parseSharedFavorites,favoriteShareUrl,resolveSharedFavorites,mergeSharedFavorites} from './favorite-sharing.js?v=images20261215joins2senzohyggen';
 import {configureSiteSettings,imageUrl} from './site-settings.js?v=produktvalg2';
 
 const header=document.querySelector('body>header.has-header-tools'),layer=document.querySelector('.header-tools-layer');
