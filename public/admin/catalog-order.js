@@ -1,4 +1,4 @@
-import {rentalCatalogView} from '/rental-catalog-view.js?v=images20261215joins2';
+import {rentalCatalogView} from '/rental-catalog-view.js?v=stockfirst20261216';
 import {configureSiteSettings,sortProducts} from '/site-settings.js?v=produktvalg2';
 import {purposes} from '/rental-purpose-model.js?v=produktvalg2';
 import {rememberCardOrder,validateCatalogOrder} from '/catalog-manual-order.js';
@@ -9,7 +9,7 @@ async function api(url,options){const r=await fetch(url,options);if(r.status===4
 function changed(value=true){dirty=value;$('orderSave').disabled=!dirty;$('orderDirty').textContent=dirty?'Ulagrede endringer':'';}
 function render(){
  const purpose=$('orderPurpose').value,filter=$('orderCategory').value;
- cards=rentalCatalogView({products,settings,purpose,filter}).orderedCards;
+ cards=rentalCatalogView({products,settings,purpose,filter,availableFirst:false}).orderedCards;
  const own=settings.catalogOrder.some(r=>r.purpose===purpose&&r.category===filter);
  $('orderReset').disabled=!own;
  $('orderMode').textContent=(own?'Egen rekkefølge.':filter==='Alle'?'Vanlig rekkefølge.':'Følger rekkefølgen fra Alle.')+(purpose==='messe'&&filter==='Alle'?' Ferdige pakker vises alltid først.':'')+' Nye produkter kommer etter de sorterte kortene. Grupperte varianter flyttes samlet.';

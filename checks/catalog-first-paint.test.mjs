@@ -142,3 +142,17 @@ test('single products is a named selection in a rental collection with packages'
  const model=pageModel('/utvalg.html',new URLSearchParams({bruk:'messe',kategori:'Enkeltprodukter'}),data.products);
  assert.match(mobileCategoryLabel(renderSeo(source,model,data.products,true,data.settings)),/^Enkeltprodukter \(\d+\)$/);
 });
+
+test('rental categories put rented cards last before pagination and preserve explicit price sorting',()=>{
+ const products=Array.from({length:30},(_,i)=>({id:'sofa'+i,name:'Sofa '+i,category:'Sofaer',material:'Ull',active:true,rentalEnabled:true,stock:1,price:100+i,weekPrice:500,monthPrice:900,rentalRentedOut:i%4===0}));
+ const catalog=(items,refinement={})=>rentalCatalogView({products:items,settings:defaultSettings,filter:'Sofaer',rentalScopeConfirmed:true,refinement}).orderedCards;
+ const ids=cards=>cards.map(c=>c.product.id);
+ const original=catalog(products.map(p=>({...p,rentalRentedOut:false})));
+ const rented=new Set(products.filter(p=>p.rentalRentedOut).map(p=>p.id));
+ const expected=[...ids(original).filter(id=>!rented.has(id)),...ids(original).filter(id=>rented.has(id))];
+ const result=catalog(products);
+ assert.equal(result.length,30);
+ assert.deepEqual(ids(result),expected);
+ assert.ok(result.every(c=>c.rentedOut===c.render().includes('rental-status-badge')));
+ assert.deepEqual(ids(catalog(products,{sort:'price-asc'})),products.map(p=>p.id));
+});
