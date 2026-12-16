@@ -53,3 +53,26 @@ test('catalog cards offer small raster sources and retain the original for enlar
   assert.equal(renderCatalogCard(responsive,0).match(/srcset=/g).length,1);
  }
 });
+
+test('library and uploaded three-seaters share the same visible width and baseline',async()=>{
+ const {measureLibraryMotif,measureCatalogMotif}=await import('../server/catalog-motif.mjs');
+ const {readFile}=await import('node:fs/promises');
+ for(const name of ['quadrato','sando']){
+  const image='/assets/'+name+'-3-seter-bohus.jpg';
+  const bounds=await measureLibraryMotif(image);
+  assert.deepEqual(bounds,await measureCatalogMotif(await readFile(new URL('../public'+image,import.meta.url))));
+  const [w,h,l,t,r,b]=bounds;
+  assert.ok(r-l<w*.85);
+  const product={category:'Sofaer',name,image,imageBounds:bounds};
+  const f=catalogImageFrame(product);
+  assert.equal(f.bottom,32);
+  for(const [cw,ch] of [[138,115],[196,136],[273,228],[300,300]]){
+   const painted=Math.min(cw*f.width/100,ch*f.height/100);
+   assert.ok(Math.abs(painted*(r-l)/w-cw*.86)<.01);
+   assert.ok(painted*(b-t)/w<=ch*.54);
+  }
+  const card={product,render:()=>'<article><img src="'+image+'"></article>'};
+  for(const index of [0,35])assert.match(renderCatalogCard(card,index),/data-image-frame="sofa"/);
+ }
+ for(const path of ['/assets/../x.jpg','/assets/hyggen-sand-3.svg','https://example.com/x.jpg','/media/abc','/assets/nonexistent.jpg'])assert.equal(await measureLibraryMotif(path),null);
+});

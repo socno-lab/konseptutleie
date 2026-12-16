@@ -19,6 +19,7 @@ import {stylingStore,stylingSchema,createStylingItem} from './styling-store.mjs'
 import mysql from 'mysql2/promise';
 import {randomBytes,createHash} from 'node:crypto';
 import {migrateProducts} from './walls.mjs';
+import {measureLibraryMotif} from './catalog-motif.mjs';
 import {catalogImageBounds} from '../public/catalog-image-bounds.js';
 import {backfillProductBrands} from '../public/product-brand.js';
 import {removeRetiredCosts} from './catalog.mjs';
@@ -339,7 +340,13 @@ export function createMysqlStore(env,seed){
    ]);
    const bounds=new Map(profiles.map(row=>['/media/'+row.id,JSON.parse(row.bounds)]));
    const stock=inventoryCounts(inventory);
-   const products=migrateProducts(removeRetiredCosts(JSON.parse(r.body))).map(({imageBounds,qrStock,...product})=>{
+   const entries=migrateProducts(removeRetiredCosts(JSON.parse(r.body)));
+   for(const {image,deletedAt,isPackage,isService,moduleSeries} of entries){
+    if(deletedAt||isPackage||isService||moduleSeries||!image?.startsWith('/assets/')||catalogImageBounds[image]||bounds.has(image))continue;
+    const measured=await measureLibraryMotif(image);
+    if(measured)bounds.set(image,measured);
+   }
+   const products=entries.map(({imageBounds,qrStock,...product})=>{
     const frame=bounds.get(product.image)??catalogImageBounds[product.image];
     const managed=stock.get(product.id);
     return {...product,...(frame?{imageBounds:frame}:{}),...(managed?{qrStock:true,stock:Number(managed.total),unavailable:Number(managed.total)-Number(managed.ready)}:{})};

@@ -1,3 +1,18 @@
+import {readFile} from 'node:fs/promises';
+
+// Library files bypass the upload endpoint. Use the same measurement once per
+// source and process, keeping unrecognised pictures in their original frame.
+const measuredAssets=new Map();
+export function measureLibraryMotif(src){
+ if(typeof src!=='string'||!/^\/assets\/[\w.-]+\.(?:jpe?g|png|webp|avif)$/i.test(src))return null;
+ if(!measuredAssets.has(src)){
+  if(measuredAssets.size>=512)measuredAssets.delete(measuredAssets.keys().next().value);
+  const file=new URL('../public'+src,import.meta.url);
+  measuredAssets.set(src,readFile(file).then(measureCatalogMotif).catch(()=>null));
+ }
+ return measuredAssets.get(src);
+}
+
 // Measure only studio images with a near-white, uniform border.
 export async function measureCatalogMotif(body){
  const {default:sharp}=await import('sharp');
