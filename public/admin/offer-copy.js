@@ -50,14 +50,25 @@ export function workflowCopy(r,mode='incl'){
   const original=l.originalTotal??(l.id===l.originalId?l.total:null);
   const protectedPrice=Number.isFinite(original)&&(l.originalQuantity??l.quantity)===l.quantity&&
    l.choices.every(c=>Number.isFinite(c.total)&&offerAmount(c.total,mode)<=offerAmount(original,mode));
-  const note=protectedPrice?' Du betaler ikke mer enn for varen du opprinnelig valgte.':'';
-  return (l.originalMissing?'Av '+name+' har vi dessverre ikke ønsket antall tilgjengelig. Vi kan tilby '+options+' i stedet.':
-   'Vi har satt opp '+options+' til '+name+'.')+note;
+  if(count===1){
+   const note=protectedPrice?' Du betaler ikke mer enn for varen du opprinnelig valgte.':'';
+   return (l.originalMissing?'Av '+name+' har vi dessverre ikke ønsket antall tilgjengelig. Vi kan tilby ett alternativ i stedet.':
+    'Vi har satt opp ett alternativ til '+name+'.')+note;
+  }
+  const item=/teppe/i.test(name)?'teppet':'varen';
+  const cheaper=protectedPrice&&l.choices.some(c=>offerAmount(c.total,mode)<offerAmount(original,mode));
+  const price=protectedPrice?'Du betaler ikke mer enn for '+item+' du opprinnelig valgte.':'';
+  const saving=cheaper?' Velger du et rimeligere alternativ, reduseres totalprisen tilsvarende.':'';
+  const shortage=l.quantity>1?' har vi dessverre ikke i ønsket antall i leieperioden.':' har vi dessverre ikke tilgjengelig i ønsket leieperiode.';
+  return name+shortage+' Vi kan imidlertid tilby '+options+' som du finner i oversikten nedenfor.'+
+   (price?'\n\n'+price+saving:'');
  });
  const fixed=r.lines.filter(l=>!l.choices?.length);
- const choiceSummary=fixed.length&&fixed.every(l=>l.review==='ok'&&l.id===l.originalId)
-  ?'Vi har alle de øvrige produktene tilgjengelig.':'';
- const details=groups.length?[...choiceText,choiceSummary,...alternativeText]:[availabilityText,...alternativeText];
+ const allOthersReady=fixed.length>0&&fixed.every(l=>l.review==='ok'&&l.id===l.originalId);
+ const multiple=groups.some(l=>l.choices.length>1);
+ const summary=allOthersReady&&multiple?'Vi har gått gjennom ønskelisten din og kan bekrefte at vi har alle produktene tilgjengelig, '+
+  (groups.length===1?'med ett lite unntak.':'med noen få unntak.'):'';
+ const details=groups.length?[summary,...choiceText,allOthersReady&&!multiple?'Vi har alle de øvrige produktene tilgjengelig.':'',...alternativeText]:[availabilityText,...alternativeText];
  const weekend=weekendTransport(r);
  const logistics=r.logistics||((r.deliveryMode==='pickup')?`Møblene hentes og returneres av kunden på ${warehouseAddress}. ${r.pickupTime&&r.returnTime?'Avtalte klokkeslett fremgår av oversikten ovenfor.':'Velg ledig hente- og returtid når du aksepterer tilbudet.'} Tidsbestilling er på hverdager mellom 08.00 og 15.45.`:customerVisits(r).length?`Vi utfører ${r.deliveryMode==='deliveryOnly'?'levering':'henting'} på hverdager innenfor tidsrommet ${standardTransportWindow}. ${r.deliveryMode==='deliveryOnly'?'Kunden returnerer':'Kunden henter'} selv på ${warehouseAddress}, til valgt tidspunkt mellom 08.00 og 15.45.`:`Vi utfører levering og henting på hverdager innenfor tidsrommet ${standardTransportWindow}.\n\n${weekend?`Siden du ønsker å leie møblene i helgen ${period}, vil levering derfor skje ${longDate(r.deliveryDate,true)} og henting ${longDate(r.pickupDate,true)}. Dette medfører ingen ekstra kostnader, så du får disponere møblene gjennom hele helgen til samme pris.\n\n`:''}Vi ber om at du sørger for at vi har tilgang til boligen for både levering og henting innenfor det oppgitte tidsrommet.`);
  const payment=!r.payment||['Faktura sendes på e-post med 7 dagers betalingsfrist.','Faktura sendes på e-post i forbindelse med levering, med 7 dagers betalingsfrist.'].includes(r.payment)?`Faktura sendes på e-post i forbindelse med ${r.deliveryMode==='pickup'?'uthenting':'levering'}, med 7 dagers betalingsfrist.`:r.payment;

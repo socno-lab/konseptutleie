@@ -20,11 +20,21 @@ test('alternatives require an explicit choice and only the selected line affects
  validateSend(saved);
  const quote=choicePrices(saved),form=choiceForm(saved);
  const email=workflowEmail({workflow:saved,lines:saved.lines,documentType:'offer'});
- assert.match(email.text,/to alternativer til Original[\s\S]*alle de øvrige produktene tilgjengelig/);
+ assert.match(email.text,/med ett lite unntak\.\n\nOriginal har vi dessverre ikke tilgjengelig i ønsket leieperiode\. Vi kan imidlertid tilby to alternativer som du finner i oversikten nedenfor\./);
  assert.doesNotMatch(email.text,/Du betaler ikke mer/);
  const capped=structuredClone(saved);
  capped.lines[0].choices[1].total=500;
- assert.match(workflowEmail({workflow:capped,lines:capped.lines,documentType:'offer'}).text,/Du betaler ikke mer/);
+ capped.lines[0].originalName=capped.lines[0].name='Marta gulvteppe';
+ const preview=()=>workflowEmail({workflow:capped,lines:capped.lines,documentType:'offer'});
+ for(const body of [preview().text,preview().html]){
+  assert.match(body,/Du betaler ikke mer enn for teppet du opprinnelig valgte. Velger du et rimeligere alternativ, reduseres totalprisen tilsvarende/);
+ }
+ capped.lines[0].choices[0].total=500;
+ capped.lines.pop();
+ assert.doesNotMatch(preview().text,/lite unntak|rimeligere alternativ/);
+ capped.intro='Min egen tekst.';
+ assert.match(preview().text,/Min egen tekst/);
+ assert.doesNotMatch(preview().text,/Vi kan imidlertid tilby/);
  assert.match(email.text,/Bord · 1 stk/);
  assert.match(email.text,/I stedet for Original/);
  assert.equal(quote.max-quote.min,550);
