@@ -1,3 +1,4 @@
+import {automaticPhotoText} from '../public/automatic-product-photo.js';
 import {applyNewRentalPurposes} from '../public/new-rental-purposes.js';
 import {productPhotoUrls} from '../public/product-image-descriptions.js';
 import {isDeepStrictEqual} from 'node:util';
@@ -129,6 +130,12 @@ export function catalogUpdate(input, current) {
  return products.map(row => {
   const previous = previousById.get(row.id);
   const product = applyNewRentalPurposes(row, previous);
+  const existing=new Set(previous?productPhotoUrls(previous):[]);
+  for(const url of productPhotoUrls(product)){
+   if(existing.has(url)||product.imageDescriptions?.[url]||!url.startsWith('/media/'))continue;
+   const text=automaticPhotoText(product,url);
+   if(text)(product.imageDescriptions??={})[url]=text;
+  }
   if (previous) {
    let baseline;
    try {

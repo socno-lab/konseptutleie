@@ -19,6 +19,7 @@ import {stylingStore,stylingSchema,createStylingItem} from './styling-store.mjs'
 import mysql from 'mysql2/promise';
 import {randomBytes,createHash} from 'node:crypto';
 import {migrateProducts} from './walls.mjs';
+import {saveFirstPhotoNames} from './media-filenames.mjs';
 import {measureLibraryMotif} from './catalog-motif.mjs';
 import {catalogImageBounds} from '../public/catalog-image-bounds.js';
 import {backfillProductBrands} from '../public/product-brand.js';
@@ -145,7 +146,9 @@ export function createMysqlStore(env,seed){
    if(products.some(p=>[p.image,p.wallCover,p.builderImage,...(p.gallery||[])].some(url=>unavailable.has(url))))throw Object.assign(Error('Et bilde er slettet permanent. Velg et annet bilde og lagre på nytt.'),{status:409});
    for(const url of urls){const [[trash]]=await connection.execute('SELECT url FROM ku_media_state WHERE url=? FOR UPDATE',[url]);if(!trash)throw Object.assign(Error('Papirkurven er endret. Last inn på nytt.'),{status:409});await connection.execute('INSERT IGNORE INTO ku_media_purged(url) VALUES (?)',[url]);if(/^\/media\/[a-f0-9]{32}$/.test(url))await connection.execute('DELETE FROM ku_media WHERE id=?',[url.slice(7)]);await connection.execute('DELETE FROM ku_media_state WHERE url=?',[url]);}
    const ids=[];
-   const previous=new Set(JSON.parse(current.body).map(p=>p.id));
+   const previousRows=JSON.parse(current.body);
+   await saveFirstPhotoNames(connection,products,previousRows);
+   const previous=new Set(previousRows.map(p=>p.id));
    for(const product of products){
     const explicit=registration?.product.id===product.id;
     if(!explicit&&(previous.has(product.id)||!physicalRentalProduct(product)))continue;
