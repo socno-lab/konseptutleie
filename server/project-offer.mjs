@@ -1,3 +1,5 @@
+import {choiceBlock} from './offer-choices.mjs';
+import {choicePrices,hasChoices} from '../public/admin/choice-prices.js';
 import {productRow,productTable} from './offer-layout.mjs';
 import {randomUUID} from 'node:crypto';
 import {offerTotals} from '../public/admin/offer-prices.js';
@@ -82,7 +84,7 @@ export function editProject(next,input,products){
 const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const date=s=>s?.split('-').reverse().join('.')||'Ikke avtalt';
 export function projectProducts(r){
- const catalog=r.lines.map(l=>({...l,image:l.productPhoto||l.image,url:(l.hasProductPage??!l.isAddon)?'https://konseptuell.no/leieprodukt.html?'+new URLSearchParams({produkt:l.id,bruk:'messe',prisbruk:'messe'}):''}));
+ const catalog=r.lines.filter(l=>!l.choices?.length).map(l=>({...l,image:l.productPhoto||l.image,url:(l.hasProductPage??!l.isAddon)?'https://konseptuell.no/leieprodukt.html?'+new URLSearchParams({produkt:l.id,bruk:'messe',prisbruk:'messe'}):''}));
  const custom=(r.project.extraLines||[]).map(l=>({name:l.name,quantity:l.quantity,measurements:l.description,
   privateImage:l.image,image:l.image?'':/pute/i.test(l.name)?'/assets/addon-pillow.png':'/assets/addon-service.png'}));
  return [...catalog,...custom];
@@ -98,13 +100,13 @@ function projectRows(s,text){
   text.push([l.quantity+' × '+l.name,l.measurements,l.url].filter(Boolean).join('\n'));
   return productRow(link(photo),link('<strong>'+escape(l.name)+'</strong>'+details),link(escape(l.quantity)+' stk.'));
  }).join('');
- return productTable(rows);
+ return rows?productTable(rows):'';
 }
 export function projectEmail(s){
  const r=s.workflow,p=r.project,order=s.documentType==='confirmation';
  const kind=order?'Ordrebekreftelse':'Tilbud',copy=workflowCopy(r,'excl');
  const price=offerTotals(r,'excl').total;
- const sum=price==null?'Avklares':'NOK '+price.toLocaleString('nb-NO',{maximumFractionDigits:2});
+ const sum=hasChoices(r)?choicePrices(r).display:price==null?'Avklares':'NOK '+price.toLocaleString('nb-NO',{maximumFractionDigits:2});
  const transport=workflowTransport(r);
  const period=date(r.start)+' – '+date(r.end);
  const text=[kind+' · '+period,p.title];
@@ -133,6 +135,7 @@ export function projectEmail(s){
   body+=paragraph(section.body);
  }
  body+=heading('Produkter i pakken')+projectRows(s,text);
+ if(hasChoices(r)){const block=choiceBlock(r,s.choiceImages);body+=block.html;text.push(block.text);}
  body+=heading('Leieperiode og praktiske avklaringer')+paragraph(['Leieperiode '+period,transportModes.find(([v])=>v===r.deliveryMode)?.[1],
   transport.dateLine,transport.addressLine,copy.logistics].filter(Boolean).join('\n'));
  body+=heading(order?'Betaling':'Betaling og bestilling')+paragraph(copy.payment);

@@ -50,6 +50,9 @@ export async function confirmationBaseline(record,db){
  const confirmed=await lastSentConfirmation(record,db);if(confirmed)return confirmed;
  const offer=(record.history||[]).find(h=>h.type==='offer'&&h.id===record.acceptedOfferId);
  if(!offer?.document?.workflow)return null;
+ if(record.acceptanceSource==='admin'&&record.manualSelection)return {...offer.document.workflow,...record.manualSelection};
+ const decision=record.history.find(h=>h.type==='acceptance'&&h.document?.workflow?.selected&&h.document.workflow.acceptedAt===record.acceptedAt);
+ if(decision)return decision.document.workflow;
  if(offer.sentAt)return offer.document.workflow;
  const [[job]]=await db.execute("SELECT status FROM ku_enquiry_mail WHERE submission_id=? AND channel='customer' FOR UPDATE",[offer.id]);
  return job?.status==='sent'?offer.document.workflow:null;

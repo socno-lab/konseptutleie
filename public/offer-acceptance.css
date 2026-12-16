@@ -9,3 +9,12 @@
 @media(max-width:600px){.acceptance-main :is(.time-choice,.reply-choice) select,.acceptance-main .reply-choice textarea{font-size:16px}}
 
 #earlyStartLabel{margin:24px 0}#earlyStartLabel input,#agreementLabel input{flex-shrink:0}
+
+#offerChoices fieldset{border:0;padding:0;margin:18px 0;min-width:0}
+#offerChoices legend{font-weight:600;padding:0;overflow-wrap:anywhere}
+#offerChoices label{cursor:pointer;background:#fff;border:1px solid #dadfd3;border-radius:12px;padding:14px;align-items:center;margin:10px 0;overflow-wrap:anywhere}
+#offerChoices label:has(:checked){background:#edf3e8;border-color:#576e47}
+#offerChoices img{width:58px;height:58px;object-fit:contain;border-radius:6px}
+#offerChoices :is(strong,small){display:block;margin-bottom:4px}
+#offerChoices p{font-size:17px;font-weight:600}
+@media(max-width:480px){#offerChoices label{padding:8px;gap:7px}#offerChoices img{width:40px;height:40px}}

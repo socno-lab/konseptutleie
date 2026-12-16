@@ -50,7 +50,8 @@ export function createSubmissionSender(env,store,sendOverride){
  async function illustrated(snapshot, size=112){
   const attachments=[],lines=[];let budget=4*1024*1024;
   const removed=snapshot.confirmationChanges?.removalDisplay==='rows'?snapshot.confirmationChanges.removed||[]:[];
-  for(const [i,line] of [...snapshot.lines,...removed].entries()){
+  const alternatives=snapshot.documentType==='offer'?(snapshot.workflow?.lines||[]).flatMap(l=>l.choices||[]):[];
+  for(const [i,line] of [...snapshot.lines,...removed,...alternatives].entries()){
    const copy={...line};
    try{
     if(line.image&&attachments.length<20){let image;
@@ -69,14 +70,14 @@ export function createSubmissionSender(env,store,sendOverride){
    delivery={...delivery,imageSrc:'cid:'+cid};
   }
   const transportIcons={};
-  if(['offer','confirmation'].includes(snapshot.documentType)&&snapshot.workflow){
+  if(['offer','confirmation'].includes(snapshot.documentType)&&snapshot.workflow&&!snapshot.workflow.project){
    for(const name of transportIconNames(snapshot.workflow)){
     const filename='offer-'+name+'.png',cid='offer-'+name+'@konseptuell.no';
     attachments.push({filename,content:await readFile(path.join(assetsRoot,filename)),contentType:'image/png',cid,contentDisposition:'inline'});
     transportIcons[name]='cid:'+cid;
    }
   }
-  return {snapshot:{...snapshot,transportIcons,lines:lines.slice(0,snapshot.lines.length),delivery,...(removed.length?{confirmationChanges:{...snapshot.confirmationChanges,removed:lines.slice(snapshot.lines.length)}}:{})},attachments};
+  return {snapshot:{...snapshot,transportIcons,choiceImages:lines.slice(snapshot.lines.length+removed.length).map(l=>l.imageSrc),lines:lines.slice(0,snapshot.lines.length),delivery,...(removed.length?{confirmationChanges:{...snapshot.confirmationChanges,removed:lines.slice(snapshot.lines.length)}}:{})},attachments};
  }
  async function projectMail(snapshot){
   const r=snapshot.workflow,projectImages={},attachments=[];
@@ -86,10 +87,10 @@ export function createSubmissionSender(env,store,sendOverride){
    projectImages[section.image]='cid:'+cid;
    attachments.push({filename:'visualisering-'+(attachments.length+1)+'.jpg',cid,content:await store.projectImage(r.id,section.image),contentType:'image/jpeg',contentDisposition:'inline'});
   }
-  const photos=await illustrated({lines:projectProducts(r)});
+  const photos=await illustrated({lines:projectProducts(r),workflow:r,documentType:snapshot.documentType});
   const productImages=photos.snapshot.lines.map(l=>l.imageSrc);
   attachments.push(...photos.attachments);
-  return {snapshot:{...snapshot,projectImages,productImages},attachments};
+  return {snapshot:{...snapshot,projectImages,productImages,choiceImages:photos.snapshot.choiceImages},attachments};
  }
  async function archivedWarehouseMessage(snapshot){
   const r=snapshot.workflow;

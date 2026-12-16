@@ -1,10 +1,56 @@
+let choiceGroups=[];
+function selectedChoices(){
+ return choiceGroups.map(group=>group.rows.find(row=>row.input.checked)?.option.index??null);
+}
+function renderChoices(data){
+ const box=document.getElementById('offerChoices');
+ if(!data){choiceGroups=[];box.hidden=true;return;}
+ box.replaceChildren();
+ const summary=document.createElement('p');
+ summary.setAttribute('aria-live','polite');
+ function update(){
+  const chosen=choiceGroups.map(g=>g.rows.find(row=>row.input.checked)?.option);
+  const complete=chosen.every(Boolean);
+  const cents=chosen.reduce((n,c)=>n+Math.round((c?.amount||0)*100),Math.round(data.base*100));
+  summary.textContent=complete?data.label+' · '+(cents/100).toLocaleString('nb-NO',{maximumFractionDigits:2})+' kr':'Velg ett alternativ for hver vare for å se totalsummen.';
+  document.getElementById('agree').checked=false;
+ }
+ choiceGroups=data.sets.map((set,i)=>{
+  const group=document.createElement('fieldset'),legend=document.createElement('legend');
+  legend.textContent='I stedet for '+set.name+' ('+set.quantity+' stk.)';
+  group.append(legend);
+  const rows=set.options.map(option=>{
+   const label=document.createElement('label'),input=document.createElement('input'),description=document.createElement('span');
+   input.type='radio';input.name='choice-'+i;input.value=option.index;input.required=true;
+   input.addEventListener('change',update);
+   label.append(input);
+   if(option.image){
+    const img=document.createElement('img');
+    img.src=option.image;img.alt='';label.append(img);
+   }
+   const name=document.createElement('strong');
+   name.textContent=option.name+(option.recommended?' · Vår anbefaling':'');
+   description.append(name);
+   if(option.measurements){
+    const size=document.createElement('small');size.textContent=option.measurements;description.append(size);
+   }
+   description.append(document.createTextNode(data.fixed?'Inkludert i pakkeprisen':option.amount.toLocaleString('nb-NO',{maximumFractionDigits:2})+' kr'));
+   label.append(description);group.append(label);
+   return {input,option};
+  });
+  box.append(group);
+  return {rows};
+ });
+ box.append(summary);
+ update();
+}
 let purchase=null;
 const legacyToken=Date.now()<Date.UTC(2027,0,7)?new URLSearchParams(location.search).get('token'):null;
 const token=new URLSearchParams((location.hash||'').slice(1)).get('token')||legacyToken;
 if(location.search&&globalThis.history)history.replaceState(null,'',location.pathname+'#token='+encodeURIComponent(token||''));
 const offerHeaders={Authorization:'Bearer '+(token||'')};
 const status=document.getElementById('acceptanceStatus'),form=document.getElementById('acceptanceForm'),host=document.getElementById('offerDocument');
-async function request(accept=false){const response=await fetch('/api/offer-acceptance',{method:accept?'POST':'GET',headers:accept?{'Content-Type':'application/json'}:offerHeaders,body:accept?JSON.stringify({token,...(purchase?{paymentObligation:document.getElementById('agree').checked,termsHash:purchase.rentalTerms.sha256}:{}),agreement:document.getElementById('agree').checked===true,decision:document.getElementById('replyDecision').value,message:document.getElementById('replyMessage').value,pickupTime:document.getElementById('pickupTime')?.value||'',returnTime:document.getElementById('returnTime')?.value||'',earlyStartConsent:document.getElementById('earlyStartConsent').checked===true}):undefined,cache:'no-store'});const value=await response.json();if(!response.ok)throw Error(value.error||'Kunne ikke åpne tilbudet.');return value;}
+async function request(accept=false){const response=await fetch('/api/offer-acceptance',{method:accept?'POST':'GET',headers:accept?{'Content-Type':'application/json'}:offerHeaders,body:accept?JSON.stringify({token,choices:selectedChoices(),...(purchase?{paymentObligation:document.getElementById('agree').checked,termsHash:purchase.rentalTerms.sha256}:{}),agreement:document.getElementById('agree').checked===true,decision:document.getElementById('replyDecision').value,message:document.getElementById('replyMessage').value,pickupTime:document.getElementById('pickupTime')?.value||'',returnTime:document.getElementById('returnTime')?.value||'',earlyStartConsent:document.getElementById('earlyStartConsent').checked===true}):undefined,cache:'no-store'});const value=await response.json();if(!response.ok)throw Error(value.error||'Kunne ikke åpne tilbudet.');return value;}
 async function downloadTerms(event){
  event.preventDefault();
  try{
@@ -16,6 +62,7 @@ async function downloadTerms(event){
  }catch(error){status.textContent=error.message;}
 }
 function show(value){
+ renderChoices(value.choiceForm);
  if(value.purchase){
   purchase=value;
   document.querySelector('h1').textContent='Ditt kjøpstilbud';
@@ -33,7 +80,9 @@ form.addEventListener('submit',async event=>{event.preventDefault();if(!form.rep
 
 function showSlots(slots){const container=document.getElementById('timeSlots');const previous=Object.fromEntries([...container.querySelectorAll('select')].map(s=>[s.id,s.value]));container.replaceChildren();for(const slot of slots){const label=document.createElement('label');label.className='time-choice';label.textContent=slot.label+' · '+slot.date.split('-').reverse().join('.');const select=document.createElement('select');select.id=slot.field;select.required=true;select.append(new Option(slot.times.length?'Velg ledig tidspunkt':'Ingen ledige tider – kontakt oss',''));for(const time of slot.times)select.append(new Option(time,time));if(slot.times.includes(previous[slot.field]))select.value=previous[slot.field];label.append(select);container.append(label);}if(slots.length){const note=document.createElement('p');note.textContent='Hverdager 08.00–15.45 på Segelckes vei 15, 2010 Strømmen. Tidene reserveres når du bekrefter aksepten. Opptatte tider vises ikke.';container.append(note);}updateReply();}
 
-function updateReply(){const accept=document.getElementById('replyDecision').value==='accept',early=document.getElementById('earlyStartConsent');if(purchase){document.getElementById('purchaseSummary').hidden=!accept;document.getElementById('agreementLabel').nextElementSibling.hidden=!accept;}early.required=accept&&early.dataset.required==='true';document.getElementById('earlyStartLabel').hidden=!early.required;document.getElementById('agreementLabel').hidden=!accept;document.getElementById('agree').required=accept;document.getElementById('timeSlots').hidden=!accept;for(const select of document.querySelectorAll('#timeSlots select'))select.required=accept;document.getElementById('replyMessage').required=document.getElementById('replyDecision').value==='change';form.querySelector('button').textContent=accept?purchase?'Godkjenn og bestill med betalingsplikt':'Bekreft aksept av tilbudet':document.getElementById('replyDecision').value==='change'?'Send endringsønske':'Avslå tilbud';}
+function updateReply(){const accept=document.getElementById('replyDecision').value==='accept',early=document.getElementById('earlyStartConsent');document.getElementById('offerChoices').hidden=!accept||!choiceGroups.length;
+ for(const group of choiceGroups)for(const row of group.rows)row.input.disabled=!accept;
+ if(purchase){document.getElementById('purchaseSummary').hidden=!accept;document.getElementById('agreementLabel').nextElementSibling.hidden=!accept;}early.required=accept&&early.dataset.required==='true';document.getElementById('earlyStartLabel').hidden=!early.required;document.getElementById('agreementLabel').hidden=!accept;document.getElementById('agree').required=accept;document.getElementById('timeSlots').hidden=!accept;for(const select of document.querySelectorAll('#timeSlots select'))select.required=accept;document.getElementById('replyMessage').required=document.getElementById('replyDecision').value==='change';form.querySelector('button').textContent=accept?purchase?'Godkjenn og bestill med betalingsplikt':'Bekreft aksept av tilbudet':document.getElementById('replyDecision').value==='change'?'Send endringsønske':'Avslå tilbud';}
 document.getElementById('replyDecision').addEventListener('change',updateReply);
 
 document.getElementById('replyJump').addEventListener('click',event=>{event.preventDefault();form.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});if(event.detail===0)form.focus({preventScroll:true});});

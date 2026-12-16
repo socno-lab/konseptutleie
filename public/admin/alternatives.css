@@ -1,0 +1,11 @@
+.alt-area{display:grid;gap:10px;min-width:0}
+.alt-list:empty,.alt-list:empty+.alt-settings{display:none}
+.alt-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+.alt-card,.alt-settings{display:grid;gap:10px;padding:14px;background:#f3f5ef;border-radius:12px;min-width:0;align-content:start}
+.alt-card output,.alt-card small{font-weight:600}
+.alt-card img{height:52px;object-fit:contain;background:white;border-radius:6px}
+.alt-card select,.alt-settings select{width:100%;min-width:0}
+.alt-item{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.alt-area label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
+#editor .alt-area input[type=checkbox]{width:18px;height:18px}
+.alt-area [hidden]{display:none!important}

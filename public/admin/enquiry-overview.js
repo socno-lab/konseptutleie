@@ -86,13 +86,17 @@ export function updateOverview(editor,r,d,mail){
    get('[data-approve]').hidden=line.review!=='pending'||!line.quantity||line.total==null||r.status==='cancelled'||!get('.quantity').validity.valid||!get('.total').validity.valid;
    row.classList.toggle('case-shortage',!!available&&Number(available)<line.quantity);
   }
-  const check=buy?(!line.name.trim()||!line.quantity||line.total==null):(!['ok','alternative'].includes(line.review)||line.total==null||!line.quantity);
+  const check=line.choices?.length?line.choices.some(c=>c.total==null):buy?(!line.name.trim()||!line.quantity||line.total==null):(!['ok','alternative'].includes(line.review)||line.total==null||!line.quantity);
   if(buy)text(get('.product-name'),line.name||'Produktnavn mangler');
   text(get('.case-quantity'),line.quantity?line.quantity+' stk.':'Antall mangler');
   text(get('.case-price'),money(offerAmount(line.total,mode)));
   const replacement=line.originalMissing&&line.review==='alternative';
   text(get('.case-state'),buy?(check?'Mangler opplysninger':lineTime(d,line)):replacement?
    'Erstatter '+(row.dataset.originalName||'opprinnelig vare'):get('.review').selectedOptions[0].textContent);
+  if(line.choices?.length){
+   text(get('.case-state'),line.choices.length+' alternativer · kunden velger');
+   text(get('.case-price'),'Etter valg');
+  }
   text(get('.case-edit'),check?'Kontroller':'Endre');
   row.classList.toggle('needs-review',check);
   if(check)count++;
