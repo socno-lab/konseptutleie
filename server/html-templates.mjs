@@ -73,7 +73,8 @@ export async function readHtmlTemplate(name,base=root){
  // Refresh cached sofa card dependencies together with their public entry points.
  html=html.replace(/((?:src|href)=["']\/(?:module-card-image|sofa-card-model|rental-builder-options|product-recommendations|header-catalog-model|favorite-sharing|product-initial-state|product-pages|header-tools|home-search|shop)\.js)\?v=images20261215joins2(["'])/g,'$1?v=images20261215joins2senzohyggen$2');
  // Reload the catalog entry points together with the schema-aware pagination and product modules.
- html=html.replace(/((?:src|href)=["']\/(?:app|shop|product-pages|catalog-pagination)\.js)(?:\?[^"']*)?(["'])/g,'$1?v=schema20261216$2');
+ html=html.replace(/((?:src|href)=["']\/(?:app|product-pages|catalog-pagination)\.js)(?:\?[^"']*)?(["'])/g,'$1?v=schema20261216$2');
+ html=html.replace(/((?:src|href)=["']\/shop\.js)(?:\?[^"']*)?(["'])/g,'$1?v=saleheading20261216$2');
  const version=await styleVersion(base);
  return version?html.replace(/(href=["']\/style\.css)(?:\?[^"']*)?(["'])/g,'$1?v='+version+'$2'):html;
 }

@@ -13,11 +13,12 @@ import {mountEnquiryFlow} from './enquiry-flow.js?v=kjopstur20261206';
 import {mountEnquiryProductVisit} from './enquiry-product-visit.js?v=kjopstur20261206';
 import './customer-info.js?v=images20261215joins2';
 import {mountSubmitSummary} from './enquiry-submit-summary.js?v=transportreceipt20261122';
+import {catalogMetadata} from './catalog-seo.js';
 import {syncCatalogSchema} from './sync-schema.js';
 import {mountCatalogPagination} from './catalog-pagination.js?v=schema20261216';
 import {responsiveImageAttributes} from './media-image.js?v=launch20261024';
 import {submitEnquiry,showEnquiryConfirmation} from './submission-ui.js?v=personvern20261214';
-import {configureSiteSettings} from './site-settings.js?v=produktvalg2';
+import {categoryLabel,configureSiteSettings} from './site-settings.js?v=produktvalg2';
 import {isProductPage,productLink,navigateProduct,selectPageProduct,showSurface,closeSurface,installProductLinks,restoreCatalogPosition,productPageError} from './product-pages.js?v=schema20261216';
 import {sofaLayoutError} from './sofa-layout.js?v=launch20261024';
 import {cartThumbnail} from './cart-thumbnail.js?v=launch20261024';
@@ -74,6 +75,11 @@ function renderCatalog(push=false){
  if(location.pathname==='/foresporsel.html')return;
  const view=saleCatalogView({products,category,tableFilter,query:el('saleSearch').value,refinement});category=view.category;tableFilter=view.tableFilter;
  if(!isProductPage){const url=new URL(location.href);for(const [key,value] of Object.entries({kategori:category,underkategori:tableFilter,sok:view.query})){if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);}writeRefinement(url.searchParams,refinement,{sale:true});const next=url.pathname+url.search+url.hash;if(next!==location.pathname+location.search+location.hash)history[push?'pushState':'replaceState'](null,'',next);}
+ if(location.pathname==='/kjop.html'){
+  const heading=document.querySelector('#salgsutvalg .sale-catalog-heading h1');
+  const {h1}=catalogMetadata('/kjop.html',true,false,category,Boolean(category),categoryLabel);
+  if(heading&&heading.textContent!==h1)heading.textContent=h1;
+ }
  if(el('saleCategories').innerHTML!==view.categoryHtml)el('saleCategories').innerHTML=view.categoryHtml;
  el('saleTableTypes').hidden=!view.types.length;if(el('saleTableTypes').innerHTML!==view.subcategoryHtml)el('saleTableTypes').innerHTML=view.subcategoryHtml;
  if(!isProductPage)mountCatalogRefinements(el('saleStatus'),{state:refinement,products,sale:true},state=>{refinement=state;renderCatalog(true);});
