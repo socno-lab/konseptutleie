@@ -1,3 +1,5 @@
+import {namedPhotoPath,originalPhotoPath,photoDownloadName} from './server/legacy-photo-paths.mjs';
+import {productFilenamePlan} from './server/product-photo-names.mjs';
 import {securityAction} from './server/security-event.mjs';
 import studioPhotos from './server/catalog-studio-photos.json' with {type:'json'};
 import {isKiPhoto} from './public/image-provenance.js';
@@ -72,10 +74,17 @@ export function publicCatalog(data){configureSiteSettings(data.settings);configu
  for(const product of projected.products){
   const source=product.image,studio=studioPhotos[source];
   // Module crops and joined covers are tied to their original source coordinates.
-  if(!studio||product.moduleSeries)continue;
-  if(isKiPhoto(source,{imageLabels:projected.settings.imageLabels||[]}))photoLabels.set(studio.image,true);
-  if(product.imageDescriptions?.[source])product.imageDescriptions={...product.imageDescriptions,[studio.image]:product.imageDescriptions[source]};
-  Object.assign(product,studio);
+  if(product.moduleSeries)continue;
+  const displayPath=(src,target=src)=>{
+   const image=namedPhotoPath(target);
+   if(image===src)return src;
+   if(isKiPhoto(src,{imageLabels:projected.settings.imageLabels||[]}))photoLabels.set(image,true);
+   if(product.imageDescriptions?.[src])product.imageDescriptions={...product.imageDescriptions,[image]:product.imageDescriptions[src]};
+   return image;
+  };
+  if(studio)product.imageBounds=studio.imageBounds;
+  if(source)product.image=displayPath(source,studio?.image);
+  if(product.gallery?.length)product.gallery=product.gallery.map(src=>displayPath(src));
  }
  if(photoLabels.size)projected.settings.imageLabels=[...(projected.settings.imageLabels||[]),...Array.from(photoLabels,([url,generated])=>({url,generated}))];
  // QR flags are required for outstanding reservations but must never enter the response.
@@ -409,7 +418,8 @@ export function createServer(options={}){
     if(pathname==='/api/admin/media/filenames'){
      if(!['GET','POST'].includes(req.method))return out(405,{error:'Metoden støttes ikke.'});
      const [catalog,uploads,trash,purged]=await Promise.all([readCatalog(),store.mediaList(),store.mediaTrashState(),store.purgedMedia()]);
-     const plan=mediaFilenamePlan(uploads,catalog.products,catalog.settings,new Set([...Object.keys(trash),...purged]));
+     const unavailable=new Set([...Object.keys(trash),...purged]);
+     const plan=url.searchParams.get('scope')==='products'?productFilenamePlan(uploads,catalog.products,unavailable):mediaFilenamePlan(uploads,catalog.products,catalog.settings,unavailable);
      if(req.method==='GET')return out(200,{entries:plan});
      const input=await json(req,600000),entries=validateFilenameSelection(input.entries,plan);
      await store.renameMediaFiles(entries);return out(200,{renamed:entries.length});
@@ -448,6 +458,7 @@ export function createServer(options={}){
    const cartImage=/^\/cart-image\/(320|640)\/([\w.-]+\.(?:jpe?g|png|webp|avif))$/i.exec(pathname);
    if(cartImage)pathname='/assets/'+cartImage[2];
    const media=pathname.match(/^\/media\/([a-f0-9]{32})$/);
+   pathname=originalPhotoPath(pathname);
    if(store.enabled&&(pathname.startsWith('/assets/')||media)){
     // Bound database-backed media requests independently of HTML/API traffic.
     if(mediaActive>=16)return send(503,'Bildet er opptatt. Prøv igjen om litt.','text/plain; charset=utf-8',{'Retry-After':'2'});
@@ -498,6 +509,8 @@ export function createServer(options={}){
    const target=path.resolve(publicRoot,'.'+(pathname==='/'?'/index.html':pathname));if(!target.startsWith(publicRoot+path.sep))return await missing();
    if(pathname==='/404.html')return await missing();
    const type=types[path.extname(target).toLowerCase()];if(!type)return await missing();
+   const downloadName=photoDownloadName(pathname);
+   if(downloadName)res.setHeader('Content-Disposition','inline; filename="'+downloadName+'"');
    return send(200,await readFile(target),type,pathname.startsWith('/admin/')||path.extname(target)==='.html'?{}:{'Cache-Control':pathname.startsWith('/fonts/')&&path.extname(target)==='.woff2'?'public, max-age=31536000, immutable':'public, max-age=3600'});
   }catch(e){
    if(e.code==='ENOENT'||e.code==='EISDIR')return /\.(?:html)?$/.test(pathname)||!path.extname(pathname)?await missing():send(404,'Fant ikke filen.');

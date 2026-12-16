@@ -39,3 +39,23 @@ test('Admin bulk renaming keeps IDs, image bytes, descriptions, catalog and prod
   const library=await (await fetch(base+'/api/admin/media',{headers:{cookie}})).json(),renamed=library.images.find(m=>m.id===upload.id);assert.equal(renamed.name,plan[0].name);assert.equal(renamed.url,upload.url);assert.equal(renamed.usedBy[0].id,before.products[0].id);
  }finally{await new Promise(r=>server.close(r));}
 });
+
+test('standardised names are stable for non-generic files, shared sizes and repeats',async()=>{
+ const {productFilenamePlan}=await import('../server/product-photo-names.mjs');
+ const first=image('d','Bohus-sample.jpg'),second=image('a','legacy.jpg');
+ const p={name:'Quadrato sofa fra Bohus',brand:'Jakobsen',image:first.url,gallery:[second.url]};
+ const result=productFilenamePlan([second,first],[p]);
+ assert.deepEqual(result.map(x=>x.name),['jakobsen-quadrato-sofa.jpg','jakobsen-quadrato-sofa-2.jpg']);
+ assert.deepEqual(productFilenamePlan(result.map(x=>({...x,mime:'image/jpeg'})),[p]),[]);
+ assert.equal(productFilenamePlan([first],[{name:'Teppe, natur, 230 × 160 cm',image:first.url},{name:'Teppe, natur, 200 × 290 cm',image:first.url}])[0].name,'teppe-natur.jpg');
+});
+test('new static photo paths reference the exact same on-disk sources without collisions',async()=>{
+ const {originalPhotoPath,namedPhotoPath}=await import('../server/legacy-photo-paths.mjs');
+ const names=JSON.parse(await readFile(new URL('../server/legacy-photo-filenames.json',import.meta.url),'utf8'));
+ const {access}=await import('node:fs/promises');
+ for(const [src,name] of Object.entries(names)){
+  assert.match(name,/^[a-z0-9-]+\.(?:jpg|png|webp|avif)$/);
+  assert.equal(originalPhotoPath(namedPhotoPath(src)),src);
+  await access(new URL('../public'+src,import.meta.url));
+ }
+});

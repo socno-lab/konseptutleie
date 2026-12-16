@@ -1,6 +1,6 @@
 import {automaticPhotoText,uploadPhotoName} from '../automatic-product-photo.js?v=brand20261216';
 const autoDescriptions=new Set();
-import {mountFilenameReview} from './filename-review.js';
+import {mountFilenameReview} from './filename-review.js?v=allphotos20261216';
 import {applyNewRentalPurposes} from '/new-rental-purposes.js';
 import {approvedAlt,missingPhotos,photoAlt} from '../product-image-descriptions.js';
 import {mountDescriptionReview} from './description-review.js?v=brand20261216';

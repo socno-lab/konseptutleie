@@ -1,6 +1,8 @@
 export function mountFilenameReview({api,reload}) {
   const el=id=>document.getElementById(id),dialog=el('filenameDialog');
   let rows=[],saving=false;
+  const path='/api/admin/media/filenames';
+  let endpoint=path;
   const selected=()=>rows.filter(row=>row.checked);
   function count(){el('filenameCount').textContent=rows.length+' filnavn kan forbedres · '+selected().length+' valgt';el('filenameSave').disabled=saving||!selected().length;}
   function render(){
@@ -13,9 +15,12 @@ export function mountFilenameReview({api,reload}) {
     }
     count();
   }
-  el('reviewFilenames').onclick=async()=>{
+  el('reviewFilenames').onclick=()=>review(path);
+  el('reviewProductNames').onclick=()=>review(path+'?scope=products');
+  async function review(target){
+    endpoint=target;
     el('filenameStatus').textContent='Henter forslag …';rows=[];render();dialog.showModal();
-    try{rows=(await api('/api/admin/media/filenames')).entries.map(row=>({...row,checked:false}));render();el('filenameStatus').textContent=rows.length?'Se gjennom forslagene og velg filene som skal endres.':'Ingen generiske filnavn med kjent produkt eller visningsnavn.';}catch(error){el('filenameStatus').textContent=error.message;}
+    try{rows=(await api(endpoint)).entries.map(row=>({...row,checked:false}));render();el('filenameStatus').textContent=rows.length?'Se gjennom forslagene og velg filene som skal endres.':'Ingen filnavn å endre.';}catch(error){el('filenameStatus').textContent=error.message;}
   };
   el('filenameSelect').onclick=()=>{rows.forEach(row=>{row.checked=true;});render();};
   el('filenameClear').onclick=()=>{rows.forEach(row=>{row.checked=false;});render();};
@@ -24,7 +29,7 @@ export function mountFilenameReview({api,reload}) {
   el('filenameSave').onclick=async()=>{
     if(saving||!selected().length)return;
     const entries=selected().map(({id,previousName,name})=>({id,previousName,name}));saving=true;dialog.querySelectorAll('button,input').forEach(control=>control.disabled=true);
-    try{const result=await api('/api/admin/media/filenames',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entries})});rows=rows.filter(row=>!row.checked);await reload();render();el('filenameStatus').textContent=result.renamed+' filnavn er endret. Bildelenkene og produktkoblingene er beholdt.';}
+    try{const result=await api(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entries})});rows=rows.filter(row=>!row.checked);await reload();render();el('filenameStatus').textContent=result.renamed+' filnavn er endret. Bildelenkene og produktkoblingene er beholdt.';}
     catch(error){el('filenameStatus').textContent=error.message;}
     finally{saving=false;dialog.querySelectorAll('button,input').forEach(control=>control.disabled=false);count();}
   };

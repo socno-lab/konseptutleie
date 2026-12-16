@@ -55,6 +55,6 @@ test('admin bulk approval persists only missing descriptions and both storefront
   assert.match(body,/<img [^>]*alt="Stolen sett forfra &amp; fra siden"/);
   const graph=JSON.parse(body.match(/<script type="application\/ld\+json"[^>]*>([\s\S]+?)<\/script>/)[1])['@graph'];
   const entity=graph.find(row=>['Product','Service'].includes(row['@type']));
-  assert.deepEqual(entity.image.map(url=>new URL(url).pathname),[p.image,gallery]);
+  assert.deepEqual(entity.image.map(url=>new URL(url).pathname),['/assets/bloomingville-camino-loungestol-beige.jpg','/assets/bloomingville-camino-loungestol-beige-front.jpg']);
  }
 });
