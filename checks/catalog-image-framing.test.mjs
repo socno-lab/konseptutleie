@@ -60,6 +60,7 @@ test('library and uploaded three-seaters share the same visible width and baseli
  for(const name of ['quadrato','sando']){
   const image='/assets/'+name+'-3-seter-bohus.jpg';
   const bounds=await measureLibraryMotif(image);
+  assert.deepEqual(catalogImageBounds[image],bounds);
   assert.deepEqual(bounds,await measureCatalogMotif(await readFile(new URL('../public'+image,import.meta.url))));
   const [w,h,l,t,r,b]=bounds;
   assert.ok(r-l<w*.85);
