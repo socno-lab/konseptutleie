@@ -15,3 +15,11 @@ test('the approved VAT layout and placement controller are protected',async()=>{
   assert.throws(()=>verifyPresentation({...source,[key]:source[key]+'\n/* changed */'},baseline),/DESIGNLÅS/);
  }
 });
+
+test('the approved bilingual header rejects changes to flag and basket spacing styles',async()=>{
+ const source=await presentationSources();
+ for(const file of ['public/en/home-menu.css','public/header-tools.css','public/brand-tagline.css','public/primary-navigation.css']){
+  assert.ok(source[file]);
+  assert.throws(()=>verifyPresentation({...source,[file]:source[file]+'\nheader{gap:40px}'},baseline),/DESIGNLÅS/);
+ }
+});

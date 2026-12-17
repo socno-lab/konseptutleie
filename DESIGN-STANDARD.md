@@ -508,3 +508,12 @@ Kundesidene viser overlappende britisk og norsk flagg ved søkeikonet og i mobil
 På mobil har meny, søk, favoritter og veske samme ikonramme på 26 px. Synlig høyde og midtlinje følger logo og flagg. På desktop er hvert språkflagg 20 × 20 px. På mobil og desktop følger flaggenes ytterkant bakgrunnsfargen i toppfeltet og språkvelgeren. Menyknappen har ingen firkant ved trykk. Krysset i språkvelgeren er sentrert i en trykkflate på 44 px. Ingen ring, ramme eller strek ved berøring, heller ikke når menyen lukkes. Bare Tab-navigasjon viser en kort understrek.
 
 På mobil står logo og ikoner tettere, med opptil 182 px bred logo. Høyre luft er 2 vw pluss 9 px. Hold telleren minst 12 px fra skjermkanten fra 320 px bredde, også når handlekurven er en lenke som på Om oss.
+
+## Godkjent designstandard 17. desember 2026
+
+Eier har godkjent [den publiserte versjonen 7117151](https://github.com/socno-lab/konseptutleie/tree/7117151f361a5cc48df9bd7ae6798ca31310705c) som referanse for begge språk. Denne versjonen gjelder ved avvik fra eldre bilder av toppfeltet.
+
+- Ved bredde til og med 640 px skal meny, ordmerke uten slagord, overlappende flagg, søk, favoritter og handlekurv stå på én linje i denne rekkefølgen. Behold lik optisk høyde, den tettere avstanden og klaringen mot rulleindikatoren. Ved 360 px bredde er avstanden fra telleren til høyrekanten ca. 13 px også etter rulling på Om oss. Behold språkpanel med sentrert kryss og tydelig valgt språk.
+- Over 640 px beholdes logo med slagord, 20 px flagg og 22 px ikoner på samme midtlinje. Bakgrunnen rundt flaggene følger toppfeltet ved alle bredder.
+- Kontroller mot referansen ved 320, 360, 390, 430, 1280 og 1440 px, på norsk og engelsk. Kontroller handlekurv både som lenke og knapp. Sammenlign den konkrete visningen før en godkjent endring av referansen.
+- Presentasjonskontrollen omfatter nå også stilarkene for språkvalg, navigasjon, toppfelt og slagord. Språkinnhold og produktdata kan oppdateres uten å endre designreferansen.
