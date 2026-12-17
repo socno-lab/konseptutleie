@@ -31,5 +31,5 @@ export function languageMarkup(source, url, language) {
   else html = html.replace(/<body\b[^>]*>/, tag => tag + '<div class="language-only">' + flags + '</div>');
   if (english) html = html.replace('<html lang="nb"', '<html lang="en"');
   const script = '<script type="module" src="/en/language.js?v=mobileflags4"></script>';
-  return html.replace('</head>', '<link rel="stylesheet" href="/en/home-menu.css?v=mobileflags9">' + script + '</head>');
+  return html.replace('</head>', '<link rel="stylesheet" href="/en/home-menu.css?v=mobileflags10">' + script + '</head>');
 }
