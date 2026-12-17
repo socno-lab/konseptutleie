@@ -61,13 +61,13 @@ html[lang="en"][data-price-mode="excl"] .mobile-price-switch::after {content:"Sh
 
 @media(max-width:640px){
  .brand>.brand-tagline{display:none}
- body>header .brand:has(>.brand-tagline)>img{transform:translateY(calc(8% - 3px))}
- body>header.has-mobile-menu.has-header-tools{--slot:clamp(35px,10.3vw,44px);grid-template-columns:var(--slot) minmax(0,1fr) calc(3 * var(--slot)) var(--slot);gap:0;padding-inline:2vw}
+ body>header .brand:has(>.brand-tagline)>img{transform:translateY(calc(8% - 4px))}
+ body>header.has-mobile-menu.has-header-tools{--mark:clamp(14px,calc(5vw - 2px),18px);--slot:clamp(35px,10.3vw,44px);grid-template-columns:var(--slot) minmax(0,1fr) calc(3 * var(--slot)) var(--slot);gap:0;padding-inline:2vw}
  body>header.has-mobile-menu.has-header-tools>.header-tools{transform:none;width:100%;margin:0}
  body>header.has-header-tools .header-tools .language-link{display:inline-flex;transform:translateY(-3px)}
  body>header.has-mobile-menu.has-header-tools :is(.header-tool-button,.language-link,.mobile-menu-toggle,button.bag){width:var(--slot);min-width:0;padding-inline:0}
  body>header.has-mobile-menu.has-header-tools>.brand{width:min(calc(100% - 6px),166px);margin-left:3px}
- body>header.has-header-tools .header-tools .flag{width:19px;height:19px}
+ body>header.has-header-tools .header-tools .flag{width:var(--mark);height:var(--mark)}
  body>header.has-header-tools .header-tools .no{margin-left:-6px}
 }
 .language-sheet{position:fixed;inset:0 0 0 auto;margin:0;border:0;width:min(92vw,400px);max-width:none;height:100%;max-height:none;padding:16px 26px;background:var(--paper,#f6f4ef);color:#2e342a;box-sizing:border-box}
@@ -81,11 +81,24 @@ html[lang="en"][data-price-mode="excl"] .mobile-price-switch::after {content:"Sh
 .language-sheet [aria-current] svg{margin-left:auto}
 .language-sheet button:first-child svg{margin:0;display:block}
 @media(max-width:640px){
- body>header.has-mobile-menu .mobile-menu-toggle svg{width:28px;height:28px;transform:translateY(-3px)}
+ body>header.has-mobile-menu .mobile-menu-toggle svg{width:26px;height:26px;transform:translateY(-3px)}
  body>header.has-mobile-menu .mobile-menu-toggle,
  body>header.has-mobile-menu .header-tool-button{padding-block:0}
  body>header.has-header-tools .header-tool-button>svg,
- body>header.has-header-tools>.bag>.mobile-bag-icon{width:24px;height:24px}
+ body>header.has-header-tools>.bag>.mobile-bag-icon{width:26px;height:26px}
+ body>header.has-mobile-menu .mobile-menu-toggle svg path,
+ body>header.has-header-tools .header-tool-button svg :is(path,circle),
+ body>header.has-header-tools>.bag>.mobile-bag-icon path{vector-effect:non-scaling-stroke}
+ body>header.has-mobile-menu .mobile-menu-toggle svg{transform:translateY(-3px) scaleY(1.18)}
+ body>header.has-header-tools .header-tool-button>svg{transform:translateY(-3px) scale(.87)}
+ body>header.has-header-tools>.bag>.mobile-bag-icon{transform:translateY(-2px) scale(.74)}
+ /* Align the ink bounds inside the 26px SVG boxes with the wordmark. */
+ @supports (transform:scale(calc(1px / 1px))){
+ body>header.has-mobile-menu .mobile-menu-toggle svg{transform:translateY(-3px) scaleY(calc(var(--mark) / 14.625px))}
+ body>header.has-header-tools .header-tool-button>svg{transform:translateY(-3px) scale(calc(var(--mark) / 20px))}
+ body>header.has-header-tools [data-header-tool="search"]>svg{transform:translate(-.5px,-3.5px) scale(calc(var(--mark) / 20px))}
+ body>header.has-header-tools>.bag>.mobile-bag-icon{transform:translateY(-2px) scale(calc(var(--mark) / 23.3px))}
+ }
  body>header.has-mobile-menu .mobile-menu-toggle,
  body>header .header-tools .language-link,
  .language-sheet button:first-child{-webkit-tap-highlight-color:transparent;outline:none;box-shadow:none}
