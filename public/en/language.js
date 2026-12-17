@@ -83,6 +83,12 @@ if (englishPage) {
   observe();
 }
 
+// Show a keyboard cue only during Tab navigation, never on focus restored after a tap.
+document.addEventListener('keydown', event => {
+  if (event.key === 'Tab') document.documentElement.setAttribute('data-tab-navigation','');
+}, true);
+document.addEventListener('pointerdown', () => document.documentElement.removeAttribute('data-tab-navigation'), true);
+
 const mobileFlags = document.querySelector('header .header-tools .language-link');
 if (mobileFlags && typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
   const narrow = matchMedia('(max-width:640px)');
