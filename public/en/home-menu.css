@@ -78,5 +78,19 @@ html[lang="en"][data-price-mode="excl"] .mobile-price-switch::after {content:"Sh
 .language-sheet .language-link:last-child{border-bottom:1px solid #d8d9cf}
 .language-sheet .flag{margin:0}
 .language-sheet [aria-current]{font-weight:650}
-.language-sheet svg{margin-left:auto}
+.language-sheet [aria-current] svg{margin-left:auto}
+.language-sheet button:first-child svg{margin:0;display:block}
+@media(max-width:640px){
+ body>header.has-mobile-menu .mobile-menu-toggle svg{width:28px;height:28px;transform:translateY(-3px)}
+ body>header.has-mobile-menu .mobile-menu-toggle,
+ body>header.has-mobile-menu .header-tool-button{padding-block:0}
+ body>header.has-header-tools .header-tool-button>svg,
+ body>header.has-header-tools>.bag>.mobile-bag-icon{width:24px;height:24px}
+ body>header.has-mobile-menu .mobile-menu-toggle,
+ body>header .header-tools .language-link,
+ .language-sheet button:first-child{-webkit-tap-highlight-color:transparent;outline:none;box-shadow:none;border-radius:50%}
+ body>header.has-mobile-menu .mobile-menu-toggle:focus-visible,
+ body>header .header-tools .language-link:focus-visible,
+ .language-sheet button:first-child:focus-visible{outline:2px solid var(--olive);outline-offset:-2px}
+}
 .language-sheet button[aria-current]{margin:0;padding:0;border-inline:0;background:transparent;font-family:inherit;cursor:pointer}
