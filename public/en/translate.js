@@ -1,4 +1,4 @@
-import {dictionary} from './dictionary.js';
+import {dictionary} from './dictionary.js?v=teamtitle1';
 
 const terms = {
  'til leie':'for hire','varer':'items','vare':'item','nye varer på bestilling':'new items to order',

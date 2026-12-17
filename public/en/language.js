@@ -14,7 +14,7 @@ document.addEventListener('click', event => {
 },true);
 
 if (englishPage) {
-  const {english} = await import('./translate.js');
+  const {english} = await import('./translate.js?v=teamtitle1');
   const info = document.querySelector('#customerInfo');
   if (info) {
     const note = document.createElement('p');
