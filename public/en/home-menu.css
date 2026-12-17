@@ -67,6 +67,7 @@ html[lang="en"][data-price-mode="excl"] .mobile-price-switch::after {content:"Sh
  body>header.has-header-tools .header-tools .language-link{display:inline-flex;transform:translateY(-3px)}
  body>header.has-mobile-menu.has-header-tools :is(.header-tool-button,.language-link,.mobile-menu-toggle,button.bag){width:var(--slot);min-width:0;padding-inline:0}
  body>header.has-mobile-menu.has-header-tools>.brand{width:min(calc(100% - 6px),166px);margin-left:3px}
+ .language-link .flag{box-shadow:0 0 0 2px var(--paper,#f6f4ee)}
  body>header.has-header-tools .header-tools .flag{width:var(--mark);height:var(--mark)}
  body>header.has-header-tools .header-tools .no{margin-left:-6px}
 }
