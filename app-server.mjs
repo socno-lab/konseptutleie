@@ -488,6 +488,10 @@ export function createServer(options={}){
     return image?send(200,image.body,image.mime,headers):send(404,'Fant ikke bildet.');
    }
    if(pathname.includes('\\')||pathname.includes('\0')||pathname.split('/').some(part=>part.startsWith('.')))return await missing();
+   if(['/en','/en/','/en/index.html'].includes(pathname)&&['GET','HEAD'].includes(req.method)){
+    if(pathname!=='/en/')return send(308,'','text/plain',{Location:'/en/'+url.search});
+    return send(200,await readFile(path.join(publicRoot,'en/index.html')),'text/html; charset=utf-8',{'X-Robots-Tag':indexing?'index, follow':'noindex, nofollow'});
+   }
    if(pathname==='/tilpasset-foresporsel.html'&&['GET','HEAD'].includes(req.method))return send(200,initialSiteData(proposalPageHtml(await readHtmlTemplate('index.html')),await readPublicCatalog()),'text/html; charset=utf-8',{'X-Robots-Tag':'noindex, nofollow, noarchive'});
    if(pathname==='/foresporsel.html'&&['GET','HEAD'].includes(req.method)){const mode=url.searchParams.get('type')==='kjop'?'buy':'rent';return send(200,initialSiteData(enquiryPageHtml(await readHtmlTemplate(mode==='buy'?'kjop.html':'utvalg.html'),mode,url.searchParams.has('kurvforsok')),await readPublicCatalog()),'text/html; charset=utf-8',{'X-Robots-Tag':'noindex, nofollow, noarchive'});}
    if(pathname==='/om-oss.html'&&['GET','HEAD'].includes(req.method))return send(308,'','text/plain',{Location:'/om-oss'});

@@ -38,3 +38,27 @@ test('standalone proposals ignore occasion inherited by older clients without ch
  assert.ok(!snapshot.facts.some(([label])=>label==='Anledning'));assert.equal(snapshot.facts.find(([label])=>label==='Hva trenger du?')[1],input.details.customRequest);assert.doesNotMatch(JSON.stringify(snapshot),/Boligfoto og visning/);
  for(const channel of ['customer','internal']){const mail=proposalEmail(snapshot,channel);assert.doesNotMatch(mail.text,/Anledning:|Boligfoto og visning/);assert.doesNotMatch(mail.html,/Boligfoto og visning/);}
 });
+
+test('English event page links from home and confirms the agency brief in English',async()=>{
+ const store=Object.assign(await memoryStore(),outbox()),messages=[];
+ const server=createServer({store,env:{SMTP_PASS:'test-only'},origin:'http://localhost',secureCookies:false,sendMail:async message=>{messages.push(message);return {accepted:[message.to]};}});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const base='http://127.0.0.1:'+server.address().port;
+ try{
+  assert.match(await (await fetch(base)).text(),/href="\/en\/"[^>]*>English</);
+  const page=await fetch(base+'/en');
+  assert.equal(page.url,base+'/en/');
+  assert.match(await page.text(),/id="eventQuote"/);
+  const input={...sample(),language:'en'};
+  input.details.guests='40';
+  const response=await fetch(base+'/api/submissions',{method:'POST',headers:{origin:'http://localhost','content-type':'application/json'},body:JSON.stringify(input)});
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).reference,input.id);
+  await settle(store);
+  assert.equal(messages.length,2);
+  const customer=messages.find(message=>message.to===input.email);
+  assert.match(customer.subject,/event enquiry/);
+  assert.match(customer.text,/Guest count: 40/);
+  assert.match(customer.html,/&lt;script&gt;/);
+ }finally{await new Promise(resolve=>server.close(resolve));}
+});

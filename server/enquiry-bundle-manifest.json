@@ -148,12 +148,12 @@
     "public/stable-form-update.js": "382a26fda826446759c5f79a34b78a48e5dacc7afc5acee1e416db7330cd4d9b",
     "public/storage-notice.js": "979baabde4016f12de689343fa077802408d8ecabae99a0a5b989ba46c60acc5",
     "public/storefront-feedback.js": "923fb83b2dbd7b6f8b3bba5efbf9b150843326e31b842d22ac809409edf10293",
-    "public/submission-ui.js": "a4d661dfa35139debccb6d54ee3ae1b22604e7e0aecf1bba58fd84e9b510e225",
+    "public/submission-ui.js": "b8c937bdfea8e994ea8ce0c2a55ace89c2cac3bd75718fe53be1a79324c9e9a0",
     "public/sync-schema.js": "a63b38459b77bd722e7eaf951ad7c02483cf654f02cde978836bc91f7b839d13",
     "public/terms-versions.js": "82a02a61c19ba1067ab8c845b253280f37babf60883f83ae5e94e4e0ce437cc2",
     "public/transport-weekdays.js": "47c16eb909122632f7ca08d0232d31c05800ceeb2ffbd385f80fd5ada900b589",
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "c088b2219dc79e590bb6cccf80ff614bbcb5f300d286709769fb0ae2889adf1d"
+  "digest": "c995d583941e0db21d8e82ac9d12facf975fce162c30a10e499bfbbda89355e2"
 }

@@ -500,3 +500,7 @@ Etter eiers skjermbilde og bestilling skal Lagoon igjen vise hele sofaeksemplet 
 Kontroll: 462 målte produktmotiver ligger innenfor eksisterende kortfelt ved fire mobil-/desktopbredder. Lagoon med tre moduler og Hyggen med to midtmoduler er visuelt kontrollert ved 390 og 1280 px; Lagoon er også kontrollert i leieforespørselen ved begge bredder. Lagerets sperring av Hyggen-ender med 0 ledige beholdes. Full testpakke og bygg er bestått.
 
 Hyggen-skjøter, presisert 15. desember 2026: Ved sammenstilling beskjæres kun de innvendige, tilbaketrukne kantene i de kjente frontbildene. Behold ytterkontur og utvendige armlener. To ender, to midtmoduler og ender med midtmodul er kontrollert visuelt; visningsbredder følger de beskårne motivene uten ekstra strekking. Enkeltmoduler og manuelt valgte byggerbilder beholdes. Importversjoner og kun importfingeravtrykket for kurvraden oppdateres samlet.
+
+## Engelsk eventside
+
+Forsiden viser English ved leveringsinformasjonen. /en/ samler engelskspråklig presentasjon og tilbudsskjema for internasjonale eventbyråer.

@@ -10,10 +10,22 @@ export function createProposalSnapshot(value,input,now=new Date()){
  const need=text('customRequest',3000,true),place=text('place',300,true),period=text('period',300),budget=text('budget',200),phone=text('phone',40),company=text('company',150);
  if(phone&&!validContactPhone(phone))fail('Oppgi et gyldig telefonnummer, eller la feltet stå tomt.');
  const facts=[['Hva trenger du?',need],['Dato eller periode',period||'Ikke bestemt ennå'],['Sted',place],['Budsjett',budget]].filter(([,v])=>v);
- return {id:value.id,kind:'rental',acquisition:'proposal',requestType:'proposal',name:value.name,email:value.email,phone,company,terms:'',receivedAt:now.toISOString(),address:'',comment:'',facts,lines:[],delivery:null,discount:null,total:null,vatIncluded:true};
+ if(input.language==='en'){
+  const guests=text('guests',6);
+  if(guests&&!/^[1-9]\d{0,5}$/.test(guests))fail('Invalid guest count.');
+  if(guests)facts.push(['Antall gjester',guests]);
+ }
+ return {...(input.language==='en'?{language:'en'}:{}),id:value.id,kind:'rental',acquisition:'proposal',requestType:'proposal',name:value.name,email:value.email,phone,company,terms:'',receivedAt:now.toISOString(),address:'',comment:'',facts,lines:[],delivery:null,discount:null,total:null,vatIncluded:true};
 }
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function proposalEmail(request,audience='customer'){
+ if(request.language==='en'&&audience==='customer'){
+  const labels={'Hva trenger du?':'Your brief','Dato eller periode':'Event dates','Sted':'Venue or city','Budsjett':'Budget','Antall gjester':'Guest count'};
+  const facts=request.facts.map(([label,value])=>[labels[label]||label,value==='Ikke bestemt ennå'?'To be confirmed':value]);
+  const subject='We have received your event enquiry · '+request.id;
+  const lines=['Hello '+request.name+',','Thank you for your enquiry. We will review your brief and usually reply within one working day.','Reference: '+request.id,...facts.map(([k,v])=>k+': '+v),'You can reply to this email to add details.','Kind regards,','Konseptuell'];
+  return {subject,text:lines.join('\n\n'),html:'<!doctype html><html lang="en"><body><img src="cid:konseptuell-logo" width="180" alt="Konseptuell">'+lines.map(line=>'<p>'+escape(line).replace(/\n/g,'<br>')+'</p>').join('')+'</body></html>'};
+ }
  const internal=audience==='internal',title=internal?'Ny tilpasset forespørsel':'Takk for forespørselen din!';
  const intro=internal?'En ny åpen forespørsel er registrert. Følg opp behov, tidspunkt og sted før dere utarbeider et forslag.':`Hei ${request.name.split(/\s+/)[0]},\n\nVi har mottatt forespørselen din. Vi svarer normalt innen én virkedag og hjelper deg å finne en løsning som passer.`;
  const next='Vi tar kontakt for å avklare behovet og sette sammen et forslag. Pris og tilgjengelighet avklares i tilbudet. Forespørselen er uforpliktende, og du skal ikke betale noe nå.';
