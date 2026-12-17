@@ -30,6 +30,6 @@ export function languageMarkup(source, url, language) {
   if (html.includes(tools)) html = html.replace(tools, () => tools + flags);
   else html = html.replace(/<body\b[^>]*>/, tag => tag + '<div class="language-only">' + flags + '</div>');
   if (english) html = html.replace('<html lang="nb"', '<html lang="en"');
-  const script = '<script type="module" src="/en/language.js"></script>';
-  return html.replace('</head>', '<link rel="stylesheet" href="/en/home-menu.css">' + script + '</head>');
+  const script = '<script type="module" src="/en/language.js?v=mobileflags2"></script>';
+  return html.replace('</head>', '<link rel="stylesheet" href="/en/home-menu.css?v=mobileflags2">' + script + '</head>');
 }

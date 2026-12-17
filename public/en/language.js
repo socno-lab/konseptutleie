@@ -9,7 +9,7 @@ function updateTarget(link) {
 }
 
 document.addEventListener('click', event => {
-  const link = event.target.closest('.language-link');
+  const link = event.target.closest('a.language-link');
   if (link) updateTarget(link);
 },true);
 
@@ -81,4 +81,45 @@ if (englishPage) {
   taxObserver.observe(document.documentElement,{attributeFilter:['data-price-mode']});
   translateTree(document.documentElement);
   observe();
+}
+
+const mobileFlags = document.querySelector('header .header-tools .language-link');
+if (mobileFlags && typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
+  const narrow = matchMedia('(max-width:640px)');
+  const sheet = document.createElement('dialog');
+  sheet.className = 'language-sheet';
+  sheet.setAttribute('translate','no');
+  sheet.setAttribute('aria-labelledby','language-heading');
+  const heading = englishPage ? 'Select language' : 'Velg språk';
+  sheet.innerHTML = '<button type="button" autofocus aria-label="'+(englishPage?'Close':'Lukk')+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5L19 19M5 19L19 5"/></svg></button><h2 id="language-heading">'+heading+'</h2>';
+  document.body.append(sheet);
+  const close = () => sheet.close();
+  sheet.querySelector('button').onclick = close;
+  sheet.addEventListener('click', e => {if(e.clientX < sheet.getBoundingClientRect().left) close()});
+  for (const [code,flag,label] of [['nb','no','Norsk'],['en','gb','English']]) {
+    const selected = (code==='en')===englishPage;
+    const row = document.createElement(selected?'button':'a');
+    row.lang=code;
+    row.className='language-link';
+    row.innerHTML='<span class="flag '+flag+'" aria-hidden="true"></span>'+label;
+    if(selected){
+      row.setAttribute('aria-current','true');
+      row.onclick=close;
+      row.innerHTML+='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12l5 5L20 6"/></svg>';
+    }else{row.href=mobileFlags.href;row.hreflang=code}
+    sheet.append(row);
+  }
+  function syncFlags(){
+    mobileFlags.setAttribute('aria-label',narrow.matches?heading:mobileFlags.title);
+    if(narrow.matches) mobileFlags.setAttribute('aria-haspopup','dialog');
+    else { mobileFlags.removeAttribute('aria-haspopup'); close(); }
+  }
+  narrow.addEventListener('change',syncFlags);
+  syncFlags();
+  mobileFlags.addEventListener('click',e=>{
+    if(!narrow.matches)return;
+    e.preventDefault();
+    document.dispatchEvent(new Event('header-tools-opening'));
+    sheet.showModal();
+  });
 }
