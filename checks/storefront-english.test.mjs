@@ -112,3 +112,20 @@ test('Exhibition furniture has one shared template and two indexable language ve
     assert.doesNotMatch(await (await get('/?lang=en')).text(),/href="\/en\/"/);
   }finally{await new Promise(resolve=>server.close(resolve));}
 });
+
+test('team names and role labels are preserved across languages',async()=>{
+ const {aboutTeam}=await import('../server/about-page.mjs');
+ for(const [name] of aboutTeam)assert.equal(english(name),name);
+ assert.equal(english('I permisjon'),'On leave');
+ assert.equal(english('Bilde kommer'),'Photo coming soon');
+});
+test('rental options and charges retain their meaning',()=>{
+ assert.equal(english('400 kr per sofa / påbegynte 30 dager · inkl. mva.'),'400 kr per sofa for each 30-day period or part thereof · incl. VAT');
+ assert.equal(english('Valgfritt kjøp etter leieperioden'),'Option to buy after the rental period');
+ assert.equal(english('Tekstilpakke for sofa'),'Sofa textile package');
+ assert.equal(english('Sidebord og småbord (56)'),'Side tables and occasional tables (56)');
+ assert.equal(english('Du ser leiepriser for Boligfoto og visning'),'Rental rates for Home staging');
+ assert.match(english('Vi har ingen ferdige pakker for boligfoto og visning. Velg et annet formål for å se tilgjengelige pakker og tjenester.'),/packages for home staging\. Choose another occasion/);
+ assert.equal(english('Angrerettskjema'),'Withdrawal form');
+ assert.equal(english('9. Avbestilling og angrerett'),'9. Cancellation and the right of withdrawal');
+});

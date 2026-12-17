@@ -14,7 +14,7 @@ document.addEventListener('click', event => {
 },true);
 
 if (englishPage) {
-  const {english} = await import('./translate.js?v=teamtitle1');
+  const {english} = await import('./translate.js?v=copyreview1');
   const info = document.querySelector('#customerInfo');
   if (info) {
     const note = document.createElement('p');
@@ -24,7 +24,7 @@ if (englishPage) {
     info.before(note);
   }
   const labels = ['placeholder','title','aria-label','alt'];
-  const excluded = '.mobile-price-switch,[data-price-gross],script,style,textarea,.proposal-confirmation dd,code,pre,[translate="no"],.language-link,[contenteditable]';
+  const excluded = '.about-team-grid h3,.about-team-grid img,.mobile-price-switch,[data-price-gross],script,style,textarea,.proposal-confirmation dd,code,pre,[translate="no"],.language-link,[contenteditable]';
   const taxLabels = new Map();
   function translateText(node) {
     const parent = node.parentElement;
@@ -40,7 +40,7 @@ if (englishPage) {
     if (value !== node.data) node.data = value;
   }
   function translateLabels(element) {
-    if (element.matches('.language-link')) return;
+    if (element.matches('.language-link,.about-team-grid img,.about-team-grid h3')) return;
     for (const name of labels) {
       const original = element.getAttribute(name);
       if (!original) continue;

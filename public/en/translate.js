@@ -1,17 +1,17 @@
-import {dictionary} from './dictionary.js?v=teamtitle1';
+import {dictionary} from './dictionary.js?v=copyreview1';
 
 const terms = {
  'til leie':'for hire','varer':'items','vare':'item','nye varer på bestilling':'new items to order',
  'nytt produkt':'new product','finnes i':'available in','kryssfiner':'plywood','merke':'brand',
- 'formål':'occasion','oppsettet på bildet':'layout shown','valg til messe, stand og event':'options for trade fairs and events',
+ 'formål':'occasion','oppsettet på bildet':'Layout shown','valg til messe, stand og event':'options for trade fairs and events',
  'valg til':'options for','messe, stand og event':'trade fairs and events','priser':'prices',
  'har':'have','vi har':'we have','totalt, hvorav':'in total, of which','er ledige? nå':'are available now',
  'kan legges til':'can be added','tekstilpakke til':'textile package for','påbegynte':'started',
  'tillegg':'extra','prisen kommer i tillegg til lenestolen':'charged separately from the armchair',
  'konsept boligstyling på':'Konsept Boligstyling on','org.nr.':'company no.', 'åpne':'open',
  'leiepriser':'rental rates','utvalg':'collection','tilbake til utvalget':'back to the collection',
- 'til utleie':'available for hire','sertifisert':'certified','gummitre':'rubberwood','teddytrekk':'teddy upholstery','modulsofa':'modular sofa','midtmodul':'middle module','endemodul':'end module','hjørnemodul':'corner module',
- 'sofaer':'sofas','sofagruppe':'sofa set','hjørnesofa':'corner sofa','lenestol':'armchair','loungestol':'lounge chair',
+ 'til utleie':'available for hire','sertifisert':'certified','gummitre':'rubberwood','teddytrekk':'teddy upholstery','modulsofa':'modular sofa','midtmodul':'centre module','endemodul':'end module','hjørnemodul':'corner module',
+ 'sofa':'sofa','sofaer':'sofas','sofagruppe':'sofa set','hjørnesofa':'corner sofa','lenestol':'armchair','loungestol':'lounge chair',
  'spisestol':'dining chair','barstol':'bar stool','barkrakk':'bar stool','krakk':'stool','puff':'pouffe',
  'stoler':'chairs','stol':'chair','sofabord':'coffee table','ståbord':'cocktail table','barbord':'bar table',
  'spisebord':'dining table','sidebord':'side table','bord':'table','nattbord':'bedside table','teppe':'rug',
@@ -23,7 +23,7 @@ const terms = {
  'rød':'red','grå':'grey','sort':'black','svart':'black','hvit':'white','hvitpigmentert':'whitewashed',
  'lys':'light','mørk':'dark','brun':'brown','natur':'natural','sennep':'mustard','sand':'sand',
  'rundt':'round','rund':'round','med':'with','og':'and','stk':'pcs','døgn':'days','dager':'days',
- 'moduler':'modules','moduler til utleie':'modules for hire','på lager':'in stock','utleid':'on rent',
+ 'moduler':'modules','moduler til utleie':'modules for hire','på lager':'in stock','utleid':'rented out',
  'leiepris':'rental price','leiesum':'rental total','tilvalg':'extras','leieperiode':'rental period',
  'tilgjengelig':'available','valgfritt':'optional','inkl. mva.':'incl. VAT','ekskl. mva.':'excl. VAT',
  'eks. mva.':'excl. VAT','uten mva.':'excl. VAT','pr. døgn':'per day','uke':'week','måned':'month',
@@ -46,6 +46,10 @@ export function english(text) {
   const exact = text.trim().replace(/\s+/g,' ');
   if (Object.hasOwn(dictionary,exact)) return text.replace(text.trim(),()=>dictionary[exact]);
   if (text.startsWith(' · ')) return ' · ' + english(text.slice(3));
+  const scope = exact.match(/^Du ser leiepriser for (.+)$/i);
+  if (scope) return 'Rental rates for ' + english(scope[1]);
+  const unavailable = exact.match(/^Vi har ingen ferdige pakker for (.+?)\. Velg et annet formål for å se tilgjengelige pakker og tjenester\.$/i);
+  if (unavailable) return 'There are no ready-made packages for ' + english(unavailable[1]).toLowerCase() + '. Choose another occasion to see available packages and services.';
   const receipt = exact.match(/^Forespørselen er registrert\. En kopi sendes til (.+)\. Vi svarer normalt innen én virkedag\.$/);
   if (receipt) return 'We’ve received your enquiry. A copy will be sent to '+receipt[1]+'. We usually reply within one working day.';
   if (exact.startsWith('Referanse: ')) return text.replace('Referanse:', 'Reference:');

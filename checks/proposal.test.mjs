@@ -77,7 +77,7 @@ test('English preference follows storefront pages but never enters stock or admi
    const html=await page.text();
    assert.match(html,/<html lang="en"/,path);
    assert.match(html,/class="language-link"[^>]*hreflang="nb"/,path);
-   assert.match(html,/src="\/en\/language.js\?v=teamtitle1"/,path);
+   assert.match(html,/src="\/en\/language.js\?v=copyreview1"/,path);
   }
   for(const path of ['/styling/index.html','/admin/login']){
    const page=await fetch(base+path,{headers:{cookie}});
