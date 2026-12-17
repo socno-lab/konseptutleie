@@ -558,7 +558,7 @@ export const dictionary = {
   "Crosby loungestol, brun": "Crosby lounge chair, brown",
   "DET SISTE SOM GJØR HELHETEN": "THE FINISHING TOUCHES",
   "DM Sans": "DM without",
-  "Daglig leder": "Daily Leader",
+  "Daglig leder": "CEO",
   "Dahlia gulvteppe, mørk brun, 200 × 300 cm": "Dahlia rug, dark brown, 200 × 300 cm",
   "Dahlia gulvteppe, mørk brun, 200 × 300 cm i ull": "Dahlia rug, dark brown, 200 × 300 cm",
   "Dahlia rundt gulvteppe fra VIND i hvit.": "Dahlia around the floor from the wind in white.",

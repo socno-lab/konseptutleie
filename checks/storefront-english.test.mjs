@@ -4,6 +4,10 @@ import {readFile} from 'node:fs/promises';
 import {english} from '../public/en/translate.js';
 
 const source = file => readFile(new URL('../public/'+file,import.meta.url),'utf8');
+test('English team page uses CEO for the executive title', () => {
+  assert.equal(english('Daglig leder'), 'CEO');
+});
+
 
 test('English notice includes body, accessible label, link and dismissal', async () => {
   const notice=await source('storage-notice.js');
