@@ -39,7 +39,7 @@ test('standalone proposals ignore occasion inherited by older clients without ch
  for(const channel of ['customer','internal']){const mail=proposalEmail(snapshot,channel);assert.doesNotMatch(mail.text,/Anledning:|Boligfoto og visning/);assert.doesNotMatch(mail.html,/Boligfoto og visning/);}
 });
 
-test('English event page links from home and confirms the agency brief in English',async()=>{
+test('Legacy English links open the shared event page and agency briefs receive English confirmations',async()=>{
  const store=Object.assign(await memoryStore(),outbox()),messages=[];
  const server=createServer({store,env:{SMTP_PASS:'test-only'},origin:'http://localhost',secureCookies:false,sendMail:async message=>{messages.push(message);return {accepted:[message.to]};}});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -47,8 +47,8 @@ test('English event page links from home and confirms the agency brief in Englis
  try{
   assert.match(await (await fetch(base)).text(),/<div class="header-tools"><a class="language-link" href="\/\?lang=en"[^>]*aria-label="English"/);
   const page=await fetch(base+'/en');
-  assert.equal(page.url,base+'/en/');
-  assert.match(await page.text(),/id="eventQuote"/);
+  assert.equal(page.url,base+'/anledning.html?bruk=messe&anledning=messe&lang=en');
+  assert.match(await page.text(),/id="occasionLanding"/);
   const input={...sample(),language:'en'};
   input.details.guests='40';
   const response=await fetch(base+'/api/submissions',{method:'POST',headers:{origin:'http://localhost','content-type':'application/json'},body:JSON.stringify(input)});

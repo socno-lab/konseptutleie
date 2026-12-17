@@ -1,3 +1,4 @@
+import {eventModel,englishEventPath} from './server/event-language.mjs';
 import {storefrontLanguage,languageMarkup} from './server/storefront-language.mjs';
 import {namedPhotoPath,originalPhotoPath,photoDownloadName} from './server/legacy-photo-paths.mjs';
 import {productFilenamePlan} from './server/product-photo-names.mjs';
@@ -121,7 +122,7 @@ export function createServer(options={}){
     headers={...headers,'Content-Language':language,'Cache-Control':'private, no-store',Vary:[headers.Vary||res.getHeader('Vary'),'Cookie'].filter(Boolean).join(', ')};
     // Keep language switches out of search results. The clean Norwegian URL
     // and the dedicated English event page retain their own indexing rules.
-    if(storefrontUrl.searchParams.has('lang') && headers['X-Robots-Tag']?.startsWith('index,')){
+    if(storefrontUrl.pathname+storefrontUrl.search!==englishEventPath && storefrontUrl.searchParams.has('lang') && headers['X-Robots-Tag']?.startsWith('index,')){
      headers['X-Robots-Tag']='noindex, follow';
      body=body.replace(/<meta name="robots" content="[^"]*">/i,'<meta name="robots" content="noindex, follow">');
     }
@@ -505,8 +506,7 @@ export function createServer(options={}){
    }
    if(pathname.includes('\\')||pathname.includes('\0')||pathname.split('/').some(part=>part.startsWith('.')))return await missing();
    if(['/en','/en/','/en/index.html'].includes(pathname)&&['GET','HEAD'].includes(req.method)){
-    if(pathname!=='/en/')return send(308,'','text/plain',{Location:'/en/'+url.search});
-    return send(200,await readFile(path.join(publicRoot,'en/index.html')),'text/html; charset=utf-8',{'X-Robots-Tag':indexing?'index, follow':'noindex, nofollow'});
+    return send(301,'','text/plain',{Location:englishEventPath});
    }
    if(pathname==='/tilpasset-foresporsel.html'&&['GET','HEAD'].includes(req.method))return send(200,initialSiteData(proposalPageHtml(await readHtmlTemplate('index.html')),await readPublicCatalog()),'text/html; charset=utf-8',{'X-Robots-Tag':'noindex, nofollow, noarchive'});
    if(pathname==='/foresporsel.html'&&['GET','HEAD'].includes(req.method)){const mode=url.searchParams.get('type')==='kjop'?'buy':'rent';return send(200,initialSiteData(enquiryPageHtml(await readHtmlTemplate(mode==='buy'?'kjop.html':'utvalg.html'),mode,url.searchParams.has('kurvforsok')),await readPublicCatalog()),'text/html; charset=utf-8',{'X-Robots-Tag':'noindex, nofollow, noarchive'});}
@@ -518,7 +518,7 @@ export function createServer(options={}){
     const release=enterRequest(digest(String(req.socket.remoteAddress||'shared')));if(!release)return send(429,'For mange forespørsler. Prøv igjen senere.','text/plain',{'Retry-After':'60'});res.once('finish',release);res.once('close',release);
     const catalog=await readPublicCatalog();
     if(pathname==='/sitemap.xml')return send(200,sitemap(catalog.products,indexing,catalog.settings,catalog.updatedAt,catalog.productDates),'application/xml; charset=utf-8');
-    const model=pageModel(pathname,url.searchParams,catalog.products,catalog.settings);
+    const model=eventModel(pageModel(pathname,url.searchParams,catalog.products,catalog.settings),language);
     if(pathname==='/kjop.html')model.saleCanAdmin=store.enabled&&await authenticated();
     if(model.product)model.productCanAdmin=store.enabled&&await authenticated();
     const sourcePath=['/midlertidig-moblering.html','/om-oss'].includes(pathname)?'/index.html':pathname==='/'?'/index.html':pathname;

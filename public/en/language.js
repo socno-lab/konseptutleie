@@ -1,10 +1,8 @@
 const initialHash = location.hash;
 const englishPage = document.documentElement.lang === 'en';
-const specialPage = location.pathname === '/en/';
 function updateTarget(link) {
   const url = new URL(location.href);
   if (location.pathname === '/bekreft-nyhetsbrev.html') url.hash = initialHash;
-  if (specialPage) url.pathname = '/';
   url.searchParams.delete('token');
   url.searchParams.set('lang', englishPage ? 'nb' : 'en');
   link.href = url.href;
@@ -15,7 +13,7 @@ document.addEventListener('click', event => {
   if (link) updateTarget(link);
 },true);
 
-if (englishPage && !specialPage) {
+if (englishPage) {
   const {english} = await import('./translate.js');
   const info = document.querySelector('#customerInfo');
   if (info) {
