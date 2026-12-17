@@ -45,7 +45,7 @@ test('English event page links from home and confirms the agency brief in Englis
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base='http://127.0.0.1:'+server.address().port;
  try{
-  assert.match(await (await fetch(base)).text(),/href="\/en\/"[^>]*>English</);
+  assert.match(await (await fetch(base)).text(),/<div class="header-tools"><a class="language-link" href="\/\?lang=en"[^>]*aria-label="English"/);
   const page=await fetch(base+'/en');
   assert.equal(page.url,base+'/en/');
   assert.match(await page.text(),/id="eventQuote"/);
@@ -60,5 +60,31 @@ test('English event page links from home and confirms the agency brief in Englis
   assert.match(customer.subject,/event enquiry/);
   assert.match(customer.text,/Guest count: 40/);
   assert.match(customer.html,/&lt;script&gt;/);
+ }finally{await new Promise(resolve=>server.close(resolve));}
+});
+
+test('English preference follows storefront pages but never enters stock or admin',async()=>{
+ const server=createServer({store:await memoryStore(),origin:'http://localhost',secureCookies:false});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const base='http://127.0.0.1:'+server.address().port;
+ try {
+  const response=await fetch(base+'/?lang=en');
+  const cookie=response.headers.get('set-cookie').split(';')[0];
+  assert.equal(cookie,'konsept_language=en');
+  for(const path of ['/','/kjop.html','/utvalg.html?bruk=messe','/foresporsel.html','/kundeinfo.html','/tilpasset-foresporsel.html','/om-oss']){
+   const page=await fetch(base+path,{headers:{cookie}});
+   assert.equal(page.status,200,path);
+   const html=await page.text();
+   assert.match(html,/<html lang="en"/,path);
+   assert.match(html,/class="language-link"[^>]*hreflang="nb"/,path);
+   assert.match(html,/src="\/en\/language.js"/,path);
+  }
+  for(const path of ['/styling/index.html','/admin/login']){
+   const page=await fetch(base+path,{headers:{cookie}});
+   assert.doesNotMatch(await page.text(),/language-link|\/en\/language.js/);
+  }
+  const reset=await fetch(base+'/?lang=nb',{headers:{cookie}});
+  assert.match(reset.headers.get('set-cookie'),/Max-Age=0/);
+  assert.match(await reset.text(),/<html lang="nb"/);
  }finally{await new Promise(resolve=>server.close(resolve));}
 });

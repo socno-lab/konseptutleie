@@ -1,5 +1,5 @@
 import {photoAlt} from './product-image-descriptions.js';
-import {rankMatches,furnitureMatch} from './catalog-search.js?v=stol20261206utebord';
+import {catalogQuery,rankMatches,furnitureMatch} from './catalog-search.js?v=stol20261206utebord';
 import {normalizeRefinement,matchesColor,sortSaleProducts,writeRefinement} from './catalog-refinement-model.js?v=compactsort20261119b';
 import {priceMarkup} from './price-display-model.js?v=vatdefault20261116';
 import {dimensionSearchText} from './product-dimensions.js?v=optionimages20261108';
@@ -20,7 +20,7 @@ export function saleCatalogView({products,category='',tableFilter='',query='',re
  const categories=getSiteSettings().categories.map(c=>c.id).filter(c=>products.some(p=>p.category===c));
  if(!categories.includes(category))category='';
  const types=availableSubcategories(products,category);if(!types.includes(tableFilter))tableFilter='';
- const search=query.trim().toLocaleLowerCase('nb');
+ const search=catalogQuery(query);
  const pool=products.filter(p=>matchesColor(p,refinements.color));const searched=pool.filter(p=>furnitureMatch(p,search)||(p.name+' '+p.material+' '+dimensionSearchText(p)+' '+(p.moduleSeries||'')+' '+p.category+' '+(p.description||'')).toLocaleLowerCase('nb').includes(search));
  const choices=(category,tableFilter='',source=pool)=>groupedSaleCards(source.filter(p=>(!category||p.category===category)&&(!tableFilter||productSubcategory(p,category)===tableFilter)),refinements.color?products.filter(p=>matchesColor(p,refinements.color)):products);
  let shown=sortSaleProducts(search?choices('','',searched):choices(category,tableFilter),refinements);

@@ -1,0 +1,81 @@
+const initialHash = location.hash;
+const englishPage = document.documentElement.lang === 'en';
+const specialPage = location.pathname === '/en/';
+function updateTarget(link) {
+  const url = new URL(location.href);
+  if (location.pathname === '/bekreft-nyhetsbrev.html') url.hash = initialHash;
+  if (specialPage) url.pathname = '/';
+  url.searchParams.delete('token');
+  url.searchParams.set('lang', englishPage ? 'nb' : 'en');
+  link.href = url.href;
+}
+
+document.addEventListener('click', event => {
+  const link = event.target.closest('.language-link');
+  if (link) updateTarget(link);
+},true);
+
+if (englishPage && !specialPage) {
+  const {english} = await import('./translate.js');
+  const info = document.querySelector('#customerInfo');
+  if (info) {
+    const note = document.createElement('p');
+    note.lang = 'en';
+    note.translate = false;
+    note.textContent = 'This is an automated English translation. Use the flags to read the original Norwegian text.';
+    info.before(note);
+  }
+  const labels = ['placeholder','title','aria-label','alt'];
+  const excluded = '.mobile-price-switch,[data-price-gross],script,style,textarea,code,pre,[translate="no"],.language-link,[contenteditable]';
+  const taxLabels = new Map();
+  function translateText(node) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest(excluded) || !node.data.trim()) return;
+    if (parent.tagName === 'OPTION' && !parent.hasAttribute('value')) parent.value = parent.value;
+    if (parent.closest('[data-price-caption],.rate-caption,.sale-price,.sale-card,#catalogUsageHelp,.cart-period-price,.sale-catalog-heading,.recommendation-card') && /inkl\. mva\.|ekskl\. mva\./i.test(node.data)) taxLabels.set(node,node.data);
+    const value = english(node.data);
+    if (value !== node.data) node.data = value;
+  }
+  function translateLabels(element) {
+    if (element.matches('.language-link')) return;
+    for (const name of labels) {
+      const original = element.getAttribute(name);
+      if (!original) continue;
+      const value = english(original);
+      if (original !== value) element.setAttribute(name,value);
+    }
+  }
+  function translateTree(root) {
+    if (root.nodeType === Node.TEXT_NODE) return translateText(root);
+    if (root.nodeType !== Node.ELEMENT_NODE || root.matches(excluded)) return;
+    translateLabels(root);
+    const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) translateText(walker.currentNode);
+    root.querySelectorAll('[placeholder],[title],[aria-label],[alt]').forEach(translateLabels);
+  }
+  const observe = () => observer.observe(document.documentElement,{
+    subtree:true,childList:true,characterData:true,attributeFilter:labels
+  });
+  const observer = new MutationObserver(records => {
+    observer.disconnect();
+    try {
+      for (const record of records) {
+        if (record.type === 'attributes') translateLabels(record.target);
+        else if (record.type === 'characterData') translateText(record.target);
+        else record.addedNodes.forEach(translateTree);
+      }
+    } finally { observe(); }
+  });
+  const taxObserver = new MutationObserver(() => {
+    const excludeVat = document.documentElement.dataset.priceMode === 'excl';
+    for (const [node,source] of taxLabels) {
+      if (!node.isConnected) { taxLabels.delete(node); continue; }
+      const caption = source.replace(/(?:ekskl|inkl)\. mva\./ig,excludeVat ? 'ekskl. mva.' : 'inkl. mva.');
+      const value = english(caption);
+      if (node.data !== value) node.data = value;
+    }
+  });
+  taxObserver.observe(document.documentElement,{attributeFilter:['data-price-mode']});
+  translateTree(document.documentElement);
+  observe();
+}

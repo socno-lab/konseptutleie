@@ -1,3 +1,4 @@
+import {storefrontLanguage,languageMarkup} from './server/storefront-language.mjs';
 import {namedPhotoPath,originalPhotoPath,photoDownloadName} from './server/legacy-photo-paths.mjs';
 import {productFilenamePlan} from './server/product-photo-names.mjs';
 import {securityAction} from './server/security-event.mjs';
@@ -112,7 +113,14 @@ export function createServer(options={}){
  const invalidatePublic=()=>publicCache.invalidate();
  let images;const enterRequest=createRequestGuard(options.requestGuard),enterInternalRequest=createRequestGuard(options.requestGuard),enterAuth=createRequestGuard({maxActive:2,maxClientActive:2});
  const server=http.createServer(async(req,res)=>{
-  const send=(status,body,type='text/plain; charset=utf-8',headers={})=>{res.writeHead(status,{'Content-Type':type,'X-Konseptuell-Version':'20261216-offer-choices','Content-Security-Policy':contentPolicy+"; frame-ancestors 'none'",'Permissions-Policy':'camera=(), microphone=(), geolocation=()','X-Content-Type-Options':'nosniff','X-DNS-Prefetch-Control':'off','Referrer-Policy':'same-origin','X-Frame-Options':'DENY','X-Robots-Tag':'noindex, nofollow, noarchive','Cache-Control':'no-store',...transportSecurity,...headers});res.end(req.method==='HEAD'?undefined:body);};
+  let language = null;
+  let storefrontUrl;
+  const send=(status,body,type='text/plain; charset=utf-8',headers={})=>{
+   if(language && type.startsWith('text/html') && status===200){
+    body=languageMarkup(body,storefrontUrl,language);
+    headers={...headers,'Content-Language':language,'Cache-Control':'private, no-store'};
+   }
+   res.writeHead(status,{'Content-Type':type,'X-Konseptuell-Version':'20261216-offer-choices','Content-Security-Policy':contentPolicy+"; frame-ancestors 'none'",'Permissions-Policy':'camera=(), microphone=(), geolocation=()','X-Content-Type-Options':'nosniff','X-DNS-Prefetch-Control':'off','Referrer-Policy':'same-origin','X-Frame-Options':'DENY','X-Robots-Tag':'noindex, nofollow, noarchive','Cache-Control':'no-store',...transportSecurity,...headers});res.end(req.method==='HEAD'?undefined:body);};
   const out=(status,data,headers)=>send(status,JSON.stringify(data),'application/json; charset=utf-8',headers);
   const redirect=location=>send(302,'','text/plain',{Location:location});
   const authenticated=async()=>{const token=sessionToken(req,cookieName);return token.length===43&&!!(await store.session(digest(token)));};
@@ -128,6 +136,8 @@ export function createServer(options={}){
    const url=new URL(req.url,'http://localhost');try{pathname=decodeURIComponent(url.pathname);}catch{return send(400,'Ugyldig URL.');}
    if(['GET','HEAD'].includes(req.method)&&new URL(origin).hostname==='konseptuell.no'&&hosts.includes('www.konseptuell.no'))return send(308,'','text/plain',{Location:'https://konseptuell.no'+url.pathname+url.search});
    const indexing=store.enabled&&indexableEnvironment(origin,env,hosts);
+   storefrontUrl=url;
+   language=storefrontLanguage(req,res,url,secure);
    if(pathname==='/anledning.html'&&(url.searchParams.get('anledning')==='boligfoto'||(!url.searchParams.has('anledning')&&url.searchParams.get('bruk')==='boligsalg'))&&['GET','HEAD'].includes(req.method))return send(308,'','text/plain',{Location:'/utvalg.html?bruk=boligsalg'});
    if(pathname==='/index.html'&&['GET','HEAD'].includes(req.method))return send(308,'','text/plain',{Location:'/'+url.search});
    if(['GET','HEAD'].includes(req.method)&&hosts.includes('konseptuell.no')&&req.headers['x-forwarded-proto']==='http')return send(308,'','text/plain',{Location:'https://konseptuell.no'+url.pathname+url.search});

@@ -1,0 +1,60 @@
+.language-link {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:46px;
+  min-height:44px;
+  flex-shrink:0;
+}
+.language-link .flag {
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  box-shadow:0 0 0 2px white;
+  position:relative;
+}
+.language-link .no {
+  margin-left:-8px;
+  background:linear-gradient(transparent 43%,#00205b 43% 57%,transparent 57%),
+    linear-gradient(90deg,transparent 34%,#00205b 34% 48%,transparent 48%),
+    linear-gradient(transparent 36%,white 36% 64%,transparent 64%),
+    linear-gradient(90deg,#ba0c2f 27%,white 27% 55%,#ba0c2f 55%);
+}
+.language-link .gb {
+  background:linear-gradient(transparent 41%,#c8102e 41% 59%,transparent 59%),
+    linear-gradient(90deg,transparent 41%,#c8102e 41% 59%,transparent 59%),
+    linear-gradient(transparent 35%,white 35% 65%,transparent 65%),
+    linear-gradient(90deg,transparent 35%,white 35% 65%,transparent 65%),
+    linear-gradient(45deg,transparent 47%,#c8102e 47% 53%,transparent 53%),
+    linear-gradient(-45deg,transparent 47%,#c8102e 47% 53%,transparent 53%),
+    linear-gradient(45deg,transparent 42%,white 42% 58%,transparent 58%),
+    linear-gradient(-45deg,#012169 42%,white 42% 58%,#012169 58%);
+}
+.language-link[hreflang="en"] .gb {z-index:1}
+.language-link:hover .flag {transform:scale(1.08)}
+.language-only {text-align:right;padding-inline:5vw}
+.mobile-menu-main .language-link {justify-content:flex-start;gap:0;width:100%}
+@media(max-width:640px){
+  body>header.has-header-tools .header-tools .language-link {display:none}
+  .mobile-menu-panel .mobile-menu-main a.language-link {display:flex;justify-content:flex-start;gap:0}
+  .mobile-menu-main .language-link::after {content:attr(title);margin-left:10px}
+}
+@media (min-width: 641px) {
+  body > header.has-header-tools > nav.primary-navigation {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  body > header.has-header-tools > nav.primary-navigation > a {
+    white-space: nowrap;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1360px) {
+  body > header.has-header-tools > nav.primary-navigation {
+    column-gap: 12px;
+    font-size: 13px;
+  }
+}
+
+html[lang="en"] .mobile-price-switch {font-size:0!important}
+html[lang="en"] .mobile-price-switch::after {content:"Show prices excl. VAT";font-size:13px}
+html[lang="en"][data-price-mode="excl"] .mobile-price-switch::after {content:"Show prices incl. VAT"}

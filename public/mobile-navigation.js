@@ -25,6 +25,8 @@ function mountMobileMenu(header){
   panel.replaceChildren();const main=document.createElement('div');main.className='mobile-menu-main';
   const existing=[...(desktopNav?.querySelectorAll('a')||[])];
   for(const [label,href] of defaults){const source=existing.find(a=>a.getAttribute('href')===href||a.textContent.trim()===label||href.includes('kategori=Pakker')&&a.classList.contains('packages-nav'));const a=link(source?.textContent.trim()||label,source?.getAttribute('href')||href);if(source?.hasAttribute('aria-current'))a.setAttribute('aria-current',source.getAttribute('aria-current'));main.append(a);}
+  const english=header.querySelector('.language-link');
+  if(english)main.append(english.cloneNode(true));
   const title=document.createElement('p');title.className='mobile-menu-section-title';title.textContent='Finn utvalg etter bruk';
   const areas=document.createElement('div');areas.className='mobile-menu-areas';for(const area of getSiteSettings().home.occasions)if(areaUrls[area.id])areas.append(link(area.title,areaUrls[area.id]));panel.append(main,title,areas);
  }

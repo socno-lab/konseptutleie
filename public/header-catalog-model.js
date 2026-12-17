@@ -1,4 +1,4 @@
-import {rankMatches,furnitureMatch} from './catalog-search.js?v=stol20261206utebord';
+import {catalogQuery,rankMatches,furnitureMatch} from './catalog-search.js?v=stol20261206utebord';
 import {dimensionSearchText} from './product-dimensions.js?v=optionimages20261108';
 import {salesEnabled} from './sales-model.js?v=fest20261114';
 import {variantFields,productVariants} from './product-variants.js?v=fest20261114';
@@ -35,7 +35,7 @@ const aliasesForProduct=entry=>[
  ...entryCategories(entry).flatMap(({category})=>[category,categoryTitle(category),...(productCategoryAliases[category]||[])]),
  ...(entry.kind==='module'&&entryCategories(entry).some(c=>c.category==='Sofaer')?['modulsofa','modulsofaer']:[])
 ].map(normalized);
-const queryText=query=>normalized(typeof query==='string'?query.slice(0,200):'');
+const queryText=query=>normalized(typeof query==='string'?catalogQuery(query.slice(0,200)):'');
 const entryCategories=entry=>Array.isArray(entry.categories)?entry.categories:[{category:entry.category,rentable:entry.rentable,purchasable:entry.purchasable}];
 
 function family(p,products){

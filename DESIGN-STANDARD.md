@@ -503,4 +503,4 @@ Hyggen-skjøter, presisert 15. desember 2026: Ved sammenstilling beskjæres kun 
 
 ## Engelsk eventside
 
-Forsiden viser English ved leveringsinformasjonen. /en/ samler engelskspråklig presentasjon og tilbudsskjema for internasjonale eventbyråer.
+Kundesidene viser overlappende britisk og norsk flagg ved søkeikonet og i mobilmenyen. /en/ samler engelskspråklig presentasjon og tilbudsskjema for internasjonale eventbyråer.

@@ -141,7 +141,7 @@ export function renderSeo(source,m,products,indexable,settings=getSiteSettings()
   }
  }
  if(m.status===200)html=html.replace('</head>',()=>'<script type="application/ld+json">'+structuredData(m,settings)+'</script></head>');
- if(m.canonical==='/')return html.replace('<p class="home-delivery-compact">','<p class="home-delivery-compact"><a href="/en/" lang="en" hreflang="en">English</a> · ').replace('</head>','<link rel="alternate" type="text/markdown" href="/index.md"><script type="module" src="/site-guide.js"></script></head>').replace('Kontakt oss på <a','<a href="/om-oss#kontakt">Kontakt oss</a> på <a');
+ if(m.canonical==='/')return html.replace('</head>','<link rel="alternate" type="text/markdown" href="/index.md"><script type="module" src="/site-guide.js"></script></head>').replace('Kontakt oss på <a','<a href="/om-oss#kontakt">Kontakt oss</a> på <a');
  return initialSiteData(html,{products,settings});
 }
 export function sitemap(products,indexable,settings=getSiteSettings(),catalogModified,productDates=new Map()){

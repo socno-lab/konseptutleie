@@ -1,3 +1,15 @@
+const searchAliases = new Map(Object.entries({
+  chair:'stol', chairs:'stol', 'dining chair':'spisestol', 'lounge chair':'loungestol',
+  'bar stool':'barstol','bar stools':'barstol', armchair:'lenestol', tables:'bord',table:'bord',
+  'coffee table':'sofabord','side table':'sidebord','dining table':'spisebord','cocktail table':'ståbord',
+  'bar table':'ståbord',rug:'teppe',rugs:'teppe',plant:'plante',plants:'plante',lamp:'lampe',lighting:'belysning',
+  sofas:'sofa', 'modular sofa':'modulsofa', 'outdoor sofa':'utesofa',shelf:'hylle',shelving:'hyller',
+  black:'sort',white:'hvit',green:'grønn',brown:'brun',oak:'eik',pouffe:'puff',stool:'krakk'
+}));
+export function catalogQuery(value) {
+ const term=value.trim().toLowerCase();
+ return searchAliases.get(term) || term;
+}
 import {productSubcategory} from './catalog-subcategories.js?v=fest20261114';
 // Outdoor module families often carry only the series name, e.g. Copacabana.
 export function sofaType(p){
