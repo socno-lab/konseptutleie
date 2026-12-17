@@ -5,7 +5,7 @@ const terms = {
  'nytt produkt':'new product','finnes i':'available in','kryssfiner':'plywood','merke':'brand',
  'formål':'occasion','oppsettet på bildet':'layout shown','valg til messe, stand og event':'options for trade fairs and events',
  'valg til':'options for','messe, stand og event':'trade fairs and events','priser':'prices',
- 'har':'have','vi har':'we have','totalt, hvorav':'in total, of which','er ledige nå':'are available now',
+ 'har':'have','vi har':'we have','totalt, hvorav':'in total, of which','er ledige? nå':'are available now',
  'kan legges til':'can be added','tekstilpakke til':'textile package for','påbegynte':'started',
  'tillegg':'extra','prisen kommer i tillegg til lenestolen':'charged separately from the armchair',
  'konsept boligstyling på':'Konsept Boligstyling on','org.nr.':'company no.', 'åpne':'open',
@@ -46,10 +46,47 @@ export function english(text) {
   const exact = text.trim().replace(/\s+/g,' ');
   if (Object.hasOwn(dictionary,exact)) return text.replace(text.trim(),()=>dictionary[exact]);
   if (text.startsWith(' · ')) return ' · ' + english(text.slice(3));
-  if (text.includes('inkl. mva.') || text.includes('ekskl. mva.')) {
-    const translated = text.replace(/inkl\. mva\./g,'incl. VAT').replace(/ekskl\. mva\./g,'excl. VAT');
-    if (/^\s*(?:[0-9., ]+ kr )?(?:inkl|ekskl)\. mva\.\s*$/.test(text)) return translated;
+  const receipt = exact.match(/^Forespørselen er registrert\. En kopi sendes til (.+)\. Vi svarer normalt innen én virkedag\.$/);
+  if (receipt) return 'We’ve received your enquiry. A copy will be sent to '+receipt[1]+'. We usually reply within one working day.';
+  if (exact.startsWith('Referanse: ')) return text.replace('Referanse:', 'Reference:');
+  if (exact.startsWith('Valgt: ')) return 'Selected: '+english(exact.slice(7));
+  if (exact.endsWith(' – utleid nå')) return english(exact.slice(0,-' – utleid nå'.length))+' – currently rented out';
+  if (exact.includes(' · ') || exact.includes(' | ')) {
+    return text.split(/(\s+[·|]\s+)/).map((s,i)=>i%2?s:english(s)).join('');
   }
+  const label = exact.match(/^(Se detaljer om |Se |Færre |Flere |Kjøp |Lei |Velg farge |Velg størrelse |Valgt antall |Valgt oppsett: |Antall |Bygg modulsofa |Bygg |Lagre som favoritt: |Fjern fra favoritter: |Legg til i favoritter: |Merke: |\/ |Vis bilde \d+: |\d+ × )(.+)$/);
+  if (label) {
+    const prefix = {
+      'Se detaljer om ':'View details for ', 'Se ':'View ', 'Færre ':'Decrease quantity of ',
+      'Flere ':'Increase quantity of ', 'Kjøp ':'Buy ', 'Lei ':'Rent ', 'Velg farge ':'Choose colour ',
+      'Velg størrelse ':'Choose size ', 'Valgt antall ':'Selected quantity for ', 'Antall ':'Quantity for ',
+      'Bygg modulsofa ':'Build modular sofa ', 'Bygg ':'Build ', 'Lagre som favoritt: ':'Save as a favourite: ',
+      'Fjern fra favoritter: ':'Remove from favourites: ', 'Legg til i favoritter: ':'Add to favourites: ',
+      'Merke: ':'Brand: ', 'Valgt oppsett: ':'Selected layout: '
+    }[label[1]] ?? label[1].replace('Vis bilde','Show image');
+    return text.replace(text.trim(),()=>prefix+english(label[2]));
+  }
+  const formatted = text
+    .replace(/^(\d+) valg i utvalget$/, '$1 items in the collection')
+    .replace(/^(\d+) valg til bedrift$/, '$1 options for businesses')
+    .replace(/^Vi har (\d+) pakker totalt\.$/, '$1 packages in total.')
+    .replace(/^(\d+) pakker til utleie$/, '$1 packages for hire')
+    .replace(/^(\d+) pakker kan legges til$/, 'Add up to $1 packages')
+    .replace(/^(\d+) stk\. kan legges til$/, 'Add up to $1')
+    .replace(/per (stol|bord|sofa|hylle) \/ påbegynte 30 dager/g, (_,item)=>'per '+terms[item]+' for each 30-day period or part thereof')
+    .replace(/^Vi har (\d+) stk\. totalt\. Ingen er ledige nå\./, 'None of $1 available now.')
+    .replace(/^(\d+) kan velges$/, 'Up to $1 available')
+    .replace(/^(\d+) valg til boligfoto og visning$/i, '$1 options for home staging')
+    .replace(/^Forstørr illustrasjon (\d+) av borddekking$/, 'Enlarge table setting illustration $1')
+    .replace(/^Illustrasjon (\d+) av et mulig uttrykk for borddekking$/, 'Sample table setting $1')
+    .replace(/^Viser (\d+) av (\d+) produkter$/, 'Showing $1 of $2 products')
+    .replace(/^Vis (\d+) flere$/, 'Show $1 more')
+    .replace(/^Vi har (\d+) stk\. totalt, hvorav (\d+) er ledige? nå\./, '$2 of $1 available now.')
+    .replace(/(\d+) stk\. til utleie/g, '$1 available for hire')
+    .replace(/første 30 dager/gi,'first 30 days')
+    .replace(/\/ døgn/g,'/ day')
+    .replace(/inkl\. mva\./gi,'incl. VAT').replace(/ekskl\. mva\./gi,'excl. VAT');
+  if (formatted !== text) return english(formatted);
   if (/^Konsept Boligstyling på /.test(text)) return text.replace(' på ',' on ');
   if (/^Konsept Boligstyling/.test(text.trim())) return text.replace('Org.nr.', 'Company no.');
   if (/Segelckes vei|Gimleveien|Konsept Boligstyling AS|@|https?:/.test(text)) return text;

@@ -26,11 +26,16 @@ if (englishPage && !specialPage) {
     info.before(note);
   }
   const labels = ['placeholder','title','aria-label','alt'];
-  const excluded = '.mobile-price-switch,[data-price-gross],script,style,textarea,code,pre,[translate="no"],.language-link,[contenteditable]';
+  const excluded = '.mobile-price-switch,[data-price-gross],script,style,textarea,.proposal-confirmation dd,code,pre,[translate="no"],.language-link,[contenteditable]';
   const taxLabels = new Map();
   function translateText(node) {
     const parent = node.parentElement;
     if (!parent || parent.closest(excluded) || !node.data.trim()) return;
+    const priceButton = parent.closest('button[data-price-mode]');
+    if (priceButton && /^(?:inkl|ekskl)\. mva\.$/i.test(node.data.trim())) {
+      node.data = priceButton.dataset.priceMode === 'incl' ? 'Incl. VAT' : 'Excl. VAT';
+      return;
+    }
     if (parent.tagName === 'OPTION' && !parent.hasAttribute('value')) parent.value = parent.value;
     if (parent.closest('[data-price-caption],.rate-caption,.sale-price,.sale-card,#catalogUsageHelp,.cart-period-price,.sale-catalog-heading,.recommendation-card') && /inkl\. mva\.|ekskl\. mva\./i.test(node.data)) taxLabels.set(node,node.data);
     const value = english(node.data);

@@ -118,7 +118,13 @@ export function createServer(options={}){
   const send=(status,body,type='text/plain; charset=utf-8',headers={})=>{
    if(language && type.startsWith('text/html') && status===200){
     body=languageMarkup(body,storefrontUrl,language);
-    headers={...headers,'Content-Language':language,'Cache-Control':'private, no-store'};
+    headers={...headers,'Content-Language':language,'Cache-Control':'private, no-store',Vary:[headers.Vary||res.getHeader('Vary'),'Cookie'].filter(Boolean).join(', ')};
+    // Keep language switches out of search results. The clean Norwegian URL
+    // and the dedicated English event page retain their own indexing rules.
+    if(storefrontUrl.searchParams.has('lang') && headers['X-Robots-Tag']?.startsWith('index,')){
+     headers['X-Robots-Tag']='noindex, follow';
+     body=body.replace(/<meta name="robots" content="[^"]*">/i,'<meta name="robots" content="noindex, follow">');
+    }
    }
    res.writeHead(status,{'Content-Type':type,'X-Konseptuell-Version':'20261216-offer-choices','Content-Security-Policy':contentPolicy+"; frame-ancestors 'none'",'Permissions-Policy':'camera=(), microphone=(), geolocation=()','X-Content-Type-Options':'nosniff','X-DNS-Prefetch-Control':'off','Referrer-Policy':'same-origin','X-Frame-Options':'DENY','X-Robots-Tag':'noindex, nofollow, noarchive','Cache-Control':'no-store',...transportSecurity,...headers});res.end(req.method==='HEAD'?undefined:body);};
   const out=(status,data,headers)=>send(status,JSON.stringify(data),'application/json; charset=utf-8',headers);
@@ -525,6 +531,7 @@ export function createServer(options={}){
    const type=types[path.extname(target).toLowerCase()];if(!type)return await missing();
    const downloadName=photoDownloadName(pathname);
    if(downloadName)res.setHeader('Content-Disposition','inline; filename="'+downloadName+'"');
+   if(pathname.startsWith('/en/') && path.extname(target)==='.js')return send(200,await readFile(target),type,{'Cache-Control':'no-cache'});
    return send(200,await readFile(target),type,pathname.startsWith('/admin/')||path.extname(target)==='.html'?{}:{'Cache-Control':pathname.startsWith('/fonts/')&&path.extname(target)==='.woff2'?'public, max-age=31536000, immutable':'public, max-age=3600'});
   }catch(e){
    if(e.code==='ENOENT'||e.code==='EISDIR')return /\.(?:html)?$/.test(pathname)||!path.extname(pathname)?await missing():send(404,'Fant ikke filen.');
