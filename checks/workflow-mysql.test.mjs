@@ -9,6 +9,12 @@ test('real MySQL: persisted enquiry, atomic concurrent reservations, replacement
  const p={id:'workflow-test-chair',name:'Teststol',category:'Stoler',active:true,stock:2,unavailable:0,price:100,weekPrice:300,monthPrice:700,rentalPricingMode:'manual'};
  const store=createMysqlStore(env,{revision:1,products:[p]});
  try{await store.init();
+ const initial=await store.readCatalog(),english={name:{source:p.name,text:'Display chair'}};
+ assert.equal(await store.saveProductEnglish(initial.revision,p.id,english),true);
+ assert.equal(await store.saveProductEnglish(initial.revision,p.id,{}),false);
+ const edited=await store.readCatalog();
+ assert.deepEqual(edited.updatedAt,initial.updatedAt);
+ assert.deepEqual(edited.products,initial.products.map(row=>row.id===p.id?{...row,english}:row));
  const {ids:units}=await store.stylingRegister(p,2,'test');
  for(const unit of units)await store.stylingMove({id:unit,action:'ready',revision:1},'test');
  const job=await store.stylingJob('Testoppdrag','test');

@@ -14,6 +14,7 @@
     "generate:product-first": "node --input-type=module -e \"import('./server/product-initial-state-script.mjs').then(m=>m.writeProductInitialStateScript())\""
   },
   "dependencies": {
+    "@browsermt/bergamot-translator": "0.4.9",
     "image-size": "^2.0.4",
     "imapflow": "2.12.2",
     "mysql2": "^3.26.6",

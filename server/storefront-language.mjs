@@ -16,7 +16,7 @@ export function storefrontLanguage(req, res, url, secure) {
   return /(?:^|;\s*)konsept_language=en(?:;|$)/.test(req.headers.cookie || '') ? 'en' : 'nb';
 }
 
-export function languageMarkup(source, url, language) {
+export function languageMarkup(source, url, language, translations) {
   const english = language === 'en';
   const target = new URL(url);
   const code = english ? 'nb' : 'en';
@@ -30,6 +30,10 @@ export function languageMarkup(source, url, language) {
   if (html.includes(tools)) html = html.replace(tools, () => tools + flags);
   else html = html.replace(/<body\b[^>]*>/, tag => tag + '<div class="language-only">' + flags + '</div>');
   if (english) html = html.replace('<html lang="nb"', '<html lang="en"');
+  if(english&&translations?.length){
+    const data=JSON.stringify(translations).replaceAll('<','\\u003c');
+    html=html.replace('</head>',()=>'<script type="application/json" id="editorialEnglish">'+data+'</script></head>');
+  }
   const script = '<script type="module" src="/en/language.js?v=attachmentprivacy1"></script>';
   return html.replace('</head>', '<link rel="stylesheet" href="/en/home-menu.css?v=mobileflags11">' + script + '</head>');
 }

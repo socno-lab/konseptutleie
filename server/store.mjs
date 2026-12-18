@@ -383,6 +383,16 @@ export function createMysqlStore(env,seed){
    });
    return {revision:r.revision,products,updatedAt:r.updated_at};
   },
+  // English-only edits must not trigger product, sitemap, photo or warehouse changes.
+  async saveProductEnglish(revision,id,english){
+   const [[row]]=await query('SELECT revision,body FROM ku_catalog WHERE id=1');
+   if(row.revision!==revision)return false;
+   const products=JSON.parse(row.body),item=products.find(p=>p.id===id&&!p.deletedAt);
+   if(!item)return false;
+   if(Object.keys(english).length)item.english=english;else delete item.english;
+   const [result]=await query('UPDATE ku_catalog SET revision=revision+1,body=?,updated_at=updated_at WHERE id=1 AND revision=?',[JSON.stringify(products),revision]);
+   return result.affectedRows===1;
+  },
   async approveImageDescriptions(revision,entries){
    await init();
    const connection=await pool.getConnection();

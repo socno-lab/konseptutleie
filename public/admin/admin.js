@@ -1,3 +1,6 @@
+import {reviewEnglish,changedCopy} from './english-editor.js';
+import {productRows} from '../english-records.js';
+import {currentEnglish} from '../english-fields.js';
 import {automaticPhotoText,uploadPhotoName} from '../automatic-product-photo.js?v=brand20261216';
 const autoDescriptions=new Set();
 import {mountFilenameReview} from './filename-review.js?v=allphotos20261216';
@@ -49,7 +52,8 @@ if(categoryFilter!=='Alle')el('searchAll').checked=false;
 try{el('stockOnly').checked=sessionStorage.getItem('konsept-admin-stock-only-v1')==='true';}catch{}
 mountWorkflow();
 const kind=p=>isWall(p)?'wall':p.isPackage?'package':p.moduleSeries?'module':p.addonOnly?'addon':isServiceOffering(p)?'service':'product';
-function setDirty(value=true){dirty=value;el('dirty').hidden=!value;}
+let productChanged=false;
+function setDirty(value=true,englishOnly=false){if(!englishOnly)productChanged=value;dirty=value;el('dirty').hidden=!value;}
 async function api(url,options){const r=await fetch(url,options);let data;try{data=await r.json();}catch{throw Error('Serveren svarte ikke som forventet. Prøv igjen.');}if(r.status===401){location.href='/admin/login';throw Error('Logg inn på nytt.');}if(!r.ok)throw Error(data.error||'Kunne ikke fullføre.');return data;}
 function isBedSet(p){return p.isPackage&&p.components?.some(c=>c.id==='obj_41926e1953e546398f78ac60eeaf68a3');}
 function adminCategory(p){return isBedSet(p)?'Senger':isTablewareRental(p,products)?'Servise':p.category;}
@@ -365,8 +369,35 @@ el('objectForm').addEventListener('invalid',event=>{
  el('saveStatus').className='error';
  el('saveStatus').textContent='Ikke lagret. '+label+': '+field.validationMessage;
 },true);
+el('productEnglish').onclick=async()=>{
+ if(!selected||saving)return;
+ const product=formProduct(),rows=productRows(product);
+ if(!rows.length){el('objectName').focus();return;}
+ const reviewed=await reviewEnglish({rows,records:selected.english,title:'Produkt · Norsk / English',image:product.image});
+ if(reviewed&&JSON.stringify(reviewed)!==JSON.stringify(selected.english||{})){selected.english=reviewed;setDirty(true,true);}
+};
+async function reviewProduct(product){
+ const rows=productRows(product),previous=productRows(products.find(item=>item.id===product.id));
+ const changed=changedCopy(rows,previous,selected.english);
+ const current=currentEnglish(rows,selected.english);
+ if(changed.length){
+  el('saveStatus').textContent='Kontroller engelsk før lagring.';
+  const reviewed=await reviewEnglish({rows,records:current,storeSuggestions:true,title:'Kontroller engelsk',image:product.image,accept:'Godkjenn og lagre'});
+  if(!reviewed){el('saveStatus').textContent='Ikke lagret.';return false;}
+  selected.english=reviewed;
+ }
+ if(selected.english)product.english=currentEnglish(rows,selected.english);
+ return true;
+}
 el('objectForm').onsubmit=e=>{e.preventDefault();saveProduct();};
-async function saveProduct(){if(saving||!selected)return;saving=true;el('saveObject').disabled=true;el('saveStatus').textContent='Lagrer …';try{const p=formProduct();if(!!p.variantGroup!==!!p.variantLabel)throw Error('Fyll inn både gruppenavn og farge, eller velg «Ingen gruppe».');let next=products.some(x=>x.id===p.id)?products.map(x=>x.id===p.id?p:x):[...products,p];if(['product','module'].includes(kind(p)))next=linkVariantProducts(p,next,[...variantLinks].map(([id,label])=>({id,label})),products.find(x=>x.id===p.id)||null);if(p.moduleSeries)next=next.map(item=>item.moduleSeries===p.moduleSeries?{...item,rentalModuleMinimum:p.rentalModuleMinimum}:item);if(p.variantGroup)next=next.map(item=>item.variantGroup===p.variantGroup?{...item,variantDisplay:p.variantDisplay}:item);if(p.isPackage)next=next.map(item=>p.components.some(c=>c.id===item.id)&&Object.hasOwn(componentPriceDrafts,item.id)?{...item,purchaseUnitPrice:componentPriceDrafts[item.id]}:item);if(isWall(p))next=next.map(x=>x.wallGroup===p.wallGroup?{...x,wallCover:p.wallCover}:x);const registerStock=p.id===warehouseCreationId?{id:p.id,count:p.stock}:undefined;if(registerStock&&(!Number.isInteger(p.stock)||p.stock<1||p.stock>50))throw Error('Angi mellom 1 og 50 eksemplarer under Beholdning og synlighet.');const data=await api('/api/admin/catalog',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,products:next,registerStock})});products=data.products;revision=data.revision;if(registerStock){dirty=false;location.assign('/styling/index.html?labelsFor='+encodeURIComponent(p.id));return;}syncArea();edit(products.find(x=>x.id===p.id));el('saveStatus').textContent='Lagret. Endringen gjelder nå på nettsiden.';el('saveStatus').className='success';el('status').textContent='Lagret '+new Date(data.updatedAt).toLocaleString('nb');media=[];return true;}catch(e){el('saveStatus').textContent=e.message;el('saveStatus').className='error';}finally{saving=false;el('saveObject').disabled=false;}};
+async function saveProduct(){if(saving||!selected)return;saving=true;el('saveObject').disabled=true;el('saveStatus').textContent='Lagrer …';try{
+ if(!productChanged&&selected.english&&products.some(p=>p.id===selected.id)){
+  const data=await api('/api/admin/product-english',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:selected.id,revision,english:selected.english})});
+  products=data.products;revision=data.revision;syncArea();edit(products.find(x=>x.id===selected.id));
+  el('saveStatus').textContent='Engelsk er lagret. Norsk produktinformasjon er uendret.';el('saveStatus').className='success';
+  return true;
+ }
+ const p=formProduct();if(!!p.variantGroup!==!!p.variantLabel)throw Error('Fyll inn både gruppenavn og farge, eller velg «Ingen gruppe».');if(!await reviewProduct(p))return false;let next=products.some(x=>x.id===p.id)?products.map(x=>x.id===p.id?p:x):[...products,p];if(['product','module'].includes(kind(p)))next=linkVariantProducts(p,next,[...variantLinks].map(([id,label])=>({id,label})),products.find(x=>x.id===p.id)||null);if(p.moduleSeries)next=next.map(item=>item.moduleSeries===p.moduleSeries?{...item,rentalModuleMinimum:p.rentalModuleMinimum}:item);if(p.variantGroup)next=next.map(item=>item.variantGroup===p.variantGroup?{...item,variantDisplay:p.variantDisplay}:item);if(p.isPackage)next=next.map(item=>p.components.some(c=>c.id===item.id)&&Object.hasOwn(componentPriceDrafts,item.id)?{...item,purchaseUnitPrice:componentPriceDrafts[item.id]}:item);if(isWall(p))next=next.map(x=>x.wallGroup===p.wallGroup?{...x,wallCover:p.wallCover}:x);const registerStock=p.id===warehouseCreationId?{id:p.id,count:p.stock}:undefined;if(registerStock&&(!Number.isInteger(p.stock)||p.stock<1||p.stock>50))throw Error('Angi mellom 1 og 50 eksemplarer under Beholdning og synlighet.');const data=await api('/api/admin/catalog',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,products:next,registerStock})});products=data.products;revision=data.revision;if(registerStock){dirty=false;location.assign('/styling/index.html?labelsFor='+encodeURIComponent(p.id));return;}syncArea();edit(products.find(x=>x.id===p.id));el('saveStatus').textContent='Lagret. Endringen gjelder nå på nettsiden.';el('saveStatus').className='success';el('status').textContent='Lagret '+new Date(data.updatedAt).toLocaleString('nb');media=[];return true;}catch(e){el('saveStatus').textContent=e.message;el('saveStatus').className='error';}finally{saving=false;el('saveObject').disabled=false;}};
 document.addEventListener('click',e=>{const pickButton=e.target.closest('[data-pick]');if(pickButton){pick(pickButton.dataset.pick);return;}if(e.target.closest('[data-close-media]')){el('mediaDialog').close();return;}const use=e.target.closest('[data-use-image]');if(use){const url=use.dataset.useImage;if(mediaTarget==='gallery'){selected.gallery??=[];if(selected.gallery.length>=12){el('pickerStatus').textContent='Et produkt kan ha opptil 12 galleribilder.';return;}if(!selected.gallery.includes(url)&&selected.image!==url)selected.gallery.push(url);}else {selected[mediaTarget]=url;if(mediaTarget==='image')selected.gallery=(selected.gallery||[]).filter(src=>src!==url);}
  if(['image','gallery'].includes(mediaTarget)&&!approvedAlt(selected,url))autoDescriptions.add(url);
  renderImages();setDirty();el('mediaDialog').close();return;}if(e.target.closest('[data-remove-main]')){selected.image='';renderImages();setDirty();}const rm=e.target.closest('[data-gallery-remove]');if(rm){selected.gallery.splice(Number(rm.dataset.galleryRemove),1);renderImages();setDirty();}const main=e.target.closest('[data-gallery-main]');if(main){const i=Number(main.dataset.galleryMain),old=selected.image;selected.image=selected.gallery[i];if(old)selected.gallery[i]=old;else selected.gallery.splice(i,1);renderImages();setDirty();}const move=e.target.closest('[data-gallery-move]');if(move){const i=Number(move.dataset.galleryMove);if(i>0)[selected.gallery[i-1],selected.gallery[i]]=[selected.gallery[i],selected.gallery[i-1]];renderImages();setDirty();}const frame=e.target.closest('[data-remove-frame]');if(frame){selected.wallFrames.splice(Number(frame.dataset.removeFrame),1);renderFrames();setDirty();}});

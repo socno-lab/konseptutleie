@@ -53,6 +53,7 @@
     "public/detail-price-model.js": "a7bb7ba5ad7c108f812457fb6e55d2a17b43d44fa40fb510bd5c879792bead58",
     "public/dialog-scroll-lock.js": "1102f62e158ec2de2da5ab15d6fb6f940d846de0ac32b600926c2d4526691efd",
     "public/discount-ui.js": "d2071b74b346c0a23ea0731496fbc78404c6ee030d0bc5e43124e57733164ed3",
+    "public/english-records.js": "509f580b19da19fc1b8237039770426537792dddcd558e3a17d31ba29fab9dbe",
     "public/enquiry-copy.js": "609ee9bb138aeaa5653ef37ffc62b8b0b470f9007e1d3a9c299589eb80aa6683",
     "public/enquiry-flow.js": "5d012dd446395abf714b7b8c390011e756b3be6b46ddccecac1263da7b069ee4",
     "public/enquiry-price-model.js": "5634f3dec011ea9293b16d7b1b3b8d6f4066e3c339f3ea0c24ef59285c707698",
@@ -144,7 +145,7 @@
     "public/sales-model.js": "1a8fb3d2b2caa535e54a0bab6e75dcf926c1a9a295982cdb028f7b8924174541",
     "public/season-page-copy.js": "78d4b70efd31cad487dca75b96e9d43f9717a6b9f2b4b73616e210c2b5305ac9",
     "public/service-model.js": "84051d14506f8ce3065e03e7e00b6571b67238da1eec07df870de3af4ff1aa25",
-    "public/site-settings.js": "367849b44cb448cc1d10c3356d678ae0efb8e8e7c59fe38a54ae170d17c45996",
+    "public/site-settings.js": "88d159822ca3f7b69cb18f82802b39363f6311f198c8c94eabc92b2a98e1b3b2",
     "public/sofa-card-model.js": "6be5eb6ad36addad70dde16728d47f90286d9dd995130a9caee24f53540c0435",
     "public/sofa-cart-row.js": "91e614ad09a7181c9684ed8146a3e12d659c36e35a6c92438426c8760cd2c4f8",
     "public/sofa-layout.js": "4a40855be691fc788562b702abd8fb852c77d69397195306f25ee3ad2f5efbef",
@@ -159,5 +160,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "81c9c4f6638277610b048544bfe597df581e5234550c350f588819096793c90b"
+  "digest": "4374f65ea97f2c84967b8aad31074b340560b4f4bf52d1666581e4e368a43c3c"
 }

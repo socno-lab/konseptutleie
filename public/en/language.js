@@ -15,6 +15,8 @@ document.addEventListener('click', event => {
 
 if (englishPage) {
   const {english} = await import('./translate.js?v=attachmentprivacy1');
+  const saved=document.getElementById('editorialEnglish');
+  const translate=saved?(await import('./editorial.js')).editorialTranslator(JSON.parse(saved.textContent),new URL(location.href),english):english;
   const info = document.querySelector('#customerInfo');
   if (info) {
     const note = document.createElement('p');
@@ -36,7 +38,7 @@ if (englishPage) {
     }
     if (parent.tagName === 'OPTION' && !parent.hasAttribute('value')) parent.value = parent.value;
     if (parent.closest('[data-price-caption],.rate-caption,.sale-price,.sale-card,#catalogUsageHelp,.cart-period-price,.sale-catalog-heading,.recommendation-card') && /inkl\. mva\.|ekskl\. mva\./i.test(node.data)) taxLabels.set(node,node.data);
-    const value = english(node.data);
+    const value = translate(node.data,parent);
     if (value !== node.data) node.data = value;
   }
   function translateLabels(element) {
@@ -44,7 +46,7 @@ if (englishPage) {
     for (const name of labels) {
       const original = element.getAttribute(name);
       if (!original) continue;
-      const value = english(original);
+      const value = translate(original,element);
       if (original !== value) element.setAttribute(name,value);
     }
   }

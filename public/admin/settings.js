@@ -1,4 +1,7 @@
-import {createStudio} from './visual-studio.js?v=2';
+import {reviewEnglish,changedCopy,englishChanges} from './english-editor.js';
+import {siteRows,currentEnglish} from '../english-fields.js';
+import {validateEnglish} from '../english-records.js';
+import {createStudio} from './visual-studio.js?v=3';
 import {contentChanges,showChanges} from './content-review.js?v=2';
 import {contentPages,newContentPage} from '../page-model.js?v=fest20261114';
 import {homeVisualEditor} from './home-visual-editor.js?v=studio2';
@@ -8,6 +11,7 @@ import {validateInformationPages} from '../information-settings.js';
 // A cached storefront module may predate information pages.
 function validateSiteSettings(raw){
  const settings=validateBaseSettings(raw);
+ if(raw.english&&!settings.english)settings.english=validateEnglish(raw.english);
  if(raw.informationPages!==undefined&&!settings.informationPages)settings.informationPages=validateInformationPages(raw.informationPages);
  return settings;
 }
@@ -34,7 +38,25 @@ const studio=createStudio({
  replace:next=>{draft=next;view='';setDirty();render();}
 });
 async function api(url,options){const response=await fetch(url,options);if(response.status===401){location.href='/admin/login';throw Error('Logg inn på nytt.');}const data=await response.json();if(!response.ok)throw Error(data.error||'Kunne ikke lagre.');return data;}
-function changes(){return contentChanges(baseline,draft,products,images,studio.defaults());}
+function allRows(data){return siteRows(data,studio.defaults());}
+function changes(){
+ const rows=contentChanges(baseline,draft,products,images,studio.defaults());
+ if(draft.english){
+  const fields=allRows(draft);
+  rows.push(...englishChanges(fields,baseline.english,currentEnglish(fields,draft.english)));
+ }
+ return rows;
+}
+async function checkEnglish(wholePage){
+ const all=allRows(draft),records=draft.english;
+ const rows=wholePage?studio.englishRows(all):changedCopy(all,allRows(baseline),records);
+ if(!rows.length)return true;
+ const next=await reviewEnglish({rows,all,records,storeSuggestions:!wholePage,title:wholePage?'Norsk / English':'Kontroller engelsk',accept:wholePage?'Bruk i utkast':'Se alle endringer'});
+ if(!next)return false;
+ studio.setEnglish(next);setDirty();
+ return true;
+}
+$('siteEnglish').onclick=()=>checkEnglish(true).catch(e=>feedback(e.message));
 function setDirty(v=true){
  if(panel==='home'){
   const count=v?changes().length:0;
@@ -102,12 +124,15 @@ function feedback(message){
  $('settingsStatus').textContent=message;
  $('settingsStatus').scrollIntoView({block:'nearest'});
 }
-$('settingsForm').addEventListener('submit',event=>{
+$('settingsForm').addEventListener('submit',async event=>{
  event.preventDefault();
  if($('studioDialog').open)return;
  if(panel!=='home'){save();return;}
  if(!dirty)return;
  try{
+  validateSiteSettings(draft);
+  if(!await checkEnglish(false))return;
+  if(draft.english&&Object.keys(studio.defaults()).length)draft.english=currentEnglish(allRows(draft),draft.english);
   validateSiteSettings(draft);
   showChanges($('contentReview'),changes());
  }catch(error){feedback(error.message);}

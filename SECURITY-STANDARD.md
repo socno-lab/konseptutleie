@@ -76,3 +76,9 @@ MySQL lagrer vedlegg, henvendelse og e-postkø i samme transaksjon. Grensen er 2
 ## Visuell innholdsredigering
 
 Hent den uutfylte sidemalen via en administratorbeskyttet leserute. Bruk en forhåndsvisning uten skript, skjemaer eller aktive lenker. Redigering og angrehistorikk holdes i minnet i fanen. Bevar revisjonskontroll og eksisterende tilgangskrav ved publisering. Tillat bare definerte seksjoner, ren tekst og lokale hovedbilder. Beskytt bilder som er i bruk mot sletting.
+
+## Engelske redigeringstekster
+
+Bruk samme administratortilgang, Origin-kontroll og revisjon som ved ordinær lagring. Oversett bare redaksjonell tekst. Språkmodellen og motoren kjøres på egen server i en separat arbeidstråd som avsluttes etter 90 sekunder uten aktivitet. Ingen ekstern overføring av utkast, ingen tekstlogging og ingen tilgang fra offentlige sider til oversettelsestjenesten. Begrens størrelse, kø og kjøretid. Kontroller modellfilene mot SHA-256 før bruk.
+
+Vis bare felt fra godkjente lister med samsvarende norsk kildetekst. Hold engelske felt ute av norsk HTML, offentlig katalog-JSON, metabeskrivelser, strukturerte data og adresser. Bevar norske produktdatoer, lager og katalogens endringsdato ved rene engelske rettelser. Bruk ren tekst i visningen, og krev kontroll før lagring. Test norsk og engelsk hver for seg.

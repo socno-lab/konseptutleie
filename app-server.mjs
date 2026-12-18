@@ -1,3 +1,7 @@
+import {validateEnglish} from './public/english-records.js';
+import {createTranslator} from './server/translation-engine.mjs';
+import {publicEnglish} from './public/english-fields.js';
+import {templateFields} from './public/content-layout.js';
 import {eventModel,englishEventPath} from './server/event-language.mjs';
 import {storefrontLanguage,languageMarkup} from './server/storefront-language.mjs';
 import {namedPhotoPath,originalPhotoPath,photoDownloadName} from './server/legacy-photo-paths.mjs';
@@ -111,23 +115,35 @@ export function createServer(options={}){
  const delivery=createDeliveryEstimator(env,options.deliveryFetch,{reserve:store.enabled?now=>store.reserveDeliveryCall(now):undefined});
  async function readCatalog(){const data=await store.readCatalog(),site=store.readSiteSettings?await store.readSiteSettings():{settings:defaultSettings};const settings=configureSiteSettings(site.settings);return {...data,settings};}
  // Keep editorial overrides (including hidden profiles) out of all public JSON.
- const informationByCatalog=new WeakMap();
+ const informationByCatalog=new WeakMap(),englishByCatalog=new WeakMap(),translator=createTranslator();
+ let englishDefaults;
  function projectCatalog(data){
   const catalog=publicCatalog(data);
   informationByCatalog.set(catalog,data.settings?.informationPages||{});
+  if(data.settings?.english||data.products.some(p=>p.english)){
+   englishByCatalog.set(catalog,defaults=>publicEnglish(data.settings,data.products,defaults));
+  }
   return catalog;
  }
  const publicCache=createPublicCatalogCache(async()=>store.enabled?readCatalog():{...seed,settings:defaultSettings},projectCatalog,options.publicCatalogCache);
- async function readPublicCatalog(){const data=await publicCache.get();configureSiteSettings(data.settings);return data;}
+
  const thumbnails=createCatalogThumbnailer(options.thumbnailOptions);let mediaActive=0;
  const invalidatePublic=()=>publicCache.invalidate();
  let images;const enterRequest=createRequestGuard(options.requestGuard),enterInternalRequest=createRequestGuard(options.requestGuard),enterAuth=createRequestGuard({maxActive:2,maxClientActive:2});
  const server=http.createServer(async(req,res)=>{
   let language = null;
-  let storefrontUrl;
+  let storefrontUrl,translations;
+  async function readPublicCatalog(){
+   const data=await publicCache.get();
+   if(language==='en'&&englishByCatalog.has(data)){
+    englishDefaults??=templateFields(await readHtmlTemplate('index.html'));
+    translations=englishByCatalog.get(data)(englishDefaults);
+   }
+   configureSiteSettings(data.settings);return data;
+  }
   const send=(status,body,type='text/plain; charset=utf-8',headers={})=>{
    if(language && type.startsWith('text/html') && status===200){
-    body=languageMarkup(body,storefrontUrl,language);
+    body=languageMarkup(body,storefrontUrl,language,translations);
     headers={...headers,'Content-Language':language,'Cache-Control':'private, no-store',Vary:[headers.Vary||res.getHeader('Vary'),'Cookie'].filter(Boolean).join(', ')};
     // Keep language switches out of search results. The clean Norwegian URL
     // and the dedicated English event page retain their own indexing rules.
@@ -292,6 +308,10 @@ export function createServer(options={}){
     if(['/admin/login','/admin/login.html'].includes(pathname)&&['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(publicRoot,'admin/login.html')),'text/html; charset=utf-8');
     if(['/admin/login.js','/admin/admin.css'].includes(pathname)&&['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(publicRoot,pathname)),types[path.extname(pathname)]);
     if(!await authenticated())return pathname.startsWith('/api/')?out(401,{error:'Logg inn for å fortsette.'}):redirect('/admin/login');
+    if(pathname==='/api/admin/translate'&&req.method==='POST'){
+     const {texts}=await json(req,26000);
+     return out(200,{translations:await translator.translate(texts)},{'Cache-Control':'private, no-store'});
+    }
     if(pathname==='/api/admin/home-template'&&req.method==='GET')return send(200,await readHtmlTemplate('index.html'),'text/html; charset=utf-8');
     if(['/admin','/admin/','/admin/index.html'].includes(pathname)&&['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(publicRoot,'admin/index.html')),'text/html; charset=utf-8');
     if(pathname==='/api/admin/reach/profiles'&&req.method==='GET')return out(200,await reachProfiles(env),{'Cache-Control':'no-store'});
@@ -425,7 +445,7 @@ export function createServer(options={}){
      }else{
      const home=input.settings.home&&{...input.settings.home};if(home)for(const key of ['productsHeading','productsIntro'])if(home[key]===undefined&&current.home?.[key]!==undefined)home[key]=current.home[key];const collections=input.settings.collections===undefined?current.collections:input.settings.collections;
      if(collections && typeof collections==='object' && !Array.isArray(collections) && collections.purposeCategories===undefined && current.collections?.purposeCategories)collections.purposeCategories=current.collections.purposeCategories;
-     settings=validateSiteSettings({...input.settings,informationPages:input.settings.informationPages===undefined?current.informationPages:input.settings.informationPages,confirmationLeadDays:input.settings.confirmationLeadDays??current.confirmationLeadDays,collections,home,catalogOrder:input.settings.catalogOrder??current.catalogOrder});validateSettingsUsage(settings,catalog.products);}}catch(e){throw error(e.message);}const saved=await store.saveSiteSettings(input.revision,settings);if(saved){configureSiteSettings(settings);invalidatePublic();}return saved?out(200,saved):out(409,{error:'Innstillingene er endret i en annen fane. Last inn på nytt før lagring.'});}
+     settings=validateSiteSettings({...input.settings,english:input.settings.english===undefined?current.english:input.settings.english,informationPages:input.settings.informationPages===undefined?current.informationPages:input.settings.informationPages,confirmationLeadDays:input.settings.confirmationLeadDays??current.confirmationLeadDays,collections,home,catalogOrder:input.settings.catalogOrder??current.catalogOrder});validateSettingsUsage(settings,catalog.products);}}catch(e){throw error(e.message);}const saved=await store.saveSiteSettings(input.revision,settings);if(saved){configureSiteSettings(settings);invalidatePublic();}return saved?out(200,saved):out(409,{error:'Innstillingene er endret i en annen fane. Last inn på nytt før lagring.'});}
      return out(405,{error:'Metoden støttes ikke.'});
     }
     if(pathname==='/api/admin/catalog/image-descriptions'&&req.method==='POST'){
@@ -436,6 +456,19 @@ export function createServer(options={}){
      if(!Number.isInteger(input.revision))throw error('Ugyldig katalogversjon.');
      const saved=await store.approveImageDescriptions(input.revision,input.entries);
      if(!saved)return out(409,{error:'Katalogen er endret. Last inn på nytt før du godkjenner.'});
+     invalidatePublic();
+     return out(200,await readCatalog());
+    }
+    if(pathname==='/api/admin/product-english'&&req.method==='PUT'){
+     const {id,revision,english}=await json(req,85000);
+     const catalog=await readCatalog();
+     if(revision!==catalog.revision)return out(409,{error:'Katalogen er endret. Last inn på nytt.'});
+     const item=catalog.products.find(p=>p.id===id&&!p.deletedAt);
+     if(!item)throw error('Produktet finnes ikke.',404);
+     let validated;
+     try{validated=validateEnglish(english,item);}catch(e){throw error(e.message);}
+     if(Object.keys(validated).length!==Object.keys(english).length)throw error('Norsk tekst er endret. Sjekk den engelske teksten på nytt.');
+     if(!await store.saveProductEnglish(revision,id,validated))return out(409,{error:'Katalogen er endret. Last inn på nytt.'});
      invalidatePublic();
      return out(200,await readCatalog());
     }
@@ -575,7 +608,7 @@ export function createServer(options={}){
   }
  });
  const emailTimer=setInterval(()=>void submissions.flush(),60000);emailTimer.unref();
- server.once('listening',()=>void submissions.flush());server.once('close',()=>{clearInterval(emailTimer);submissions.close();adminCodes.close();});
+ server.once('listening',()=>void submissions.flush());server.once('close',()=>{clearInterval(emailTimer);translator.stop();submissions.close();adminCodes.close();});
  server.requestTimeout=30000;server.headersTimeout=15000;server.maxHeadersCount=64;server.maxRequestsPerSocket=200;
  return server;
 }

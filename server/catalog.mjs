@@ -1,3 +1,4 @@
+import {validateEnglish} from '../public/english-records.js';
 import {automaticPhotoText} from '../public/automatic-product-photo.js';
 import {applyNewRentalPurposes} from '../public/new-rental-purposes.js';
 import {productPhotoUrls} from '../public/product-image-descriptions.js';
@@ -102,7 +103,9 @@ function normalizeProduct(raw, previous) { if (!raw || typeof raw !== 'object')
  if(typeof manualJobPick!=='boolean')throw Error('Ugyldig valg for registrering uten QR-kode.');
  const articleNumber=raw.articleNumber===undefined?(previous?.articleNumber||''):str('articleNumber',80);
  const brand=raw.brand===undefined?(previous?.brand??(inferProductBrand(raw)||undefined)):str('brand',80);
- return {...(manualJobPick?{manualJobPick:true}:{}),...(Object.keys(purposeOverrides).length?{purposeOverrides:{...purposeOverrides}}:{}),...(Object.keys(imageDescriptions).length?{imageDescriptions}:{}),...(brand!==undefined?{brand}:{}),...(articleNumber?{articleNumber}:{}),dimensions:validateDimensions(raw.dimensions??previous?.dimensions??{}),dimensionsMigration:1,...(previous?.dimensionsLegacy?{dimensionsLegacy:previous.dimensionsLegacy}:{}), ...service,purposeOrder:validatePurposeOrder(raw.purposeOrder),swatchColor,variantDisplay,variantOrder,sortOrder,packageEditable,packageCustomPricing,builderImage,builderCrop,builderMirror,subcategory,rentalAlternatives,recommendedProducts,deliveryNote,deliveryIncluded,rentalEnabled,rentalRentedOut,salePrice,saleEnabled:saleTypeAllowed(raw)&&salesEnabled(raw),rentalPricingMode:pricingMode,purposesExplicit,buyoutUnitPrice,purchaseUnitPrice,purchasePriceMode, variantGroup:variantGroup.trim(),variantLabel:variantLabel.trim(), businessPurchase,purchasePrice, isProposal,minimumQuantity,maximumQuantity,suggestedAddOns,...addon,deletedAt:validateDeletedAt(raw), purposes:validatePurposes(raw.purposes)??productPurposes(raw), ...validateWall(raw), id, name: str('name', 120, true), category: raw.isPackage ? 'Pakker' : str('category', 60, true), material: str('material', 500), description: str('description', 3000), price, priceOnRequest, isService, isExample, weekPrice, monthPrice, stock, unavailable, active: raw.active, type, color, image, gallery, relatedPackages, relatedAddOns, isPackage: raw.isPackage, moduleSeries, moduleRole, moduleWidth, moduleRequired, rentalModuleMinimum, rentalStartQuantity, rentalRequiredQuantity, components };
+ const records=raw.english===undefined?previous?.english:raw.english;
+ const english=records===undefined?{}:validateEnglish(records,raw);
+ return {...(Object.keys(english).length?{english}:{}),...(manualJobPick?{manualJobPick:true}:{}),...(Object.keys(purposeOverrides).length?{purposeOverrides:{...purposeOverrides}}:{}),...(Object.keys(imageDescriptions).length?{imageDescriptions}:{}),...(brand!==undefined?{brand}:{}),...(articleNumber?{articleNumber}:{}),dimensions:validateDimensions(raw.dimensions??previous?.dimensions??{}),dimensionsMigration:1,...(previous?.dimensionsLegacy?{dimensionsLegacy:previous.dimensionsLegacy}:{}), ...service,purposeOrder:validatePurposeOrder(raw.purposeOrder),swatchColor,variantDisplay,variantOrder,sortOrder,packageEditable,packageCustomPricing,builderImage,builderCrop,builderMirror,subcategory,rentalAlternatives,recommendedProducts,deliveryNote,deliveryIncluded,rentalEnabled,rentalRentedOut,salePrice,saleEnabled:saleTypeAllowed(raw)&&salesEnabled(raw),rentalPricingMode:pricingMode,purposesExplicit,buyoutUnitPrice,purchaseUnitPrice,purchasePriceMode, variantGroup:variantGroup.trim(),variantLabel:variantLabel.trim(), businessPurchase,purchasePrice, isProposal,minimumQuantity,maximumQuantity,suggestedAddOns,...addon,deletedAt:validateDeletedAt(raw), purposes:validatePurposes(raw.purposes)??productPurposes(raw), ...validateWall(raw), id, name: str('name', 120, true), category: raw.isPackage ? 'Pakker' : str('category', 60, true), material: str('material', 500), description: str('description', 3000), price, priceOnRequest, isService, isExample, weekPrice, monthPrice, stock, unavailable, active: raw.active, type, color, image, gallery, relatedPackages, relatedAddOns, isPackage: raw.isPackage, moduleSeries, moduleRole, moduleWidth, moduleRequired, rentalModuleMinimum, rentalStartQuantity, rentalRequiredQuantity, components };
 }
 
 export function validateCatalog(input,previousProducts=[]) {
@@ -144,7 +147,8 @@ export function catalogUpdate(input, current) {
    } catch {
     // A valid edit can repair a legacy row that fails current validation.
    }
-   if (isDeepStrictEqual(product, baseline)) {
+   // Editorial translations do not change the Norwegian product modification date.
+   if (baseline && isDeepStrictEqual({...product,english:undefined}, {...baseline,english:undefined})) {
     return previous.updatedAt ? {...product, updatedAt: previous.updatedAt} : product;
    }
   }

@@ -325,5 +325,8 @@ export function createStudio({read,replace,go,visual,validate}){
   if(!text.includes('id="homeUseCases"'))throw Error();
   template=text;defaults=templateFields(text);draw();
  }).catch(()=>{byId('studioMessage').textContent='Kunne ikke laste malen. Bruk Avansert eller last siden på nytt.';});
- return {display,reset,syncDialog,defaults:()=>defaults};
+ return {display,reset,syncDialog,defaults:()=>defaults,
+  englishRows:rows=>rows.filter(r=>info()?r.scope==='info.'+info():page()?r.scope==='page.'+pageId:focus()?r.key.startsWith('home.'+focus()+'_'):r.scope==='home'),
+  setEnglish:records=>{const old=structuredClone(read().draft);read().draft.english=records;push(old);}
+ };
 }
