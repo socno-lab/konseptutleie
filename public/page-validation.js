@@ -1,3 +1,4 @@
+import {validateLayout,pageBlocks} from './content-layout.js';
 import {legacyContentPages,seasonContentPage,newContentPage,pageAreas,pageCategories,legacyAreas,cardDestination} from './page-model.js?v=fest20261114';
 export function validatePages(raw,content,imageUrl){
  if(raw===undefined)raw=legacyContentPages(content);
@@ -7,6 +8,7 @@ export function validatePages(raw,content,imageUrl){
  const option=(v,choices)=>{if(!choices.includes(v))throw Error('Ugyldig sidevalg.');return v;};
  const image=v=>{if(!v||!imageUrl(v))throw Error('Velg et gyldig sidebilde.');return v;};
  return raw.map(p=>{if(!p||typeof p!=='object'||typeof p.id!=='string'||!/^[a-z0-9_-]{1,80}$/.test(p.id)||seen.has(p.id))throw Error('Sider må ha unike adresser.');seen.add(p.id);if(Object.keys(legacyAreas).includes(p.id)&&!['messe','produksjon','bryllup'].includes(p.id))throw Error('Denne sideadressen er reservert.');const d=newContentPage(p.id),o={id:p.id,kind:option(p.kind,['content','choice']),area:option(p.area,pageAreas)};
+ if(p.layout!==undefined)o.layout=validateLayout(p.layout,pageBlocks);
  for(const k of ['heading','eyebrow','intro','text','imageAlt','caption','note','primaryLabel','secondaryLabel','galleryTitle','galleryIntro','sectionsTitle','contactTitle','contactText','contactLabel','faqTitle'])o[k]=text(p[k]??d[k],['intro','text','contactText','galleryIntro'].includes(k)?2000:300,['heading','intro'].includes(k));
  if(!Array.isArray(p.benefits??[])||(p.benefits||[]).length>4)throw Error('Maksimalt fire fordeler.');o.benefits=(p.benefits||[]).map(v=>text(v,300));o.image=image(p.image);for(const k of ['primary','secondary']){o[k+'Type']=option(p[k+'Type'],['catalog','request','none']);o[k+'Category']=option(p[k+'Category'],pageCategories);}
  if(!Array.isArray(p.sections)||!p.sections.length||p.sections.length>6)throw Error('Velg 1–6 innholdsfelt.');o.sections=p.sections.map(s=>{const fallback=p.id==='bryllup'&&s.image===undefined?seasonContentPage(content).sections.find(x=>x.heading===s.heading):null;const src=s.image??fallback?.image??'';return ({image:src?image(src):'',imageAlt:text(s.imageAlt??fallback?.imageAlt??'',300),heading:text(s.heading,300,true),text:text(s.text),label:text(s.label,100),type:option(s.type,['catalog','request','none','link']),category:option(s.category,pageCategories),...(s.type==='link'?{href:internalPageLink(s.href)}:{})});});

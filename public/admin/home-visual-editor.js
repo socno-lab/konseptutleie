@@ -1,6 +1,7 @@
 import {applyProductCopy} from '../home-product-copy.js?v=productcopy20261115';
 import {homeOccasionCards} from '../home-occasions.js?v=fest20261114';
-import {homeProductCards,homeSeasonContent,homeRateGrid} from '../home-sections.js?v=framed20261218';
+import {homeSeasonContent} from '../managed-season.js';
+import {homeProductCards,homeRateGrid} from '../home-sections.js?v=framed20261218';
 import {applyRentalScope} from '../rental-pricing-model.js?v=fest20261114';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sections={occasions:'Forsidekort',products:'Fremhevede produkter',packages:'Fremhevede pakker',season:'Sesongfelt'};
@@ -155,7 +156,7 @@ picker.querySelector('[data-image-search]').value='';imageItems();if(!picker.ope
   document.querySelector('.settings-main').classList.toggle('has-visual-editor',show);
 
   for(const b of root.querySelectorAll('[data-visual-device]'))b.setAttribute('aria-pressed',String(b.dataset.visualDevice===device));
-  if(show){select(selected,cardId);size();loadPreview();}else restoreFields();
+  if(show){select(selected,cardId);if(!root.closest('#studioDialog')&&!root.closest('#studioOriginal[hidden]')){size();loadPreview();}}else restoreFields();
  }
  root.addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(b.hasAttribute('data-visual-image')){openImagePicker();return;}if(b.dataset.mobile)mobileView(b.dataset.mobile==='preview');if(b.dataset.visualDevice){device=b.dataset.visualDevice;display();sectionNote();locate();}});
  const menu=root.querySelector('[data-visual-section]');
@@ -189,7 +190,7 @@ picker.querySelector('[data-image-search]').value='';imageItems();if(!picker.ope
    select(menu.value);root.querySelector('.visual-sidebar').scrollTop=0;locate();
   }else onView(menu.value);
  });
-  return {refresh,choose(key){select(key);update();locate();},render(next){const ids=next.draft.home.occasions.map(c=>c.id),added=knownCardIds&&ids.filter(id=>!knownCardIds.has(id));if(added?.length){selected='occasions';cardId=added.at(-1);}knownCardIds=new Set(ids);state=next;active=next.active;
+  return {refresh,openImagePicker,choose(key,id){select(key,id);update();locate();},render(next){const ids=next.draft.home.occasions.map(c=>c.id),added=knownCardIds&&ids.filter(id=>!knownCardIds.has(id));if(added?.length){selected='occasions';cardId=added.at(-1);}knownCardIds=new Set(ids);state=next;active=next.active;
  if(active){
   mode=next.view?'form':'visual';populate();
   if(mode==='form'){

@@ -19,7 +19,8 @@ import {countedSubcategoryButtons as subcategoryButtons} from './catalog-filter-
 import {priceMarkup,saveDefaultPriceMode} from './price-display-model.js?v=vatdefault20261116';
 let catalogManualOrder=[];
 import {requiredModuleQuantity,moduleStartCandidates} from './module-builder-settings.js';
-import {homeProductCards,homeSeasonContent,homeRateGrid} from './home-sections.js?v=framed20261218';
+import {homeSeasonContent} from './managed-season.js';
+import {homeProductCards,homeRateGrid} from './home-sections.js?v=framed20261218';
 import {setInitialMarkup} from './initial-markup.js?v=sitefirst20261106';
 import {occasionLandingView} from './occasion-landing-view.js?v=seasoncopy20261120';
 import {productIllustrationText} from './product-illustration.js?v=productcontent20261106';

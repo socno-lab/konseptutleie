@@ -18,6 +18,7 @@
     "public/catalog-refinement-model.js": "033e9b26a5e2ea7258daba587914e136fab733ed6bb6d30f9ac986d05539bdbc",
     "public/catalog-search.js": "3624b92aab8fa2b904883df1db84ba8160dfbd89ad6ca952281de5f354547d00",
     "public/catalog-subcategories.js": "efeb1674ef4dec1da7b1d03a220dbea74bfff7695e6e81b8c9fd28b4346f67bb",
+    "public/content-layout.js": "23f4775e156862bd3343f23a988ed398a7d1bd8cd6a77d6fd0d3838917db9ea9",
     "public/copacabana-photo-parts.js": "58c1af448a04953fdfc51bd9c2da5ecc0c2cbbcaf7d6c76be426640a0f145b20",
     "public/decor-examples.js": "1cf24f26e7ec9c4bfaee91ab55b17566981fe1e450e646e2161ec4e110babc36",
     "public/detail-price-model.js": "a7bb7ba5ad7c108f812457fb6e55d2a17b43d44fa40fb510bd5c879792bead58",
@@ -35,7 +36,7 @@
     "public/package-addon-model.js": "456999cf419a0233ec675f635f984ad34574b9e900ce79c8482fd15ab359443b",
     "public/package-cart-model.js": "cf1f2f04a48d42755ab87810ec7fc31fda6d9ff34650a9512b7c65282bdc34ee",
     "public/page-model.js": "61da45ea7b69a9380efb75c9899b2af74dfb24241a146a6ec8321e605a04f5a9",
-    "public/page-validation.js": "c948ae873e9021c136fd75b1ff44bce6eae8a440513063e145e9079ac180e121",
+    "public/page-validation.js": "e8d3db24d29167603ed9168d62aa8cd03cc5e543fe937ee3b240bf31d4b8d9ec",
     "public/price-display-model.js": "2aa77aa3a58c3ac1d88cc0c645fc9c29b353ccc20e5308d29b41dd6d3b975ffb",
     "public/product-dimensions.js": "b9b1b7d38cef163be063506d643fd39cfa6089c26763a426ebcbf25779216234",
     "public/product-illustration.js": "4b0e248efd605cea3f1646aa785f6f004d96815665fb7f40663e720d2193adfb",
@@ -72,12 +73,12 @@
     "public/sale-sofa-model.js": "46233bc3a844d6ebeb40d6ea03f152bf8ab6066703eb7029a436a5dc31ecbd89",
     "public/sales-model.js": "1a8fb3d2b2caa535e54a0bab6e75dcf926c1a9a295982cdb028f7b8924174541",
     "public/service-model.js": "84051d14506f8ce3065e03e7e00b6571b67238da1eec07df870de3af4ff1aa25",
-    "public/site-settings.js": "08b2e5d9c2ae2e5bb57c6f1bd9d3e48c264f97dfd93f4f8d17958fb53aa7353a",
+    "public/site-settings.js": "0756ccdf8a54298847c63d1a5960b0662b041aa8c741948a7b6fd645fabf4af4",
     "public/sofa-card-model.js": "6be5eb6ad36addad70dde16728d47f90286d9dd995130a9caee24f53540c0435",
     "public/sofa-layout.js": "4a40855be691fc788562b702abd8fb852c77d69397195306f25ee3ad2f5efbef",
     "public/sofa-model.js": "abbf67ec007889e7f63681cac3808bd823a7c4b2032886b16a7d2a3f2ccd8b02",
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "server/product-initial-state-script.mjs": "814a4cc97c3bbb7e7428ed9560a8a390aadf119816448e6604d850ee92e93e74"
   },
-  "bundleSha256": "83f310a6114a7b4f7da50b4eaf2c3190d565df3ab960468ab334554e68d20dfa"
+  "bundleSha256": "c419f17343056180c6afc8363d6aef9fd8b242706dc0adb481f3d48a8304de14"
 }

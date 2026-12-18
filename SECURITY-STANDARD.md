@@ -72,3 +72,7 @@ Kun det frittstående skjemaet bruker POST /api/proposal-upload. Krev korrekt Or
 Per prosess tillates to samtidige opplastinger, én per tilkoblingsadresse. Inntil seks forsøk per adresse på 15 minutter og 30 totalt på én time. Avbryt lesingen etter 20 sekunder. Delt proxy kan gi delt kvote. Ikke stol på avsenderstyrte videresendingshoder. Kontroller før produksjon at proxyen begrenser trafikk og forespørselsstørrelse før bufring, tillater gyldige opplastinger og bevarer Content-Length. Applikasjonen alene begrenser ikke innkommende trafikk til leverandøren.
 
 MySQL lagrer vedlegg, henvendelse og e-postkø i samme transaksjon. Grensen er 25 MiB nykodede bilder siste døgn og 250 MiB totalt. Bare innlogget administrator kan laste ned bildekopien de første 30 dagene. Sletting følger ku_enquiries med ON DELETE CASCADE ved ordinær opprydding. Kontroller nedlasting, duplikater, avvisning, kvoter og sletting med checks/proposal.test.mjs og checks/security-store-mysql.test.mjs i isolert miljø.
+
+## Visuell innholdsredigering
+
+Hent den uutfylte sidemalen via en administratorbeskyttet leserute. Bruk en forhåndsvisning uten skript, skjemaer eller aktive lenker. Redigering og angrehistorikk holdes i minnet i fanen. Bevar revisjonskontroll og eksisterende tilgangskrav ved publisering. Tillat bare definerte seksjoner, ren tekst og lokale hovedbilder. Beskytt bilder som er i bruk mot sletting.

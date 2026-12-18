@@ -285,6 +285,7 @@ export function createServer(options={}){
     if(['/admin/login','/admin/login.html'].includes(pathname)&&['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(publicRoot,'admin/login.html')),'text/html; charset=utf-8');
     if(['/admin/login.js','/admin/admin.css'].includes(pathname)&&['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(publicRoot,pathname)),types[path.extname(pathname)]);
     if(!await authenticated())return pathname.startsWith('/api/')?out(401,{error:'Logg inn for å fortsette.'}):redirect('/admin/login');
+    if(pathname==='/api/admin/home-template'&&req.method==='GET')return send(200,await readHtmlTemplate('index.html'),'text/html; charset=utf-8');
     if(['/admin','/admin/','/admin/index.html'].includes(pathname)&&['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(publicRoot,'admin/index.html')),'text/html; charset=utf-8');
     if(pathname==='/api/admin/reach/profiles'&&req.method==='GET')return out(200,await reachProfiles(env),{'Cache-Control':'no-store'});
     if(pathname==='/api/admin/reach/contact'&&req.method==='GET'){

@@ -1,6 +1,7 @@
+import {createStudio} from './visual-studio.js?v=1';
 import {contentChanges,showChanges} from './content-review.js';
 import {contentPages,newContentPage} from '../page-model.js?v=fest20261114';
-import {homeVisualEditor} from './home-visual-editor.js?v=workspace1';
+import {homeVisualEditor} from './home-visual-editor.js?v=studio2';
 import {pageEditor,pageEditorAction} from './page-editor.js?v=workspace1';
 import {landingSettings} from './landing-settings.js?v=workspace1';
 import {validateSiteSettings,configureSiteSettings} from '/site-settings.js?v=produktvalg2';
@@ -21,8 +22,12 @@ function panelFromUrl(){
  return ['home','pricing','delivery'].includes(requested)?requested:'categories';
 }
 let revision=0,draft,products=[],images=[],panel=panelFromUrl(),dirty=false;
+const studio=createStudio({
+ read:()=>({draft,products,panel}),go:onView,visual,validate:validateSiteSettings,
+ replace:next=>{draft=next;view='';setDirty();render();}
+});
 async function api(url,options){const response=await fetch(url,options);if(response.status===401){location.href='/admin/login';throw Error('Logg inn på nytt.');}const data=await response.json();if(!response.ok)throw Error(data.error||'Kunne ikke lagre.');return data;}
-function changes(){return contentChanges(baseline,draft,products,images);}
+function changes(){return contentChanges(baseline,draft,products,images,studio.defaults());}
 function setDirty(v=true){
  if(panel==='home'){
   const count=v?changes().length:0;
@@ -54,7 +59,7 @@ function render(){
  if(panel==='pricing')$('settingsContent').innerHTML='<h2>Leieprismodell</h2><p>Gjelder produkter satt til «Fra veiledende nypris». Manuelle produktpriser beholdes. Pakker med summering følger prisene til innholdet.</p><div class="settings-grid">'+[['price','Døgnandel av nypris (%)'],['weekPrice','Ukeandel av nypris (%)'],['monthPrice','Første 30 dager – boligfoto og visning (%)']].map(([k,label])=>input(label,'pricing.'+k,Math.round(draft.pricing[k]*1000000)/10000,'number','min="0.1" max="1000" step="0.1" data-percent="true"')).join('')+input('Prisfaktor for øvrig bruk (døgn/uke og manuelle priser)','pricing.eventFactor',draft.pricing.eventFactor,'number','min="0.1" max="10" step="0.05"')+input('Første 30 dager – arrangementer og annen bruk (% av nypris)','pricing.eventMonthPrice',(draft.pricing.eventMonthPrice??draft.pricing.monthPrice*draft.pricing.eventFactor)*100,'number','min="0.1" max="10000" step="0.1" data-percent="true"')+input('Avrund opp til nærmeste (kr)','pricing.rounding',draft.pricing.rounding,'number','min="1" max="1000" step="1"')+'</div><p class="hint" id="pricingExample">Eksempel med nypris 3 000 kr: '+[draft.pricing.price,draft.pricing.weekPrice,draft.pricing.monthPrice].map(f=>Math.ceil((3000*f-1e-8)/draft.pricing.rounding)*draft.pricing.rounding+' kr').join(' / ')+' for boligfoto og visning.</p>';
  if(panel==='pricing')$('settingsContent').insertAdjacentHTML('beforeend','<h2>Oppfølging av leieforespørsler</h2>'+input('Kalenderdager før leiestart for normal tilgjengelighetsbekreftelse','confirmationLeadDays',draft.confirmationLeadDays,'number','min="0" max="3650" step="1" required')+'<p class="hint">Fristen brukes i kundeteksten, mottakskvitteringen og forespørselsoversikten. Du kan bekrefte tilgjengeligheten tidligere.</p>');
  if(panel==='delivery')$('settingsContent').innerHTML='<h2>Transportpriser og grenser</h2><p>Priser per levering eller henting, inkl. mva. Levering og senere henting er to besøk. Sofa og sofamoduler krever fortsatt to personer.</p><div class="settings-grid">'+Object.entries({normalSingle:'Normalområde – én person (kr)',normalTwo:'Normalområde – to personer (kr)',extendedSingle:'Utvidet område – én person (kr)',extendedTwo:'Utvidet område – to personer (kr)',normalMinutes:'Normalområde – minutter én vei',maxMinutes:'Maks kjøretid – minutter én vei',sofas:'Maks antall hele sofaer',modules:'Maks antall sofamoduler',otherWithSofa:'Maks øvrige produkter sammen med sofa/moduler',withoutSofa:'Maks produkter uten sofa/moduler'}).map(([k,label])=>input(label,'delivery.'+k,draft.delivery[k],'number','min="0" max="'+(k.endsWith('Minutes')?'240':k.includes('Single')||k.includes('Two')?'100000':'999')+'" step="1"')).join('')+'</div><p class="hint">Dekor, tepper, lamper og bilder teller ikke med. Ved tilpassede forespørsler, ukjent innhold, kombinasjon av hel sofa og moduler eller overskredne grenser må transport avklares i tilbudet. Google-kvoter og sperrer mot mange forespørsler kan ikke fjernes her.</p>';
- visual.render({active:panel==='home',draft,products,images,view});
+ visual.render({active:panel==='home',draft,products,images,view});studio.syncDialog();
  $('saveSettings').textContent=panel==='home'?'Se endringer':'Lagre innstillinger';
 }
 function renderPreservingOpen(){const open=[...document.querySelectorAll('#settingsForm details')].map(x=>x.open);render();document.querySelectorAll('#settingsForm details').forEach((x,i)=>x.open=open[i]||false);}
@@ -83,15 +88,16 @@ addEventListener('popstate',()=>{
  const next=panelFromUrl();
  if(panel===next)return;
  panel=next;
- if(draft)render();
+ if(draft){studio.display();render();}
 });
-async function load(){const [site,catalog,media]=await Promise.all([api('/api/admin/site-settings'),api('/api/admin/catalog'),api('/api/admin/media')]);revision=site.revision;draft=validateSiteSettings(site.settings);draft.contentPages=contentPages(draft);baseline=structuredClone(draft);products=catalog.products;images=media.images;configureSiteSettings(draft);setDirty(false);$('settingsForm').hidden=false;render();$('settingsStatus').textContent=panel==='home'?'':'Innstillingene er lagret i databasen.';}
+async function load(){const [site,catalog,media]=await Promise.all([api('/api/admin/site-settings'),api('/api/admin/catalog'),api('/api/admin/media')]);revision=site.revision;draft=validateSiteSettings(site.settings);draft.contentPages=contentPages(draft);baseline=structuredClone(draft);products=catalog.products;images=media.images;configureSiteSettings(draft);setDirty(false);$('settingsForm').hidden=false;studio.reset();studio.display();render();$('settingsStatus').textContent=panel==='home'?'':'Innstillingene er lagret i databasen.';}
 function feedback(message){
  $('settingsStatus').textContent=message;
  $('settingsStatus').scrollIntoView({block:'nearest'});
 }
 $('settingsForm').addEventListener('submit',event=>{
  event.preventDefault();
+ if($('studioDialog').open)return;
  if(panel!=='home'){save();return;}
  if(!dirty)return;
  try{
@@ -110,13 +116,13 @@ async function save(){
  try{
   const settings=validateSiteSettings(draft),saved=await api('/api/admin/site-settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,settings})});
   revision=saved.revision;draft=saved.settings;configureSiteSettings(draft);baseline=structuredClone(draft);
-  setDirty(false);render();feedback(panel==='home'?'Endringene er publisert.':'Innstillingene er lagret.');
+  setDirty(false);studio.reset();studio.display();render();feedback(panel==='home'?'Endringene er publisert.':'Innstillingene er lagret.');
  }catch(error){feedback(error.message);}
  finally{$('saveSettings').disabled=panel==='home'&&!dirty;$('settingsForm').inert=false;}
 }
 $('reloadSettings').onclick=()=>{
  if(dirty&&!confirm('Forkaste alle ulagrede endringer?'))return;
- if(view.startsWith('page:')&&!baseline.contentPages.some(p=>'page:'+p.id===view))view='';
+ if(panel==='home')view='';
  load().catch(e=>feedback(e.message));
 };
 addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});

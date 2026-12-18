@@ -1,3 +1,4 @@
+import {homeBlocks,pageBlocks,originalHero,seasonCopy,blockOrder,blockHidden} from '../content-layout.js';
 // Compare editable content only. Never send the review or draft to another service.
 const names={
  home:'Forside',occasions:'Kort',title:'Tittel',visible:'Vis på forsiden',image:'Bilde',imageAlt:'Alternativ tekst',
@@ -10,7 +11,7 @@ const names={
  productionMode:'Styring av utvalg',productionProducts:'Produksjon',christmasProducts:'Juleprodukter',
  landingContent:'Sidetekst',jul:'Jul',bryllup:'Bryllup og fest',messe:'Messe og event',boligsalg:'Boligfoto',bedrift:'Bedrift',fest:'Fest'
 };
-export function contentChanges(before,after,products=[],images=[]){
+export function contentChanges(before,after,products=[],images=[],defaults={}){
  const rows=[],lookup=new Map([...products,...after.categories||[]].map(p=>[p.id,p.name||p.label]));
  const photos=new Map(images.map(m=>[m.url,m.name]));
  for(const p of after.contentPages||[])lookup.set(p.id,p.heading);
@@ -22,6 +23,24 @@ export function contentChanges(before,after,products=[],images=[]){
  }
  function visit(a,b,path){
   if(a===b)return;
+  if(path.at(-1)==='layout'){
+   const blocks=path[0]===names.home?homeBlocks:pageBlocks;
+   const prefix=path.slice(0,-1);
+   for(const [key,title] of Object.entries(blocks)){
+    const left=blockHidden(a,key),right=blockHidden(b,key);
+    if(left!==right)rows.push({label:[...prefix,title].join(' › '),from:left?'Skjult':'Synlig',to:right?'Skjult':'Synlig'});
+   }
+   const order=l=>blockOrder(l,blocks).map(key=>blocks[key]).join(' · ');
+   if(order(a)!==order(b))rows.push({label:[...prefix,'Rekkefølge'].join(' › '),from:order(a),to:order(b)});
+   if(blocks===homeBlocks){
+    visit(a?.heroImage||originalHero,b?.heroImage||originalHero,[...prefix,'Hovedbilde']);
+    for(const k of new Set([...Object.keys(a?.copy||{}),...Object.keys(b?.copy||{})])){
+     const [key,num]=k.split('_'),def=key==='season'?seasonCopy[num]:defaults[key]?.[num];
+     visit(a?.copy?.[k]??def,b?.copy?.[k]??def,[...prefix,blocks[key]]);
+    }
+   }
+   return;
+  }
   if(a&&b&&typeof a==='object'&&typeof b==='object'){
    if(Array.isArray(a)&&Array.isArray(b)&&[...a,...b].every(x=>x?.id)){
     const left=new Map(a.map(x=>[x.id,x])),right=new Map(b.map(x=>[x.id,x]));

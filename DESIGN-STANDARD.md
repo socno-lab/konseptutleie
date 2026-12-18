@@ -533,3 +533,7 @@ Bruk katalogens motivmål og kategoriregler på hovedbildet for både leie og kj
 ### Kontroll av eldre hovedbilder · 18. desember 2026
 
 De 15 manuelt målte opplastingene i server/reviewed-image-bounds.json følger bildefilens ID. Ved bildebytte brukes den nye filens mål. Åtte studiobilder har korrigerte mål i server/catalog-studio-photos.json. Mål etter møbelet, uten frittstående bakgrunnsmerker, ledninger eller diffuse skygger. Behold fot og synlige ytterkanter. Wavy, Fioro og Mush har avgrenset visning av bakgrunnen på hovedbildet. Galleriet og zoombildet viser fortsatt originalen.
+
+### Visuell redigering i administrasjonen
+
+Under «Nettside og innhold» åpner et trykk på en seksjon eller et forsidekort redigering av utkastet. På mobil bruker dialogen hele skjermen. Skjulte elementer er nedtonet i redigeringen og utelatt i forhåndsvisningen. «Avansert» beholder skjemavisningen. Endringer gjennomgås samlet og krever separat publisering. Kundesidene beholder standardinnhold og rekkefølge til administrator velger andre innstillinger.

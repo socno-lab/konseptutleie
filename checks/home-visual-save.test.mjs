@@ -22,6 +22,10 @@ test('visual homepage drafts use the existing validated, revision-checked save a
   const post=(path,body,cookie='')=>fetch(base+path,{method:'POST',headers:{origin,'Content-Type':'application/json',cookie},body:JSON.stringify(body)});
   const setup=await setupAdmin(post,mail,{key,email:'admin@example.invalid',password:randomBytes(18).toString('base64url')});
   const cookie=setup.headers.get('set-cookie').split(';')[0];
+  assert.equal((await fetch(base+'/api/admin/home-template')).status,401);
+  const template=await fetch(base+'/api/admin/home-template',{headers:{cookie}});
+  assert.equal(template.status,200);
+  assert.match(await template.text(),/id="homeUseCases"/);
   const draft=structuredClone(settings);draft.home.occasions[0].title='Visuelt oppdatert kort';draft.home.occasions[0].image='/assets/camino-loungestol-beige-miljo.jpg';draft.home.occasions[1].visible=false;draft.home.seasonEnabled=false;
   draft.home.productsHeading='Møbler & ideer – lokal kontroll';draft.home.productsIntro='Velg møbler til ditt rom.\nVi hjelper med resten.';
   const before=await(await fetch(base+'/')).text();assert.doesNotMatch(before,/Visuelt oppdatert kort|Møbler &amp; ideer/);

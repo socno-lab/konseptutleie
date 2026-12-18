@@ -1,3 +1,4 @@
+import {homeMarkup} from '../public/content-layout.js';
 import {rentalRepresentatives,linkedProducts} from '../public/rental-product-links.js';
 import {photoAlt} from '../public/product-image-descriptions.js';
 import {seasonPageCopy,seasonDescription} from '../public/season-page-copy.js?v=seasoncopy20261120';
@@ -116,7 +117,7 @@ export function renderSeo(source,m,products,indexable,settings=getSiteSettings()
  html=html.replace('</head>',()=>tags+'</head>');
  if(m.catalogUsage)html=html.replace(/(<div class="filters"[^>]*>)[\s\S]*?<\/div>/,(_,open)=>open+catalogFilters(products.filter(p=>p.rentalEnabled!==false),settings,m.catalogCategory,m.catalogUsage.purpose,m.catalogQuery,m.catalogRefinement)+'</div>');
  if(m.catalogUsage)html=html.replace('<section id="catalogUsage" aria-labelledby="catalogUsageHeading"></section>',()=>'<section id="catalogUsage" class="catalog-usage has-price-display" aria-labelledby="catalogUsageHeading">'+catalogUsageMarkup(m.catalogUsage)+'</section>');
- if(m.canonical==='/')html=html.replace(/(<div id="homeUseCases"[^>]*>)[\s\S]*?<\/div>/,(_match,open)=>open+homeOccasionCards(products,settings)+'</div>');
+ if(m.canonical==='/')html=homeMarkup(html,settings.home.layout).replace(/(<div id="homeUseCases"[^>]*>)[\s\S]*?<\/div>/,(_match,open)=>open+homeOccasionCards(products,settings)+'</div>');
  if(['/leieprodukt.html','/kjopsprodukt.html'].includes(m.canonical.split('?')[0]))html=html.replace('<main>',()=>'<main><noscript><style>#productPageHost{display:none!important}</style>'+productContent(m,products)+'</noscript>');
  else if(m.canonical.startsWith('/utvalg.html'))html=html.replace(/<h2>Et utvalg å bygge på\.<\/h2>/,()=>'<h1>'+e(m.h1)+'</h1>').replace(/<p id="catalogIntro">[\s\S]*?<\/p>/,()=>'<p id="catalogIntro">'+(m.catalogIntro||catalogIntroHtml())+'</p>').replace('<div id="products" class="products"></div>',()=>'<noscript><style>#products{display:none!important}</style><div class="products">'+productCards(m.items,m.buy,m.catalogUsage,m.rentalLinks)+'</div></noscript><div id="products" class="products"></div>');
  else if(m.canonical.startsWith('/kjop.html'))html=html.replace('<h1>Møbler og belysning.</h1>',()=>'<h1>'+e(m.h1)+'</h1>').replace('<div class="sale-grid" id="saleProducts"></div>',()=>'<noscript><style>#saleProducts{display:none!important}</style><div class="sale-grid">'+productCards(m.items,true)+'</div></noscript><div class="sale-grid" id="saleProducts"></div>');
