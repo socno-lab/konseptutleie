@@ -22,8 +22,10 @@ const chairs=new Map([
  ['obj_venture_order_19934_130',['/media/9301cf0b5e247b70936fe5ac965121e8','/assets/venture-home-polly-spisestol-hvitlasert-forfra.jpg']]
 ]);
 
-export function reviewCatalog(products,pricing){
+const sideTables=new Set(['obj_jakobsdals_8152183','obj_bloomingville_soller_82064626']);
+export function reviewCatalog(products,pricing,onlySideTables=false){
  return products.map(p=>{
+  if(onlySideTables&&!sideTables.has(p.id))return p;
   if(!p.active||p.deletedAt||p.isPackage||p.isService||p.rentalEnabled===false)return p;
   const chair=chairs.get(p.id);
   if(chair&&p.image===chair[0]&&!p.gallery?.length){
@@ -33,7 +35,7 @@ export function reviewCatalog(products,pricing){
   }
   const ref=references.get(p.id);
   if(!ref||p.name!==ref[0]||(!p.priceOnRequest&&p.id!==stool)||p.price||p.weekPrice||p.monthPrice||
-     p.purchaseUnitPrice||!['manual',undefined,null].includes(p.rentalPricingMode))return p;
+     (p.purchaseUnitPrice&&!onlySideTables)||!['manual',undefined,null].includes(p.rentalPricingMode))return p;
   return {...p,purchaseUnitPrice:ref[1],rentalPricingMode:'retail',...retailRentalRates(ref[1],'standard',pricing)};
  });
 }

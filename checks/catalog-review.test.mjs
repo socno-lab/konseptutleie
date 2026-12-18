@@ -18,3 +18,12 @@ test('Venture references retain side photos and only replace the original covers
   assert.equal(reviewCatalog([out],pricing)[0],out);
  }
 });
+test('Refresh only dormant references on the two unpriced manual side tables',()=>{
+ const p={...stool,id:'obj_jakobsdals_8152183',name:'Jakobsdals Elma sidebord, offwhite',priceOnRequest:true,purchaseUnitPrice:2749,saleEnabled:true,salePrice:2749};
+ const [out]=reviewCatalog([p],pricing,true);
+ assert.equal(out.purchaseUnitPrice,3199);
+ assert.equal(out.salePrice,2749);
+ assert.equal(out.price,230);
+ assert.equal(out.priceOnRequest,false);
+ for(const row of [stool,out,{...p,price:100},{...p,priceOnRequest:false}])assert.equal(reviewCatalog([row],pricing,true)[0],row);
+});

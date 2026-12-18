@@ -92,6 +92,9 @@ export function createMysqlStore(env,seed){
     if(tables.affectedRows)cleaned=updateTableCategories(cleaned,nextSettings);
     const [review]=await connection.execute('INSERT IGNORE INTO ku_catalog_migrations (name) VALUES (?)',['catalog-review-20261218']);
     if(review.affectedRows)cleaned=reviewCatalog(cleaned,nextSettings.pricing);
+    // These two manual zero-rate rows may already carry a dormant retail reference.
+    const [sideRates]=await connection.execute('INSERT IGNORE INTO ku_catalog_migrations (name) VALUES (?)',['elma-soller-rates-20261218']);
+    if(sideRates.affectedRows)cleaned=reviewCatalog(cleaned,nextSettings.pricing,true);
     const [tableCopy]=await connection.execute('INSERT IGNORE INTO ku_catalog_migrations (name) VALUES (?)',['bloomingville-side-table-copy-20261206']);
     if(tableCopy.affectedRows)cleaned=updateSideTableCopy(cleaned);
     if(JSON.stringify(nextSettings)!==JSON.stringify(currentSettings))await connection.execute('UPDATE ku_site_settings SET revision=revision+1,body=? WHERE id=1',[JSON.stringify(nextSettings)]);
