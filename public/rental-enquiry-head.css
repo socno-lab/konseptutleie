@@ -1001,13 +1001,25 @@ body>main.proposal-main{padding-bottom:32px;margin-bottom:0}
 .brand>.brand-tagline{position:absolute;left:0;top:69%;width:100%;margin:0!important;text-align:center!important;font-family:Georgia,serif;font-size:8px;font-weight:400;line-height:1.2;letter-spacing:1.4px;color:#414b38;white-space:nowrap}
 @media(max-width:640px){.brand>.brand-tagline{font-size:6px;letter-spacing:.8px}footer .brand>.brand-tagline{width:190px}}
 
-/* VERTICUS: remove excess visual whitespace, retaining the original photograph. */
-.initial-product-image:has(>img[src$="/media/192817af1c1368c0890367547d7787bd"]),
-.product-art.image-zoom:has(>img[src$="/media/192817af1c1368c0890367547d7787bd"]){overflow:hidden}
-.initial-product-image>img[src$="/media/192817af1c1368c0890367547d7787bd"],
-.product-art.image-zoom>img[src$="/media/192817af1c1368c0890367547d7787bd"]{transform:scale(1.82);transform-origin:center}
+/* The same source bounds and type-specific dimensions as the catalogue.
+   The gallery buttons and full-size viewer are outside these containers. */
 @supports (width:1cqw){
- #products .product-art img[data-image-frame][src$="/media/192817af1c1368c0890367547d7787bd"]{--frame-height:173.54497cqh!important;--frame-bottom:9%!important}
+ .product-page :is(#initialProductOverview,#detailContent,#saleDetailContent) [data-frame-source]{
+  container-type:size;position:relative;overflow:hidden;box-sizing:border-box;
+ }
+ .product-page :is(#initialProductOverview,#detailContent,#saleDetailContent) [data-frame-source]>img:not([data-other-photo]){
+  position:absolute!important;inset:auto!important;left:50%!important;
+  bottom:var(--frame-bottom)!important;width:min(var(--frame-width),var(--frame-height))!important;
+  height:auto!important;max-width:none!important;max-height:none!important;
+  margin:0;object-fit:contain;transform:translate(var(--frame-x),var(--frame-y))!important;
+ }
+ @media(max-width:640px){
+  /* Before hydration, carousel controls share the image container. */
+  .product-page #initialProductOverview .initial-product-image.has-gallery[data-frame-source]{padding-bottom:38px}
+  .product-page #initialProductOverview .initial-product-image.has-gallery[data-frame-source]>img:not([data-other-photo]){
+   bottom:calc(38px + var(--detail-bottom))!important;
+  }
+ }
 }
 
 body>footer.site-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 28px;align-items:center;padding-top:32px;padding-bottom:28px}.footer-top{grid-column:1/-1;display:grid;grid-template-columns:1.2fr .8fr 1fr;align-items:start;gap:40px;padding-bottom:28px;border-bottom:1px solid var(--line)}footer .footer-explore,footer .footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:12px;font-size:14px;line-height:1.6}footer .footer-top h2{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;line-height:1.6}footer .footer-contact p{margin:0;font-size:13px;line-height:1.8;color:var(--ink)}footer .footer-contact p span{color:var(--muted)}footer .footer-top a:not(.brand):hover{text-decoration:underline;text-underline-offset:3px}.footer-meta{grid-column:1;grid-row:2;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:11px;color:var(--muted)}footer.site-footer>.customer-links{grid-column:2;grid-row:2;padding:0;gap:10px 18px;font-size:11px}.footer-name{font-size:24px}@media(max-width:900px){.footer-top{grid-template-columns:1fr 1fr;gap:24px}.footer-company{grid-column:1/-1}body>footer.site-footer{grid-template-columns:minmax(0,1fr)}footer.site-footer>.customer-links{grid-column:1;grid-row:3}.footer-meta{grid-column:1;grid-row:2}}@media(max-width:640px){body>footer.site-footer{gap:16px;padding-top:24px;padding-bottom:24px}.footer-top{grid-template-columns:minmax(0,1fr);gap:24px;padding-bottom:22px}.footer-company{grid-column:1}footer .footer-explore,footer .footer-contact{gap:0}footer .footer-top h2{margin-bottom:8px}footer .footer-explore a,footer .footer-contact>a{display:inline-flex;align-items:center;min-height:44px}footer .footer-contact p{width:auto;margin-top:8px}footer.site-footer>.customer-links{gap:10px 16px}.footer-meta{gap:8px 14px}}

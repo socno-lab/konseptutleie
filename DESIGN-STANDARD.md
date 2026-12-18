@@ -525,3 +525,7 @@ Det frittstående skjemaet på norsk og engelsk har ett valgfritt filfelt etter 
 ### Felles motivstørrelse på produktkort · 18. desember 2026
 
 Forsiden, leieutvalget og kjøpsutvalget bruker samme motivmål og kategoriregler fra catalog-image-framing.js. Mål selve produktet fra ytterkant til ytterkant, uten tomme bildeflater og diffuse slagskygger. Vanlige bord fyller inntil 84 % av bredden og 60 % av høyden. Ståbord og andre høye motiver fyller inntil 76 % av bredden og 72 % av høyden. Behold proporsjoner og vis hele motivet. På forsiden skal det være minst 34 px fra nederste motivpunkt til kortets bunn når lagerstripen ligger over bildet. På mobil ligger lagerstripen separat. Bruk hele bildet når målene mangler. Ikke legg inn egen zoom basert på filnavn på forsiden.
+
+### Hovedbilder på produktsidene · 18. desember 2026
+
+Bruk katalogens motivmål og kategoriregler på hovedbildet for både leie og kjøp, fra første visning og etter bildebytte. På mobil holdes 38 px av til bildevelgeren når den vises. Vis andre galleribilder, miniatyrer og zoom uten hovedbildets innramming. Behold egne regler for modulbyggere, bildevegger og pakker. Bilder uten kjente motivmål vises i sin helhet.

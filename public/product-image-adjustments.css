@@ -1,8 +1,20 @@
-/* VERTICUS: remove excess visual whitespace, retaining the original photograph. */
-.initial-product-image:has(>img[src$="/media/192817af1c1368c0890367547d7787bd"]),
-.product-art.image-zoom:has(>img[src$="/media/192817af1c1368c0890367547d7787bd"]){overflow:hidden}
-.initial-product-image>img[src$="/media/192817af1c1368c0890367547d7787bd"],
-.product-art.image-zoom>img[src$="/media/192817af1c1368c0890367547d7787bd"]{transform:scale(1.82);transform-origin:center}
+/* The same source bounds and type-specific dimensions as the catalogue.
+   The gallery buttons and full-size viewer are outside these containers. */
 @supports (width:1cqw){
- #products .product-art img[data-image-frame][src$="/media/192817af1c1368c0890367547d7787bd"]{--frame-height:173.54497cqh!important;--frame-bottom:9%!important}
+ .product-page :is(#initialProductOverview,#detailContent,#saleDetailContent) [data-frame-source]{
+  container-type:size;position:relative;overflow:hidden;box-sizing:border-box;
+ }
+ .product-page :is(#initialProductOverview,#detailContent,#saleDetailContent) [data-frame-source]>img:not([data-other-photo]){
+  position:absolute!important;inset:auto!important;left:50%!important;
+  bottom:var(--frame-bottom)!important;width:min(var(--frame-width),var(--frame-height))!important;
+  height:auto!important;max-width:none!important;max-height:none!important;
+  margin:0;object-fit:contain;transform:translate(var(--frame-x),var(--frame-y))!important;
+ }
+ @media(max-width:640px){
+  /* Before hydration, carousel controls share the image container. */
+  .product-page #initialProductOverview .initial-product-image.has-gallery[data-frame-source]{padding-bottom:38px}
+  .product-page #initialProductOverview .initial-product-image.has-gallery[data-frame-source]>img:not([data-other-photo]){
+   bottom:calc(38px + var(--detail-bottom))!important;
+  }
+ }
 }

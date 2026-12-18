@@ -30,7 +30,7 @@ export async function readHtmlTemplate(name,base=root){
  // The server inserts the same resources in their normal cascade order below.
  html=html.replace(/<!--catalog-static-start-->[\s\S]*?<!--catalog-static-end-->/,'');
  html=html.replace(/(href=["']\/(?:production-landing|messe-landing)\.css)(?:\?[^"']*)?(["'])/g,'$1?v=greenfocus20261122$2');
- html=html.replace('</head>','<link rel="stylesheet" href="/product-image-adjustments.css?v=homeframes20261218"></head>');
+ html=html.replace('</head>','<link rel="stylesheet" href="/product-image-adjustments.css?v=detailframes20261218"></head>');
  html=html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/,footer=>{
   const brand=footer.match(/<a class="brand"[\s\S]*?<\/a>/)?.[0]||'<a class="footer-name" href="/">KONSEPTUELL</a>';
   const admin=footer.match(/<a\b[^>]*(?:id="(?:adminLink|saleAdmin)"|href="\/admin")[^>]*>[\s\S]*?<\/a>/)?.[0]||'';
@@ -78,9 +78,10 @@ export async function readHtmlTemplate(name,base=root){
  // Reload the catalog entry points together with the schema-aware pagination and product modules.
  html=html.replace(/((?:src|href)=["']\/(?:app|product-pages|catalog-pagination)\.js)(?:\?[^"']*)?(["'])/g,'$1?v=schema20261216$2');
  html=html.replace(/((?:src|href)=["']\/shop\.js)(?:\?[^"']*)?(["'])/g,'$1?v=saleheading20261216$2');
- html=html.replace(/((?:src|href)=["']\/(?:shop|customer-info|proposal-form)\.js)(?:\?[^"']*)?(["'])/g,'$1?v=utkast20261216$2');
+ html=html.replace(/((?:src|href)=["']\/(?:customer-info|proposal-form)\.js)(?:\?[^"']*)?(["'])/g,'$1?v=utkast20261216$2');
  // Apply content versions last so a cached entry point cannot redraw newer server cards.
- const [version,appVersion]=await Promise.all([assetVersion(base,'style.css'),assetVersion(base,'app.js')]);
+ const [version,appVersion,shopVersion]=await Promise.all([assetVersion(base,'style.css'),assetVersion(base,'app.js'),assetVersion(base,'shop.js')]);
  if(appVersion)html=html.replace(/(src=["']\/app\.js)(?:\?[^"']*)?(["'])/g,(_,src,quote)=>src+'?v='+appVersion+quote);
+ if(shopVersion)html=html.replace(/(src=["']\/shop\.js)(?:\?[^"']*)?(["'])/g,(_,src,quote)=>src+'?v='+shopVersion+quote);
  return version?html.replace(/(href=["']\/style\.css)(?:\?[^"']*)?(["'])/g,'$1?v='+version+'$2'):html;
 }

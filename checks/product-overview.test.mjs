@@ -48,3 +48,27 @@ test('ordinary galleries reserve the final controls while a single image adds no
   assert.ok(multiple.includes(initialProductCarousel('1 / 2')));assert.match(multiple,/initial-product-image has-gallery/);
  }
 });
+
+import {detailFrame,selectDetailPhoto} from '../public/detail-photo-frame.js';
+import {catalogImageFrameAttributes} from '../public/catalog-image-framing.js';
+test('rental and purchase first paint share the interactive detail frame and catalogue scale',()=>{
+ const table={...product,category:'Bord',name:'Luana sofabord',image:'/assets/luana.webp',imageBounds:[1024,1024,264,352,760,672],gallery:['/assets/room.jpg']};
+ const frame=detailFrame(table);
+ assert.ok(frame.includes('data-image-frame="table"'));
+ assert.ok(frame.includes(catalogImageFrameAttributes(table).split('--frame-bottom')[0]));
+ for(const buy of [true,false]){
+  const markup=productOverview({product:table,buy},[table],{});
+  assert.ok(markup.includes(frame+'><img data-initial-product-photo'));
+  assert.equal(markup.split('data-frame-source=').length,2);
+ }
+ for(const extra of [{wallGroup:'group'},{moduleSeries:'series'},{isPackage:true},{imageBounds:null}])
+  assert.equal(detailFrame({...table,...extra}),'');
+});
+test('gallery photos use their whole canvas and restore framing only for the main source',()=>{
+ const image={parentElement:{dataset:{frameSource:'/assets/main.jpg'}},toggleAttribute(k,v){this[k]=v;},removeAttribute(){},getAttribute(k){return this[k];}};
+ for(const src of ['/assets/room.jpg','/assets/main.jpg']){
+  selectDetailPhoto(image,src);
+  assert.equal(image.src,src);
+  assert.equal(image['data-other-photo'],src!=='/assets/main.jpg');
+ }
+});
