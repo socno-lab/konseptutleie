@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -144,7 +145,7 @@ test('single products is a named selection in a rental collection with packages'
 });
 
 test('rental categories put rented cards last before pagination and preserve explicit price sorting',()=>{
- assert.ok(source.includes('/app.js?v=utkast20261216'));
+
  const products=Array.from({length:30},(_,i)=>({id:'sofa'+i,name:'Sofa '+i,category:'Sofaer',material:'Ull',active:true,rentalEnabled:true,stock:1,price:100+i,weekPrice:500,monthPrice:900,rentalRentedOut:i%4===0}));
  const catalog=(items,refinement={})=>rentalCatalogView({products:items,settings:defaultSettings,filter:'Sofaer',rentalScopeConfirmed:true,refinement}).orderedCards;
  const ids=cards=>cards.map(c=>c.product.id);
@@ -172,5 +173,13 @@ test('rental and sale listings keep their controls styled during deployment and 
    assert.equal(head.split('<style id="catalog-'+sheet+'-style">'+css+'</style>').length,2,name+' '+sheet);
    assert.ok(!head.includes('href="/'+sheet+'.css'));
   }
+ }
+});
+
+test('home and catalogue load the current app after all template rewrites',async()=>{
+ const app=await readFile(new URL('../public/app.js',import.meta.url));
+ const version=createHash('sha256').update(app).digest('hex').slice(0,12);
+ for(const page of [source,await readHtmlTemplate('index.html')]){
+  assert.deepEqual(page.match(/\/app\.js\?v=[^"']+/g),['/app.js?v='+version]);
  }
 });

@@ -15,10 +15,13 @@ export async function prepareHtmlTemplates(base=root){
  const templates=path.join(base,'server','templates');await mkdir(templates,{recursive:true});
  for(const name of publicHtmlNames){try{await rename(path.join(base,'public',name),path.join(templates,name));}catch(error){if(error.code!=='ENOENT')throw error;await readFile(path.join(templates,name));}}
 }
-const styleVersions=new Map();
-async function styleVersion(base){
- if(!styleVersions.has(base))styleVersions.set(base,readFile(path.join(base,'public','style.css')).then(css=>createHash('sha256').update(css).digest('hex').slice(0,12)).catch(error=>{styleVersions.delete(base);if(error.code!=='ENOENT')throw error;return ''; }));
- return styleVersions.get(base);
+const assetVersions=new Map();
+async function assetVersion(base,file){
+ const key=path.join(base,'public',file);
+ if(!assetVersions.has(key))assetVersions.set(key,readFile(key)
+  .then(bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,12))
+  .catch(error=>{assetVersions.delete(key);if(error.code!=='ENOENT')throw error;return ''; }));
+ return assetVersions.get(key);
 }
 export async function readHtmlTemplate(name,base=root){
  if(!publicHtmlNames.includes(name))throw Error('Ukjent HTML-mal.');
@@ -75,7 +78,9 @@ export async function readHtmlTemplate(name,base=root){
  // Reload the catalog entry points together with the schema-aware pagination and product modules.
  html=html.replace(/((?:src|href)=["']\/(?:app|product-pages|catalog-pagination)\.js)(?:\?[^"']*)?(["'])/g,'$1?v=schema20261216$2');
  html=html.replace(/((?:src|href)=["']\/shop\.js)(?:\?[^"']*)?(["'])/g,'$1?v=saleheading20261216$2');
- html=html.replace(/((?:src|href)=["']\/(?:app|shop|customer-info|proposal-form)\.js)(?:\?[^"']*)?(["'])/g,'$1?v=utkast20261216$2');
- const version=await styleVersion(base);
+ html=html.replace(/((?:src|href)=["']\/(?:shop|customer-info|proposal-form)\.js)(?:\?[^"']*)?(["'])/g,'$1?v=utkast20261216$2');
+ // Apply content versions last so a cached entry point cannot redraw newer server cards.
+ const [version,appVersion]=await Promise.all([assetVersion(base,'style.css'),assetVersion(base,'app.js')]);
+ if(appVersion)html=html.replace(/(src=["']\/app\.js)(?:\?[^"']*)?(["'])/g,(_,src,quote)=>src+'?v='+appVersion+quote);
  return version?html.replace(/(href=["']\/style\.css)(?:\?[^"']*)?(["'])/g,'$1?v='+version+'$2'):html;
 }
