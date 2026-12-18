@@ -1,3 +1,5 @@
+import {infoPages,infoLabels} from '../information-settings.js';
+import {infoValues,originalPeople} from '../information-view.js';
 import {homeBlocks,pageBlocks,originalHero,seasonCopy,blockOrder,blockHidden} from '../content-layout.js';
 // Compare editable content only. Never send the review or draft to another service.
 const names={
@@ -18,13 +20,13 @@ export function contentChanges(before,after,products=[],images=[],defaults={}){
  function describe(value){
   if(value==null||value==='')return '—';
   if(typeof value==='boolean')return value?'Ja':'Nei';
-  if(typeof value==='object')return value.title||value.heading||value.question||value.text||value.alt||'Element';
+  if(typeof value==='object')return value.name||value.title||value.heading||value.question||value.text||value.alt||'Element';
   return lookup.get(value)||photos.get(value)||String(value);
  }
  function visit(a,b,path){
   if(a===b)return;
   if(path.at(-1)==='layout'){
-   const blocks=path[0]===names.home?homeBlocks:pageBlocks;
+   const blocks=Object.values(infoPages).find(p=>p.title===path[0])?.blocks||(path[0]===names.home?homeBlocks:pageBlocks);
    const prefix=path.slice(0,-1);
    for(const [key,title] of Object.entries(blocks)){
     const left=blockHidden(a,key),right=blockHidden(b,key);
@@ -61,6 +63,24 @@ export function contentChanges(before,after,products=[],images=[],defaults={}){
   rows.push({label:path.join(' › '),from:describe(a),to:describe(b),images:[a,b].map(x=>typeof x==='string'&&/^\/(media|assets)\//.test(x)?x:null)});
  }
  for(const k of ['home','contentPages','collections','landingContent'])visit(before[k],after[k],[names[k]]);
+ for(const [id,{title,blocks}] of Object.entries(infoPages)){
+  const a=before.informationPages?.[id],b=after.informationPages?.[id];
+  if(!a&&!b)continue;
+  visit(a?.layout,b?.layout,[title,'layout']);
+  for(const [key,name] of Object.entries(blocks)){
+   const prev=infoValues(id,a,key),next=infoValues(id,b,key);
+   for(const field of Object.keys(prev))visit(prev[field],next[field],[title,name,infoLabels[field]]);
+  }
+  if(id==='about'){
+   const left=a?.people||originalPeople,right=b?.people||originalPeople;
+   const earlier=new Map(left.map(p=>[p.id,p]));
+   for(const p of right){
+    const old=earlier.get(p.id);
+    for(const k of ['name','role','image','visible'])visit(old?.[k],p[k],[title,old?.name||p.name,infoLabels[k]||'Vis på siden']);
+   }
+   if(left.map(p=>p.id).join()!==right.map(p=>p.id).join())rows.push({label:'Om oss › Teamet › Rekkefølge',from:left.map(p=>p.name).join(' · '),to:right.map(p=>p.name).join(' · ')});
+  }
+ }
  return rows;
 }
 export function showChanges(dialog,rows){

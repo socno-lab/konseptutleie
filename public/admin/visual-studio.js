@@ -1,3 +1,6 @@
+import {infoPages} from '../information-settings.js';
+import {originalPeople} from '../information-view.js';
+import {infoDocument,infoEditor,saveInfoFields} from './info-editor.js';
 import {messeSeoContent} from '../messe-seo-content.js?v=messeheading20261120';
 import {seasonPageCopy} from '../season-page-copy.js?v=seasoncopy20261120';
 import {originalHero,homeBlocks,pageBlocks,blockOrder,blockHidden,homeMarkup,homeClasses,templateFields,seasonCopy} from '../content-layout.js';
@@ -20,10 +23,22 @@ export function createStudio({read,replace,go,visual,validate}){
  const tools=byId('studioTools'),frame=byId('studioPage'),screen=byId('studioScreen'),layer=byId('studioLayer');
  const menu=byId('studioMenu'),jump=byId('studioJump'),undo=byId('studioUndo'),preview=byId('studioPreview');
  const area=byId('studioFields'),extra=byId('studioCopy'),editorFields=byId('studioOriginal');
- let pageId='',clean=false,advancedMode=location.hash==='#bruksomrader',template='',defaults={},active=null,history=[],before,raf,observer,ready=false;
+ const shortcuts={'om-oss':'info:about','slik':'focus:process','faq':'focus:faq','midlertidig':'info:temporary','forslag':'info:proposal'};
+ const initial=new URLSearchParams(location.search).get('side');
+ let pageId=Object.hasOwn(shortcuts,initial)?shortcuts[initial]:'',clean=false,advancedMode=location.hash==='#bruksomrader',template='',defaults={},active=null,history=[],before,raf,observer,ready=false;
  const page=()=>read().draft.contentPages.find(p=>p.id===pageId);
- const record=()=>page()||read().draft.home;
- const blocks=()=>page()?pageBlocks:homeBlocks;
+ const info=()=>pageId.startsWith('info:')?pageId.slice(5):'';
+ const focus=()=>pageId.startsWith('focus:')?pageId.slice(6):'';
+ function editable(draft){
+  if(info())return (draft.informationPages??={})[info()]??={};
+  return draft.contentPages.find(p=>p.id===pageId)||draft.home;
+ }
+ const record=()=>info()?read().draft.informationPages?.[info()]||{}:page()||read().draft.home;
+ const cardsOf=obj=>info()?(obj.people||originalPeople):obj.occasions;
+ const ensurePeople=obj=>obj.people??=structuredClone(originalPeople);
+ const hasPage=()=>!!(info()||page());
+ function ensureSelection(){if(!hasPage()&&!focus())pageId='';}
+ const blocks=()=>info()?infoPages[info()].blocks:page()?pageBlocks:homeBlocks;
  function list(){return blockOrder(record().layout,blocks());}
  function hidden(key){return key==='season'?!record().seasonEnabled:blockHidden(record().layout,key);}
  function push(old){
@@ -32,14 +47,14 @@ export function createStudio({read,replace,go,visual,validate}){
  }
  function change(fn){
   const next=structuredClone(read().draft),old=read().draft;
-  fn(next.contentPages.find(p=>p.id===pageId)||next.home);
+  fn(editable(next));
   replace(next);push(old);draw();
  }
  function act(key,action,id){
   if(action==='edit'){openEditor(key,id);return;}
   change(obj=>{
    if(id){
-    const cards=obj.occasions,i=cards.findIndex(c=>c.id===id);
+    const cards=info()?ensurePeople(obj):obj.occasions,i=cards.findIndex(c=>c.id===id);
     if(i<0)return;
     if(action==='hide')cards[i].visible=cards[i].visible===false;
     else move(cards,i,action);
@@ -47,7 +62,7 @@ export function createStudio({read,replace,go,visual,validate}){
    else{
     const layout=obj.layout??={};
     if(action==='hide'){
-     const set=new Set(layout.hidden??(pageId?[]:['packages']));
+     const set=new Set(layout.hidden??(hasPage()?[]:['packages']));
      if(set.has(key))set.delete(key);else set.add(key);
      layout.hidden=[...set];
     }else{layout.order=[...list()];move(layout.order,layout.order.indexOf(key),action);}
@@ -55,19 +70,28 @@ export function createStudio({read,replace,go,visual,validate}){
   });
  }
  function move(items,i,dir){const j=i+(dir==='up'?-1:1);if(i>=0&&j>=0&&j<items.length)[items[i],items[j]]=[items[j],items[i]];}
- function reset(){before=null;history=[];undo.disabled=true;if(!page())pageId='';}
+ function reset(){before=null;history=[];undo.disabled=true;ensureSelection();}
  function draw(){
   if(advancedMode||!template||!read().draft)return;
   const {draft,products}=read(),p=page(),h=draft.home;
-  menu.replaceChildren(new Option('Forside',''),...draft.contentPages.map(p=>new Option(pageNames[p.id]||p.heading,p.id)));
+  menu.replaceChildren(new Option('Forside',''),new Option('Om oss','info:about'),new Option('Slik fungerer det','focus:process'),new Option('Spørsmål og svar','focus:faq'),new Option('Få et forslag','info:proposal'),new Option('Midlertidig møblering','info:temporary'),...draft.contentPages.map(p=>new Option(pageNames[p.id]||p.heading,p.id)));
   menu.value=pageId;
+  jump.hidden=!!focus()||list().length===1;
+  const message=byId('studioMessage');message.replaceChildren();
+  if(focus())message.textContent=hidden(focus())?'Seksjonen er skjult på forsiden.':focus()==='process'?'Trykk på et trinn for å endre det på forsiden.':'Endringer her vises på forsiden.';
+  if(info()==='temporary')message.textContent='Produktene nedenfor er eksempler. Utvalget hentes automatisk fra katalogen.';
+  if(info()==='about'&&!clean){
+   const add=document.createElement('button');add.type='button';add.textContent='+ Legg til teammedlem';
+   add.disabled=cardsOf(record()).length>=30;add.onclick=()=>openEditor('team','new');message.append(add);
+  }
   jump.replaceChildren(new Option('Gå til seksjon',''),...list().map(k=>new Option(blocks()[k]+(hidden(k)?' · skjult':''),k)));
   preview.textContent=clean?'Rediger':'Forhåndsvis';
   root.classList.toggle('clean',clean);
   const layout=record().layout;
   const editing={...layout,hidden:[]};
   let html;
-  if(p){
+  if(info())html=infoDocument(info(),record(),products,clean);
+  else if(p){
    html='<html lang="nb"><head><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/production-landing.css?v=galleryplain20261108"><style>body{padding:3%}</style></head><body>'+renderContentPage(clean?seasonPageCopy(messeSeoContent(p,products)):{...p,layout:editing})+'</body></html>';
   }else{
    html=renderProductCopy(homeMarkup(template,clean?layout:editing),h);
@@ -91,15 +115,23 @@ export function createStudio({read,replace,go,visual,validate}){
     doc.querySelector('header')?.remove();
     doc.querySelector('footer')?.remove();
    }
+   if(focus()){
+    const selected=doc.querySelector('main>.'+homeClasses[focus()]);
+    doc.body.replaceChildren(doc.createElement('main'));
+    doc.querySelector('main').append(selected);
+   }
    html=doc.documentElement.outerHTML;
   }
   const parsed=new DOMParser().parseFromString(previewDocument(html),'text/html');
   const style=parsed.createElement('style');
   style.textContent='.studio-muted{opacity:.36!important}html{overflow:hidden!important}body{margin:0!important}'+(clean?'':'body.home-page{padding-top:0!important} [data-zone]{position:relative} [data-zone]:not([data-zone=cards]){min-height:94px} @media(max-width:760px){[data-zone=cards] #purposeHeading{padding-right:80px} .content-page [data-zone]{padding-top:50px!important} [data-zone=process]{padding-top:48px!important}}')
+  if(!clean&&info())style.textContent+='[data-zone]{padding-top:52px!important;overflow-wrap:anywhere}main{padding-top:8px!important} .about-intro{align-items:start}';
+  if(focus())style.textContent+='body.home-page{padding:0!important} .home-process-steps li{position:relative}';
+  if(!clean)style.textContent+='[data-zone=process]{padding-top:54px!important}';
   parsed.head.append(style);
   if(!clean){
    for(const key of list()){
-    const el=parsed.querySelector(p?pageSelectors[key]:'main>.'+homeClasses[key]);
+    const el=parsed.querySelector(info()?'[data-zone="'+key+'"]':p?pageSelectors[key]:'main>.'+homeClasses[key]);
     if(!el)continue;
     el.dataset.zone=key;
     if(hidden(key))el.classList.add('studio-muted');
@@ -120,9 +152,9 @@ export function createStudio({read,replace,go,visual,validate}){
  }
  function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(place);}
  function target(el,key,id){
-  const t=document.createElement('div'),cards=record().occasions;
+  const t=document.createElement('div'),cards=cardsOf(record());
   const i=id?cards.findIndex(c=>c.id===id):list().indexOf(key),len=id?cards.length:list().length;
-  const title=id?cards[i].title:blocks()[key],off=id?cards[i].visible===false:hidden(key);
+  const title=id?(cards[i].title||cards[i].name):blocks()[key],off=id?cards[i].visible===false:hidden(key);
   t.zone=el;t.className='studio-target'+(id?' for-card':'')+(off?' muted':'');t.dataset.key=key;
   const button=(type,title,label,disabled=false)=>`<button type="button" data-tool="${type}" title="${esc(title)}" aria-label="${esc(title)}" ${disabled?'disabled':''}>${label}</button>`;
   t.innerHTML=button('edit','Rediger '+title,'')+'<div class="studio-actions">'+
@@ -130,6 +162,7 @@ export function createStudio({read,replace,go,visual,validate}){
    button('edit','Endre '+title,icon('edit'))+
    (['hero','intro'].includes(key)?'':button('hide',(off?'Vis ':'Skjul ')+title,off?'Vis':key==='season'?'Skjul':icon('hide')))+
    button('up','Flytt '+title+' opp',icon('up'),!i)+button('down','Flytt '+title+' ned',icon('down'),i===len-1)+'</div>';
+  if(focus()||len===1)for(const b of t.querySelectorAll('[data-tool=up],[data-tool=down]'))b.remove();
   t.onclick=e=>{const b=e.target.closest('button');if(b)act(key,b.dataset.tool,id);};
   layer.append(t);
  }
@@ -138,6 +171,12 @@ export function createStudio({read,replace,go,visual,validate}){
   ready=true;layer.replaceChildren();observer?.disconnect();observer=new ResizeObserver(schedule);observer.observe(doc.body);
   if(!clean){
    for(const el of doc.querySelectorAll('[data-zone]'))target(el,el.dataset.zone);
+   for(const el of doc.querySelectorAll('[data-person]'))target(el,'team',el.dataset.person);
+   doc.querySelectorAll('[data-zone=process] li').forEach((el,i)=>{
+    const t=document.createElement('div');t.zone=el;t.className='studio-target step';t.dataset.step=i+1;
+    t.innerHTML='<button type="button" aria-label="Rediger trinn '+(i+1)+'"></button>';
+    t.onclick=()=>openEditor('process',null,i+1);layer.append(t);
+   });
    for(const el of doc.querySelectorAll('[data-card-id]'))target(el,'cards',el.dataset.cardId);
   }
   place();doc.fonts.ready.then(schedule);
@@ -151,10 +190,10 @@ export function createStudio({read,replace,go,visual,validate}){
   jump.value='';
  };
  preview.onclick=()=>{clean=!clean;draw();};
- undo.onclick=()=>{if(history.length){replace(history.pop());undo.disabled=!history.length;if(!page())pageId='';draw();}};
+ undo.onclick=()=>{if(history.length){replace(history.pop());undo.disabled=!history.length;ensureSelection();draw();}};
  advanced.onclick=()=>{
   advancedMode=!advancedMode;clean=false;
-  if(advancedMode)before=structuredClone(read().draft);else if(before)push(before);if(!page())pageId='';
+  if(advancedMode)before=structuredClone(read().draft);else if(before)push(before);ensureSelection();
   display();
  };
  function display(){
@@ -165,15 +204,28 @@ export function createStudio({read,replace,go,visual,validate}){
   advanced.textContent=advancedMode?'Visuell redigering':'Avansert';
   if(enabled&&!advancedMode)draw();
  }
- function openEditor(key,id){
-  before=structuredClone(read().draft);active={key,id};
+ function openEditor(key,id,step){
+  before=structuredClone(read().draft);
+  const obj=editable(read().draft);
+  let person;
+  if(info()&&id){
+   const people=ensurePeople(obj);
+   if(id==='new'){
+    id='member-'+crypto.randomUUID();
+    people.push({id,name:'',role:'',image:'',visible:true});
+   }
+   person=people.find(p=>p.id===id);
+  }
+  active={key,id,person};
+  editor.dataset.info=info();
   editor.dataset.key=key;editor.dataset.card=String(!!id);editor.dataset.page=String(!!page());
-  byId('studioTitle').textContent=id?record().occasions.find(c=>c.id===id).title:blocks()[key];
+  byId('studioTitle').textContent=person?person.name||'Nytt teammedlem':step?'Slik fungerer det · Trinn '+step:id?record().occasions.find(c=>c.id===id).title:blocks()[key];
   byId('studioError').textContent='';
   const visible=byId('studioVisible');
-  visible.hidden=!!id||['intro','hero','season'].includes(key);
-  visible.querySelector('input').checked=!hidden(key);
+  visible.hidden=!!step||!!id&&!person||['intro','hero','season'].includes(key);
+  visible.querySelector('input').checked=person?person.visible:!hidden(key);
   extra.replaceChildren();
+  if(info())infoEditor({id:info(),page:obj,key,person,extra,visual});
   if(key==='hero'){
    const wrapper=document.createElement('div'),photo=document.createElement('img'),button=document.createElement('button'),select=document.createElement('select');
    wrapper.className='visual-card-image';
@@ -184,7 +236,8 @@ export function createStudio({read,replace,go,visual,validate}){
    wrapper.append(photo,button,select);extra.append(wrapper);
   }
   const values=key==='season'?Object.values(seasonCopy):defaults[key]||[];
-  if(!page()&&!id)values.forEach((value,i)=>{
+  if(!hasPage()&&!id)values.forEach((value,i)=>{
+   if(step&&Math.floor(i/2)!==step)return;
    if(key==='packages'&&i===4)return;
    const name=key+'_'+(key==='season'?Object.keys(seasonCopy)[i]:i);
    const label=document.createElement('label'),input=document.createElement('textarea');
@@ -197,25 +250,25 @@ export function createStudio({read,replace,go,visual,validate}){
   area.append(editorFields);
   editorFields.hidden=!(page()||id||['products','packages','season'].includes(key));
   go(page()?'page:'+pageId:id?'occasions':editorFields.hidden?'occasions':key);
-  if(id)visual.choose('occasions',id);
-  if(key==='hero'){editorFields.hidden=false;}
+  if(id&&!info())visual.choose('occasions',id);
+  if(key==='hero'||info()){editorFields.hidden=false;}
   const moves=byId('studioMoves');
-  moves.hidden=!!id;
+  moves.hidden=!!step||!!focus()||!!id&&!person||!person&&list().length===1;
   moves.replaceChildren();
-  if(!id){
-   const order=[...list()];
+  if(!moves.hidden){
+   const order=person?obj.people:[...list()],item=person||key;
    for(const [label,dir] of [['↑ Flytt opp','up'],['↓ Flytt ned','down']]){
     const b=document.createElement('button');b.type='button';b.textContent=label;
     b.onclick=()=>{
-     move(order,order.indexOf(key),dir);(record().layout??={}).order=order;
+     move(order,order.indexOf(item),dir);if(!person)(record().layout??={}).order=order;
      updateMoves();
     };
     moves.append(b);
    }
    function updateMoves(){
-    moves.firstChild.disabled=order.indexOf(key)===0;
-    moves.children[1].disabled=order.indexOf(key)===order.length-1;
-    moves.lastChild.textContent='Plass '+(order.indexOf(key)+1)+' av '+order.length;
+    moves.firstChild.disabled=order.indexOf(item)===0;
+    moves.children[1].disabled=order.indexOf(item)===order.length-1;
+    moves.lastChild.textContent='Plass '+(order.indexOf(item)+1)+' av '+order.length;
    }
    moves.append(document.createElement('small'));updateMoves();
   }
@@ -234,10 +287,11 @@ export function createStudio({read,replace,go,visual,validate}){
   if(!active)return;
   if(commit){
    try{
+    if(info())saveInfoFields(info(),record(),active.key,active.person,extra);
     const hero=byId('studioHero');
     if(hero&&hero.value!==originalHero)(record().layout??={}).heroImage=hero.value;
     else if(hero&&record().layout)delete record().layout.heroImage;
-    for(const input of extra.querySelectorAll('textarea')){
+    for(const input of extra.querySelectorAll('textarea[data-copy]')){
      const name=input.dataset.copy;
      if(input.value!==input.dataset.original){
       const layout=record().layout??={};(layout.copy??={})[name]=input.value.trim();
@@ -246,8 +300,9 @@ export function createStudio({read,replace,go,visual,validate}){
      }
     }
     const visible=byId('studioVisible');
-    if(!visible.hidden&&visible.querySelector('input').checked===hidden(active.key)){
-     const l=record().layout??={},set=new Set(l.hidden??(pageId?[]:['packages']));
+    if(active.person)active.person.visible=visible.querySelector('input').checked;
+    else if(!visible.hidden&&visible.querySelector('input').checked===hidden(active.key)){
+     const l=record().layout??={},set=new Set(l.hidden??(hasPage()?[]:['packages']));
      if(set.has(active.key))set.delete(active.key);else set.add(active.key);l.hidden=[...set];
     }
     validate(read().draft);

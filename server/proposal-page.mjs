@@ -1,13 +1,13 @@
+import {proposalIntro} from '../public/information-view.js';
 import {headerToolsLayer} from './header-tools.mjs';
 // Reuse the storefront shell and fonts; this page has no checkout bootstrap.
-export function proposalPageHtml(source,english=false){
+export function proposalPageHtml(source,english=false,page){
  const head=source.slice(0,source.indexOf('</head>')).replace(/<title>[\s\S]*?<\/title>/,'<title>Fortell oss hva du trenger | Konseptuell</title>');
  const shell=source.slice(source.indexOf('</head>')+7,source.indexOf('<main')).replace(/<body\b[^>]*>/,'<body class="proposal-page">');
  const footer=source.match(/<footer\b[\s\S]*?<\/footer>/)?.[0]||'';
  return head+'<script src="/request-route-bootstrap.js?v=customfirst20261115"></script><meta name="robots" content="noindex,nofollow,noarchive"><link rel="stylesheet" href="/proposal-form.css?v=attachment1"><script type="module" src="/proposal-form.js?v=attachment1"></script></head>'+shell+`<main class="proposal-main" id="proposalMain">
 <a class="text-button" href="/">← Til forsiden</a>
-<p class="eyebrow">ET FORSLAG SOM PASSER DEG</p><h1>Fortell oss hva du trenger</h1>
-<p class="proposal-intro">Beskriv behovet ditt, så hjelper vi deg å finne møbler og dekor som passer. Du trenger ikke velge produkter først.</p>
+${proposalIntro(page)}
 <form id="proposalForm">
 <label>Hva trenger du? *<textarea name="customRequest" rows="4" maxlength="3000" required placeholder="Fortell om anledningen, hva du trenger og gjerne antall gjester eller ønsket stil."></textarea></label>
 <div class="proposal-grid"><label>Dato eller periode (valgfritt)<input name="period" maxlength="300" placeholder="For eksempel i desember eller ikke bestemt"></label><label>Sted *<input name="place" maxlength="300" required placeholder="By, område eller navn på lokalet"></label></div>

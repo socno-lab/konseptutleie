@@ -103,3 +103,13 @@ html:has(#studioDialog[open]){overflow:hidden}
  #studioDialog>header #studioTitle{font-size:18px}
  .is-content #studio .studio-bar select{font-size:16px!important;padding-inline:6px 20px}
 }
+#studioDialog:not([data-info=""]) .visual-layout{display:none}
+#studioMessage:not(:empty){display:flex;align-items:center;justify-content:space-between;color:var(--ink);margin:0 0 10px;font-size:14px;line-height:1.45}
+#studioMessage button{background:transparent;color:var(--olive);font:inherit;min-height:40px;padding:6px 12px;border:1px solid var(--line)}
+#studioCopy [data-info]{width:100%;font:inherit;font-size:16px}
+#studioCopy .visual-card-image [hidden]{display:none}
+#studioLayer .step button:hover,#studioLayer .step button:focus-visible{outline:2px solid var(--olive);background:#747f6110}
+#studio .studio-bar [hidden]{display:none}
+@media(max-width:760px){#studio .studio-bar:has(#studioJump[hidden]) #studioMenu{grid-column:1/-1}}
+#studioLayer .studio-target:not(.for-card) .studio-actions button[data-tool=edit]{display:inline-grid}
+#studioDialog .visual-card-image .portrait-clear{background:transparent;color:var(--ink);text-decoration:underline;text-underline-offset:3px;border:none;min-height:36px}

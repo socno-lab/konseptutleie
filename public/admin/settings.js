@@ -1,10 +1,17 @@
-import {createStudio} from './visual-studio.js?v=1';
-import {contentChanges,showChanges} from './content-review.js';
+import {createStudio} from './visual-studio.js?v=2';
+import {contentChanges,showChanges} from './content-review.js?v=2';
 import {contentPages,newContentPage} from '../page-model.js?v=fest20261114';
 import {homeVisualEditor} from './home-visual-editor.js?v=studio2';
 import {pageEditor,pageEditorAction} from './page-editor.js?v=workspace1';
 import {landingSettings} from './landing-settings.js?v=workspace1';
-import {validateSiteSettings,configureSiteSettings} from '/site-settings.js?v=produktvalg2';
+import {validateInformationPages} from '../information-settings.js';
+// A cached storefront module may predate information pages.
+function validateSiteSettings(raw){
+ const settings=validateBaseSettings(raw);
+ if(raw.informationPages!==undefined&&!settings.informationPages)settings.informationPages=validateInformationPages(raw.informationPages);
+ return settings;
+}
+import {validateSiteSettings as validateBaseSettings,configureSiteSettings} from '/site-settings.js?v=produktvalg2';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const visual=homeVisualEditor({root:document.getElementById('homeVisualEditor'),source:document.getElementById('settingsContent'),onView});
 let baseline,view=location.hash==='#bruksomrader'?'areas':'';

@@ -1,3 +1,4 @@
+import {validateInformationPages} from './information-settings.js';
 import {validateLayout,homeBlocks} from './content-layout.js';
 import {defaultProductCopy} from './home-product-copy.js?v=productcopy20261115';
 import {validateCatalogOrder} from './catalog-manual-order.js';
@@ -21,6 +22,7 @@ export function validateSiteSettings(raw){
  }
  if(raw.pricing){for(const k of ['price','weekPrice','monthPrice'])out.pricing[k]=num(raw.pricing[k],.001,10);out.pricing.eventFactor=num(raw.pricing.eventFactor,.1,10);out.pricing.modelVersion=raw.pricing.modelVersion===2?2:1;out.pricing.eventMonthPrice=raw.pricing.eventMonthPrice==null?null:num(raw.pricing.eventMonthPrice,.001,100);out.pricing.rounding=num(raw.pricing.rounding,1,1000);if(out.pricing.weekPrice<out.pricing.price||out.pricing.monthPrice<out.pricing.weekPrice)throw Error('Månedsandel må være minst ukeandel, og ukeandel minst døgnandel.');}
  if(raw.delivery){for(const k of ['normalSingle','extendedSingle','normalTwo','extendedTwo'])out.delivery[k]=num(raw.delivery[k],0,100000);for(const k of ['normalMinutes','maxMinutes','sofas','modules','otherWithSofa','withoutSofa']){const v=num(raw.delivery[k],k.endsWith('Minutes')?1:0,k.endsWith('Minutes')?240:999);if(!Number.isInteger(v))throw Error('Antall og minutter må være hele tall.');out.delivery[k]=v;}if(out.delivery.normalMinutes>out.delivery.maxMinutes)throw Error('Normalområdet kan ikke være større enn maks kjøreavstand.');}
+ if(raw.informationPages!==undefined)out.informationPages=validateInformationPages(raw.informationPages);
  if(raw.home){
   if(raw.home.layout!==undefined)out.home.layout=validateLayout(raw.home.layout,homeBlocks);
   if(raw.home.productsHeading!==undefined){const v=raw.home.productsHeading;if(typeof v!=='string'||!v.trim()||v.length>160||/[<>\x00-\x1f]/.test(v))throw Error('Overskriften må ha 1–160 tegn uten HTML.');out.home.productsHeading=v.trim();}

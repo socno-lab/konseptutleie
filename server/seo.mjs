@@ -3,11 +3,12 @@ import {rentalRepresentatives,linkedProducts} from '../public/rental-product-lin
 import {photoAlt} from '../public/product-image-descriptions.js';
 import {seasonPageCopy,seasonDescription} from '../public/season-page-copy.js?v=seasoncopy20261120';
 import {messeSeoContent,messeDescription} from '../public/messe-seo-content.js?v=messeheading20261120';
+import {temporaryMain} from '../public/information-view.js';
 import {aboutPageHtml} from './about-page.mjs';
 import {contentPages} from '../public/page-model.js?v=fest20261114';
 import {homeFirstPaint} from './home-first-paint.mjs';
 import {occasionLandingView} from '../public/occasion-landing-view.js?v=seasoncopy20261120';
-import {initialSiteData} from './initial-site-data.mjs';
+import {initialSiteData,navigationVisibility} from './initial-site-data.mjs';
 import {customerInformationFirstPaint} from './customer-information-first-paint.mjs';
 import {productFirstPaint} from './product-first-paint.mjs';
 import {saleCatalogFirstPaint} from './sale-catalog-first-paint.mjs';
@@ -86,7 +87,7 @@ export function productCards(items,buy,usage,links){return items.map(p=>`<articl
 function discovery(products,buy=false,settings=getSiteSettings()){
  const categoryLabel=id=>settings.categories.find(c=>c.id===id)?.label || (/^kategori_/.test(id) ? '' : id);
  if(buy)return purchaseDiscovery(products);const categories=[...new Set(products.filter(rental).map(p=>p.category))];return `<section class="section seo-discovery"><h2>Finn møbler til det du planlegger</h2><nav class="seo-links" aria-label="Møbler etter bruk"><a href="/anledning.html?bruk=messe&amp;anledning=messe">Møbler til messe og event</a><a href="/utvalg.html?bruk=alle&amp;kategori=Pakker">Loungepakker og ferdige møbelpakker</a><a href="/midlertidig-moblering.html">Midlertidig møblering</a><a href="/kjop.html">Kjøp møbler og interiør</a></nav><nav class="seo-links" aria-label="Leiekategorier">${categories.filter(categoryLabel).map(c=>`<a href="/utvalg.html?kategori=${e(encodeURIComponent(c))}">${e(categoryLabel(c))} til leie</a>`).join('')}</nav><h2>Hvordan leier jeg møbler?</h2><p>Møbler og pakker med oppgitt pris leies ut til fastpris for valgt bruk og periode. Velg bruksområde, antall, tilvalg og datoer for å beregne leiesummen på nett før du sender en uforpliktende forespørsel. Større oppdrag og tjenester uten oppgitt pris prises individuelt. Vi bekrefter tilgjengelighet og eventuell transport før avtale.</p><h2>Kan jeg få hjelp til å sette sammen en lounge?</h2><p>Ta utgangspunkt i en ferdig pakke eller fortell oss hva rommet skal brukes til. Vi avklarer møbler, dekor og eventuelle stylisttjenester i tilbudet.</p><h2>Hvordan fungerer levering og henting?</h2><p>Du kan hente og returnere på lageret i Segelckes vei 15, 2010 Strømmen etter avtale, eller be om transport. Større leveranser og tilpassede oppsett avklares i tilbudet.</p><p>Konseptuell er tilknyttet Konsept Boligstyling AS. Trenger du fullstyling eller delstyling av bolig, kan du lese om dette hos <a href="https://www.konseptboligstyling.no">Konsept Boligstyling</a>. Kontakt oss på <a href="mailto:post@konseptuell.no">post@konseptuell.no</a>.</p></section>`;}
-export function structuredData(m,settings=getSiteSettings()){
+export function structuredData(m,settings=getSiteSettings(),information=settings.informationPages||{}){
  const nodes=pageNodes(m.englishEvent?{...m,h1:englishEventHeading}:m,settings);
  if(m.englishEvent)for(const node of nodes)if(node['@type']==='CollectionPage')node.inLanguage='en';
  if(!nodes.length)return serializeGraph([]);
@@ -94,7 +95,7 @@ export function structuredData(m,settings=getSiteSettings()){
  const contact={email:'post@konseptuell.no',telephone:'+4792246713'};
  const dataAreas=[{'@type':'City',name:'Oslo'},{'@type':'Place',name:'Østlandet'}];
  const data=[
-  {'@type':'Organization','@id':org,name:'Konseptuell',legalName:'Konsept Boligstyling AS',brand:{'@type':'Brand','@id':siteOrigin+'/#brand',name:'Konseptuell'},identifier:'931261894',image:siteOrigin+'/assets/team/team.jpg',areaServed:dataAreas,sameAs:['https://www.facebook.com/Konsept-boligstyling','https://www.instagram.com/konseptboligstyling','https://virksomhet.brreg.no/nb/oppslag/enheter/931261894'],url:siteOrigin+'/',...contact,taxID:'NO931261894MVA',logo:siteOrigin+'/assets/konseptuell-leie-og-kjop-logo.png',address:{'@type':'PostalAddress',streetAddress:'Gimleveien 22',postalCode:'1464',addressLocality:'Fjellhamar',addressCountry:'NO'}},
+  {'@type':'Organization','@id':org,name:'Konseptuell',legalName:'Konsept Boligstyling AS',brand:{'@type':'Brand','@id':siteOrigin+'/#brand',name:'Konseptuell'},identifier:'931261894',image:siteOrigin+(information.about?.copy?.intro?.image||'/assets/team/team.jpg'),areaServed:dataAreas,sameAs:['https://www.facebook.com/Konsept-boligstyling','https://www.instagram.com/konseptboligstyling','https://virksomhet.brreg.no/nb/oppslag/enheter/931261894'],url:siteOrigin+'/',...contact,taxID:'NO931261894MVA',logo:siteOrigin+'/assets/konseptuell-leie-og-kjop-logo.png',address:{'@type':'PostalAddress',streetAddress:'Gimleveien 22',postalCode:'1464',addressLocality:'Fjellhamar',addressCountry:'NO'}},
   {'@type':'LocalBusiness','@id':warehouse,name:'Konseptuell – lager og utlevering',url:siteOrigin+'/om-oss',parentOrganization:{'@id':org},...contact,description:'Lager for henting og retur av møbler. Oppmøte avtales på forhånd.',address:{'@type':'PostalAddress',streetAddress:'Segelckes vei 15',postalCode:'2010',addressLocality:'Strømmen',addressCountry:'NO'}},
   {'@type':'WebSite','@id':website,url:siteOrigin+'/',name:'Konseptuell',inLanguage:'nb',publisher:{'@id':org}}
  ];
@@ -105,14 +106,14 @@ function rentalShareDescription(product){
  const action=product.isService||!(Number(product.price)>0)?'Send en uforpliktende forespørsel.':'Velg datoer og se leieprisen.';
  return material&&material.length<=90?material+'. '+action:action;
 }
-export function renderSeo(source,m,products,indexable,settings=getSiteSettings()){let html=String(source).replace(/<meta\s+name="(?:robots|description)"[^>]*>/gi,'').replace(/<title>[\s\S]*?<\/title>/i,()=>'<title>'+e(m.title)+'</title>');
+export function renderSeo(source,m,products,indexable,settings=getSiteSettings(),information=settings.informationPages||{}){let html=String(source).replace(/<meta\s+name="(?:robots|description)"[^>]*>/gi,'').replace(/<title>[\s\S]*?<\/title>/i,()=>'<title>'+e(m.title)+'</title>');
  if(m.canonical==='/midlertidig-moblering.html'){const head=html.match(/<head>[\s\S]*?<\/head>/)?.[0]||'<head><title>Konseptuell</title></head>';const header=html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0]||'';const toolLayer=html.match(/<div class="header-tools-layer"[\s\S]*?<\/section><\/div>/)?.[0]||'';const footer=html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0]||'';html='<!doctype html><html lang="nb">'+head+'<body class="info-page">'+header.replace(/<button class="bag"[^>]*>([\s\S]*?)<\/button>/,(_,contents)=>'<a class="bag" href="/foresporsel.html" aria-label="Din leieforespørsel">'+contents.replace(/<span id="count">[\s\S]*?<\/span>/,'')+'</a>')+'<main></main>'+footer+toolLayer+'</body></html>';}
- if(m.canonical==='/om-oss')html=aboutPageHtml(html);
+ if(m.canonical==='/om-oss')html=aboutPageHtml(html,information.about);
  const homeShare=m.canonical==='/'&&m.status===200;
  const shareTitle=homeShare?'Konseptuell – Møbler til anledningen':m.title;
  const shareDescription=homeShare?'Lei eller kjøp møbler, interiør og dekor til bolig, messer, arrangementer og kreative produksjoner. Fra enkeltmøbler til komplette løsninger.':m.product&&!m.buy?rentalShareDescription(m.product):m.description;
  const shareDetails=homeShare?'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="Lys sofa og lenestoler rundt lave trebord i et loungeområde møblert av Konseptuell.">':'';
- const imageUrl=homeShare?siteOrigin+'/assets/konseptuell-deling.jpg':m.canonical==='/om-oss'?siteOrigin+'/assets/team/team.jpg':m.product?.image?new URL(m.product.image,siteOrigin).href:m.pageContent?.image?new URL(m.pageContent.image,siteOrigin).href:siteOrigin+'/assets/hero.jpg';
+ const imageUrl=homeShare?siteOrigin+'/assets/konseptuell-deling.jpg':m.canonical==='/om-oss'?siteOrigin+(information.about?.copy?.intro?.image||'/assets/team/team.jpg'):m.product?.image?new URL(m.product.image,siteOrigin).href:m.pageContent?.image?new URL(m.pageContent.image,siteOrigin).href:siteOrigin+'/assets/hero.jpg';
  const tags=(m.eventAlternates||'')+`<meta name="robots" content="${indexable&&m.status===200?'index,follow,max-image-preview:large':'noindex,nofollow,noarchive'}"><meta name="description" content="${e(m.description)}"><link rel="canonical" href="${e(siteOrigin+m.canonical)}"><meta property="og:locale" content="${m.englishEvent?'en_GB':'nb_NO'}"><meta property="og:type" content="${m.buy&&m.product?'product':'website'}"><meta property="og:site_name" content="Konseptuell"><meta property="og:title" content="${e(shareTitle)}"><meta property="og:description" content="${e(shareDescription)}"><meta property="og:url" content="${e(siteOrigin+m.canonical)}"><meta property="og:image" content="${e(imageUrl)}">${shareDetails}<meta name="twitter:card" content="summary_large_image">`;
  html=html.replace('</head>',()=>tags+'</head>');
  if(m.catalogUsage)html=html.replace(/(<div class="filters"[^>]*>)[\s\S]*?<\/div>/,(_,open)=>open+catalogFilters(products.filter(p=>p.rentalEnabled!==false),settings,m.catalogCategory,m.catalogUsage.purpose,m.catalogQuery,m.catalogRefinement)+'</div>');
@@ -126,7 +127,7 @@ export function renderSeo(source,m,products,indexable,settings=getSiteSettings()
   m.renderedLinks=view.title===m.h1?[...view.html.matchAll(/<a\b[^>]*?\shref="([^"]+)"/gi)].map(match=>match[1].replaceAll('&amp;','&')):[];
   m.linkPool=products.filter(rental);
   if(view.title!==m.h1)html=html.replace(/(<section[^>]+id="occasionLanding"[^>]*>)[\s\S]*?<\/section>/,(_,opening)=>opening+'<h1>'+e(m.englishEvent?englishEventHeading:m.h1)+'</h1><p>'+e(m.description)+'</p></section>');else html=html.replace(/(<section[^>]+id="occasionLanding"[^>]*>)[\s\S]*?<\/section>/,()=>'<section class="occasion-landing section'+(view.messe?' messe-page-landing':'')+'" id="occasionLanding" data-first-paint="true" aria-label="Velg enkeltprodukter eller ferdige pakker">'+view.html+'</section>');if(view.messe)html=html.replace('</head>','<link rel="stylesheet" href="/messe-landing.css?v=greenfocus20261122"></head>');}
- if(m.canonical==='/midlertidig-moblering.html')html=html.replace(/<main>[\s\S]*?<\/main>/,()=>'<main><section class="section"><p class="eyebrow">LEIE OVER TID</p><h1>'+e(m.h1)+'</h1><p>'+e(m.description)+'</p><p>Velg start- og sluttdato i leieforespørselen. Vi avklarer møbler, varighet og pris i tilbudet.</p><a class="button dark" href="/utvalg.html">Se møbler til leie</a></section><section class="section"><h2>Velg møbler for perioden du trenger</h2><div class="products">'+productCards(m.items,false,undefined,m.rentalLinks)+'</div></section></main>');
+ if(m.canonical==='/midlertidig-moblering.html')html=html.replace(/<main>[\s\S]*?<\/main>/,()=>temporaryMain(information.temporary,productCards(m.items,false,undefined,m.rentalLinks)));
  if(!m.product&&m.status===200&&!m.canonical.startsWith('/kundeinfo')&&m.canonical!=='/om-oss')html=html.replace('</main>',()=>discovery(products,m.buy,settings)+'</main>');
  if(m.catalogUsage||m.canonical.startsWith('/kjop.html'))html=inlineCatalogStyles(html);
  if(m.catalogUsage)html=catalogFirstPaint(html,m,products,settings);
@@ -145,8 +146,8 @@ export function renderSeo(source,m,products,indexable,settings=getSiteSettings()
    html=html.replace('</head>','<link rel="preload" as="image" fetchpriority="high" href="'+hero[1]+'"'+(srcset?' imagesrcset="'+srcset+'" imagesizes="'+sizes+'"':'')+'></head>');
   }
  }
- if(m.status===200)html=html.replace('</head>',()=>'<script type="application/ld+json">'+structuredData(m,settings)+'</script></head>');
- if(m.canonical==='/')return html.replace('</head>','<link rel="alternate" type="text/markdown" href="/index.md"><script type="module" src="/site-guide.js"></script></head>').replace('Kontakt oss på <a','<a href="/om-oss#kontakt">Kontakt oss</a> på <a');
+ if(m.status===200)html=html.replace('</head>',()=>'<script type="application/ld+json">'+structuredData(m,settings,information)+'</script></head>');
+ if(m.canonical==='/')return navigationVisibility(html,settings).replace('</head>','<link rel="alternate" type="text/markdown" href="/index.md"><script type="module" src="/site-guide.js"></script></head>').replace('Kontakt oss på <a','<a href="/om-oss#kontakt">Kontakt oss</a> på <a');
  if(m.englishEvent)html=html.replace(/<body\b[\s\S]*?<\/body>/,body=>body.split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>)/gi).map((part,i)=>i%2?part:eventMarkup(part)).join(''));
  return initialSiteData(html,{products,settings});
 }

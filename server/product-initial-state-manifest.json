@@ -26,6 +26,7 @@
     "public/home-product-copy.js": "74b74f9c61faa531ffe44fcf19054bb6ae4cad9e46d29be8c30799381cdbc94e",
     "public/hyggen-photo-parts.js": "6f8dd8b495daa475ab761004d5b576688fd0000850b2095482b498711443bc80",
     "public/image-provenance.js": "8a08d76159d39174de6ba2658c15c18711dc35288a0c3ff74f7e5a37ba55fdb8",
+    "public/information-settings.js": "23528614256fcce069b97f054771e093d1c3b381aba7d734db60bde61c069e95",
     "public/landing-content.js": "284773b3b33f41981e786e6fd2db541aa00863ea9b8fcad61bb2002609a82b06",
     "public/media-image.js": "54b997390022f8eb4aff0d676b28444b87fbbf05e2ee14d2545864b98454b149",
     "public/module-builder-settings.js": "c3229eb6f98ff902126dcca6ccecc68ba343c74297efeb241b8e5f1a2abddca6",
@@ -73,12 +74,12 @@
     "public/sale-sofa-model.js": "46233bc3a844d6ebeb40d6ea03f152bf8ab6066703eb7029a436a5dc31ecbd89",
     "public/sales-model.js": "1a8fb3d2b2caa535e54a0bab6e75dcf926c1a9a295982cdb028f7b8924174541",
     "public/service-model.js": "84051d14506f8ce3065e03e7e00b6571b67238da1eec07df870de3af4ff1aa25",
-    "public/site-settings.js": "0756ccdf8a54298847c63d1a5960b0662b041aa8c741948a7b6fd645fabf4af4",
+    "public/site-settings.js": "367849b44cb448cc1d10c3356d678ae0efb8e8e7c59fe38a54ae170d17c45996",
     "public/sofa-card-model.js": "6be5eb6ad36addad70dde16728d47f90286d9dd995130a9caee24f53540c0435",
     "public/sofa-layout.js": "4a40855be691fc788562b702abd8fb852c77d69397195306f25ee3ad2f5efbef",
     "public/sofa-model.js": "abbf67ec007889e7f63681cac3808bd823a7c4b2032886b16a7d2a3f2ccd8b02",
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "server/product-initial-state-script.mjs": "814a4cc97c3bbb7e7428ed9560a8a390aadf119816448e6604d850ee92e93e74"
   },
-  "bundleSha256": "c419f17343056180c6afc8363d6aef9fd8b242706dc0adb481f3d48a8304de14"
+  "bundleSha256": "51c6f6acabcf2463ed01b6c771f895fe8c60f8ceba90cf71072a394679624d33"
 }

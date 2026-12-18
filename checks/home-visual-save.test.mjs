@@ -53,6 +53,19 @@ test('visual homepage drafts use the existing validated, revision-checked save a
   const blankIntro=structuredClone(preserved.settings);blankIntro.home.productsIntro='';assert.equal((await put(3,blankIntro)).status,200);
   assert.match(await(await fetch(base+'/')).text(),/<p id="homeProductsIntro"><\/p>/);
 
+  const info=structuredClone(blankIntro);
+  info.informationPages={about:{copy:{intro:{heading:'Lokal side & team'}},people:[{id:'member-x',name:'Skjult profil',role:'Rolle',visible:false,image:''}]},temporary:{copy:{intro:{heading:'Midlertidig overskrift'}}},proposal:{copy:{intro:{text:'Ny skjematekst'}}}};
+  info.home.layout={copy:{process_4:'2. Godkjenn forslaget'},hidden:['packages']};
+  assert.equal((await put(4,info)).status,200);
+  assert.equal((await put(4,blankIntro)).status,409);
+  for(const [path,copy] of [['/om-oss','Lokal side &amp; team'],['/midlertidig-moblering.html','Midlertidig overskrift'],['/tilpasset-foresporsel.html','Ny skjematekst'],['/','2. Godkjenn forslaget'],['/api/catalog','products']]){
+   const response=await fetch(base+path),text=await response.text();
+   assert.equal(response.status,200,path);
+   assert.ok(text.includes(copy),path);
+   assert.ok(!text.includes('Skjult profil'),path);
+  }
+  assert.equal((await put(5,blankIntro)).status,200);
+  assert.ok((await(await fetch(base+'/om-oss')).text()).includes('Lokal side &amp; team'));
  }finally{await new Promise(resolve=>server.close(resolve));configureSiteSettings();}
 });
 

@@ -110,7 +110,14 @@ export function createServer(options={}){
  const submissions=createSubmissionSender(env,store,options.sendMail);
  const delivery=createDeliveryEstimator(env,options.deliveryFetch,{reserve:store.enabled?now=>store.reserveDeliveryCall(now):undefined});
  async function readCatalog(){const data=await store.readCatalog(),site=store.readSiteSettings?await store.readSiteSettings():{settings:defaultSettings};const settings=configureSiteSettings(site.settings);return {...data,settings};}
- const publicCache=createPublicCatalogCache(async()=>store.enabled?readCatalog():{...seed,settings:defaultSettings},publicCatalog,options.publicCatalogCache);
+ // Keep editorial overrides (including hidden profiles) out of all public JSON.
+ const informationByCatalog=new WeakMap();
+ function projectCatalog(data){
+  const catalog=publicCatalog(data);
+  informationByCatalog.set(catalog,data.settings?.informationPages||{});
+  return catalog;
+ }
+ const publicCache=createPublicCatalogCache(async()=>store.enabled?readCatalog():{...seed,settings:defaultSettings},projectCatalog,options.publicCatalogCache);
  async function readPublicCatalog(){const data=await publicCache.get();configureSiteSettings(data.settings);return data;}
  const thumbnails=createCatalogThumbnailer(options.thumbnailOptions);let mediaActive=0;
  const invalidatePublic=()=>publicCache.invalidate();
@@ -418,7 +425,7 @@ export function createServer(options={}){
      }else{
      const home=input.settings.home&&{...input.settings.home};if(home)for(const key of ['productsHeading','productsIntro'])if(home[key]===undefined&&current.home?.[key]!==undefined)home[key]=current.home[key];const collections=input.settings.collections===undefined?current.collections:input.settings.collections;
      if(collections && typeof collections==='object' && !Array.isArray(collections) && collections.purposeCategories===undefined && current.collections?.purposeCategories)collections.purposeCategories=current.collections.purposeCategories;
-     settings=validateSiteSettings({...input.settings,confirmationLeadDays:input.settings.confirmationLeadDays??current.confirmationLeadDays,collections,home,catalogOrder:input.settings.catalogOrder??current.catalogOrder});validateSettingsUsage(settings,catalog.products);}}catch(e){throw error(e.message);}const saved=await store.saveSiteSettings(input.revision,settings);if(saved){configureSiteSettings(settings);invalidatePublic();}return saved?out(200,saved):out(409,{error:'Innstillingene er endret i en annen fane. Last inn på nytt før lagring.'});}
+     settings=validateSiteSettings({...input.settings,informationPages:input.settings.informationPages===undefined?current.informationPages:input.settings.informationPages,confirmationLeadDays:input.settings.confirmationLeadDays??current.confirmationLeadDays,collections,home,catalogOrder:input.settings.catalogOrder??current.catalogOrder});validateSettingsUsage(settings,catalog.products);}}catch(e){throw error(e.message);}const saved=await store.saveSiteSettings(input.revision,settings);if(saved){configureSiteSettings(settings);invalidatePublic();}return saved?out(200,saved):out(409,{error:'Innstillingene er endret i en annen fane. Last inn på nytt før lagring.'});}
      return out(405,{error:'Metoden støttes ikke.'});
     }
     if(pathname==='/api/admin/catalog/image-descriptions'&&req.method==='POST'){
@@ -531,7 +538,10 @@ export function createServer(options={}){
    if(['/en','/en/','/en/index.html'].includes(pathname)&&['GET','HEAD'].includes(req.method)){
     return send(301,'','text/plain',{Location:englishEventPath});
    }
-   if(pathname==='/tilpasset-foresporsel.html'&&['GET','HEAD'].includes(req.method))return send(200,initialSiteData(proposalPageHtml(await readHtmlTemplate('index.html'),language==='en'),await readPublicCatalog()),'text/html; charset=utf-8',{'X-Robots-Tag':'noindex, nofollow, noarchive'});
+   if(pathname==='/tilpasset-foresporsel.html'&&['GET','HEAD'].includes(req.method)){
+    const catalog=await readPublicCatalog();
+    return send(200,initialSiteData(proposalPageHtml(await readHtmlTemplate('index.html'),language==='en',informationByCatalog.get(catalog)?.proposal),catalog),'text/html; charset=utf-8',{'X-Robots-Tag':'noindex, nofollow, noarchive'});
+   }
    if(pathname==='/foresporsel.html'&&['GET','HEAD'].includes(req.method)){const mode=url.searchParams.get('type')==='kjop'?'buy':'rent';return send(200,initialSiteData(enquiryPageHtml(await readHtmlTemplate(mode==='buy'?'kjop.html':'utvalg.html'),mode,url.searchParams.has('kurvforsok')),await readPublicCatalog()),'text/html; charset=utf-8',{'X-Robots-Tag':'noindex, nofollow, noarchive'});}
    if(pathname==='/om-oss.html'&&['GET','HEAD'].includes(req.method))return send(308,'','text/plain',{Location:'/om-oss'});
    if(pathname==='/leieprodukt.html'&&url.searchParams.get('produkt')===retiredOakTableId){url.searchParams.set('produkt',oakTableId);return send(301,'','text/plain',{Location:url.pathname+url.search});}
@@ -547,7 +557,7 @@ export function createServer(options={}){
     const sourcePath=['/midlertidig-moblering.html','/om-oss'].includes(pathname)?'/index.html':pathname==='/'?'/index.html':pathname;
     let source=await readHtmlTemplate(sourcePath.slice(1));
     if(model.status===404)return await missing();
-    return send(model.status,renderSeo(source,model,catalog.products,indexing,catalog.settings),'text/html; charset=utf-8',{'X-Robots-Tag':indexing&&model.status===200?'index, follow, max-image-preview:large':'noindex, nofollow, noarchive'});
+    return send(model.status,renderSeo(source,model,catalog.products,indexing,catalog.settings,informationByCatalog.get(catalog)),'text/html; charset=utf-8',{'X-Robots-Tag':indexing&&model.status===200?'index, follow, max-image-preview:large':'noindex, nofollow, noarchive'});
    }
    const target=path.resolve(publicRoot,'.'+(pathname==='/'?'/index.html':pathname));if(!target.startsWith(publicRoot+path.sep))return await missing();
    if(pathname==='/404.html')return await missing();
