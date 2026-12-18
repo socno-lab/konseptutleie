@@ -1,3 +1,4 @@
+import {frameCatalogMarkup} from './catalog-image-framing.js?v=images20261215joins2';
 import {rentalContinuationText} from './rental-continuation-text.js';
 import {periodPriceMarkup} from './rental-period-display.js?v=choicesfirst20261119';
 import {priceMarkup} from './price-display-model.js?v=vatdefault20261116';
@@ -8,7 +9,7 @@ import {kiDisclosure} from './image-provenance.js?v=fest20261114';
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function homeProductCards(products,settings,rateGrid){
  const selected=settings.home.products.map(id=>products.find(p=>p.id===id&&p.active)).filter(Boolean),productTitle=p=>isTablewareRental(p,products)?'Servisepakke – sett sammen per person':p.name;
- return selected.map(p=>`<article><button class="rental-product-photo" type="button" data-detail="${html(p.id)}" aria-label="Se detaljer om ${html(productTitle(p))}"><img src="${html(p.image)}" ${responsiveImageAttributes(p.image,'(max-width:640px) 50vw, (max-width:1000px) 33vw, 25vw')} alt="${html(productTitle(p))}" loading="lazy" decoding="async">${rentalStockMarkup(p,{products})}</button>${rentalStockMarkup(p,{products,belowImage:true})}<div class="rental-product-copy"><h3>${html(productTitle(p))}</h3><p>${html(p.material)}</p>${rateGrid(p)}<button type="button" class="text-button" data-detail="${html(p.id)}">Se produkt og velg antall ↗</button></div></article>`).join('');
+ return selected.map(p=>frameCatalogMarkup(`<article><button class="rental-product-photo" type="button" data-detail="${html(p.id)}" aria-label="Se detaljer om ${html(productTitle(p))}"><img src="${html(p.image)}" ${responsiveImageAttributes(p.image,'(max-width:640px) 50vw, (max-width:1000px) 33vw, 25vw')} alt="${html(productTitle(p))}" loading="lazy" decoding="async">${rentalStockMarkup(p,{products})}</button>${rentalStockMarkup(p,{products,belowImage:true})}<div class="rental-product-copy"><h3>${html(productTitle(p))}</h3><p>${html(p.material)}</p>${rateGrid(p)}<button type="button" class="text-button" data-detail="${html(p.id)}">Se produkt og velg antall ↗</button></div></article>`,p)).join('');
 }
 export function homeSeasonContent(products,home,month=new Date().getMonth()+1){
  const tree=products.find(p=>p.active&&p.id===home.seasonProductId)||(!home.seasonProductId?products.find(p=>p.active&&p.isPackage&&/^Klart til jul – (150|180|210|240) cm$/.test(p.name)):null);

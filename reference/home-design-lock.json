@@ -1,4 +1,5 @@
 {
+  "homeProductFramingReview": "18.12.2026 – Eier ba om felles motivstørrelser for produktkort. Forsiden bruker nå katalogens motivmål med plass til lagerstripen. Kontrollert på 320, 390, 641 og 1280 px. Uendret hero og kortformat, to mobilkolonner og tre på desktop uten horisontal rulling. Bare shared-styles og home-card-renderer er oppdatert.",
   "approved": "2026-10-23",
   "reason": "Bruker godkjente opprinnelig overskrift og korrigert responsiv kortvisning. 23.11.2026: Eier godkjente bunnjustering av katalogens overskrift og innledning på desktop. Kun katalogsidens desktopregel endres. Kontrollert ved 320, 390 og 1440 px. Mobil har identiske koordinater før/etter og ingen horisontal scrolling. Synlig tekst er etterkontrollert pikselvis og innledningen løftet ytterligere 6 px for optisk bunnjustering. 06.12.2026: Fjernet tidligere knapperader for leie og kjøp fra maler og stilark. Navigasjon kontrollert ved 390 og 1440 px.",
   "productAltReview": "28.11.2026: Kun alt-tekst er endret i bildemarkupen. Forsiden er sammenlignet med referansebildene ved 320, 390 og 1280 px. To, to og tre kolonner, ingen sideveis rulling, kortbilder på 169,5 × 147,4 px ved 390.",
@@ -13,11 +14,11 @@
     "imageAspectRatio": 2.22
   },
   "fingerprints": {
-    "shared-styles": "4762059bf102cdfdd477837eaaf6bdb3d4c358f70fc41d4bc0b0844e9dc28423",
+    "shared-styles": "d94a484cf82dbb2fd5203afc3bf7e3eebf18117dfad6a8668b13dd24a5335b2e",
     "commerce-styles": "b28cced379bf3dc965935c2e2ca71907483e98f75fa3996bba990c55d140dd52",
     "home-hero": "edc157a219127c6384455ab5c3bfff51a459d46e6f7296b254c043426a6f8648",
     "rendered-home-hero": "edc157a219127c6384455ab5c3bfff51a459d46e6f7296b254c043426a6f8648",
-    "home-card-renderer": "8c86d196ef071a43e2988390f04b9ea2c3735c7d363f06de9bab087ac7b52a16",
+    "home-card-renderer": "6949a7642442fcbef4c45bddb051477143b8dfd6e51b39217ed33671cf68477f",
     "rental-image-markup": "740700da6a36dd4a9e6f4295c8b0291ebdbbb1d5af93cb24d2153ffd402e6ffe",
     "purchase-image-markup": "6cee56bfde1a25edc9c4cef8f543ace09155ac104b755ffa234e9e553904b1d3"
   },

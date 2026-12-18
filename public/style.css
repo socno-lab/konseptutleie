@@ -838,11 +838,19 @@ dialog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 /* Per-type framing is resolved before first paint. Originals and detail views stay intact.
    Size containment applies only to fixed-aspect catalogue image buttons. */
 @supports (width:1cqw){
- #products .product-art,#saleProducts .sale-photo{container-type:size}
- #products .product-art img[data-image-frame],#saleProducts .sale-photo img[data-image-frame]{
+ #products .product-art,#saleProducts .sale-photo,.rental-product-photo{container-type:size}
+ #products .product-art img[data-image-frame],#saleProducts .sale-photo img[data-image-frame],.rental-product-photo>img[data-image-frame]{
   position:absolute;inset:auto;left:50%;top:auto;bottom:var(--frame-bottom);
   width:min(var(--frame-width),var(--frame-height));height:auto;max-width:none;max-height:none;
   object-fit:contain;transform:translate(var(--frame-x),var(--frame-y));
+ }
+}
+
+/* Keep the desktop stock strip clear even on the narrowest three-column layout. */
+@supports (width:1cqw){
+ @media(min-width:641px){
+  .rental-product-photo>img[data-image-frame]{bottom:max(34px,var(--frame-bottom))}
+  .rental-product-photo>img:not([data-image-frame]){height:calc(100% - 28px);position:absolute;inset:0}
  }
 }
 

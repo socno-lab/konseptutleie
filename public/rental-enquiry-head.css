@@ -838,11 +838,19 @@ dialog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 /* Per-type framing is resolved before first paint. Originals and detail views stay intact.
    Size containment applies only to fixed-aspect catalogue image buttons. */
 @supports (width:1cqw){
- #products .product-art,#saleProducts .sale-photo{container-type:size}
- #products .product-art img[data-image-frame],#saleProducts .sale-photo img[data-image-frame]{
+ #products .product-art,#saleProducts .sale-photo,.rental-product-photo{container-type:size}
+ #products .product-art img[data-image-frame],#saleProducts .sale-photo img[data-image-frame],.rental-product-photo>img[data-image-frame]{
   position:absolute;inset:auto;left:50%;top:auto;bottom:var(--frame-bottom);
   width:min(var(--frame-width),var(--frame-height));height:auto;max-width:none;max-height:none;
   object-fit:contain;transform:translate(var(--frame-x),var(--frame-y));
+ }
+}
+
+/* Keep the desktop stock strip clear even on the narrowest three-column layout. */
+@supports (width:1cqw){
+ @media(min-width:641px){
+  .rental-product-photo>img[data-image-frame]{bottom:max(34px,var(--frame-bottom))}
+  .rental-product-photo>img:not([data-image-frame]){height:calc(100% - 28px);position:absolute;inset:0}
  }
 }
 
@@ -1001,9 +1009,6 @@ body>main.proposal-main{padding-bottom:32px;margin-bottom:0}
 @supports (width:1cqw){
  #products .product-art img[data-image-frame][src$="/media/192817af1c1368c0890367547d7787bd"]{--frame-height:173.54497cqh!important;--frame-bottom:9%!important}
 }
-
-/* Homepage: Fra vårt utvalg uses its own photo component. */
-.rental-product-photo>img[src$="/media/192817af1c1368c0890367547d7787bd"]{transform:scale(1.75);transform-origin:center}
 
 body>footer.site-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 28px;align-items:center;padding-top:32px;padding-bottom:28px}.footer-top{grid-column:1/-1;display:grid;grid-template-columns:1.2fr .8fr 1fr;align-items:start;gap:40px;padding-bottom:28px;border-bottom:1px solid var(--line)}footer .footer-explore,footer .footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:12px;font-size:14px;line-height:1.6}footer .footer-top h2{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;line-height:1.6}footer .footer-contact p{margin:0;font-size:13px;line-height:1.8;color:var(--ink)}footer .footer-contact p span{color:var(--muted)}footer .footer-top a:not(.brand):hover{text-decoration:underline;text-underline-offset:3px}.footer-meta{grid-column:1;grid-row:2;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:11px;color:var(--muted)}footer.site-footer>.customer-links{grid-column:2;grid-row:2;padding:0;gap:10px 18px;font-size:11px}.footer-name{font-size:24px}@media(max-width:900px){.footer-top{grid-template-columns:1fr 1fr;gap:24px}.footer-company{grid-column:1/-1}body>footer.site-footer{grid-template-columns:minmax(0,1fr)}footer.site-footer>.customer-links{grid-column:1;grid-row:3}.footer-meta{grid-column:1;grid-row:2}}@media(max-width:640px){body>footer.site-footer{gap:16px;padding-top:24px;padding-bottom:24px}.footer-top{grid-template-columns:minmax(0,1fr);gap:24px;padding-bottom:22px}.footer-company{grid-column:1}footer .footer-explore,footer .footer-contact{gap:0}footer .footer-top h2{margin-bottom:8px}footer .footer-explore a,footer .footer-contact>a{display:inline-flex;align-items:center;min-height:44px}footer .footer-contact p{width:auto;margin-top:8px}footer.site-footer>.customer-links{gap:10px 16px}.footer-meta{gap:8px 14px}}
 

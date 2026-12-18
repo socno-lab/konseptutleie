@@ -10,7 +10,7 @@
   "sources": {
     "public/addon-model.js": "d72b3e4e1df21673714a74f0a0255572d3552a3ffed292eff1a4d0554e922495",
     "public/addon-purchase-model.js": "2ad057c7debeb6fe820a8af2d2801b4b9ed17f6fc0b326e4d862f75ab60b6423",
-    "public/app.js": "6e47cabfb61344a1bf720dc3b73fa4336a6e07ad87fe0cad477d1d4501a8e992",
+    "public/app.js": "76b66fff2d2ac28304f3b97cd0c2b069392bee1fdd284bf4ab7b897d5b3ffca6",
     "public/business-purchase-model.js": "6cb224c04230df8ec682dd7f2b2b1005c313326cbbef9f19f28e7637833fb071",
     "public/buyout-model.js": "ee22a9cd7f4faa2369599af5948f6c05300978f9cf9960035ab96c83c49e6f58",
     "public/card-favorite-markup.js": "01e2dca55f40694a911eedeb78b2ae51056cf9f0cbea812d09358e516e1e8cbb",
@@ -66,7 +66,7 @@
     "public/header-tools.js": "e10cee1e0ed0462a633fe6336d3e3a703b95fd8f94ca7f240c19b71d9dfc0795",
     "public/home-occasions.js": "6e7986b1f5ffd0d36eff68e10460991773f1b90fbaa2d0f6d406d58e907f751e",
     "public/home-product-copy.js": "74b74f9c61faa531ffe44fcf19054bb6ae4cad9e46d29be8c30799381cdbc94e",
-    "public/home-sections.js": "610996c9ed17e4f932e2eb0833e162cd509160dff385a8b90bb95632e707a91f",
+    "public/home-sections.js": "ad57f9f662ebd0b99a4bf4522febfc66539edea49de7070ba9f80517266d5c08",
     "public/hyggen-photo-parts.js": "6f8dd8b495daa475ab761004d5b576688fd0000850b2095482b498711443bc80",
     "public/icons.js": "ab16a963d4677917f6155fa1c5a5c080c7d8787f5d479d09a9a76b06c3432274",
     "public/image-provenance.js": "8a08d76159d39174de6ba2658c15c18711dc35288a0c3ff74f7e5a37ba55fdb8",
@@ -155,5 +155,5 @@
     "public/wall-model.js": "bdbf573375359d0f08127719d49ce12e80534ee2139a3bab3f8729efc8d247df",
     "public/weekend-rental.js": "5d650c1f38af7850221ed60719b403f31650eef9f9aebdd73cbd5da11bdbc955"
   },
-  "digest": "29cce8a6a746711cc1ce3087068b583f052d5568cfdd6c6409aae133a3e7d172"
+  "digest": "54363438843e1256c502dbfbd49e0704ff664da2a0f3459017d7df4a65d1bcbc"
 }

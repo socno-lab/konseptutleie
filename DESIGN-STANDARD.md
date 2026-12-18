@@ -521,3 +521,7 @@ Eier har godkjent [den publiserte versjonen 7117151](https://github.com/socno-la
 ### Vedlegg i «Få et forslag» · 18. desember 2026
 
 Det frittstående skjemaet på norsk og engelsk har ett valgfritt filfelt etter budsjett. Bruk eksisterende skjemabredde, etikett og hjelpetekst på mobil og desktop. Vis «Fjern vedlegg» kun når en fil er valgt. Produktkurv, hovedmeny og forside beholder gjeldende utforming.
+
+### Felles motivstørrelse på produktkort · 18. desember 2026
+
+Forsiden, leieutvalget og kjøpsutvalget bruker samme motivmål og kategoriregler fra catalog-image-framing.js. Mål selve produktet fra ytterkant til ytterkant, uten tomme bildeflater og diffuse slagskygger. Vanlige bord fyller inntil 84 % av bredden og 60 % av høyden. Ståbord og andre høye motiver fyller inntil 76 % av bredden og 72 % av høyden. Behold proporsjoner og vis hele motivet. På forsiden skal det være minst 34 px fra nederste motivpunkt til kortets bunn når lagerstripen ligger over bildet. På mobil ligger lagerstripen separat. Bruk hele bildet når målene mangler. Ikke legg inn egen zoom basert på filnavn på forsiden.

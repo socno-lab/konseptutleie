@@ -77,3 +77,17 @@ test('library and uploaded three-seaters share the same visible width and baseli
  }
  for(const path of ['/assets/../x.jpg','/assets/hyggen-sand-3.svg','https://example.com/x.jpg','/media/abc','/assets/nonexistent.jpg'])assert.equal(await measureLibraryMotif(path),null);
 });
+
+import {homeProductCards} from '../public/home-sections.js';
+import studio from '../server/catalog-studio-photos.json' with {type:'json'};
+test('home product cards use catalogue frames and preserve unknown photos',()=>{
+ const products=['Sofabord','Ståbord','Bord'].map((name,i)=>({id:String(i),category:'Bord',active:true,name,image:'/media/unknown'+i,...(i<2?{imageBounds:[1024,1024,264,352,760,672]}:{})}));
+ const cards=homeProductCards(products,{home:{products:products.map(p=>p.id)}},()=> '');
+ assert.deepEqual([...cards.matchAll(/data-image-frame="(\w+)"/g)].map(m=>m[1]),['table','tall']);
+ assert.equal((cards.match(/<img /g)||[]).length,3);
+ assert.equal((cards.match(/rental-stock-strip/g)||[]).length,3);
+});
+test('Verticus frame ends at the base of the table above its detached shadow',()=>{
+ const {imageBounds:[,,left,top,right,bottom]}=studio['/media/192817af1c1368c0890367547d7787bd'];
+ assert.ok(left<=358&&right>=664&&top<=214&&bottom>=748&&bottom<=760);
+});
