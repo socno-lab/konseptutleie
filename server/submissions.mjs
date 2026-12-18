@@ -19,6 +19,7 @@ import sharp from 'sharp';
 import {fileURLToPath} from 'node:url';
 import {imageMime} from './images.mjs';
 import nodemailer from 'nodemailer';
+import {cleanImage} from './proposal-upload.mjs';
 import {createHash} from 'node:crypto';
 const fail=(message,status=400)=>Object.assign(Error(message),{status});
 const mailbox='post@konseptuell.no';
@@ -164,7 +165,9 @@ export function createSubmissionSender(env,store,sendOverride){
   try{
    // Read the persisted snapshot before repricing a repeat request. Never rebuild sent mail from a changed catalog.
    if(!input||!/^[a-f0-9-]{36}$/.test(input.id||'')||input.website)throw fail('Last inn skjemaet på nytt.');
-   const fingerprint=submissionFingerprint(input),existing=await store.readEnquiry(input.id);
+   if(context.upload&&input.requestType!=='proposal')throw fail('Ugyldig vedlegg.');
+   const base=submissionFingerprint(input);
+   const fingerprint=context.upload?createHash('sha256').update(base).update(context.upload).digest('hex'):base,existing=await store.readEnquiry(input.id);
    if(existing){
     if(existing.legacy||existing.fingerprint!==fingerprint)throw fail('Referansen er allerede brukt. Kontakt post@konseptuell.no før du sender på nytt.',409);
     void flush();return {ok:true,reference:input.id,receipt:customerReceipt(existing.snapshot)};
@@ -174,7 +177,10 @@ export function createSubmissionSender(env,store,sendOverride){
    const snapshot=value.requestType==='proposal'?createProposalSnapshot(value,input):createEnquirySnapshot(value,input,products,{codes,confirmationLeadDays:context.confirmationLeadDays,verifyDelivery:context.verifyDelivery});
    if(input.language==='en')snapshot.language='en';
    if(newsletter&&input.newsletterConsent===true)snapshot.newsletterConsent={method:'email-confirmation',at:new Date().toISOString(),text:newsletterConsentText};
-   const claim=await store.reserveEnquiry(value.id,fingerprint,snapshot,client,Date.now());
+   const attachment=context.upload?await cleanImage(context.upload):null;
+   if(attachment)snapshot.facts.push(['Vedlegg','1']);
+   const claim=await store.reserveEnquiry(value.id,fingerprint,snapshot,client,Date.now(),attachment);
+   if(claim.uploadFull)throw fail('Opplastingsgrensen er nådd. Send uten vedlegg eller prøv senere.',429);
    if(claim.limited)throw fail('For mange innsendinger. Vent 15 minutter eller kontakt post@konseptuell.no.',429);
    if(claim.conflict)throw fail('Denne referansen er allerede brukt av en annen forespørsel.',409);
    void flush();return {ok:true,reference:value.id,receipt:customerReceipt(claim.snapshot||snapshot)};

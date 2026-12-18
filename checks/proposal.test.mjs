@@ -77,7 +77,7 @@ test('English preference follows storefront pages but never enters stock or admi
    const html=await page.text();
    assert.match(html,/<html lang="en"/,path);
    assert.match(html,/class="language-link"[^>]*hreflang="nb"/,path);
-   assert.match(html,/src="\/en\/language.js\?v=copyreview1"/,path);
+   assert.match(html,/src="\/en\/language.js\?v=attachmentprivacy1"/,path);
   }
   for(const path of ['/styling/index.html','/admin/login']){
    const page=await fetch(base+path,{headers:{cookie}});
@@ -87,4 +87,52 @@ test('English preference follows storefront pages but never enters stock or admi
   assert.match(reset.headers.get('set-cookie'),/Max-Age=0/);
   assert.match(await reset.text(),/<html lang="nb"/);
  }finally{await new Promise(resolve=>server.close(resolve));}
+});
+
+import sharp from 'sharp';
+import {createUploadGate,cleanImage} from '../server/proposal-upload.mjs';
+test('private proposal upload is normalized, deduplicated and never mailed',async t=>{
+ const store=Object.assign(await memoryStore(),outbox()),mail=[];
+ const reserve=store.reserveEnquiry.bind(store);
+ let image;
+ store.reserveEnquiry=async(...args)=>{image=args[5];return reserve(...args);};
+ store.proposalAttachment=async id=>id===sample().id?image:null;
+ store.session=async()=>true;
+ const origin='http://localhost',server=createServer({store,origin,secureCookies:false,env:{SMTP_PASS:'test'},sendMail:async m=>{mail.push(m);return {accepted:[m.to]};}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ t.after(()=>server.close());
+ const base='http://127.0.0.1:'+server.address().port;
+ const meta=Buffer.from(JSON.stringify(sample()));
+ const png=await sharp({create:{width:50,height:30,channels:3,background:'red'}}).png().toBuffer();
+ const post=(file,url=origin)=>fetch(base+'/api/proposal-upload',{method:'POST',headers:{origin:url,'content-type':'application/octet-stream','x-proposal-length':String(meta.length)},body:Buffer.concat([meta,file])});
+ assert.equal((await post(png,'https://example.invalid')).status,403);
+ assert.equal((await post(Buffer.from('%PDF-1.7'))).status,422);
+ assert.equal(store.rows.size,0);
+ for(let i=0;i<2;i++)assert.equal((await post(png)).status,200);
+ assert.equal((await post(image)).status,409);
+ await settle(store);
+ assert.equal(mail.length,2);
+ assert.equal((await sharp(image).metadata()).format,'jpeg');
+ assert.ok(!JSON.stringify(mail).includes(image.toString('base64')));
+ assert.ok(!JSON.stringify(store.rows.get(sample().id)).includes('Buffer'));
+ const url=base+'/api/admin/enquiries/'+sample().id+'/attachment';
+ assert.equal((await fetch(url)).status,401);
+ const download=await fetch(url,{headers:{cookie:'konsept_session_mfa='+'a'.repeat(43)}});
+ assert.equal(download.status,200);
+ assert.match(download.headers.get('cache-control'),/no-store/);
+ assert.deepEqual(Buffer.from(await download.arrayBuffer()),image);
+ for(const lang of ['nb','en']){
+  const html=await (await fetch(base+'/tilpasset-foresporsel.html?lang='+lang)).text();
+  assert.ok(html.includes(lang==='en'?'Attachment (optional)':'Vedlegg (valgfritt)'));
+ }
+ for(const name of ['pdf.min.mjs','pdf.worker.min.mjs']){
+  const res=await fetch(base+'/proposal-pdf/'+name);assert.equal(res.status,200);await res.arrayBuffer();
+ }
+});
+test('upload limits include rejected attempts and block oversized bodies before streaming',async()=>{
+ const gate=createUploadGate(),req={headers:{'content-type':'application/octet-stream','content-length':'5300000','x-proposal-length':'100'}};
+ for(let i=0;i<6;i++)await assert.rejects(gate(req,'peer'),{status:413});
+ await assert.rejects(gate(req,'peer'),{status:429});
+ await assert.rejects(gate({headers:{...req.headers,'transfer-encoding':'chunked'}},'other'),{status:415});
+ await assert.rejects(cleanImage(Buffer.from([255,216,255])),{status:422});
 });

@@ -64,3 +64,11 @@ Send bare adressen for transporten som faktisk skal prisberegnes. Egen henting o
 ## Frivillige utkast og obligatorisk adresse · 16. desember 2026
 
 Krev komplett fakturaadresse i handlekurven ved både kjøp og leie, også når kunden henter selv. Dette er virksomhetens valg for senere fakturering og bokføring. Behold begrensningen på fraktoppslag. Lagre kontaktopplysninger, adresser og kundens fritekst i skjemautkast kun på uttrykkelig forespørsel i den aktuelle fanen. Ved tilbaketrekking skal disse feltene fjernes fra utkastet uten at kunden mister teksten i det åpne skjemaet. Ikke overfør kontaktinformasjon mellom skjemaer. Prisforklaringen huskes bare i fanen. Kontroller både gammel lagring, avkryssing, fjerning av kryss og gjenåpning ved endring.
+
+## Vedlegg til «Få et forslag»
+
+Kun det frittstående skjemaet bruker POST /api/proposal-upload. Krev korrekt Origin, fast innholdslengde, inntil 90 000 byte skjemadata og én bildefil på maks 5 MiB. PDF på opptil fem sider konverteres i nettleseren med lokal PDF.js. Serveren aksepterer bare JPEG og PNG som kan dekodes innenfor grensene på 24 megapiksler og 12 000 piksler per side. Lagre kun nykodet JPEG uten originalnavn og metadata. Ingen binærdata i e-post, kvitteringer, utkast eller logger.
+
+Per prosess tillates to samtidige opplastinger, én per tilkoblingsadresse. Inntil seks forsøk per adresse på 15 minutter og 30 totalt på én time. Avbryt lesingen etter 20 sekunder. Delt proxy kan gi delt kvote. Ikke stol på avsenderstyrte videresendingshoder. Kontroller før produksjon at proxyen begrenser trafikk og forespørselsstørrelse før bufring, tillater gyldige opplastinger og bevarer Content-Length. Applikasjonen alene begrenser ikke innkommende trafikk til leverandøren.
+
+MySQL lagrer vedlegg, henvendelse og e-postkø i samme transaksjon. Grensen er 25 MiB nykodede bilder siste døgn og 250 MiB totalt. Bare innlogget administrator kan laste ned bildekopien de første 30 dagene. Sletting følger ku_enquiries med ON DELETE CASCADE ved ordinær opprydding. Kontroller nedlasting, duplikater, avvisning, kvoter og sletting med checks/proposal.test.mjs og checks/security-store-mysql.test.mjs i isolert miljø.

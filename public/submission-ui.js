@@ -4,21 +4,31 @@ import {receiptEntries,receiptFacts,deliveryReceiptLine,receiptGroupLabel} from 
 import {acceptedEnquiryTerms} from './enquiry-terms.js?v=launch20261024';
 import {newsletterConsentText} from './newsletter-consent.js';
 const submissions=new WeakMap();
-export async function submitEnquiry(form,{kind,basket,customRequest=false,requestType='',language='',lines,businessChoices={},packageGroups=[],cartLinks={},purchaseSofas=[],rentalSofas=[],deliveryToken='',discountCode=''}){
+export async function submitEnquiry(form,{attachment,kind,basket,customRequest=false,requestType='',language='',lines,businessChoices={},packageGroups=[],cartLinks={},purchaseSofas=[],rentalSofas=[],deliveryToken='',discountCode=''}){
  const fields=Object.fromEntries(new FormData(form)),payload={kind,name:fields.name||'',email:fields.email||'',terms:acceptedEnquiryTerms(fields),website:fields.website||'',basket,purchaseSofas,rentalSofas,customRequest,businessChoices,packageGroups,cartLinks,details:{phone:fields.phone||'',company:fields.company||'',address:fields.address||'',deliveryAddress:fields.deliveryAddress||'',pickupAddress:fields.pickupAddress||'',notes:fields.notes||'',occasion:fields.occasion||'',delivery:fields.delivery||fields.shipping||'',start:fields.start||'',end:fields.end||'',deliveryDate:fields.deliveryDate||'',pickupDate:fields.pickupDate||'',stylist:fields.stylist||'',stylingNotes:fields.stylingNotes||'',customRequest:fields.customRequest||'',deliveryToken,discountCode}};
  if(document.documentElement?.lang==='en')payload.language='en';
  if(fields.newsletterConsent==='yes')payload.newsletterConsent=true;
  if(requestType==='proposal'){payload.requestType='proposal';if(language==='en'){payload.language='en';payload.details.guests=fields.guests||'';}payload.details.period=fields.period||'';payload.details.place=fields.place||'';payload.details.budget=fields.budget||'';}
- const signature=JSON.stringify({...payload,details:{...payload.details,deliveryToken:''}}).replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g,'[tidspunkt]');
+ const signature=JSON.stringify({...payload,attachmentDigest:attachment?.digest,details:{...payload.details,deliveryToken:''}}).replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g,'[tidspunkt]');
  let record=submissions.get(form);if(!record||record.signature!==signature){const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(signature)))].map(b=>b.toString(16).padStart(2,'0')).join('');let saved;try{saved=JSON.parse(sessionStorage.getItem('konsept-enquiry-'+kind)||'null');}catch{}record={signature,id:saved?.digest===digest?saved.id:crypto.randomUUID(),payload};try{sessionStorage.setItem('konsept-enquiry-'+kind,JSON.stringify({digest,id:record.id}));}catch{}submissions.set(form,record);}
  if(record.result)return record.result;
  if(record.busy)throw Error('Forespørselen sendes allerede. Vent på bekreftelsen.');
  record.busy=true;
  try{
   let result;
-  const body=JSON.stringify({...record.payload,id:record.id});
+  const json=JSON.stringify({...record.payload,id:record.id});
+  const headers={'Content-Type':'application/json','Accept':'application/json'};
+  let body=json;
+  if(attachment){
+   const prefix=new TextEncoder().encode(json);
+   headers['Content-Type']='application/octet-stream';
+   headers['X-Proposal-Length']=String(prefix.length);
+   body=new Blob([prefix,attachment.blob]);
+  }
   for(let attempt=0;attempt<2;attempt++){
-   const response=await fetch('/api/submissions',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body,signal:AbortSignal.timeout(25000)});
+   const response=await fetch(attachment?'/api/proposal-upload':'/api/submissions',{method:'POST',headers,body,signal:AbortSignal.timeout(25000)});
+   if(attachment&&[413,415,422,429].includes(response.status)&&document.documentElement.lang==='en')
+    throw Error(response.status===429?'Too many requests. Please try again later or remove the attachment.':'Unable to read this attachment. Choose another file or remove it.');
    const text=await response.text();
    try{result=JSON.parse(text);}catch{
     // A hosting restart/proxy can return HTML or no body. Reuse the same id,

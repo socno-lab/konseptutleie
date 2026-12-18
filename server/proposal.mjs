@@ -20,7 +20,7 @@ export function createProposalSnapshot(value,input,now=new Date()){
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function proposalEmail(request,audience='customer'){
  if(request.language==='en'&&audience==='customer'){
-  const labels={'Hva trenger du?':'Your brief','Dato eller periode':'Event dates','Sted':'Venue or city','Budsjett':'Budget','Antall gjester':'Guest count'};
+  const labels={'Vedlegg':'Attachment','Hva trenger du?':'Your brief','Dato eller periode':'Event dates','Sted':'Venue or city','Budsjett':'Budget','Antall gjester':'Guest count'};
   const facts=request.facts.map(([label,value])=>[labels[label]||label,value==='Ikke bestemt ennå'?'To be confirmed':value]);
   const subject='We have received your event enquiry · '+request.id;
   const lines=['Hello '+request.name+',','Thank you for your enquiry. We will review your brief and usually reply within one working day.','Reference: '+request.id,...facts.map(([k,v])=>k+': '+v),'You can reply to this email to add details.','Kind regards,','Konseptuell'];

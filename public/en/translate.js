@@ -1,4 +1,4 @@
-import {dictionary} from './dictionary.js?v=copyreview1';
+import {dictionary} from './dictionary.js?v=attachmentprivacy1';
 
 const terms = {
  'til leie':'for hire','varer':'items','vare':'item','nye varer på bestilling':'new items to order',

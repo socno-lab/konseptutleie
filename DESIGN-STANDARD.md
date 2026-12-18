@@ -517,3 +517,7 @@ Eier har godkjent [den publiserte versjonen 7117151](https://github.com/socno-la
 - Over 640 px beholdes logo med slagord, 20 px flagg og 22 px ikoner på samme midtlinje. Bakgrunnen rundt flaggene følger toppfeltet ved alle bredder.
 - Kontroller mot referansen ved 320, 360, 390, 430, 1280 og 1440 px, på norsk og engelsk. Kontroller handlekurv både som lenke og knapp. Sammenlign den konkrete visningen før en godkjent endring av referansen.
 - Presentasjonskontrollen omfatter nå også stilarkene for språkvalg, navigasjon, toppfelt og slagord. Språkinnhold og produktdata kan oppdateres uten å endre designreferansen.
+
+### Vedlegg i «Få et forslag» · 18. desember 2026
+
+Det frittstående skjemaet på norsk og engelsk har ett valgfritt filfelt etter budsjett. Bruk eksisterende skjemabredde, etikett og hjelpetekst på mobil og desktop. Vis «Fjern vedlegg» kun når en fil er valgt. Produktkurv, hovedmeny og forside beholder gjeldende utforming.

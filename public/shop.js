@@ -11,13 +11,13 @@ import {saleQuantityControl as quantityControl,purchaseInitialSelection,purchase
 import {readInitialCatalog} from './catalog-card-markup.js?v=images20261215joins2';
 import {mountEnquiryFlow} from './enquiry-flow.js?v=utkast20261216';
 import {mountEnquiryProductVisit} from './enquiry-product-visit.js?v=kjopstur20261206';
-import './customer-info.js?v=utkast20261216';
+import './customer-info.js?v=attachmentprivacy1';
 import {mountSubmitSummary} from './enquiry-submit-summary.js?v=transportreceipt20261122';
 import {catalogMetadata} from './catalog-seo.js';
 import {syncCatalogSchema} from './sync-schema.js';
 import {mountCatalogPagination} from './catalog-pagination.js?v=schema20261216';
 import {responsiveImageAttributes} from './media-image.js?v=launch20261024';
-import {submitEnquiry,showEnquiryConfirmation} from './submission-ui.js?v=personvern20261214';
+import {submitEnquiry,showEnquiryConfirmation} from './submission-ui.js?v=attachment1';
 import {categoryLabel,configureSiteSettings} from './site-settings.js?v=produktvalg2';
 import {isProductPage,productLink,navigateProduct,selectPageProduct,showSurface,closeSurface,installProductLinks,restoreCatalogPosition,productPageError} from './product-pages.js?v=utkast20261216';
 import {sofaLayoutError} from './sofa-layout.js?v=launch20261024';

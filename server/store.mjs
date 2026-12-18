@@ -53,6 +53,7 @@ export function createMysqlStore(env,seed){
     'CREATE TABLE IF NOT EXISTS ku_enquiries (id CHAR(36) PRIMARY KEY, fingerprint CHAR(64) NOT NULL, body LONGTEXT NOT NULL, created_at BIGINT NOT NULL, INDEX(created_at))',
     "CREATE TABLE IF NOT EXISTS ku_offer_access (order_id CHAR(36) NOT NULL,offer_id CHAR(36) NOT NULL,kind VARCHAR(8) NOT NULL,expires BIGINT NOT NULL,token_hash CHAR(64) NOT NULL UNIQUE,PRIMARY KEY(order_id,kind),FOREIGN KEY(order_id) REFERENCES ku_workflow(id) ON DELETE CASCADE)",
     "CREATE TABLE IF NOT EXISTS ku_offer_mail_secret (message_id CHAR(36) PRIMARY KEY,token CHAR(43) NOT NULL,FOREIGN KEY(message_id) REFERENCES ku_enquiries(id) ON DELETE CASCADE)",
+    'CREATE TABLE IF NOT EXISTS ku_proposal_attachments (id CHAR(36) PRIMARY KEY, image MEDIUMBLOB NOT NULL, size_bytes INT UNSIGNED NOT NULL, created_at BIGINT NOT NULL, INDEX(created_at), FOREIGN KEY(id) REFERENCES ku_enquiries(id) ON DELETE CASCADE)',
     'CREATE TABLE IF NOT EXISTS ku_offer_mail_secret_v2 (message_id CHAR(36) PRIMARY KEY,ciphertext VARCHAR(128) NOT NULL,expires BIGINT NOT NULL,FOREIGN KEY(message_id) REFERENCES ku_enquiries(id) ON DELETE CASCADE)',
     "CREATE TABLE IF NOT EXISTS ku_enquiry_mail (submission_id CHAR(36) NOT NULL, channel VARCHAR(12) NOT NULL, status VARCHAR(16) NOT NULL DEFAULT 'pending', attempts INT NOT NULL DEFAULT 0, next_at BIGINT NOT NULL, lease_until BIGINT NOT NULL DEFAULT 0, PRIMARY KEY(submission_id,channel), INDEX(status,next_at))",
     'CREATE TABLE IF NOT EXISTS ku_submissions (id CHAR(36) PRIMARY KEY, fingerprint CHAR(64) NOT NULL, status VARCHAR(16) NOT NULL, created_at BIGINT NOT NULL, INDEX(created_at))',
@@ -198,7 +199,15 @@ export function createMysqlStore(env,seed){
    const [[legacy]]=await query('SELECT fingerprint,status FROM ku_submissions WHERE id=?',[id]);
    return legacy?{legacy:true,status:legacy.status}:null;
   },
-  async reserveEnquiry(id,fingerprint,snapshot,client,now){
+  async proposalAttachment(id){
+   const [[row]]=await query('SELECT image FROM ku_proposal_attachments WHERE id=? AND created_at>?',[id,Date.now()-30*86400000]);
+   return row?.image;
+  },
+  async proposalAttachmentIds(){
+   const [rows]=await query('SELECT id FROM ku_proposal_attachments WHERE created_at>?',[Date.now()-30*86400000]);
+   return rows.map(row=>row.id);
+  },
+  async reserveEnquiry(id,fingerprint,snapshot,client,now,attachment){
    await init();const connection=await pool.getConnection();
    try{await connection.beginTransaction();
     for(const [bucket,ms,max] of [['global-hour',3600000,30],['global-day',86400000,100],['client-'+client,900000,3]]){
@@ -214,6 +223,14 @@ export function createMysqlStore(env,seed){
      await connection.execute('UPDATE ku_submission_limits SET attempts=?,reset_at=? WHERE bucket=?',[count+1,until,bucket]);
     }
     await connection.execute('INSERT INTO ku_enquiries(id,fingerprint,body,created_at) VALUES (?,?,?,?)',[id,fingerprint,JSON.stringify(snapshot),now]);
+    if(attachment){
+     // Global submission bucket above serializes this check and insert.
+     const [[usage]]=await connection.execute('SELECT SUM(size_bytes) AS total,SUM(IF(created_at>?,size_bytes,0)) AS recent FROM ku_proposal_attachments',[now-86400000]);
+     if(Number(usage.total)+attachment.length>250*1024*1024||Number(usage.recent)+attachment.length>25*1024*1024){
+      await connection.rollback();return {uploadFull:true};
+     }
+     await connection.execute('INSERT INTO ku_proposal_attachments VALUES (?,?,?,?)',[id,attachment,attachment.length,now]);
+    }
     if(snapshot.acquisition==='mixed')await connection.execute('INSERT INTO ku_manual_enquiries(id,email,received_at) VALUES (?,?,?)',[id,snapshot.email,now]);
     if(rentalWorkflowSource(snapshot)||purchaseSource(snapshot))await connection.execute('INSERT IGNORE INTO ku_workflow(id,body) VALUES (?,?)',[id,JSON.stringify(workflowRecord(snapshot))]);
     for(const channel of ['internal','customer'])await connection.execute("INSERT INTO ku_enquiry_mail(submission_id,channel,next_at) VALUES (?,?,?)",[id,channel,now]);

@@ -1,5 +1,6 @@
+import {fileError,prepareAttachment} from './proposal-attachment.js?v=1';
 import {proposalInitialValues} from './proposal-draft.js';
-import {submitEnquiry} from './submission-ui.js?v=personvern20261214';
+import {submitEnquiry} from './submission-ui.js?v=attachment1';
 const form=document.getElementById('proposalForm'),main=document.getElementById('proposalMain'),status=document.getElementById('proposalStatus');
 try{sessionStorage.removeItem('konsept-proposal-draft-v1');}catch{}
 const fields=['customRequest','period','place','budget','name','email','phone','company'];
@@ -14,6 +15,13 @@ if(count){try{const saved=JSON.parse(sessionStorage.getItem('konsept-custom-requ
  try{sessionStorage.setItem('konsept-custom-request-v1',JSON.stringify({active:false,preset:true,text:typeof custom.text==='string'?custom.text:''}));}catch{}
  const badge=document.getElementById('count');if(badge)badge.textContent='0';
  document.getElementById('openCart')?.addEventListener('click',()=>main.scrollIntoView({behavior:'smooth'}));
+ const file=document.getElementById('proposalFile'),clear=document.getElementById('clearFile');
+ file.addEventListener('change',()=>{
+  clear.hidden=!file.files.length;
+  file.setCustomValidity(fileError(file.files[0]));
+  file.reportValidity();
+ });
+ clear.onclick=()=>{file.value='';file.setCustomValidity('');clear.hidden=true;status.textContent='';file.focus();};
  let busy=false;
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(busy)return;
@@ -21,7 +29,9 @@ if(count){try{const saved=JSON.parse(sessionStorage.getItem('konsept-custom-requ
   for(const field of [need,place]){field.setCustomValidity(field.value.trim()?'':'Fyll ut dette feltet.');if(!field.reportValidity())return;}
   busy=true;const button=form.querySelector('[type="submit"]');button.disabled=true;main.setAttribute('aria-busy','true');status.textContent='Sender forespørselen …';
   try{
-   const result=await submitEnquiry(form,{kind:'rental',basket:{},customRequest:true,requestType:'proposal'});
+   file.disabled=clear.disabled=true;
+   const attachment=await prepareAttachment(file.files[0]);
+   const result=await submitEnquiry(form,{attachment,kind:'rental',basket:{},customRequest:true,requestType:'proposal'});
    if(result.receipt?.acquisition!=='proposal')throw Error('Kunne ikke bekrefte forespørselen. Kontakt post@konseptuell.no.');
    try{sessionStorage.removeItem('konsept-custom-request-v1');}catch{}
    const email=form.elements.namedItem('email').value;
@@ -30,10 +40,10 @@ if(count){try{const saved=JSON.parse(sessionStorage.getItem('konsept-custom-requ
    add('p','FORESPØRSEL MOTTATT').className='eyebrow';const title=add('h1','Takk for forespørselen din!');title.tabIndex=-1;
    add('p','Forespørselen er registrert. En kopi sendes til '+email+'. Vi svarer normalt innen én virkedag.');
    add('p','Referanse: '+result.reference).className='hint';add('h2','Dette har du sendt inn');
-   const list=add('dl','');for(const [label,value] of result.receipt.facts||[]){add('dt',label,list);add('dd',value,list);}
+   const list=add('dl','');for(const [label,value] of result.receipt.facts||[]){add('dt',label==='Vedlegg'&&document.documentElement.lang==='en'?'Attachment':label,list);add('dd',value,list);}
    add('p','Vi tar kontakt for å avklare behovet og sette sammen et forslag. Pris og tilgjengelighet avklares i tilbudet. Forespørselen er uforpliktende, og du skal ikke betale noe nå.');
    const back=add('a','Se produkter');back.className='button dark';back.href='/utvalg.html?bruk=alle';document.title='Forespørsel mottatt | Konseptuell';title.focus();window.scrollTo({top:0});
-  }catch(error){status.textContent=error.message.replace('Kurven er beholdt','Opplysningene er beholdt');}finally{busy=false;button.disabled=false;main.removeAttribute('aria-busy');}
+  }catch(error){status.textContent=error.message.replace('Kurven er beholdt','Opplysningene er beholdt');}finally{file.disabled=clear.disabled=false;busy=false;button.disabled=false;main.removeAttribute('aria-busy');}
  });
  for(const field of [form.elements.namedItem('customRequest'),form.elements.namedItem('place')])field.addEventListener('input',()=>field.setCustomValidity(''));
 }

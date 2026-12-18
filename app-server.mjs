@@ -98,7 +98,9 @@ const error=(message,status=400)=>Object.assign(Error(message),{status});
 async function bytes(req,max){if(Number(req.headers['content-length'])>max)throw error('Filen eller forespørselen er for stor.',413);let length=0,large=false;const chunks=[];for await(const chunk of req){length+=chunk.length;if(length>max){large=true;chunks.length=0;}else if(!large)chunks.push(chunk);}if(large)throw error('Filen eller forespørselen er for stor.',413);return Buffer.concat(chunks);}
 async function json(req,max=1500000){if(!req.headers['content-type']?.startsWith('application/json'))throw error('Forventet JSON.',415);try{const value=JSON.parse((await bytes(req,max)).toString('utf8'));if(!value||typeof value!=='object'||Array.isArray(value))throw error('Forventet et JSON-objekt.');return value;}catch(e){if(e.status)throw e;throw error('Ugyldige data.');}}
 
+import {createUploadGate} from './server/proposal-upload.mjs';
 export function createServer(options={}){
+ const receiveProposal=createUploadGate(),pdfScripts=new Map();
  const env=options.env||process.env,store=options.store||createMysqlStore(env,seed);
  const origin=options.origin||env.APP_ORIGIN||'https://blueviolet-ant-597153.hostingersite.com';
  // Only the configured HTTPS origin opts in; do not impose HTTPS on local HTTP previews or unrelated subdomains.
@@ -149,7 +151,7 @@ export function createServer(options={}){
    if(pathname==='/index.html'&&['GET','HEAD'].includes(req.method))return send(308,'','text/plain',{Location:'/'+url.search});
    if(['GET','HEAD'].includes(req.method)&&hosts.includes('konseptuell.no')&&req.headers['x-forwarded-proto']==='http')return send(308,'','text/plain',{Location:'https://konseptuell.no'+url.pathname+url.search});
    if(pathname==='/robots.txt'&&['GET','HEAD'].includes(req.method))return send(200,robots(indexing));
-   if(pathname.startsWith('/api/')||pathname==='/mcp'){
+   if(pathname.startsWith('/api/')||pathname.startsWith('/proposal-pdf/')||pathname==='/mcp'){
     const guard=pathname.startsWith('/api/styling/')||pathname.startsWith('/api/admin/')?enterInternalRequest:enterRequest;
     const release=guard(digest(String(req.socket.remoteAddress||'shared')));
     if(!release)return out(429,{error:'For mange forespørsler. Vent litt og prøv igjen.'},{'Retry-After':'60'});
@@ -180,6 +182,18 @@ export function createServer(options={}){
    }
    if(pathname.startsWith('/api/styling/'))return await stylingApi({req,route:pathname.slice('/api/styling/'.length),store,origin,secure,authenticated,json,out,invalidatePublic,returnMail:submissions,sendInvitation:adminCodes.sendStylistInvitation});
    if(pathname==='/styling/index.html' && ['GET','HEAD'].includes(req.method))return send(200,await readFile(path.join(root,'server/templates/styling.html')),'text/html; charset=utf-8',{'Permissions-Policy':'camera=(self), microphone=(), geolocation=()'});
+   if(['GET','HEAD'].includes(req.method)&&['/proposal-pdf/pdf.min.mjs','/proposal-pdf/pdf.worker.min.mjs'].includes(pathname)){
+    if(!pdfScripts.has(pathname))pdfScripts.set(pathname,readFile(path.join(root,'node_modules/pdfjs-dist/legacy/build',path.basename(pathname))).catch(e=>{pdfScripts.delete(pathname);throw e;}));
+    return send(200,await pdfScripts.get(pathname),'text/javascript; charset=utf-8',{'Cache-Control':'public, max-age=86400'});
+   }
+   if(pathname==='/api/proposal-upload'){
+    if(req.method!=='POST')return out(405,{error:'Metoden støttes ikke.'});
+    if(req.headers.origin!==origin)return out(403,{error:'Last inn siden på nytt.'});
+    if(!submissions.enabled)return out(503,{error:'Innsending er ikke tilgjengelig.'});
+    const peer=digest(String(req.socket.remoteAddress||'shared'));
+    const result=await receiveProposal(req,peer,(input,upload)=>submissions.submit(input,[],peer,{upload}));
+    return out(200,result);
+   }
    if(pathname==='/api/submissions'){
     if(req.method==='GET')return out(200,{enabled:submissions.enabled,...(submissions.newsletterEnabled?{newsletterEnabled:true}:{})},{'Cache-Control':'no-store'});
     if(req.method!=='POST')return out(405,{error:'Metoden støttes ikke.'});
@@ -297,6 +311,12 @@ export function createServer(options={}){
      if(req.method==='GET')return out(200,{templates:await store.projectTemplates()});
      if(req.method==='POST'){await store.saveProjectTemplate(await json(req,2000));return out(201,{ok:true});}
     }
+    const attachment=pathname.match(/^\/api\/admin\/enquiries\/([a-f0-9-]{36})\/attachment$/);
+    if(attachment&&req.method==='GET'){
+     const image=await store.proposalAttachment(attachment[1]);
+     if(!image)return out(404,{error:'Vedlegget er ikke tilgjengelig.'});
+     return send(200,image,'image/jpeg',{'Content-Disposition':'attachment; filename="vedlegg-'+attachment[1]+'.jpg"','Cache-Control':'private, no-store','Cross-Origin-Resource-Policy':'same-origin'});
+    }
     const projectFile=pathname.match(/^\/api\/admin\/enquiries\/([a-f0-9-]{36})\/(images)(?:\/([a-f0-9-]{36}))?$/);
     if(projectFile){
      const [,order,kind,id]=projectFile;
@@ -305,6 +325,8 @@ export function createServer(options={}){
     }
     if(pathname==='/api/admin/enquiries'&&req.method==='GET'){
      const [records,mail,archives,catalog]=await Promise.all([store.workflowRecords(),store.enquiryMailStatus(),store.warehouseArchiveIndex(),readCatalog()]);
+     const attachments=new Set(await store.proposalAttachmentIds?.());
+     for(const r of records)if(attachments.has(r.id))r.hasProposalAttachment=true;
      const progress=await store.rentalJobProgress?.(records);
      for(const r of records)if(progress?.has(r.id))r.jobProgress=progress.get(r.id);
      const index=new Map(archives.map(a=>[a.id,a]));
@@ -508,7 +530,7 @@ export function createServer(options={}){
    if(['/en','/en/','/en/index.html'].includes(pathname)&&['GET','HEAD'].includes(req.method)){
     return send(301,'','text/plain',{Location:englishEventPath});
    }
-   if(pathname==='/tilpasset-foresporsel.html'&&['GET','HEAD'].includes(req.method))return send(200,initialSiteData(proposalPageHtml(await readHtmlTemplate('index.html')),await readPublicCatalog()),'text/html; charset=utf-8',{'X-Robots-Tag':'noindex, nofollow, noarchive'});
+   if(pathname==='/tilpasset-foresporsel.html'&&['GET','HEAD'].includes(req.method))return send(200,initialSiteData(proposalPageHtml(await readHtmlTemplate('index.html'),language==='en'),await readPublicCatalog()),'text/html; charset=utf-8',{'X-Robots-Tag':'noindex, nofollow, noarchive'});
    if(pathname==='/foresporsel.html'&&['GET','HEAD'].includes(req.method)){const mode=url.searchParams.get('type')==='kjop'?'buy':'rent';return send(200,initialSiteData(enquiryPageHtml(await readHtmlTemplate(mode==='buy'?'kjop.html':'utvalg.html'),mode,url.searchParams.has('kurvforsok')),await readPublicCatalog()),'text/html; charset=utf-8',{'X-Robots-Tag':'noindex, nofollow, noarchive'});}
    if(pathname==='/om-oss.html'&&['GET','HEAD'].includes(req.method))return send(308,'','text/plain',{Location:'/om-oss'});
    if(pathname==='/leieprodukt.html'&&url.searchParams.get('produkt')===retiredOakTableId){url.searchParams.set('produkt',oakTableId);return send(301,'','text/plain',{Location:url.pathname+url.search});}
@@ -535,6 +557,7 @@ export function createServer(options={}){
    return send(200,await readFile(target),type,pathname.startsWith('/admin/')||path.extname(target)==='.html'?{}:{'Cache-Control':pathname.startsWith('/fonts/')&&path.extname(target)==='.woff2'?'public, max-age=31536000, immutable':'public, max-age=3600'});
   }catch(e){
    if(e.code==='ENOENT'||e.code==='EISDIR')return /\.(?:html)?$/.test(pathname)||!path.extname(pathname)?await missing():send(404,'Fant ikke filen.');
+   if(pathname==='/api/proposal-upload'&&!req.complete)res.setHeader('Connection','close');
    if(e.status)return out(e.status,{error:e.message,...(e.code==='ADMIN_CODE_WAIT'?{code:e.code}:{})},e.retryAfter?{'Retry-After':String(e.retryAfter)}:{});
    if(e.message&&/^Ugyldig|^Katalogen|^Et bildevegg|^Rammene|^Bildeveggoppsett|^Objekt|^En modul|^Oppgi|^Pakker|^Anbefalinger|^Tilvalg|^Priser|^Prisen|^En pakke|^Utilgjengelig|^Bildelenken|^Bruk en/.test(e.message))return out(400,{error:e.message});
    console.error('Admin/katalog: '+(e.code||e.name||'serverfeil'));return out(503,{error:'Kunne ikke kontakte lagringen. Kontroller databaseinnstillinger eller prøv igjen.'});
