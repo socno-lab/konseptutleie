@@ -91,3 +91,18 @@ test('Verticus frame ends at the base of the table above its detached shadow',()
  const {imageBounds:[,,left,top,right,bottom]}=studio['/media/192817af1c1368c0890367547d7787bd'];
  assert.ok(left<=358&&right>=664&&top<=214&&bottom>=748&&bottom<=760);
 });
+
+import reviewed from '../server/reviewed-image-bounds.json' with {type:'json'};
+test('reviewed photographs have valid source coordinates and fit the card and detail layouts',()=>{
+ for(const [src,bounds] of Object.entries({...reviewed,...Object.fromEntries(Object.values(studio).map(v=>[v.image,v.imageBounds]))})){
+  const [w,h,l,t,r,b]=bounds;
+  assert.ok(bounds.every(Number.isFinite)&&l>=0&&t>=0&&l<r&&t<b&&r<=w&&b<=h,src);
+  for(const [category,name] of [['Bord','Bord'],['Stoler','Stol'],['Hyller','Hylle'],['Tepper','Teppe'],['Belysning','Lampe']]){
+   const f=catalogImageFrame({category,name,image:src,imageBounds:bounds});
+   for(const [width,height] of [[137,137],[365,304],[288,228],[604,430]]){
+    const scale=Math.min(width*f.width,height*f.height)/100/w;
+    assert.ok((r-l)*scale<=width && (b-t)*scale<=height*(1-f.bottom/100),src);
+   }
+  }
+ }
+});

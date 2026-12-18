@@ -18,3 +18,13 @@
   }
  }
 }
+/* Wavy has a screen capture header above the table. Keep the original for zoom. */
+img[data-image-frame][src="/media/0669ff2ac14abfb938c06a4af3d07675"],
+[data-frame-source="/media/0669ff2ac14abfb938c06a4af3d07675"]>img:not([data-other-photo]){
+ clip-path:inset(5% 0 0);
+}
+/* Exclude isolated background marks outside the actual rug and lamp. */
+img[data-image-frame][src$="/jakobsdals-fioro-teppe-elfenben-60-90-cm.webp"],
+[data-frame-source$="/jakobsdals-fioro-teppe-elfenben-60-90-cm.webp"]>img:not([data-other-photo]){clip-path:inset(0 24% 0 0)}
+img[data-image-frame][src$="/hubsch-mush-bordlampe-tall-sand.webp"],
+[data-frame-source$="/hubsch-mush-bordlampe-tall-sand.webp"]>img:not([data-other-photo]){clip-path:inset(0 0 0 40%)}

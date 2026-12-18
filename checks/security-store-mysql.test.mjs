@@ -15,6 +15,16 @@ test('isolated MySQL: account revocation, manual follow-up, consent and audit re
  const db=await mysql.createConnection({host:env.DB_HOST,port:Number(env.DB_PORT),user:env.DB_USER,password:env.DB_PASSWORD,database});
  try{
   await store.init();
+  // Reviewed framing belongs to a source, even when the product is kept and its image replaced.
+  const [[original]]=await db.query('SELECT body FROM ku_catalog WHERE id=1');
+  const frameSource='/media/0669ff2ac14abfb938c06a4af3d07675';
+  const photoProduct={id:'reviewed-table',name:'Wavy',category:'Bord',active:true};
+  for(const image of [frameSource,'/media/ffffffffffffffffffffffffffffffff']){
+   await db.execute('UPDATE ku_catalog SET body=? WHERE id=1',[JSON.stringify([{...photoProduct,image}])]);
+   const placed=(await store.readCatalog()).products.find(p=>p.id===photoProduct.id);
+   assert.deepEqual(placed.imageBounds,image===frameSource?[289,459,27,63,277,453]:undefined);
+  }
+  await db.execute('UPDATE ku_catalog SET body=? WHERE id=1',[original.body]);
   // Media filename updates are atomic and leave image data and identifiers intact.
   const mediaBody=Buffer.from('isolated-media-'+randomUUID()),mediaA=await store.addMedia('codex-clipboard-a.jpg','image/jpeg',mediaBody),mediaB=await store.addMedia('produktbilde-b.jpg','image/jpeg',Buffer.concat([mediaBody,Buffer.from('b')]));
   const rename=[mediaA,mediaB].sort((a,b)=>a.id.localeCompare(b.id)).map((m,i)=>({id:m.id,previousName:m.name,name:'beskrivende-bilde-'+i+'.jpg'}));

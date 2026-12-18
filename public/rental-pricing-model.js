@@ -3,15 +3,15 @@ import {getSiteSettings} from './site-settings.js?v=produktvalg2';
 export const rentalFactors = {price: 0.07, weekPrice: 0.20, monthPrice: 0.35};
 export const eventFactor = 1.5;
 const keys = Object.keys(rentalFactors);
-export const roundRental = value => Math.ceil((value - 1e-8) / getSiteSettings().pricing.rounding) * getSiteSettings().pricing.rounding;
+export const roundRental = (value, step = getSiteSettings().pricing.rounding) => Math.ceil((value - 1e-8) / step) * step;
 export function rentalPricingMode(p) {
   if (p.rentalPricingMode) return p.rentalPricingMode;
   return !p.isPackage && !p.isService && !p.wallGroup && p.purchaseUnitPrice > 0 ? 'retail' : 'manual';
 }
-export function retailRentalRates(reference, scope = 'standard') {
+export function retailRentalRates(reference, scope = 'standard', pricing = getSiteSettings().pricing) {
   if (!Number.isFinite(reference) || reference <= 0) return {price: 0, weekPrice: 0, monthPrice: 0, priceOnRequest: true};
-  const multiplier = scope === 'messe' ? getSiteSettings().pricing.eventFactor : 1;
-  return {...Object.fromEntries(keys.map(key => [key, roundRental(reference * (key==='monthPrice'&&scope==='messe'&&getSiteSettings().pricing.eventMonthPrice!=null?getSiteSettings().pricing.eventMonthPrice:getSiteSettings().pricing[key]*multiplier))])), priceOnRequest: false};
+  const multiplier = scope === 'messe' ? pricing.eventFactor : 1;
+  return {...Object.fromEntries(keys.map(key => [key, roundRental(reference * (key==='monthPrice'&&scope==='messe'&&pricing.eventMonthPrice!=null?pricing.eventMonthPrice:pricing[key]*multiplier), pricing.rounding)])), priceOnRequest: false};
 }
 export function resolvedRentalRates(p, products = [], scope = 'standard') {
   const mode = rentalPricingMode(p);

@@ -529,3 +529,7 @@ Forsiden, leieutvalget og kjøpsutvalget bruker samme motivmål og kategoriregle
 ### Hovedbilder på produktsidene · 18. desember 2026
 
 Bruk katalogens motivmål og kategoriregler på hovedbildet for både leie og kjøp, fra første visning og etter bildebytte. På mobil holdes 38 px av til bildevelgeren når den vises. Vis andre galleribilder, miniatyrer og zoom uten hovedbildets innramming. Behold egne regler for modulbyggere, bildevegger og pakker. Bilder uten kjente motivmål vises i sin helhet.
+
+### Kontroll av eldre hovedbilder · 18. desember 2026
+
+De 15 manuelt målte opplastingene i server/reviewed-image-bounds.json følger bildefilens ID. Ved bildebytte brukes den nye filens mål. Åtte studiobilder har korrigerte mål i server/catalog-studio-photos.json. Mål etter møbelet, uten frittstående bakgrunnsmerker, ledninger eller diffuse skygger. Behold fot og synlige ytterkanter. Wavy, Fioro og Mush har avgrenset visning av bakgrunnen på hovedbildet. Galleriet og zoombildet viser fortsatt originalen.

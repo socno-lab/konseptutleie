@@ -30,7 +30,7 @@ export async function readHtmlTemplate(name,base=root){
  // The server inserts the same resources in their normal cascade order below.
  html=html.replace(/<!--catalog-static-start-->[\s\S]*?<!--catalog-static-end-->/,'');
  html=html.replace(/(href=["']\/(?:production-landing|messe-landing)\.css)(?:\?[^"']*)?(["'])/g,'$1?v=greenfocus20261122$2');
- html=html.replace('</head>','<link rel="stylesheet" href="/product-image-adjustments.css?v=detailframes20261218"></head>');
+ html=html.replace('</head>','<link rel="stylesheet" href="/product-image-adjustments.css?v=reviewedframes20261218"></head>');
  html=html.replace(/<footer\b[^>]*>[\s\S]*?<\/footer>/,footer=>{
   const brand=footer.match(/<a class="brand"[\s\S]*?<\/a>/)?.[0]||'<a class="footer-name" href="/">KONSEPTUELL</a>';
   const admin=footer.match(/<a\b[^>]*(?:id="(?:adminLink|saleAdmin)"|href="\/admin")[^>]*>[\s\S]*?<\/a>/)?.[0]||'';

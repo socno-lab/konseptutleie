@@ -1,3 +1,4 @@
+import {reviewCatalog} from './catalog-review-20261218.mjs';
 import {projectStore,projectSchema} from './project-store.mjs';
 import {fixedSofaParts} from '../public/styling/sofa-sets.js';
 import {controls,databaseTls,protectLegacy} from './security-controls.mjs';
@@ -21,6 +22,7 @@ import {randomBytes,createHash} from 'node:crypto';
 import {migrateProducts} from './walls.mjs';
 import {saveFirstPhotoNames} from './media-filenames.mjs';
 import {measureLibraryMotif} from './catalog-motif.mjs';
+import reviewedImageBounds from './reviewed-image-bounds.json' with {type:'json'};
 import {catalogImageBounds} from '../public/catalog-image-bounds.js';
 import {backfillProductBrands} from '../public/product-brand.js';
 import {removeRetiredCosts} from './catalog.mjs';
@@ -88,6 +90,8 @@ export function createMysqlStore(env,seed){
     }
     const [tables]=await connection.execute('INSERT IGNORE INTO ku_catalog_migrations (name) VALUES (?)',['table-categories-20261206']);
     if(tables.affectedRows)cleaned=updateTableCategories(cleaned,nextSettings);
+    const [review]=await connection.execute('INSERT IGNORE INTO ku_catalog_migrations (name) VALUES (?)',['catalog-review-20261218']);
+    if(review.affectedRows)cleaned=reviewCatalog(cleaned,nextSettings.pricing);
     const [tableCopy]=await connection.execute('INSERT IGNORE INTO ku_catalog_migrations (name) VALUES (?)',['bloomingville-side-table-copy-20261206']);
     if(tableCopy.affectedRows)cleaned=updateSideTableCopy(cleaned);
     if(JSON.stringify(nextSettings)!==JSON.stringify(currentSettings))await connection.execute('UPDATE ku_site_settings SET revision=revision+1,body=? WHERE id=1',[JSON.stringify(nextSettings)]);
@@ -369,7 +373,8 @@ export function createMysqlStore(env,seed){
     if(measured)bounds.set(image,measured);
    }
    const products=entries.map(({imageBounds,qrStock,...product})=>{
-    const frame=bounds.get(product.image)??catalogImageBounds[product.image];
+    // Reviewed bounds follow an immutable media ID, never the product or a replacement photo.
+    const frame=Object.hasOwn(reviewedImageBounds,product.image)?reviewedImageBounds[product.image]:bounds.get(product.image)??catalogImageBounds[product.image];
     const managed=stock.get(product.id);
     return {...product,...(frame?{imageBounds:frame}:{}),...(managed?{qrStock:true,stock:Number(managed.total),unavailable:Number(managed.total)-Number(managed.ready)}:{})};
    });
